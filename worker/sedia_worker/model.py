@@ -8,6 +8,8 @@ import statsmodels.api as sm
 
 from sedia_worker.fitur import HARI_PER_MINGGU, JENIS_KEJADIAN, bangun
 
+KODE_KONTRIBUSI = ("musim_hujan", *JENIS_KEJADIAN)
+
 MODEL = ("snaive", "ma", "glm", "gbq")
 MIN_MINGGU = {"snaive": 56, "ma": 8, "glm": 52, "gbq": 104}
 MIN_RATA_GBQ = 10
@@ -51,7 +53,7 @@ def _snaive(latih, kalender, h):
     f["hb_lalu"] = f["hari_buka"].shift(MINGGU_SETAHUN)
     depan = f.iloc[-h:]
     ma = _rata_terakhir(latih, JENDELA_BAWAAN)
-    nilai = depan["lag_52"] * depan["hb_lalu"].rdiv(depan["hari_buka"])  # lag × hari_buka sekarang / lalu
+    nilai = depan["lag_52"] * depan["hari_buka"] / depan["hb_lalu"].where(depan["hb_lalu"] > 0)  # minggu tutup setahun lalu -> NaN -> MA
     return nilai.fillna(ma).to_numpy()
 
 
@@ -122,20 +124,24 @@ def ramal(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, h: int = 4, pa
     return np.clip(out, 0, None)
 
 
+def _kol(kode):
+    return kode if kode == "musim_hujan" else f"ev_{kode}"
+
+
 def kontribusi_kejadian(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, h: int = 4) -> dict[str, float]:
     """Kontribusi bertanda tiap jenis kejadian pada perkiraan h minggu ke depan."""
     f = bangun(latih, kalender, h)
     depan = f.iloc[-h:]
     if kode == "glm":
         b, kolom = _fit_glm(latih, kalender)
-        return {k: float((b[f"ev_{k}"] * depan[f"ev_{k}"].sum()) if f"ev_{k}" in kolom else 0.0) for k in JENIS_KEJADIAN}
+        return {k: float((b[_kol(k)] * depan[_kol(k)].sum()) if _kol(k) in kolom else 0.0) for k in KODE_KONTRIBUSI}
     y = latih["jumlah"].astype("float64").reset_index(drop=True)
     hasil = {}
-    for k in JENIS_KEJADIAN:
-        ada = (f[f"ev_{k}"].iloc[:len(y)] > 0) & y.notna()
+    for k in KODE_KONTRIBUSI:
+        ada = (f[_kol(k)].iloc[:len(y)] > 0) & y.notna()
         lain = y[~ada & y.notna()]
         if not ada.any() or lain.empty or lain.mean() == 0:
             hasil[k] = 0.0
             continue
-        hasil[k] = float((y[ada].mean() / lain.mean() - 1) * depan[f"ev_{k}"].mean())
+        hasil[k] = float((y[ada].mean() / lain.mean() - 1) * depan[_kol(k)].mean())
     return hasil

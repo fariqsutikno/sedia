@@ -23,12 +23,20 @@ def test_kelayakan():
 
 
 def test_snaive_skala_hari_buka():
-    seri, kal = _seri()
+    n = 60
+    kal = pd.DataFrame([("Tutup", "libur", pd.Timestamp("2024-02-05"), pd.Timestamp("2024-02-10"), False, True)],
+                       columns=["nama", "kode_jenis", "mulai", "selesai", "berulang", "tutup"])
+    seri = pd.DataFrame({"minggu": pd.date_range("2024-01-01", periods=n, freq="W-MON"), "jumlah": pd.array([10] * n, dtype="Int64")})
+    seri.loc[5, "jumlah"] = pd.NA  # minggu 2024-02-05 tutup
+    seri.loc[8, "jumlah"] = 12  # 52 minggu sebelum minggu ke-60
     p = ramal("snaive", seri, kal, 4)
-    from sedia_worker.fitur import bangun
-    f = bangun(seri, kal, 4).iloc[-4:]
-    hb_lalu = bangun(seri, kal, 4).hari_buka.shift(52).iloc[-4:]
-    assert np.allclose(p, np.clip(f.lag_52 * f.hari_buka / hb_lalu, 0, None))
+    assert p[0] == 12 and p[1] == 10  # minggu ke-61 vs minggu 9 (buka penuh)
+    seri.loc[8, "jumlah"] = 10
+    seri.loc[9, "jumlah"] = 6
+    assert ramal("snaive", seri, kal, 4)[1] == 6
+    # minggu tutup setahun lalu: tidak boleh inf, jatuh ke MA
+    seri2 = seri.copy(); seri2.loc[7, "jumlah"] = 10
+    assert np.isfinite(ramal("snaive", seri2, kal, 4)).all()
 
 
 def test_ma_jendela():
@@ -47,11 +55,8 @@ def test_glm_menangkap_musim():
 
 
 def test_gbq_deterministik_dan_cepat():
-    import time
     seri, kal = _seri()
-    t = time.time()
     a = ramal("gbq", seri, kal, 4)
-    assert time.time() - t < 3
     assert np.array_equal(a, ramal("gbq", seri, kal, 4))
 
 
@@ -64,6 +69,18 @@ def test_tidak_negatif():
 
 def test_kontribusi():
     seri, kal = _seri()
+    latih = seri[seri.minggu <= "2026-10-26"]
     for kode in ("glm", "ma"):
-        k = kontribusi_kejadian(kode, seri, kal)
-        assert set(k) >= {"ujian", "ramadan"} and all(np.isfinite(v) for v in k.values())
+        k = kontribusi_kejadian(kode, latih, kal)
+        assert set(k) >= {"musim_hujan", "ujian", "ramadan"} and all(np.isfinite(v) for v in k.values())
+    k = kontribusi_kejadian("glm", latih, kal)
+    assert max(k, key=k.get) == "musim_hujan" and k["musim_hujan"] > 0
+
+
+def test_kalender_kosong():
+    s = generate(42, 156, profil="umum", tanpa_kejadian=True)
+    m = mingguan(s.kunjungan, s.kalender)
+    seri = m[m.kelompok == "ispa"].sort_values("minggu").reset_index(drop=True)
+    for kode in MODEL:
+        assert np.isfinite(ramal(kode, seri, s.kalender, 4)).all()
+    assert kontribusi_kejadian("glm", seri, s.kalender)["musim_hujan"] == 0

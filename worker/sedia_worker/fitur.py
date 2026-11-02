@@ -14,8 +14,6 @@ TAHUN_PROYEKSI = 3  # berulang diproyeksikan sebanyak ini ke depan; cukup untuk 
 
 def kalender_diperluas(kalender: pd.DataFrame) -> pd.DataFrame:
     """Baris berulang digeser per tahun penuh (bulan-hari sama); tumpang tindih dengan baris asli tak masalah."""
-    if kalender.empty:
-        return kalender
     ulang = kalender[kalender["berulang"]]
     geser = [ulang.assign(mulai=pd.to_datetime(ulang.mulai) + pd.DateOffset(years=n),
                           selesai=pd.to_datetime(ulang.selesai) + pd.DateOffset(years=n))
@@ -25,7 +23,7 @@ def kalender_diperluas(kalender: pd.DataFrame) -> pd.DataFrame:
 
 
 def _pecahan_kejadian(kal: pd.DataFrame, kode: str, minggu: pd.Series) -> np.ndarray:
-    baris = kal[kal.kode_jenis == kode]
+    baris = kal[kal.kode_jenis == kode] if len(kal) else kal
     awal, akhir = baris.mulai.to_numpy("datetime64[D]"), baris.selesai.to_numpy("datetime64[D]")
     hari = np.concatenate([np.arange(a, z + np.timedelta64(1, "D")) for a, z in zip(awal, akhir)] or [np.array([], dtype="datetime64[D]")])
     pekan = minggu.to_numpy("datetime64[D]")[:, None] + np.arange(HARI_PER_MINGGU)
