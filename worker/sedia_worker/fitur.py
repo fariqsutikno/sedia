@@ -27,7 +27,7 @@ def kalender_diperluas(kalender: pd.DataFrame) -> pd.DataFrame:
 def _pecahan_kejadian(kal: pd.DataFrame, kode: str, minggu: pd.Series) -> np.ndarray:
     baris = kal[kal.kode_jenis == kode]
     awal, akhir = baris.mulai.to_numpy("datetime64[D]"), baris.selesai.to_numpy("datetime64[D]")
-    hari = np.concatenate([np.arange(a, z + 1) for a, z in zip(awal, akhir)] or [np.array([], dtype="datetime64[D]")])
+    hari = np.concatenate([np.arange(a, z + np.timedelta64(1, "D")) for a, z in zip(awal, akhir)] or [np.array([], dtype="datetime64[D]")])
     pekan = minggu.to_numpy("datetime64[D]")[:, None] + np.arange(HARI_PER_MINGGU)
     return np.isin(pekan, hari).mean(axis=1)
 
