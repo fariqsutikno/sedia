@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { kolomJejak } from "../kolom";
 
 export const jenisPaket = pgEnum("jenis_paket", ["bawaan", "klinik"]);
@@ -35,6 +35,30 @@ export const sesi = pgTable("sesi", {
   ...kolomJejak(),
   penggunaId: uuid("pengguna_id").notNull().references(() => pengguna.id),
   device: text("device"),
+  ip: text("ip"),
+  tokenHash: text("token_hash").notNull(), // sha256 hex of the cookie token; the token itself is never stored
+  csrfHash: text("csrf_hash").notNull(), // sha256 hex of the CSRF token bound to this session
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(), // absolute lifetime
   lastActiveAt: timestamp("last_active_at", { withTimezone: true }).notNull().defaultNow(),
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
-});
+}, (t) => [unique("sesi_token_hash_uniq").on(t.tokenHash), index("sesi_pengguna_idx").on(t.penggunaId)]);
+
+// Sign-in attempts; the counters for the IP limit live here so they survive restarts (docs/05-tech.md §9.5).
+// klinik_id is the all-zero UUID when the clinic could not be determined (unknown username, several clinics).
+export const percobaanMasuk = pgTable("percobaan_masuk", {
+  ...kolomJejak(),
+  ip: text("ip").notNull(),
+  username: text("username").notNull(),
+  waktu: timestamp("waktu", { withTimezone: true }).notNull().defaultNow(),
+  berhasil: boolean("berhasil").notNull(),
+}, (t) => [index("percobaan_ip_idx").on(t.ip, t.waktu), index("percobaan_username_idx").on(t.username, t.waktu)]);
+
+// docs/04-data-rules.md §7.2
+export const notifikasi = pgTable("notifikasi", {
+  ...kolomJejak(),
+  penggunaId: uuid("pengguna_id").notNull().references(() => pengguna.id),
+  jenis: text("jenis").notNull(),
+  judul: text("judul").notNull(),
+  link: text("link"),
+  dibaca: boolean("dibaca").notNull().default(false),
+}, (t) => [index("notifikasi_pengguna_idx").on(t.penggunaId, t.dibaca)]);

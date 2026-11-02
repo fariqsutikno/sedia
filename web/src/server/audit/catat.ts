@@ -9,7 +9,7 @@ export type JenisAktivitas =
   | "Pemusnahan" | "Keluar ruang periksa" | "Status batch" | "Data contoh";
 
 export async function catatAktivitas(tx: Tx, a: {
-  klinikId: string; penggunaId: string | null; jenis: JenisAktivitas; objekJenis: string; objekId: string;
+  klinikId: string; penggunaId: string | null; jenis: JenisAktivitas; objekJenis: string; objekId: string | null;
   apa: string; alasan?: string; sebelum?: unknown; sesudah?: unknown;
 }): Promise<void> {
   await tx.insert(catatanAktivitas).values({

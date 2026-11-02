@@ -5,6 +5,7 @@ import { batch, kelompokPenyakit, mutasiStok, obat } from "../schema/obat";
 import { paket, pengguna } from "../schema/orang";
 import { katalogPemasok, pemasok } from "../schema/pengadaan";
 import { catatAktivitas } from "../../server/audit/catat";
+import { KUNCI_IZIN } from "../../server/auth/izin";
 import { hashSandi } from "../../server/auth/sandi";
 import { catatMutasi, perbaruiStatusBatch } from "../../server/stok/mutasi";
 import { GOLOBAT, KELOMPOK, OBAT, PEMASOK, USERS } from "./data";
@@ -31,10 +32,9 @@ const MENU_KE_KUNCI: Record<string, string> = {
   stok: "stok", perkiraan: "stok", terima: "terima", opname: "opname", usulan: "pesanan", pesanan: "pesanan",
   persetujuan: "persetujuan_pesanan", laporan: "laporan", catatan: "laporan", pengaturan: "pengaturan",
 };
-const KUNCI = ["pasien", "pemeriksaan", "resep", "kasir", "stok", "terima", "opname", "pesanan", "persetujuan_pesanan", "selisih_stok", "laporan", "pengaturan"];
 
 function izinDari(menus: string[], pemilik: boolean): Record<string, string> {
-  const izin = Object.fromEntries(KUNCI.map((k) => [k, "none"]));
+  const izin = Object.fromEntries(KUNCI_IZIN.map((k) => [k, "none"]));
   for (const m of menus) {
     const k = MENU_KE_KUNCI[m];
     if (k) izin[k] = "kerjakan";
