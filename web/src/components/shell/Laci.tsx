@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 const MENU_ID = "menu-samping";
 const layarKecil = () => window.matchMedia("(max-width:700px)").matches;
