@@ -22,7 +22,7 @@ HARI_USANG = 7
 SAPU_TIMEOUT_S = 60
 JOB_LINTAS_KLINIK = "sapu_batch"  # satu panggilan web menyapu semua klinik; dicatat atas klinik pertama
 TAHAP_RATA_RATA = "Rata-rata pemakaian"
-PESAN_TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian."
+PESAN_TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian"
 PESAN_DATA_BARU = "Data klinik masih kurang dari 12 bulan; perkiraan memakai rata-rata pemakaian terakhir"
 PESAN_BELUM_UJI = "Kelompok ini belum punya hasil uji ulang; perkiraan memakai rata-rata pemakaian terakhir"
 PESAN_STOK_MINIMUM = "Data klinik masih kurang dari 3 bulan; usulan memakai stok minimum"
@@ -65,7 +65,7 @@ def _seri_semua(c: Connection, klinik_id: UUID, kelompok: list, kalender: pd.Dat
     """Seri mingguan tiap kelompok dihitung dari riwayat_kunjungan memakai awalan ICD-10 dari tabel kelompok."""
     kunjungan = pd.DataFrame(c.execute(text("SELECT tanggal, kode_icd10 FROM riwayat_kunjungan WHERE klinik_id = :k"),
                                        {"k": klinik_id}).all(), columns=["tanggal", "kode_icd10"])
-    if kunjungan.empty:
+    if kunjungan.empty or not kelompok:
         return {}
     m = agregasi.mingguan(kunjungan, kalender, {str(k.id): k.prefiks for k in kelompok})
     return {UUID(str(kid)): d.reset_index(drop=True) for kid, d in m.groupby("kelompok", sort=False)}
@@ -210,7 +210,7 @@ def _turun_ke_rata_rata(engine: Engine, klinik_id: UUID, run_date: date) -> None
             "SELECT :k, u.id, :j, :t FROM pengguna u JOIN paket p ON p.id = u.paket_id "
             "WHERE u.klinik_id = :k AND u.aktif AND p.izin ->> 'pengaturan' = ANY(:izin) "
             "AND NOT EXISTS (SELECT 1 FROM notifikasi n WHERE n.pengguna_id = u.id AND n.jenis = :j AND NOT n.dibaca)"),
-            {"k": klinik_id, "j": JENIS_NOTIFIKASI, "t": PESAN_TIDAK_TERSEDIA, "izin": list(IZIN_LIHAT_KE_ATAS)})
+            {"k": klinik_id, "j": JENIS_NOTIFIKASI, "t": PESAN_TIDAK_TERSEDIA + ".", "izin": list(IZIN_LIHAT_KE_ATAS)})
 
 
 def job_sapu_batch(engine: Engine, klinik_id: UUID, run_date: date) -> int:
@@ -264,9 +264,10 @@ def jalankan_semua(engine: Engine, job: str, run_date: date | None = None) -> li
     for kid in klinik[:1] if job == JOB_LINTAS_KLINIK else klinik:
         jalankan(engine, job, kid, run_date)
         with engine.connect() as c:
-            status, baris = c.execute(text("SELECT status, baris FROM job_run WHERE klinik_id = :k AND job = :j AND run_date = :d"),
-                                      {"k": kid, "j": job, "d": run_date}).one()
-        hasil.append({"klinik_id": str(kid), "status": status, "baris": baris})
+            row = c.execute(text("SELECT status, baris FROM job_run WHERE klinik_id = :k AND job = :j AND run_date = :d"),
+                            {"k": kid, "j": job, "d": run_date}).first()
+        # tanpa baris job_run: pencatatan gagal, jangan melempar
+        hasil.append({"klinik_id": str(kid), "status": row[0] if row else "gagal", "baris": row[1] if row else 0})
     return hasil
 
 

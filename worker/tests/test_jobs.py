@@ -12,7 +12,7 @@ from sedia_worker.app import app
 from tools.synth.generate import generate
 
 HARI = date(2026, 11, 2)
-TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian."
+TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian"
 
 
 def _n(engine, sql, **p):
@@ -93,7 +93,7 @@ def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
                   {"u": orang, "k": contoh, "n": f"u{orang.hex[:8]}", "p": paket})
     jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
     assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == 6
-    assert _n(engine, "SELECT count(*) FROM notifikasi WHERE klinik_id = :k AND judul = :j", k=contoh, j=TIDAK_TERSEDIA) == 1
+    assert _n(engine, "SELECT count(*) FROM notifikasi WHERE klinik_id = :k AND judul = :j", k=contoh, j=TIDAK_TERSEDIA + ".") == 1
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
 
 

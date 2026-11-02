@@ -30,6 +30,7 @@ async def umur(_: FastAPI):
     jadwal = BackgroundScheduler(timezone=ZONA, job_defaults={"coalesce": True, "max_instances": 1})
     for job, cron in JADWAL:
         jadwal.add_job(jobs.jalankan_semua, "cron", args=[engine(), job], id=job, **cron)
+    jadwal.add_job(jobs.jalankan_semua, "cron", args=[engine(), "sapu_batch"], id="sapu_batch_jam", minute=0)  # tiap jam: sapuan terlewat pulih
     jadwal.add_job(jobs.jalankan_semua, args=[engine(), "sapu_batch"], id="sapu_batch_awal")  # sekali saat start
     jadwal.start()
     yield

@@ -48,6 +48,10 @@
 | Q41 | Where does visit history come from before `kunjungan` exists? | [ASUMSI] | From `riwayat_kunjungan` (import format §14.2) until `kunjungan` exists in Rencana 3; AI-1 will then union both |
 | Q42 | How is `agg_pemakaian_harian` filled before Rencana 3? | [ASUMSI] | `keluar_pelayanan` from `mutasi_stok` `keluar_resep`+`keluar_ruang`; the substitution / unmet columns stay 0 until Rencana 3 |
 | Q43 | What interval is used when too few backtest residuals exist? | [ASUMSI] | Up to 12 unscored warm-up origins before the scored ones seed the conformal quantiles (no leakage); only if fewer than 12 residuals exist even then, ±15% of ŷ, labelled "perkiraan kasar" |
+| Q44 | `hari_buka` without per-day opening hours | [ASUMSI] | Mon–Sat minus `kalender_kejadian.tutup` days |
+| Q45 | No model inside the 0.70–0.90 coverage band | [ASUMSI] | Skip rule 1, apply rules 2–5 to all eligible |
+| Q46 | Who owns the batch sweep | [ASUMSI] | Worker schedules it (03:10, hourly, at start-up); web endpoint runs the single TS §7.3 implementation; `job_run` owner = first klinik |
+| Q47 | Policy simulation parameters not in §14.5 | [ASUMSI] | Orders on day 1 monthly; pack multiple 10; cadangan 0.6 × lead time |
 | Q48 | Perkiraan page "Dasar" line and its empty-state sentence need the months of data | [ASUMSI] | `bulanData` = whole months from the first aggregated week to the end of the last (§14.10 wording: "Dasar: {n} bulan data klinik + kalender kejadian. Model terpilih lewat uji ulang data lama."); the mockup's "(musim hujan mulai Nov)" and "Angka contoh" lines are dropped. The "Impor data Excel lama" button is disabled until Rencana 8 |
 | Q49 | Which baseline must a model beat by ≥ 10% (§14.5 rule 3)? | [ASUMSI] | The better simple baseline, min(WAPE snaive, WAPE ma); if snaive is ineligible, ma (rule 4) |
 | Q50 | How is AC-AI-4 measured? | [ASUMSI] | AC-AI-4 measured over seeds 42–46 (≥80% simple picks, majority per seed) because one 26-origin backtest on stationary data picks glm/gbq for ~1 group in 6 by noise; team to confirm the AC reading |
