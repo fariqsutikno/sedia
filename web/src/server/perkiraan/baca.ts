@@ -1,0 +1,72 @@
+import { and, asc, desc, eq, ne } from "drizzle-orm";
+import { db, type Tx } from "../../db";
+import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan } from "../../db/schema/ai";
+import { kelompokPenyakit } from "../../db/schema/obat";
+import { GalatSedia } from "../galat";
+
+export type Tahap = "Stok minimum" | "Rata-rata pemakaian" | "Perkiraan SEDIA";
+export type Perkiraan = {
+  kelompok: { id: string; nama: string }[];
+  dipilih: string;
+  tahap: Tahap;
+  bulanData: number;
+  nyata: { minggu: string; jumlah: number | null }[];
+  ramalan: { minggu: string; angka: number; bawah: number; atas: number }[];
+  kasar: boolean;
+  faktor: number;
+  alasan: string;
+  kalimatRentang: string;
+  akurasi: { meleset: number; caraLama: number | null; diDalam: number; dari: 12 } | null;
+};
+
+const MINGGU_NYATA = 12;
+const HARI_PER_BULAN = 30.44;
+const HARI_PER_MINGGU = 7;
+const MS_PER_HARI = 86_400_000;
+const NAMA_DIKECUALIKAN = "Lainnya";
+const persen = (wape: string) => Math.round(Number(wape) * 100);
+
+/** Weeks of history behind the forecast, from the first to the end of the last aggregated week. */
+function bulanDariRentang(awal: string, akhir: string): number {
+  const hari = (Date.parse(akhir) - Date.parse(awal)) / MS_PER_HARI + HARI_PER_MINGGU;
+  return Math.floor(hari / HARI_PER_BULAN);
+}
+
+/** Read model for the Perkiraan page: everything comes from the worker's tables. */
+export async function bacaPerkiraan(klinikId: string, kelompokId: string | undefined, conn: Tx | typeof db = db): Promise<Perkiraan> {
+  const tabs = await conn.select({ id: kelompokPenyakit.id, nama: kelompokPenyakit.nama }).from(kelompokPenyakit)
+    .where(and(eq(kelompokPenyakit.klinikId, klinikId), eq(kelompokPenyakit.aktif, true), ne(kelompokPenyakit.nama, NAMA_DIKECUALIKAN)))
+    .orderBy(asc(kelompokPenyakit.createdAt), asc(kelompokPenyakit.id));
+  const dipilih = kelompokId ?? tabs[0]?.id;
+  if (!dipilih || !tabs.some((t) => t.id === dipilih)) throw new GalatSedia("TIDAK_DITEMUKAN");
+
+  const milik = <T extends { klinikId: unknown; kelompokId: unknown }>(t: T) => and(eq(t.klinikId as never, klinikId), eq(t.kelompokId as never, dipilih));
+  const agg = await conn.select().from(aggKunjunganMingguan).where(milik(aggKunjunganMingguan)).orderBy(asc(aggKunjunganMingguan.minggu));
+  const [fk] = await conn.select().from(faktorKelompok).where(milik(faktorKelompok));
+  const hasil = await conn.select().from(perkiraan).where(milik(perkiraan)).orderBy(asc(perkiraan.h));
+
+  const dasar = {
+    kelompok: tabs, dipilih,
+    bulanData: agg.length === 0 ? 0 : bulanDariRentang(agg[0].minggu, agg.at(-1)!.minggu),
+    nyata: agg.slice(-MINGGU_NYATA).map((a) => ({ minggu: a.minggu, jumlah: a.jumlah })),
+    faktor: fk ? Number(fk.faktor) : 1, alasan: fk?.alasan ?? "",
+  };
+  const tahap = (fk?.tahap as Tahap | undefined) ?? (agg.length === 0 ? "Stok minimum" : hasil.length > 0 ? "Perkiraan SEDIA" : "Rata-rata pemakaian");
+  if (tahap === "Stok minimum" || hasil.length === 0) {
+    return { ...dasar, tahap, ramalan: [], kasar: false, kalimatRentang: "", akurasi: null };
+  }
+
+  const ramalan = hasil.map((r) => ({ minggu: r.minggu, angka: Number(r.angka), bawah: Number(r.batasBawah), atas: Number(r.batasAtas) }));
+  const h1 = ramalan[0];
+  const bt = await conn.select().from(backtest).where(and(milik(backtest), eq(backtest.dipilih, true))).orderBy(desc(backtest.runDate)).limit(1);
+  let akurasi: Perkiraan["akurasi"] = null;
+  if (bt[0]) {
+    const [lama] = await conn.select().from(backtest)
+      .where(and(milik(backtest), eq(backtest.model, "snaive"), eq(backtest.runDate, bt[0].runDate)));
+    akurasi = { meleset: persen(bt[0].wapeH112), caraLama: lama ? persen(lama.wapeH112) : null, diDalam: bt[0].cakupanH112, dari: 12 };
+  }
+  return {
+    ...dasar, tahap, ramalan, kasar: hasil[0].kasar, akurasi,
+    kalimatRentang: `Minggu depan biasanya ${Math.round(h1.bawah)}–${Math.round(h1.atas)} pasien.`,
+  };
+}
