@@ -10,8 +10,11 @@ class Config:
 
 
 def muat() -> Config:
+    token = os.environ.get("SEDIA_WORKER_TOKEN", "")
+    if not token:
+        raise RuntimeError("SEDIA_WORKER_TOKEN must be set and non-empty")
     return Config(
         database_url=os.environ["DATABASE_URL"],
-        worker_token=os.environ["SEDIA_WORKER_TOKEN"],
+        worker_token=token,
         web_url=os.environ.get("SEDIA_WEB_URL", "http://localhost:3000"),
     )

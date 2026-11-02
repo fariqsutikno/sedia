@@ -10,10 +10,7 @@ def mesin(url: str) -> Engine:
 
 
 @lru_cache
-def _tabel(engine: Engine, nama: str) -> Table:
+def tabel(engine: Engine, nama: str) -> Table:
     # Drizzle owns the schema; the worker only reflects, never runs DDL.
     return Table(nama, MetaData(), autoload_with=engine)
 
-
-def tabel(engine: Engine, nama: str) -> Table:
-    return _tabel(engine, nama)

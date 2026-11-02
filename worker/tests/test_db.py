@@ -1,8 +1,19 @@
-from fastapi import Depends
+import pytest
+from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from sedia_worker.app import app, wajib_token
-from sedia_worker.db import tabel
+from sedia_worker.config import muat
+from sedia_worker.db import mesin, tabel
+
+
+@pytest.fixture
+def klien_terlindung(monkeypatch):
+    monkeypatch.setenv("SEDIA_WORKER_TOKEN", "benar")
+    monkeypatch.setenv("DATABASE_URL", "postgres://x/x")
+    uji = FastAPI()
+    uji.get("/uji", dependencies=[Depends(wajib_token)])(lambda: {})
+    return TestClient(uji)
 
 
 def test_refleksi_tabel(engine):
@@ -10,19 +21,24 @@ def test_refleksi_tabel(engine):
     assert "angka" in kolom and "batas_bawah" in kolom
 
 
+def test_mesin_menulis_ulang_driver():
+    assert mesin("postgres://u:p@h/d").url.drivername == "postgresql+psycopg"
+
+
 def test_sehat():
     r = TestClient(app).get("/sehat")
     assert r.status_code == 200 and r.json() == {"status": "ok"}
 
 
-@app.get("/uji-token", dependencies=[Depends(wajib_token)])
-def _uji_token():
-    return {}
+def test_token_salah_dan_hilang_401(klien_terlindung):
+    for headers in ({"X-Sedia-Token": "salah"}, {}):
+        r = klien_terlindung.get("/uji", headers=headers)
+        assert r.status_code == 401 and r.json() == {"kode": "TIDAK_BERWENANG"}
+    assert klien_terlindung.get("/uji", headers={"X-Sedia-Token": "benar"}).status_code == 200
 
 
-def test_token_salah_401(monkeypatch):
-    monkeypatch.setenv("SEDIA_WORKER_TOKEN", "benar")
+def test_token_kosong_ditolak(monkeypatch):
+    monkeypatch.setenv("SEDIA_WORKER_TOKEN", "")
     monkeypatch.setenv("DATABASE_URL", "postgres://x/x")
-    r = TestClient(app).get("/uji-token", headers={"X-Sedia-Token": "salah"})
-    assert r.status_code == 401 and r.json() == {"kode": "TIDAK_BERWENANG"}
-    assert TestClient(app).get("/uji-token", headers={"X-Sedia-Token": "benar"}).status_code == 200
+    with pytest.raises(RuntimeError, match="SEDIA_WORKER_TOKEN"):
+        muat()

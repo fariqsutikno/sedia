@@ -1,6 +1,7 @@
 import hmac
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 from sedia_worker.config import muat
 
@@ -15,8 +16,6 @@ def wajib_token(request: Request) -> None:
 
 @app.exception_handler(HTTPException)
 async def _galat(_: Request, e: HTTPException):
-    from fastapi.responses import JSONResponse
-
     body = e.detail if isinstance(e.detail, dict) else {"kode": "GALAT", "pesan": str(e.detail)}
     return JSONResponse(body, status_code=e.status_code)
 
