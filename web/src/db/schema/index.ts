@@ -1,0 +1,5 @@
+export * from "./klinik";
+export * from "./orang";
+export * from "./obat";
+export * from "./pengadaan";
+export * from "./audit";
