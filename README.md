@@ -6,3 +6,4 @@ Worker AI (Python): `cd worker && uv run pytest`; jalankan via `SEDIA_WORKER_TOK
 ### Worker
 
 `SEDIA_WORKER_TOKEN` harus ada di dua tempat dengan nilai sama: `.env` di root (dibaca Docker Compose untuk worker) dan `web/.env.local` (satu-satunya file env yang dibaca web; `.env` root tidak). Buat dengan `openssl rand -hex 32`. Jika tidak cocok atau kosong: sapuan batch dijawab 401 sehingga `job_run` bernilai `gagal`, dan status batch tidak diperbarui.
+Tes e2e (`pnpm -C web e2e`) memakai database sendiri `sedia_e2e` di port 3100; dibuat, dimigrasi, dan di-seed otomatis, data dev `sedia` tidak disentuh.
