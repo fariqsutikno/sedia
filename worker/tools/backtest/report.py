@@ -84,15 +84,14 @@ def _ringkasan(lama, sedia, pilihan) -> str:
                                     (sedia.unit_tak_terlayani, lama.unit_tak_terlayani),
                                     (sedia.nilai_kedaluwarsa, lama.nilai_kedaluwarsa),
                                     (sedia.rata_nilai_stok, lama.rata_nilai_stok)])
-    lawan_snaive = [(w, s) for _, _, w, s in pilihan if s is not None]
-    kalah = sum(w > s for w, s in lawan_snaive)
-    model_teks = (f"Model terpilih tidak lebih meleset dari cara lama (perkiraan musim lalu) pada {len(lawan_snaive) - kalah} "
-                  f"dari {len(lawan_snaive)} kelompok." if lawan_snaive else
-                  "Data belum cukup untuk membandingkan dengan cara lama (perkiraan musim lalu).")
+    bukan_snaive = [(w, sn) for _, m, w, sn in pilihan if m != "snaive" and sn is not None]
+    model_teks = (f"Dari {len(bukan_snaive)} kelompok yang modelnya bukan snaive, "
+                  f"{sum(w < sn for w, sn in bukan_snaive)} lebih tepat dari cara lama (perkiraan musim lalu)."
+                  if bukan_snaive else "Tidak ada kelompok yang modelnya mengalahkan cara lama (perkiraan musim lalu).")
     kesimpulan = (f"SEDIA lebih baik pada {menang} dari 4 ukuran" if menang
                   else "SEDIA tidak lebih baik pada satu pun dari 4 ukuran")
     return (f"{model_teks} Pada simulasi {MINGGU_SIMULASI} minggu terakhir, {kesimpulan}. "
-            + "; ".join(metrik) + f". Jumlah pesanan {sedia.jumlah_pesanan} (SEDIA) lawan {lama.jumlah_pesanan} (lama).")
+            + "Rinciannya: " + "; ".join(metrik) + f". Jumlah pesanan {sedia.jumlah_pesanan} (SEDIA) lawan {lama.jumlah_pesanan} (lama).")
 
 
 def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus") -> None:

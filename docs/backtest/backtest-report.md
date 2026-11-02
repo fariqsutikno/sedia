@@ -52,7 +52,7 @@ Stock-out days dihitung per obat per hari. Model SEDIA untuk simulasi dipilih se
 
 ## Ringkasan
 
-Model terpilih tidak lebih meleset dari cara lama (perkiraan musim lalu) pada 6 dari 6 kelompok. Pada simulasi 26 minggu terakhir, SEDIA lebih baik pada 1 dari 4 ukuran. hari kosong: 54 untuk SEDIA lawan 0 metode lama (lebih buruk); unit tak terlayani: 1.407 untuk SEDIA lawan 0 metode lama (lebih buruk); obat kedaluwarsa: Rp 0 untuk SEDIA lawan Rp 0 metode lama (sama); rata-rata nilai stok: Rp 2.897.035 untuk SEDIA lawan Rp 5.763.194 metode lama (lebih baik). Jumlah pesanan 100 (SEDIA) lawan 100 (lama).
+Dari 3 kelompok yang modelnya bukan snaive, 3 lebih tepat dari cara lama (perkiraan musim lalu). Pada simulasi 26 minggu terakhir, SEDIA lebih baik pada 1 dari 4 ukuran. Rinciannya: hari kosong: 54 untuk SEDIA lawan 0 metode lama (lebih buruk); unit tak terlayani: 1.407 untuk SEDIA lawan 0 metode lama (lebih buruk); obat kedaluwarsa: Rp 0 untuk SEDIA lawan Rp 0 metode lama (sama); rata-rata nilai stok: Rp 2.897.035 untuk SEDIA lawan Rp 5.763.194 metode lama (lebih baik). Jumlah pesanan 100 (SEDIA) lawan 100 (lama).
 
 ---
 Dibuat oleh `tools/backtest/report.py --seed 42 --weeks 156` pada 2026-10-31 (tanggal akhir data).

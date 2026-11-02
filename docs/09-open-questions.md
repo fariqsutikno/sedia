@@ -51,3 +51,4 @@
 | Q49 | Which baseline must a model beat by ≥ 10% (§14.5 rule 3)? | [ASUMSI] | The better simple baseline, min(WAPE snaive, WAPE ma); if snaive is ineligible, ma (rule 4) |
 | Q50 | How is AC-AI-4 measured? | [ASUMSI] | AC-AI-4 measured over seeds 42–46 (≥80% simple picks, majority per seed) because one 26-origin backtest on stationary data picks glm/gbq for ~1 group in 6 by noise; team to confirm the AC reading |
 | Q51 | Does the policy simulation include urgent orders? | [ASUMSI] | Policy simulation: SEDIA replay includes urgent (mendesak) orders when a line would be HARUS between monthly orders; old method orders monthly only, as the clinic's stated rule |
+| Q52 | What supplier fill rate does the policy simulation assume? | [ASUMSI] | 92% of the ordered quantity arrives, for both policies: the mean of the synthetic generator's 88–96% fill range |

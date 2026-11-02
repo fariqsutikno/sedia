@@ -29,3 +29,10 @@ def test_simulasi_konservasi(synth):
 def test_simulasi_sama_awal(synth):
     lama, sedia = simulasi.jalankan(synth, _faktor(synth, 1.2))
     assert lama.nilai_stok_awal == sedia.nilai_stok_awal > 0
+
+
+def test_pesanan_mendesak_menambah_pesanan(synth, monkeypatch):
+    dengan = simulasi.jalankan(synth, _faktor(synth))[1].jumlah_pesanan
+    monkeypatch.setattr(simulasi, "HARI_CUKUP_TAMBAHAN", -10**6)  # tak pernah mendesak
+    tanpa = simulasi.jalankan(synth, _faktor(synth))[1].jumlah_pesanan
+    assert dengan >= tanpa

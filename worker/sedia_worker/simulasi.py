@@ -10,7 +10,7 @@ from tools.synth.generate import Synth
 from tools.synth.resep import LEAD_HARI, OBAT, RESEP
 
 HARI_ED_BARU = 365  # batch baru ED 12 bulan
-ISI_PEMASOK = 0.92  # [ASUMSI] rata-rata isi kiriman generator (0.88–0.96), sama untuk kedua kebijakan
+ISI_PEMASOK = 0.92  # [ASUMSI] Q52: rata-rata isi kiriman generator (0.88–0.96), sama untuk kedua kebijakan
 HARI_DASAR_LAMA = 30
 HARI_DASAR_SEDIA = 90
 HARI_PERIODE = 30
