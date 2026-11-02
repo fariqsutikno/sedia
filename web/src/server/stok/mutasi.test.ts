@@ -1,0 +1,79 @@
+import { drizzle } from "drizzle-orm/postgres-js";
+import { eq, sql } from "drizzle-orm";
+import postgres from "postgres";
+import { afterAll, describe, expect, it } from "vitest";
+import { DATABASE_URL_TEST } from "../../db/env";
+import type { Tx } from "../../db";
+import { batch, obat } from "../../db/schema/obat";
+import { catatanAktivitas } from "../../db/schema/audit";
+import { GalatSedia } from "../galat";
+import { bacaStokObat } from "./baca";
+import { catatMutasi, perbaruiStatusBatch } from "./mutasi";
+
+const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
+const tdb = drizzle(client);
+afterAll(() => client.end());
+
+const SEKARANG = new Date("2026-11-02T03:00:00Z");
+class Rollback extends Error {}
+async function dalamTx(fn: (tx: Tx, klinikId: string) => Promise<void>) {
+  const klinikId = crypto.randomUUID();
+  await tdb.transaction(async (tx) => {
+    await fn(tx as unknown as Tx, klinikId);
+    throw new Rollback();
+  }).catch((e) => { if (!(e instanceof Rollback)) throw e; });
+}
+async function siapkan(tx: Tx, klinikId: string, ed: string) {
+  const [o] = await tx.insert(obat).values({ klinikId, nama: "Paracetamol", golonganObat: "bebas", satuanJual: "tablet" }).returning();
+  const [b] = await tx.insert(batch).values({ klinikId, obatId: o.id, noBatch: "B1", ed, hargaBeli: 500 }).returning();
+  return { o, b };
+}
+const mut = (klinikId: string, batchId: string, jenis: "masuk" | "keluar_resep", jumlah: number) =>
+  ({ klinikId, batchId, jenis, jumlah, dokumenJenis: "uji", dokumenId: crypto.randomUUID(), olehId: null });
+
+describe("mutasi stok", () => {
+  it("stok_adalah_jumlah_mutasi", () => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2027-06-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 100));
+    await catatMutasi(tx, mut(k, b.id, "keluar_resep", -30));
+    const [s] = await bacaStokObat(k, SEKARANG, tx);
+    expect(s.stok).toBe(70);
+    expect(s.harian).toBeCloseTo(30 / 90);
+  }));
+
+  it("stok_mengabaikan_batch_kedaluwarsa", () => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2026-11-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 50));
+    await perbaruiStatusBatch(tx, k, SEKARANG);
+    const [{ status }] = await tx.select().from(batch).where(eq(batch.id, b.id));
+    expect(status).toBe("KEDALUWARSA");
+    const [s] = await bacaStokObat(k, SEKARANG, tx);
+    expect(s.stok).toBe(0);
+    expect(s.edTerdekatHari).toBeNull();
+  }));
+
+  it("keluar_melebihi_stok_ditolak", () => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2027-06-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 70));
+    const n = async () => Number((await tx.execute(sql`select count(*) c from mutasi_stok where batch_id = ${b.id}`))[0].c);
+    await expect(catatMutasi(tx, mut(k, b.id, "keluar_resep", -80))).rejects.toMatchObject({ kode: "STOK_TIDAK_CUKUP", status: 422 });
+    await expect(catatMutasi(tx, mut(k, b.id, "keluar_resep", -80))).rejects.toBeInstanceOf(GalatSedia);
+    expect(await n()).toBe(1);
+  }));
+
+  it("mutasi_menulis_catatan", () => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2027-06-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 10));
+    const rows = await tx.select().from(catatanAktivitas).where(eq(catatanAktivitas.klinikId, k));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].jenis).toBe("Penerimaan");
+  }));
+
+  it("habis_pada_nol", () => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2027-06-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 5));
+    await catatMutasi(tx, mut(k, b.id, "keluar_resep", -5));
+    const [{ status }] = await tx.select().from(batch).where(eq(batch.id, b.id));
+    expect(status).toBe("HABIS");
+  }));
+});

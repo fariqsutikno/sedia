@@ -35,3 +35,4 @@
 | Q27 | LLM provider fixed to Claude (§9.2, §14.8.1)? | **Decided** (Fariq, 2 Nov 2026) | Switchable by env: `SEDIA_LLM_PROVIDER` = `anthropic` (default) or `openai_compat`, plus model/base URL/key. Same guards and eval set (§14.8.5) for every provider |
 | Q28 | How is offline shown at the final without the test-only internet toggle (§13.1)? | **Decided** (Fariq, 2 Nov 2026) | Run the [M] clinic-server Compose on a laptop and disconnect Wi-Fi for real; real connectivity detection + outbox built from [L] |
 | Q29 | Which purchase price values stock (`nilai_berisiko`, `nilai_stok`): `batch.harga_beli` per batch (§7.3 says per batch); `obat.harga_beli_acuan` only as fallback when a batch has none | [ASUMSI] | team |
+| Q32 | Catatan aktivitas `jenis` for stock movements §7.6 does not list (`pemusnahan`, `keluar_ruang`) | [ASUMSI] | Add two jenis: "Pemusnahan" and "Keluar ruang periksa"; all other mutations map to existing §7.6 jenis |

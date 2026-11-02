@@ -1,0 +1,62 @@
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { db, type Tx } from "../../db";
+import { batch, mutasiStok, obat } from "../../db/schema/obat";
+import { pemasok } from "../../db/schema/pengadaan";
+import { hariKeEd, risikoEd, statusStok, type BatchHitung } from "../../lib/rumus/stok";
+
+export type StokObat = {
+  obatId: string; nama: string; isi: string; golongan: string; satuan: string;
+  stok: number; harian: number; hariCukup: number; edTerdekatHari: number | null;
+  nilaiBerisiko: number; jarang: boolean; lamaKirim: number; status: string; batches: BatchHitung[];
+};
+type Conn = Tx | typeof db;
+
+export const BATCH_TERSEDIA = ["SIAP_PAKAI", "PERLU_DIPAKAI_DULU"] as const;
+
+/** §7.3 kebutuhan_nyata_harian, 90 days. [ASUMSI] tak_terlayani dan pengganti ditambahkan di Rencana 3 saat tabelnya ada */
+export async function harianPerObat(conn: Conn, klinikId: string, sekarang: Date): Promise<Map<string, number>> {
+  const dari = new Date(sekarang.getTime() - 90 * 86_400_000);
+  const rows = await conn
+    .select({ obatId: batch.obatId, total: sql<string>`coalesce(sum(-${mutasiStok.jumlah}), 0)` })
+    .from(mutasiStok)
+    .innerJoin(batch, eq(batch.id, mutasiStok.batchId))
+    .where(and(
+      eq(mutasiStok.klinikId, klinikId),
+      inArray(mutasiStok.jenis, ["keluar_resep", "keluar_ruang"]),
+      gte(mutasiStok.waktu, dari),
+    ))
+    .groupBy(batch.obatId);
+  return new Map(rows.map((r) => [r.obatId, Number(r.total) / 90]));
+}
+
+export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn = db): Promise<StokObat[]> {
+  const [obats, batches, harian] = await Promise.all([
+    conn.select({ o: obat, lamaKirim: pemasok.lamaKirimHari }).from(obat)
+      .leftJoin(pemasok, eq(pemasok.id, obat.pemasokUtamaId))
+      .where(and(eq(obat.klinikId, klinikId), eq(obat.aktif, true))),
+    conn.select({
+      id: batch.id, obatId: batch.obatId, ed: batch.ed, hargaBeli: batch.hargaBeli,
+      jumlah: sql<string>`coalesce(sum(${mutasiStok.jumlah}), 0)`,
+    }).from(batch).leftJoin(mutasiStok, eq(mutasiStok.batchId, batch.id))
+      .where(and(eq(batch.klinikId, klinikId), inArray(batch.status, [...BATCH_TERSEDIA])))
+      .groupBy(batch.id),
+    harianPerObat(conn, klinikId, sekarang),
+  ]);
+  return obats.map(({ o, lamaKirim }) => {
+    const bs: BatchHitung[] = batches
+      .filter((b) => b.obatId === o.id && Number(b.jumlah) > 0)
+      .map((b) => ({ id: b.id, ed: b.ed, jumlah: Number(b.jumlah), hargaBeli: b.hargaBeli ?? o.hargaBeliAcuan ?? 0 })); // [ASUMSI] Q29
+    const stok = bs.reduce((s, b) => s + b.jumlah, 0);
+    const h = harian.get(o.id) ?? 0;
+    const hariCukup = h > 0 ? stok / h : Infinity;
+    const r = risikoEd(bs, h, sekarang);
+    const lk = lamaKirim ?? 0;
+    return {
+      obatId: o.id, nama: o.nama, isi: [o.zatAktif, o.kekuatan, o.bentuk].filter(Boolean).join(" "),
+      golongan: o.golongan, satuan: o.satuanJual, stok, harian: h, hariCukup,
+      edTerdekatHari: bs.length ? Math.min(...bs.map((b) => hariKeEd(b.ed, sekarang))) : null,
+      nilaiBerisiko: r.nilai, jarang: r.jarang, lamaKirim: lk,
+      status: statusStok(hariCukup, lk, r.nilai, r.jarang), batches: bs,
+    };
+  });
+}
