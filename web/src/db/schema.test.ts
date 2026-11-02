@@ -15,6 +15,8 @@ describe("skema inti", () => {
     expect([...per.keys()].filter((t) => t !== "__drizzle_migrations").sort()).toEqual([
       "batch", "catatan_aktivitas", "katalog_pemasok", "kelompok_penyakit", "klinik",
       "mutasi_stok", "nomor_dokumen", "notifikasi", "obat", "paket", "pemasok", "pengguna", "percobaan_masuk", "sesi",
+      "riwayat_kunjungan", "kalender_kejadian", "agg_kunjungan_mingguan", "agg_pemakaian_harian",
+      "perkiraan", "backtest", "model_registry", "faktor_kelompok", "job_run",
     ].sort());
     for (const [t, cols] of per) for (const c of JEJAK) expect(cols.has(c), `${t}.${c}`).toBe(true);
   });

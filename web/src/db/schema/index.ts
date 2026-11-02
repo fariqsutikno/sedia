@@ -3,3 +3,4 @@ export * from "./orang";
 export * from "./obat";
 export * from "./pengadaan";
 export * from "./audit";
+export * from "./ai";

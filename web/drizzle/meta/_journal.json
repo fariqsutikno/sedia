@@ -36,6 +36,13 @@
       "when": 1793601365582,
       "tag": "0004_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793602858622,
+      "tag": "0005_ai",
+      "breakpoints": true
     }
   ]
 }

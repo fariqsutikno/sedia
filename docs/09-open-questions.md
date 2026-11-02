@@ -45,3 +45,5 @@
 | Q38 | "Lapor rusak / ED" (§5.12) arrives in Rencana 7; the Stok hero action exists earlier | [ASUMSI] | Button shown but disabled with tooltip "Segera tersedia" (mockup has no disabled text) |
 | Q39 | §15.6 has no code for an unknown id (e.g. Kartu stok of a missing obat) | [ASUMSI] | Add `TIDAK_DITEMUKAN` (404, "Data tidak ditemukan.") |
 | Q40 | Stok page "Pakai dulu" note when the user may not see rupiah (lembaga clinic without `lihat_rupiah`, §11.6) | [ASUMSI] | The total is removed from the sentence: "Obat ini akan kedaluwarsa sebelum terpakai jika pemakaian seperti biasa. Pesanan obat yang sama ditahan otomatis." Status "Perlu dipakai dulu" stays. Copy to confirm with the designer |
+| Q41 | Where does visit history come from before `kunjungan` exists? | [ASUMSI] | From `riwayat_kunjungan` (import format §14.2) until `kunjungan` exists in Rencana 3; AI-1 will then union both |
+| Q42 | How is `agg_pemakaian_harian` filled before Rencana 3? | [ASUMSI] | `keluar_pelayanan` from `mutasi_stok` `keluar_resep`+`keluar_ruang`; the substitution / unmet columns stay 0 until Rencana 3 |
