@@ -73,9 +73,10 @@ const MAKS_ARGON_BERSAMAAN = 4;
 let argonAktif = 0;
 const antreanArgon: (() => void)[] = [];
 async function denganArgon<T>(fn: () => Promise<T>): Promise<T> {
+  // a waiter receives the releasing caller's slot directly, so the count never exceeds the cap
   if (argonAktif >= MAKS_ARGON_BERSAMAAN) await new Promise<void>((r) => antreanArgon.push(r));
-  argonAktif++;
-  try { return await fn(); } finally { argonAktif--; antreanArgon.shift()?.(); }
+  else argonAktif++;
+  try { return await fn(); } finally { const w = antreanArgon.shift(); if (w) w(); else argonAktif--; }
 }
 
 const gagalSejak = (menit: number) => and(eq(percobaanMasuk.berhasil, false),
@@ -162,7 +163,9 @@ export async function masuk(usernameMentah: string, sandi: string, device: strin
       if (k?.terkunci) return { galat: "MASUK_TERKUNCI" }; // locked by a concurrent attempt while we were hashing
     }
 
-    if (!user || !cocok) {
+    // a password changed while we were hashing makes the verification stale: a normal failure
+    const sahVerifikasi = cocok && user?.passwordHash === u0?.passwordHash;
+    if (!user || !sahVerifikasi) {
       await catat(user, false, "Masuk gagal: nama pengguna atau kata sandi salah");
       if (!user) {
         const [{ n }] = await tx.select({ n: count() }).from(percobaanMasuk).where(and(eq(percobaanMasuk.username, username), gagalSejak(KUNCI_MENIT)));
@@ -185,8 +188,7 @@ export async function masuk(usernameMentah: string, sandi: string, device: strin
     const [pkt] = user.paketId ? await tx.select({ id: paket.id }).from(paket).where(eq(paket.id, user.paketId)) : [];
     await tx.update(pengguna).set({
       gagalMasuk: 0, terkunciSampai: null, updatedAt: sql`now()`, version: sql`${pengguna.version} + 1`,
-      // only when the password did not change while we were hashing
-      ...(hashBaru && user.passwordHash === u0!.passwordHash ? { passwordHash: hashBaru } : {}),
+      ...(hashBaru ? { passwordHash: hashBaru } : {}),
     }).where(eq(pengguna.id, user.id));
     if (!pkt) {
       await catat(user, false, "Masuk ditolak: akun belum punya hak akses");

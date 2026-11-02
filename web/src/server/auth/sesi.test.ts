@@ -11,12 +11,18 @@ import { catatanAktivitas } from "../../db/schema/audit";
 import { klinik } from "../../db/schema/klinik";
 import { notifikasi, paket, pengguna, percobaanMasuk, sesi } from "../../db/schema/orang";
 import { GalatSedia } from "../galat";
+import * as sandiModul from "./sandi";
 import { hashSandi } from "./sandi";
 import { ambilSesi, bersihkanPercobaanMasuk, ipKlien, keluar, masuk, samaAman, sesiDariToken, sha256Hex } from "./sesi";
 
 process.env.DATABASE_URL = DATABASE_URL_TEST; // the lazy global db (used by ambilSesi and route handlers) points at the test DB
 const cookieJar = vi.hoisted(() => ({ nilai: undefined as string | undefined }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => (cookieJar.nilai ? { value: cookieJar.nilai } : undefined) }) }));
+
+vi.mock("./sandi", async (asli) => {
+  const m = await asli<typeof import("./sandi")>();
+  return { ...m, verifikasiSandi: vi.fn(m.verifikasiSandi) };
+});
 
 const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
 const tdb = drizzle(client);
@@ -218,6 +224,20 @@ describe("masuk", () => {
     const [u] = await tx.select().from(pengguna).where(eq(pengguna.id, rina.id));
     expect(u.passwordHash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
     expect((await masukRina(tx)).token).toBeTruthy();
+  }));
+
+  it("sandi_berubah_saat_verifikasi_dianggap_gagal", () => dalamTx(async (tx, k) => {
+    const { rina } = await siapkan(tx, k);
+    const asli = await vi.importActual<typeof import("./sandi")>("./sandi");
+    vi.mocked(sandiModul.verifikasiSandi).mockImplementationOnce(async (h, p) => {
+      const ok = await asli.verifikasiSandi(h, p); // correct password...
+      await tx.update(pengguna).set({ passwordHash: await asli.hashSandi("sandi-baru-123") }).where(eq(pengguna.id, rina.id)); // ...changed meanwhile
+      return ok;
+    });
+    expect(await gagal(masukRina(tx))).toMatchObject({ kode: "MASUK_GAGAL" });
+    expect(await tx.select().from(sesi)).toHaveLength(0);
+    const [u] = await tx.select().from(pengguna).where(eq(pengguna.id, rina.id));
+    expect(u.gagalMasuk).toBe(1);
   }));
 
   it("masukan_aneh_hanya_catat_percobaan", () => dalamTx(async (tx, k) => {
