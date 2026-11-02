@@ -1,0 +1,2 @@
+ALTER TABLE "pengguna" ADD CONSTRAINT "pengguna_username_uniq" UNIQUE("klinik_id","username");--> statement-breakpoint
+ALTER TABLE "batch" ADD CONSTRAINT "batch_no_batch_uniq" UNIQUE("klinik_id","obat_id","no_batch");

@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { kolomJejak } from "../kolom";
 
 export const jenisPaket = pgEnum("jenis_paket", ["bawaan", "klinik"]);
@@ -29,7 +29,7 @@ export const pengguna = pgTable("pengguna", {
   terkunciSampai: timestamp("terkunci_sampai", { withTimezone: true }),
   dokter: boolean("dokter").notNull().default(false),
   apotekerPj: boolean("apoteker_pj").notNull().default(false),
-});
+}, (t) => [unique("pengguna_username_uniq").on(t.klinikId, t.username)]);
 
 export const sesi = pgTable("sesi", {
   ...kolomJejak(),

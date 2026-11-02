@@ -1,4 +1,4 @@
-import { bigint, boolean, date, index, numeric, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { kolomJejak } from "../kolom";
 import { pemasok } from "./pengadaan";
 
@@ -53,7 +53,10 @@ export const batch = pgTable("batch", {
   status: statusBatch("status").notNull().default("SIAP_PAKAI"),
   hargaBeli: bigint("harga_beli", { mode: "number" }),
   penerimaanDetailId: uuid("penerimaan_detail_id"), // FK added with penerimaan_detail (Rencana 7)
-}, (t) => [index("batch_obat_idx").on(t.obatId, t.status, t.ed)]);
+}, (t) => [
+  index("batch_obat_idx").on(t.obatId, t.status, t.ed),
+  unique("batch_no_batch_uniq").on(t.klinikId, t.obatId, t.noBatch),
+]);
 
 export const mutasiStok = pgTable("mutasi_stok", {
   ...kolomJejak(),
@@ -64,4 +67,3 @@ export const mutasiStok = pgTable("mutasi_stok", {
   dokumenId: uuid("dokumen_id"),
   waktu: timestamp("waktu", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("mutasi_batch_idx").on(t.batchId)]);
-

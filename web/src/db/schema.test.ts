@@ -12,7 +12,10 @@ describe("skema inti", () => {
     const rows = await sql`select table_name, column_name from information_schema.columns where table_schema = 'public'`;
     const per = new Map<string, Set<string>>();
     for (const r of rows) (per.get(r.table_name) ?? per.set(r.table_name, new Set()).get(r.table_name)!).add(r.column_name);
-    expect(per.size).toBeGreaterThanOrEqual(12);
+    expect([...per.keys()].filter((t) => t !== "__drizzle_migrations").sort()).toEqual([
+      "batch", "catatan_aktivitas", "katalog_pemasok", "kelompok_penyakit", "klinik",
+      "mutasi_stok", "nomor_dokumen", "obat", "paket", "pemasok", "pengguna", "sesi",
+    ].sort());
     for (const [t, cols] of per) for (const c of JEJAK) expect(cols.has(c), `${t}.${c}`).toBe(true);
   });
 
@@ -26,5 +29,16 @@ describe("skema inti", () => {
   it("tidak_ada_kolom_dihapus", async () => {
     const rows = await sql`select 1 from information_schema.columns where table_schema='public' and column_name in ('deleted_at','is_deleted')`;
     expect(rows).toHaveLength(0);
+  });
+
+  it("username_unik_per_klinik", async () => {
+    const k = "00000000-0000-0000-0000-0000000000a1";
+    const ins = () => sql`insert into pengguna (klinik_id, nama, username, password_hash) values (${k}, 'x', 'dup_uji', 'h')`;
+    try {
+      await ins();
+      await expect(ins()).rejects.toThrow();
+    } finally {
+      await sql`delete from pengguna where klinik_id = ${k}`;
+    }
   });
 });

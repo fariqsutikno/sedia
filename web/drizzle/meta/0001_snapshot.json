@@ -1,0 +1,1723 @@
+{
+  "id": "0d1a5e4f-16ee-4f93-8312-af4f37ffb956",
+  "prevId": "2500ea43-c2fe-4c1b-9303-e00c7f175030",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.klinik": {
+      "name": "klinik",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nomor_izin": {
+          "name": "nomor_izin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alamat": {
+          "name": "alamat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "apoteker_pj_nama": {
+          "name": "apoteker_pj_nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "apoteker_pj_sipa": {
+          "name": "apoteker_pj_sipa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "jam_buka": {
+          "name": "jam_buka",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "jam_tutup": {
+          "name": "jam_tutup",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "logo_url": {
+          "name": "logo_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model_layanan": {
+          "name": "model_layanan",
+          "type": "model_layanan",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "zona_waktu": {
+          "name": "zona_waktu",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Asia/Jakarta'"
+        },
+        "profil_fasilitas": {
+          "name": "profil_fasilitas",
+          "type": "profil_fasilitas",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mode_data": {
+          "name": "mode_data",
+          "type": "mode_data",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'contoh'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.paket": {
+      "name": "paket",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "jenis_paket",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dari_paket_id": {
+          "name": "dari_paket_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "izin": {
+          "name": "izin",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "diubah_dari_bawaan": {
+          "name": "diubah_dari_bawaan",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pengguna": {
+      "name": "pengguna",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pin_hash": {
+          "name": "pin_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telepon": {
+          "name": "telepon",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "paket_id": {
+          "name": "paket_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "izin_override": {
+          "name": "izin_override",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lihat_rupiah": {
+          "name": "lihat_rupiah",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "pins": {
+          "name": "pins",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "sidebar_mini": {
+          "name": "sidebar_mini",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "gagal_masuk": {
+          "name": "gagal_masuk",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "terkunci_sampai": {
+          "name": "terkunci_sampai",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dokter": {
+          "name": "dokter",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "apoteker_pj": {
+          "name": "apoteker_pj",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pengguna_paket_id_paket_id_fk": {
+          "name": "pengguna_paket_id_paket_id_fk",
+          "tableFrom": "pengguna",
+          "tableTo": "paket",
+          "columnsFrom": [
+            "paket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "pengguna_username_uniq": {
+          "name": "pengguna_username_uniq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "klinik_id",
+            "username"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sesi": {
+      "name": "sesi",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "pengguna_id": {
+          "name": "pengguna_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "device": {
+          "name": "device",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_active_at": {
+          "name": "last_active_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sesi_pengguna_id_pengguna_id_fk": {
+          "name": "sesi_pengguna_id_pengguna_id_fk",
+          "tableFrom": "sesi",
+          "tableTo": "pengguna",
+          "columnsFrom": [
+            "pengguna_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.batch": {
+      "name": "batch",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "obat_id": {
+          "name": "obat_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "no_batch": {
+          "name": "no_batch",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ed": {
+          "name": "ed",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lokasi": {
+          "name": "lokasi",
+          "type": "lokasi_batch",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'gudang'"
+        },
+        "status": {
+          "name": "status",
+          "type": "status_batch",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'SIAP_PAKAI'"
+        },
+        "harga_beli": {
+          "name": "harga_beli",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "penerimaan_detail_id": {
+          "name": "penerimaan_detail_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "batch_obat_idx": {
+          "name": "batch_obat_idx",
+          "columns": [
+            {
+              "expression": "obat_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ed",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "batch_obat_id_obat_id_fk": {
+          "name": "batch_obat_id_obat_id_fk",
+          "tableFrom": "batch",
+          "tableTo": "obat",
+          "columnsFrom": [
+            "obat_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "batch_no_batch_uniq": {
+          "name": "batch_no_batch_uniq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "klinik_id",
+            "obat_id",
+            "no_batch"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.kelompok_penyakit": {
+      "name": "kelompok_penyakit",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kode_icd10_prefixes": {
+          "name": "kode_icd10_prefixes",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.mutasi_stok": {
+      "name": "mutasi_stok",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "batch_id": {
+          "name": "batch_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "jenis_mutasi",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jumlah": {
+          "name": "jumlah",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dokumen_jenis": {
+          "name": "dokumen_jenis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dokumen_id": {
+          "name": "dokumen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "waktu": {
+          "name": "waktu",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "mutasi_batch_idx": {
+          "name": "mutasi_batch_idx",
+          "columns": [
+            {
+              "expression": "batch_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "mutasi_stok_batch_id_batch_id_fk": {
+          "name": "mutasi_stok_batch_id_batch_id_fk",
+          "tableFrom": "mutasi_stok",
+          "tableTo": "batch",
+          "columnsFrom": [
+            "batch_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.obat": {
+      "name": "obat",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kode_kfa": {
+          "name": "kode_kfa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "golongan_obat": {
+          "name": "golongan_obat",
+          "type": "golongan_obat",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zat_aktif": {
+          "name": "zat_aktif",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kekuatan": {
+          "name": "kekuatan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bentuk": {
+          "name": "bentuk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kelas_terapi": {
+          "name": "kelas_terapi",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "satuan_jual": {
+          "name": "satuan_jual",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kemasan_beli": {
+          "name": "kemasan_beli",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isi_kemasan": {
+          "name": "isi_kemasan",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "golongan": {
+          "name": "golongan",
+          "type": "golongan",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'biasa'"
+        },
+        "merek_flag": {
+          "name": "merek_flag",
+          "type": "merek_flag",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'generik'"
+        },
+        "formularium": {
+          "name": "formularium",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "stok_minimum": {
+          "name": "stok_minimum",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'0'"
+        },
+        "rak": {
+          "name": "rak",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kelompok_penyakit_id": {
+          "name": "kelompok_penyakit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "harga_beli_acuan": {
+          "name": "harga_beli_acuan",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pemasok_utama_id": {
+          "name": "pemasok_utama_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "obat_klinik_nama_idx": {
+          "name": "obat_klinik_nama_idx",
+          "columns": [
+            {
+              "expression": "klinik_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "nama",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "obat_kelompok_penyakit_id_kelompok_penyakit_id_fk": {
+          "name": "obat_kelompok_penyakit_id_kelompok_penyakit_id_fk",
+          "tableFrom": "obat",
+          "tableTo": "kelompok_penyakit",
+          "columnsFrom": [
+            "kelompok_penyakit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "obat_pemasok_utama_id_pemasok_id_fk": {
+          "name": "obat_pemasok_utama_id_pemasok_id_fk",
+          "tableFrom": "obat",
+          "tableTo": "pemasok",
+          "columnsFrom": [
+            "pemasok_utama_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.katalog_pemasok": {
+      "name": "katalog_pemasok",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "pemasok_id": {
+          "name": "pemasok_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "obat_id": {
+          "name": "obat_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_terakhir": {
+          "name": "harga_terakhir",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "faktur_terakhir_tgl": {
+          "name": "faktur_terakhir_tgl",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "katalog_pemasok_pemasok_id_pemasok_id_fk": {
+          "name": "katalog_pemasok_pemasok_id_pemasok_id_fk",
+          "tableFrom": "katalog_pemasok",
+          "tableTo": "pemasok",
+          "columnsFrom": [
+            "pemasok_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "katalog_pemasok_obat_id_obat_id_fk": {
+          "name": "katalog_pemasok_obat_id_obat_id_fk",
+          "tableFrom": "katalog_pemasok",
+          "tableTo": "obat",
+          "columnsFrom": [
+            "obat_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "katalog_pemasok_uniq": {
+          "name": "katalog_pemasok_uniq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "pemasok_id",
+            "obat_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pemasok": {
+      "name": "pemasok",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "nama": {
+          "name": "nama",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "jenis_pemasok",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nomor_izin": {
+          "name": "nomor_izin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "izin_berlaku_sampai": {
+          "name": "izin_berlaku_sampai",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "apoteker_pj": {
+          "name": "apoteker_pj",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alamat": {
+          "name": "alamat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kontak_sales": {
+          "name": "kontak_sales",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telepon_wa": {
+          "name": "telepon_wa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "min_order": {
+          "name": "min_order",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "termin_hari": {
+          "name": "termin_hari",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diskon": {
+          "name": "diskon",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ongkir": {
+          "name": "ongkir",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hari_kirim": {
+          "name": "hari_kirim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "batas_jam": {
+          "name": "batas_jam",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lama_kirim_hari": {
+          "name": "lama_kirim_hari",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aktif": {
+          "name": "aktif",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.catatan_aktivitas": {
+      "name": "catatan_aktivitas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "waktu": {
+          "name": "waktu",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "pengguna_id": {
+          "name": "pengguna_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objek_jenis": {
+          "name": "objek_jenis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objek_id": {
+          "name": "objek_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "apa": {
+          "name": "apa",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alasan": {
+          "name": "alasan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sebelum": {
+          "name": "sebelum",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sesudah": {
+          "name": "sesudah",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "aktivitas_objek_idx": {
+          "name": "aktivitas_objek_idx",
+          "columns": [
+            {
+              "expression": "objek_jenis",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "objek_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.nomor_dokumen": {
+      "name": "nomor_dokumen",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "klinik_id": {
+          "name": "klinik_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "periode": {
+          "name": "periode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terakhir": {
+          "name": "terakhir",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "nomor_dokumen_uniq": {
+          "name": "nomor_dokumen_uniq",
+          "nullsNotDistinct": false,
+          "columns": [
+            "klinik_id",
+            "jenis",
+            "periode"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.mode_data": {
+      "name": "mode_data",
+      "schema": "public",
+      "values": [
+        "contoh",
+        "asli"
+      ]
+    },
+    "public.model_layanan": {
+      "name": "model_layanan",
+      "schema": "public",
+      "values": [
+        "umum",
+        "campuran",
+        "lembaga"
+      ]
+    },
+    "public.profil_fasilitas": {
+      "name": "profil_fasilitas",
+      "schema": "public",
+      "values": [
+        "klinik_pratama",
+        "ukk",
+        "pos_perawat"
+      ]
+    },
+    "public.jenis_paket": {
+      "name": "jenis_paket",
+      "schema": "public",
+      "values": [
+        "bawaan",
+        "klinik"
+      ]
+    },
+    "public.golongan": {
+      "name": "golongan",
+      "schema": "public",
+      "values": [
+        "biasa",
+        "oot",
+        "prekursor",
+        "psikotropika",
+        "narkotika"
+      ]
+    },
+    "public.golongan_obat": {
+      "name": "golongan_obat",
+      "schema": "public",
+      "values": [
+        "bebas",
+        "bebas_terbatas",
+        "keras"
+      ]
+    },
+    "public.jenis_mutasi": {
+      "name": "jenis_mutasi",
+      "schema": "public",
+      "values": [
+        "masuk",
+        "keluar_resep",
+        "keluar_ruang",
+        "retur_pasien",
+        "retur_pbf",
+        "karantina",
+        "pemusnahan",
+        "penyesuaian"
+      ]
+    },
+    "public.lokasi_batch": {
+      "name": "lokasi_batch",
+      "schema": "public",
+      "values": [
+        "gudang",
+        "ruang_periksa"
+      ]
+    },
+    "public.merek_flag": {
+      "name": "merek_flag",
+      "schema": "public",
+      "values": [
+        "generik",
+        "bermerek"
+      ]
+    },
+    "public.status_batch": {
+      "name": "status_batch",
+      "schema": "public",
+      "values": [
+        "SIAP_PAKAI",
+        "PERLU_DIPAKAI_DULU",
+        "KARANTINA",
+        "KEDALUWARSA",
+        "HABIS",
+        "DITAHAN"
+      ]
+    },
+    "public.jenis_pemasok": {
+      "name": "jenis_pemasok",
+      "schema": "public",
+      "values": [
+        "pbf",
+        "apotek_rekanan",
+        "program"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
