@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+
 export default function Home() {
-  return <main>SEDIA</main>;
+  redirect("/stok"); // [ASUMSI] Q31: Hari ini arrives in Rencana 3
 }
