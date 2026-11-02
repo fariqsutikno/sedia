@@ -9,10 +9,10 @@ import { DATABASE_URL_TEST } from "../../db/env";
 import type { Tx } from "../../db";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { klinik } from "../../db/schema/klinik";
-import { notifikasi, paket, pengguna, sesi } from "../../db/schema/orang";
+import { notifikasi, paket, pengguna, percobaanMasuk, sesi } from "../../db/schema/orang";
 import { GalatSedia } from "../galat";
 import { hashSandi } from "./sandi";
-import { ambilSesi, keluar, masuk, samaAman, sesiDariToken, sha256Hex } from "./sesi";
+import { ambilSesi, bersihkanPercobaanMasuk, ipKlien, keluar, masuk, samaAman, sesiDariToken, sha256Hex } from "./sesi";
 
 process.env.DATABASE_URL = DATABASE_URL_TEST; // the lazy global db (used by ambilSesi and route handlers) points at the test DB
 const cookieJar = vi.hoisted(() => ({ nilai: undefined as string | undefined }));
@@ -220,9 +220,65 @@ describe("masuk", () => {
     expect((await masukRina(tx)).token).toBeTruthy();
   }));
 
-  it("masukan_aneh_ditolak_tanpa_hash", async () => {
-    expect((await gagal(masuk("", SANDI, "uji", "1.1.1.1"))).kode).toBe("MASUK_GAGAL");
-    expect((await gagal(masuk("rina", "x".repeat(5000), "uji", "1.1.1.1"))).kode).toBe("MASUK_GAGAL");
+  it("masukan_aneh_hanya_catat_percobaan", () => dalamTx(async (tx, k) => {
+    await siapkan(tx, k);
+    expect((await gagal(masuk("", SANDI, "uji", "1.1.1.1", tx))).kode).toBe("MASUK_GAGAL");
+    expect((await gagal(masuk("rina", "x".repeat(5000), "uji", "1.1.1.1", tx))).kode).toBe("MASUK_GAGAL");
+    expect(await tx.select().from(percobaanMasuk)).toHaveLength(2);
+    expect(await tx.select().from(catatanAktivitas).where(eq(catatanAktivitas.jenis, "Masuk/keluar"))).toHaveLength(0);
+  }));
+
+  it("ip_tak_dikenal_tanpa_batas_per_ip", () => dalamTx(async (tx, k) => {
+    await siapkan(tx, k);
+    for (let i = 0; i < 25; i++) expect((await gagal(masuk(`orang${i}`, "x", "uji", "unknown", tx))).kode).toBe("MASUK_GAGAL");
+    expect((await masuk("rina", SANDI, "uji", "unknown", tx)).token).toBeTruthy();
+  }));
+
+  it("batas_global_saat_ip_tak_dikenal", () => dalamTx(async (tx, k) => {
+    await siapkan(tx, k);
+    await tx.execute(sql`insert into percobaan_masuk (klinik_id, ip, username, berhasil)
+      select ${k}::uuid, 'unknown', 'u' || g, false from generate_series(1, 301) g`);
+    expect(await gagal(masuk("rina", SANDI, "uji", "unknown", tx))).toMatchObject({ kode: "TERLALU_SERING", status: 429 });
+    expect((await masuk("rina", SANDI, "uji", "7.7.7.7", tx)).token).toBeTruthy(); // a known address is not hit by the global cap
+  }));
+
+  it("tolak_429_dan_saat_terkunci_tidak_menulis_baris_baru", () => dalamTx(async (tx, k) => {
+    await siapkan(tx, k);
+    for (let i = 0; i < 5; i++) await gagal(masukRina(tx, "salah"));
+    const hitung = async () => [(await tx.select().from(catatanAktivitas)).length, (await tx.select().from(percobaanMasuk)).length];
+    const sebelum = await hitung();
+    await gagal(masukRina(tx)); // blocked by the lock
+    await gagal(masukRina(tx, "salah"));
+    expect(await hitung()).toEqual(sebelum);
+    for (let i = 0; i < 20; i++) await gagal(masuk(`o${i}`, "x", "uji", "6.6.6.6", tx));
+    const sebelum2 = await hitung();
+    expect((await gagal(masuk("o99", "x", "uji", "6.6.6.6", tx))).kode).toBe("TERLALU_SERING");
+    expect(await hitung()).toEqual(sebelum2);
+  }));
+
+  it("bersihkan_percobaan_masuk_24_jam", () => dalamTx(async (tx, k) => {
+    await tx.execute(sql`insert into percobaan_masuk (klinik_id, ip, username, berhasil, waktu) values
+      (${k}::uuid, '1.1.1.1', 'lama', false, now() - interval '25 hours'),
+      (${k}::uuid, '1.1.1.1', 'baru', false, now() - interval '23 hours')`);
+    expect(await bersihkanPercobaanMasuk(tx)).toBeGreaterThanOrEqual(1);
+    const sisa = await tx.select().from(percobaanMasuk).where(eq(percobaanMasuk.klinikId, k));
+    expect(sisa.map((r) => r.username)).toEqual(["baru"]);
+  }));
+});
+
+describe("ipKlien", () => {
+  const h = (o: Record<string, string>) => new Headers(o);
+  it("header_diabaikan_tanpa_trust_proxy", () => {
+    vi.stubEnv("SEDIA_TRUST_PROXY", "");
+    expect(ipKlien(h({ "x-forwarded-for": "1.1.1.1, 9.9.9.9", "x-real-ip": "8.8.8.8" }))).toBe("unknown");
+  });
+  it("kanan_x_forwarded_for_dan_x_real_ip", () => {
+    vi.stubEnv("SEDIA_TRUST_PROXY", "1");
+    expect(ipKlien(h({ "x-forwarded-for": "1.1.1.1, 9.9.9.9" }))).toBe("9.9.9.9");
+    expect(ipKlien(h({ "x-forwarded-for": "1.1.1.1, 9.9.9.9", "x-real-ip": "8.8.8.8" }))).toBe("8.8.8.8");
+    expect(ipKlien(h({ "x-forwarded-for": "bukan-ip" }))).toBe("unknown");
+    expect(ipKlien(h({}))).toBe("unknown");
+    vi.unstubAllEnvs();
   });
 });
 
@@ -241,6 +297,15 @@ describe("rute /api/v1", () => {
     expect((await tanpaToken.json()).error.kode).toBe("PERMINTAAN_DITOLAK");
     expect((await panggil({ ...asal, cookie: `sedia_sesi=${token}; sedia_csrf=abc`, "x-csrf-token": "lain" })).status).toBe(403);
     expect((await panggil({ ...asal, cookie: `sedia_sesi=${token}`, "x-csrf-token": "abc" })).status).toBe(403);
+  });
+
+  it("tubuh_masuk_terlalu_besar_ditolak_sebelum_dibaca", async () => {
+    const { POST } = await import("../../app/api/v1/auth/masuk/route");
+    const r = await POST(new Request("http://localhost:3000/api/v1/auth/masuk", {
+      method: "POST", headers: { origin: "http://localhost:3000", host: "localhost:3000", "content-length": "5000" }, body: "{}",
+    }));
+    expect(r.status).toBe(400);
+    expect((await r.json()).error.kode).toBe("DATA_TIDAK_SAH");
   });
 
   it("asal_lain_ditolak", async () => {

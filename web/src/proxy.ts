@@ -17,7 +17,7 @@ export function proxy(req: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'", "img-src 'self' data:", "connect-src 'self'", "object-src 'none'",
     "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'",
-    ...(dev ? [] : ["upgrade-insecure-requests"]),
+    ...(process.env.SEDIA_ORIGIN?.startsWith("https://") ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
   const h = new Headers(req.headers);
   h.set("x-nonce", nonce);

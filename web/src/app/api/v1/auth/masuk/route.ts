@@ -4,6 +4,7 @@ import { GalatSedia } from "../../../../../server/galat";
 import { bungkus, cookieSesi, json } from "../../../../../server/http";
 
 export const POST = bungkus({ publik: true }, async ({ req, ip, device }) => {
+  if (Number(req.headers.get("content-length") ?? 0) > 2048) throw new GalatSedia("DATA_TIDAK_SAH");
   const teks = await req.text();
   let b: unknown;
   try { b = teks.length <= 2048 ? JSON.parse(teks) : null; } catch { b = null; }

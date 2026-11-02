@@ -26,9 +26,8 @@ export function bersihkanIzin(json: unknown): IzinPaket {
 }
 
 /** Union by max level across packages, then the per-user override replaces the result key by key. */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function izinEfektif(paket: IzinPaket[], override: IzinPaket, _profil: ProfilFasilitas): IzinPenuh {
-  // [ASUMSI] profile only hides menus (menuTerlihat); it does not cap permission keys.
+export function izinEfektif(paket: IzinPaket[], override: IzinPaket): IzinPenuh {
+  // Profile handling lives in menuTerlihat; it does not cap permission keys.
   const hasil = Object.fromEntries(KUNCI_IZIN.map((k) => [k, "none"])) as IzinPenuh;
   for (const p of paket) {
     for (const k of KUNCI_IZIN) {

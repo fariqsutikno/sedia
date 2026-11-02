@@ -40,12 +40,17 @@ export function samaAman(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** [ASUMSI] Q36 Client IP: first `x-forwarded-for` entry only when SEDIA_TRUST_PROXY=1; Next route handlers expose no
- * remote address, so otherwise "unknown" (one shared bucket: run behind the TLS proxy with SEDIA_TRUST_PROXY=1). */
+/**
+ * [ASUMSI] Q36 Client IP. Only with SEDIA_TRUST_PROXY=1: `x-real-ip` if present, else the RIGHTMOST `x-forwarded-for`
+ * entry (the address our single trusted proxy saw; leftmost entries are client-controlled). The proxy must set or
+ * overwrite these headers. Otherwise they are ignored and Next route handlers expose no remote address: "unknown".
+ */
 export function ipKlien(h: Headers): string {
   if (process.env.SEDIA_TRUST_PROXY === "1") {
-    const awal = h.get("x-forwarded-for")?.split(",")[0]?.trim();
-    if (awal && isIP(awal)) return awal;
+    const nyata = h.get("x-real-ip")?.trim();
+    if (nyata && isIP(nyata)) return nyata;
+    const kanan = h.get("x-forwarded-for")?.split(",").pop()?.trim();
+    if (kanan && isIP(kanan)) return kanan;
   }
   return "unknown";
 }
@@ -59,58 +64,108 @@ const ambilHashPalsu = () => (hashPalsu ??= hashSandi(randomBytes(16).toString("
 export type SesiBaru = { token: string; csrf: string; sesiId: string; penggunaId: string };
 
 type Hasil = { galat: string } | { ok: SesiBaru };
+type Pengguna = typeof pengguna.$inferSelect;
+
+export const BATAS_GAGAL_GLOBAL = 300;
+const MAKS_ARGON_BERSAMAAN = 4;
+
+// ponytail: in-process semaphore; per-instance only (several instances each allow 4)
+let argonAktif = 0;
+const antreanArgon: (() => void)[] = [];
+async function denganArgon<T>(fn: () => Promise<T>): Promise<T> {
+  if (argonAktif >= MAKS_ARGON_BERSAMAAN) await new Promise<void>((r) => antreanArgon.push(r));
+  argonAktif++;
+  try { return await fn(); } finally { argonAktif--; antreanArgon.shift()?.(); }
+}
+
+const gagalSejak = (menit: number) => and(eq(percobaanMasuk.berhasil, false),
+  gt(percobaanMasuk.waktu, sql`now() - make_interval(mins => ${menit}::int)`));
 
 /**
- * Sign in. Failures are committed (counters, attempt log, audit row) and only then thrown as GalatSedia.
- * One generic MASUK_GAGAL for unknown / inactive / wrong password; lock after 5 failures; per-IP limit.
+ * The percobaan_masuk table is a technical security log, not business or transaction data, so purging old rows is
+ * allowed (the "no physical delete" rule is for business data). Keeps the last 24 h; returns the rows removed.
+ */
+export async function bersihkanPercobaanMasuk(conn: Conn = db): Promise<number> {
+  const r = await conn.delete(percobaanMasuk).where(sql`${percobaanMasuk.waktu} < now() - interval '24 hours'`).returning({ id: percobaanMasuk.id });
+  return r.length;
+}
+let terakhirBersih = 0;
+async function bersihkanBilaPerlu(conn: Conn) {
+  if (Date.now() - terakhirBersih < 3600_000) return;
+  terakhirBersih = Date.now();
+  await bersihkanPercobaanMasuk(conn).catch(() => {}); // best effort; retried next hour
+}
+
+/**
+ * Sign in in three phases so argon2 never runs inside a transaction:
+ *  (a) short tx: limits and lock state, no hashing; (b) argon2 verify outside any tx (capped at 4 at once);
+ *  (c) short tx with the user row locked FOR UPDATE: lock state re-checked, then the outcome is recorded.
+ * Failures are committed and only then thrown as GalatSedia. One generic MASUK_GAGAL for unknown / inactive / wrong password.
+ * [ASUMSI] Q37: 429 responses write no rows; locked attempts write no rows (one audit row at lock time).
  */
 export async function masuk(usernameMentah: string, sandi: string, device: string, ip: string, conn: Conn = db): Promise<SesiBaru> {
+  const dbx = conn as typeof db;
   const username = usernameMentah.trim().toLowerCase().slice(0, 64);
-  if (!username || !sandi || sandi.length > PANJANG_SANDI_MAKS) throw new GalatSedia("MASUK_GAGAL");
+  if (!username || !sandi || sandi.length > PANJANG_SANDI_MAKS) {
+    // pre-validation rejection: attempt row only (counts toward the limits), no audit row, no hashing
+    await dbx.insert(percobaanMasuk).values({ klinikId: KLINIK_TAK_DIKENAL, ip, username, berhasil: false });
+    throw new GalatSedia("MASUK_GAGAL");
+  }
+  await bersihkanBilaPerlu(conn);
 
-  const hasil = await (conn as typeof db).transaction(async (tx): Promise<Hasil> => {
-    const [{ n: gagalIp }] = await tx.select({ n: count() }).from(percobaanMasuk).where(and(
-      eq(percobaanMasuk.ip, ip), eq(percobaanMasuk.berhasil, false),
-      gt(percobaanMasuk.waktu, sql`now() - make_interval(mins => ${JENDELA_IP_MENIT}::int)`)));
-    if (gagalIp >= BATAS_GAGAL_IP) return { galat: "TERLALU_SERING" };
-
+  // (a)
+  const awal = await dbx.transaction(async (tx): Promise<{ galat: string } | { user: Pengguna | null; klinikId: string }> => {
+    if (ip !== "unknown") {
+      const [{ n }] = await tx.select({ n: count() }).from(percobaanMasuk).where(and(eq(percobaanMasuk.ip, ip), gagalSejak(JENDELA_IP_MENIT)));
+      if (n >= BATAS_GAGAL_IP) return { galat: "TERLALU_SERING" };
+    } else {
+      // [ASUMSI] Q36: unknown address = one shared bucket, so no per-IP limit; a global cap instead.
+      const [{ n }] = await tx.select({ n: count() }).from(percobaanMasuk).where(gagalSejak(JENDELA_IP_MENIT));
+      if (n > BATAS_GAGAL_GLOBAL) return { galat: "TERLALU_SERING" };
+    }
     // [ASUMSI] Q35: usernames are unique per clinic only; sign-in needs exactly one active match across clinics.
-    const kandidat = await tx.select({ ...getTableColumns(pengguna), terkunci: sql<boolean>`coalesce(${pengguna.terkunciSampai} > now(), false)` }).from(pengguna)
-      .where(and(sql`lower(${pengguna.username}) = ${username}`, eq(pengguna.aktif, true))).for("update");
+    const kandidat = await tx.select({ ...getTableColumns(pengguna), terkunci: sql<boolean>`coalesce(${pengguna.terkunciSampai} > now(), false)` })
+      .from(pengguna).where(and(sql`lower(${pengguna.username}) = ${username}`, eq(pengguna.aktif, true)));
     const user = kandidat.length === 1 ? kandidat[0] : null;
-
     let klinikId = user?.klinikId ?? KLINIK_TAK_DIKENAL;
     if (!user) {
       const k = await tx.select({ id: klinik.id }).from(klinik).limit(2);
       if (k.length === 1) klinikId = k[0].id;
     }
+    const terkunci = user ? user.terkunci
+      // unknown name: same rule from the attempt log, so a lock reveals nothing about which accounts exist
+      : (await tx.select({ n: count() }).from(percobaanMasuk).where(and(eq(percobaanMasuk.username, username), gagalSejak(KUNCI_MENIT))))[0].n >= BATAS_GAGAL_AKUN;
+    return terkunci ? { galat: "MASUK_TERKUNCI" } : { user, klinikId };
+  });
+  if ("galat" in awal) throw new GalatSedia(awal.galat);
+
+  // (b)
+  const { user: u0, klinikId } = awal;
+  const cocok = await denganArgon(async () => verifikasiSandi(u0?.passwordHash ?? (await ambilHashPalsu()), sandi));
+  const hashBaru = u0 && cocok && perluHashUlang(u0.passwordHash) ? await denganArgon(() => hashSandi(sandi)) : null;
+
+  // (c)
+  const hasil = await dbx.transaction(async (tx): Promise<Hasil> => {
     const jejak = { ip, device };
-    const catat = async (berhasil: boolean, apa: string, rekam = true) => {
+    const catat = async (user: Pengguna | null, berhasil: boolean, apa: string, rekam = true) => {
       if (rekam) await tx.insert(percobaanMasuk).values({ klinikId, ip, username, berhasil });
       await catatAktivitas(tx, {
         klinikId, penggunaId: user?.id ?? null, jenis: "Masuk/keluar", objekJenis: "pengguna",
         objekId: user?.id ?? null, apa, sesudah: jejak,
       });
     };
-
-    // Locked (known account: stored lock; unknown name: the same rule from the attempt log, so locks reveal nothing).
-    const terkunci = user
-      ? user.terkunci
-      : (await tx.select({ n: count() }).from(percobaanMasuk).where(and(
-          eq(percobaanMasuk.username, username), eq(percobaanMasuk.berhasil, false),
-          gt(percobaanMasuk.waktu, sql`now() - make_interval(mins => ${KUNCI_MENIT}::int)`))))[0].n >= BATAS_GAGAL_AKUN;
-    if (terkunci) {
-      await catat(false, "Masuk ditolak: akun terkunci sementara", false);
-      return { galat: "MASUK_TERKUNCI" };
+    let user: Pengguna | null = null;
+    if (u0) {
+      const [k] = await tx.select({ ...getTableColumns(pengguna), terkunci: sql<boolean>`coalesce(${pengguna.terkunciSampai} > now(), false)` })
+        .from(pengguna).where(eq(pengguna.id, u0.id)).for("update");
+      if (k?.aktif) user = k;
+      if (k?.terkunci) return { galat: "MASUK_TERKUNCI" }; // locked by a concurrent attempt while we were hashing
     }
 
-    const cocok = await verifikasiSandi(user?.passwordHash ?? (await ambilHashPalsu()), sandi);
     if (!user || !cocok) {
-      await catat(false, "Masuk gagal: nama pengguna atau kata sandi salah");
+      await catat(user, false, "Masuk gagal: nama pengguna atau kata sandi salah");
       if (!user) {
-        const [{ n }] = await tx.select({ n: count() }).from(percobaanMasuk).where(and(
-          eq(percobaanMasuk.username, username), eq(percobaanMasuk.berhasil, false),
-          gt(percobaanMasuk.waktu, sql`now() - make_interval(mins => ${KUNCI_MENIT}::int)`)));
+        const [{ n }] = await tx.select({ n: count() }).from(percobaanMasuk).where(and(eq(percobaanMasuk.username, username), gagalSejak(KUNCI_MENIT)));
         return { galat: n >= BATAS_GAGAL_AKUN ? "MASUK_TERKUNCI" : "MASUK_GAGAL" };
       }
       const [{ g }] = await tx.update(pengguna).set({
@@ -121,7 +176,7 @@ export async function masuk(usernameMentah: string, sandi: string, device: strin
         gagalMasuk: 0, terkunciSampai: sql`now() + make_interval(mins => ${KUNCI_MENIT}::int)`,
         updatedAt: sql`now()`, version: sql`${pengguna.version} + 1`,
       }).where(eq(pengguna.id, user.id));
-      await catat(false, `Akun terkunci ${KUNCI_MENIT} menit setelah ${BATAS_GAGAL_AKUN} kali gagal masuk`, false);
+      await catat(user, false, `Akun terkunci ${KUNCI_MENIT} menit setelah ${BATAS_GAGAL_AKUN} kali gagal masuk`, false);
       await beritahuPemilik(tx, user.klinikId, user.nama);
       return { galat: "MASUK_TERKUNCI" };
     }
@@ -130,10 +185,11 @@ export async function masuk(usernameMentah: string, sandi: string, device: strin
     const [pkt] = user.paketId ? await tx.select({ id: paket.id }).from(paket).where(eq(paket.id, user.paketId)) : [];
     await tx.update(pengguna).set({
       gagalMasuk: 0, terkunciSampai: null, updatedAt: sql`now()`, version: sql`${pengguna.version} + 1`,
-      ...(perluHashUlang(user.passwordHash) ? { passwordHash: await hashSandi(sandi) } : {}),
+      // only when the password did not change while we were hashing
+      ...(hashBaru && user.passwordHash === u0!.passwordHash ? { passwordHash: hashBaru } : {}),
     }).where(eq(pengguna.id, user.id));
     if (!pkt) {
-      await catat(false, "Masuk ditolak: akun belum punya hak akses");
+      await catat(user, false, "Masuk ditolak: akun belum punya hak akses");
       return { galat: "BELUM_PUNYA_AKSES" };
     }
 
@@ -146,7 +202,7 @@ export async function masuk(usernameMentah: string, sandi: string, device: strin
       tokenHash: sha256Hex(token), csrfHash: sha256Hex(csrf),
       expiresAt: sql`now() + make_interval(hours => ${MASA_JAM}::int)`,
     }).returning({ id: sesi.id });
-    await catat(true, "Masuk berhasil");
+    await catat(user, true, "Masuk berhasil");
     return { ok: { token, csrf, sesiId: s.id, penggunaId: user.id } };
   });
 
@@ -160,7 +216,7 @@ async function beritahuPemilik(tx: Tx, klinikId: string, namaTerkunci: string) {
     .from(pengguna).innerJoin(paket, eq(paket.id, pengguna.paketId))
     .where(and(eq(pengguna.klinikId, klinikId), eq(pengguna.aktif, true)));
   const penerima = orang.filter((o) =>
-    izinEfektif([bersihkanIzin(o.izin)], bersihkanIzin(o.override), "klinik_pratama").persetujuan_pesanan === "setujui");
+    izinEfektif([bersihkanIzin(o.izin)], bersihkanIzin(o.override)).persetujuan_pesanan === "setujui");
   if (!penerima.length) return;
   await tx.insert(notifikasi).values(penerima.map((p) => ({
     klinikId, penggunaId: p.id, jenis: "akun_terkunci", link: "/catatan",
@@ -189,7 +245,7 @@ export async function sesiDariToken(token: string | undefined | null, conn: Conn
     .where(and(eq(sesi.id, r.sesiId), sql`${sesi.lastActiveAt} < now() - interval '30 seconds'`));
   return {
     sesiId: r.sesiId, csrfHash: r.csrfHash, penggunaId: r.penggunaId, klinikId: r.klinikId, nama: r.nama,
-    paketNama: r.paketNama, izin: izinEfektif([bersihkanIzin(r.paketIzin)], bersihkanIzin(r.override), r.profil),
+    paketNama: r.paketNama, izin: izinEfektif([bersihkanIzin(r.paketIzin)], bersihkanIzin(r.override)),
     flags: { dokter: r.dokter, apotekerPj: r.apotekerPj, lihatRupiah: r.lihatRupiah },
     profil: r.profil, modeData: r.modeData,
   };
