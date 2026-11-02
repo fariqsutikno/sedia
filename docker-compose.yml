@@ -13,5 +13,19 @@ services:
       - sedia_pgdata:/var/lib/postgresql/data
       - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
+  worker:
+    build: ./worker
+    environment:
+      DATABASE_URL: postgres://sedia:sedia@db:5432/sedia
+      SEDIA_WORKER_TOKEN: ${SEDIA_WORKER_TOKEN:?set SEDIA_WORKER_TOKEN}
+      SEDIA_WEB_URL: http://host.docker.internal:3000
+      TZ: Asia/Jakarta
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - db
+    ports:
+      - "8001:8000"
+
 volumes:
   sedia_pgdata:
