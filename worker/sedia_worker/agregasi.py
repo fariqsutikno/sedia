@@ -59,7 +59,7 @@ def mingguan(kunjungan: pd.DataFrame, kalender: pd.DataFrame,
     tutup = _hari_tutup(kalender)
 
     awal, akhir = tgl.min(), tgl.max()
-    semua = pd.date_range(minggu_iso(pd.Series([awal])).iloc[0], minggu_iso(pd.Series([akhir])).iloc[0], freq="W-MON")
+    semua = pd.date_range(awal - pd.Timedelta(days=awal.day_of_week), akhir - pd.Timedelta(days=akhir.day_of_week), freq="W-MON")
     # Minggu tepi dibuang bila hari buka pertama/terakhirnya di luar rentang data.
     minggu_penuh = []
     for senin in semua:

@@ -4,18 +4,9 @@ from datetime import date
 
 import pandas as pd
 
-from sedia_worker.kelompok import cocokkan
+from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
 from tools.synth.generate import GRUP, generate
 
-# §14.2 dalam urutan tabel
-ATURAN = {
-    "ispa": ["J00-J06", "J20-J22", "J30", "J45", "R05"],
-    "lambung": ["K21", "K25-K31", "R10.1", "R11"],
-    "diare": ["A00-A09", "K52", "R19.7"],
-    "kulit": ["B35-B37", "B86", "L"],
-    "nyeri": ["R50-R52", "M54", "M79", "G43-G44", "R51"],
-    "kronis": ["E10-E14", "I10-I15", "E78"],
-}
 HARI_INI = date(2026, 11, 2)
 
 
@@ -61,7 +52,7 @@ def test_tanpa_kejadian():
 
 def test_icd_sesuai_kelompok():
     k = generate(42, 52).kunjungan
-    assert (k.kode_icd10.map(lambda c: cocokkan(c, ATURAN)) == k.kelompok).all()
+    assert (k.kode_icd10.map(lambda c: cocokkan(c, ATURAN_BAWAAN)) == k.kelompok).all()
 
 
 def test_pemakaian_dan_stok():
