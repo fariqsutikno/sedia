@@ -8,7 +8,7 @@ services:
       TZ: Asia/Jakarta
       PGTZ: Asia/Jakarta
     ports:
-      - "5432:5432"
+      - "55432:5432"
     volumes:
       - sedia_pgdata:/var/lib/postgresql/data
       - ./docker/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro

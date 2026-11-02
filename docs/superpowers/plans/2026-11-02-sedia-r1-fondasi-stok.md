@@ -40,10 +40,10 @@
 - Modify: `docs/superpowers/specs/2026-11-02-sedia-mvp-design.md` (replace `sedia-docs/` with `docs/`; in §5.2 replace the `db/` line with `web/src/db/` + `web/drizzle/`, per Task 3)
 
 **Interfaces:**
-- Produces: Postgres reachable at `postgres://sedia:sedia@localhost:5432/sedia` and `.../sedia_test`. Env var `DATABASE_URL`.
+- Produces: Postgres reachable at `postgres://sedia:sedia@localhost:55432/sedia` and `.../sedia_test`. Env var `DATABASE_URL`.
 
 - [ ] **Step 1:** `git init -b main` in `/home/fariqsutikno/Projects/PLAYIT/code`. Move the docs. `.gitignore` covers `node_modules`, `.next`, `.env`, `*.log`, `playwright-report`, `test-results`, `__pycache__`, `.venv`.
-- [ ] **Step 2:** `docker-compose.yml` with a `db` service: `postgres:16`, env `POSTGRES_USER=sedia POSTGRES_PASSWORD=sedia POSTGRES_DB=sedia`, `TZ=Asia/Jakarta`, a named volume, port `5432:5432`, and an init SQL that also creates database `sedia_test`. `.env.example` holds `DATABASE_URL` and `DATABASE_URL_TEST`.
+- [ ] **Step 2:** `docker-compose.yml` with a `db` service: `postgres:16`, env `POSTGRES_USER=sedia POSTGRES_PASSWORD=sedia POSTGRES_DB=sedia`, `TZ=Asia/Jakarta`, a named volume, port `55432:5432` (host 5432 is taken by a local Postgres), and an init SQL that also creates database `sedia_test`. `.env.example` holds `DATABASE_URL` and `DATABASE_URL_TEST`.
 - [ ] **Step 3:** Run `docker compose up -d db && docker compose exec db psql -U sedia -lqt | cut -d'|' -f1 | grep -w sedia_test`. Expected: prints `sedia_test`.
 - [ ] **Step 4:** `README.md` holds three lines: what SEDIA is, the link to `docs/00-README.md`, and how to start (`docker compose up -d db`, `pnpm -C web dev`).
 - [ ] **Step 5: Commit** `chore: init repo, move spec to docs/, add postgres compose`.
