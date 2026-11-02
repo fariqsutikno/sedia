@@ -1,6 +1,6 @@
 # SEDIA — Peta rencana implementasi [L] + [M]
 
-Desain: `docs/superpowers/specs/2026-11-02-sedia-mvp-design.md` · Spek: `docs/00-README.md` dan seterusnya. Isi `sedia-docs/` dipindah ke `docs/` di Rencana 1, Tugas 1.
+Desain: `docs/superpowers/specs/2026-11-02-sedia-mvp-design.md` · Spek: `docs/00-README.md` dan seterusnya. Isi `sedia-docs/` sudah dipindah ke `docs/` (Rencana 1, Tugas 1).
 
 Cakupan [L] + [M] terdiri dari beberapa subsistem yang saling bergantung lewat antarmuka. Karena itu pekerjaan dipecah menjadi **beberapa rencana berurutan**. Tiap rencana menghasilkan aplikasi yang jalan dan bisa diuji. Rencana berikutnya baru ditulis rinci setelah rencana sebelumnya selesai, supaya nama fungsi dan tabel yang dirujuk sudah benar-benar ada, bukan tebakan.
 

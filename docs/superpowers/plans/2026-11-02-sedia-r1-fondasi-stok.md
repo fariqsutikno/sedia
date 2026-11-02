@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node 24, pnpm, Next.js (latest stable, pinned by lockfile), TypeScript strict, Drizzle ORM + drizzle-kit + `postgres` (postgres.js), `@node-rs/argon2`, Vitest, Playwright, Docker Compose (postgres:16).
 
-**Spec:** `docs/superpowers/specs/2026-11-02-sedia-mvp-design.md` (design) and the spec set `docs/00-README.md` … `docs/09-open-questions.md`, the mockup `docs/mockup/sedia-mockup.html`, and `docs/design-system/`. Before Task 1 these live in `sedia-docs/`; Task 1 moves them.
+**Spec:** `docs/superpowers/specs/2026-11-02-sedia-mvp-design.md` (design) and the spec set `docs/00-README.md` … `docs/09-open-questions.md`, the mockup `docs/mockup/sedia-mockup.html`, and `docs/design-system/`. Task 1 moved them here from the former `sedia-docs/`.
 
 ## Global Constraints
 

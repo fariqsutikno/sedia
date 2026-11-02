@@ -2,7 +2,7 @@
 
 Tanggal: 2 November 2026 · Penulis: Fariq (lead dev) + Claude · Status: draf, menunggu persetujuan
 
-Spesifikasi lengkap ada di `sedia-docs/` (spec set v1.2). Dokumen ini **tidak mengulang spek**. Isinya hanya keputusan cara membangun yang belum ada di spek. Kalau dokumen ini dan spek berbeda soal aturan, spek yang menang (§0.1).
+Spesifikasi lengkap ada di `docs/` (spec set v1.2). Dokumen ini **tidak mengulang spek**. Isinya hanya keputusan cara membangun yang belum ada di spek. Kalau dokumen ini dan spek berbeda soal aturan, spek yang menang (§0.1).
 
 ## 1. Maksud dan alasan
 
@@ -20,7 +20,7 @@ Target sampai final: **[L] dan [M] selesai sesuai §13.4**, dikerjakan berurutan
 ## 2. Sasaran, bukan sasaran, anti-sasaran
 
 **Sasaran**
-- Semua halaman [L] dan [M] sama dengan mockup (`sedia-docs/mockup/sedia-mockup.html`), kecuali yang ada di §13.1 (dihapus) dan §13.2 (dibangun sungguhan).
+- Semua halaman [L] dan [M] sama dengan mockup (`docs/mockup/sedia-mockup.html`), kecuali yang ada di §13.1 (dihapus) dan §13.2 (dibangun sungguhan).
 - Semua angka dihitung dari database dengan rumus §7.3. Tidak ada angka yang ditulis mati.
 - Model perkiraan lengkap sesuai §14.4–14.6 (snaive, ma, NegBin GLM, LightGBM quantile) dengan backtest dan pemilihan model sungguhan.
 - Laporan backtest `docs/backtest/backtest-report.md` (Q10) dihasilkan dari skrip, memakai data sintetis §14.9.
@@ -74,17 +74,18 @@ Target sampai final: **[L] dan [M] selesai sesuai §13.4**, dikerjakan berurutan
 
 ### 5.2 Struktur repo *(keputusan Claude)*
 ```
-docs/                     ← isi sedia-docs/ dipindah ke sini supaya cocok dengan path di spek
+docs/                     ← spek, mockup, design system
   mockup/sedia-mockup.html
   backtest/backtest-report.md
   superpowers/specs/…
 web/                      ← Next.js (App Router) + TypeScript: UI + API /api/v1
   src/styles/sedia.css    ← CSS mockup, dipecah seperlunya
+  src/db/                 ← skema Drizzle, sumber skema tunggal
+  drizzle/                ← migrasi
 worker/                   ← Python 3.12: FastAPI + APScheduler
   sedia_worker/           ← jobs AI-1…AI-8 (bagian non-LLM), outbox sender
   tools/synth/generate.py ← §14.9
   tools/backtest/report.py
-db/                       ← migrasi (Drizzle), sumber skema tunggal
 docker-compose.yml        ← web + postgres + worker + minio
 ```
 
