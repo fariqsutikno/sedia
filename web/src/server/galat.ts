@@ -2,6 +2,8 @@
 export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = {
   BELUM_MASUK: { status: 401, pesan: "Sesi Anda berakhir. Silakan masuk lagi." },
   TIDAK_ADA_IZIN: { status: 403, pesan: "Anda belum punya izin untuk ini. Hubungi admin klinik." },
+  // [ASUMSI] Q39: §15.6 has no 404 code; added for unknown ids.
+  TIDAK_DITEMUKAN: { status: 404, pesan: "Data tidak ditemukan." },
   MASUK_GAGAL: { status: 401, pesan: "Nama pengguna atau kata sandi salah." },
   MASUK_TERKUNCI: { status: 423, pesan: "Terlalu banyak percobaan. Coba lagi dalam 5 menit." },
   TERLALU_SERING: { status: 429, pesan: "Terlalu banyak percobaan dari perangkat ini. Coba lagi sebentar lagi." },

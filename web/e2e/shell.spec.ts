@@ -1,15 +1,8 @@
 import { execSync } from "node:child_process";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { masukSebagai } from "./bantu";
 
 test.beforeAll(() => { execSync("pnpm seed", { stdio: "pipe" }); });
-
-async function masukSebagai(page: Page, username: string) {
-  await page.goto("/masuk");
-  await page.getByLabel("Nama pengguna").fill(username);
-  await page.getByLabel("Kata sandi").fill("sedia123");
-  await page.getByRole("button", { name: "Masuk" }).click();
-  await expect(page).toHaveURL(/\/stok$/);
-}
 
 test("shell Rina: menu, pita, tanpa alat uji, keluar", async ({ page }) => {
   await masukSebagai(page, "rina");

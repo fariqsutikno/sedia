@@ -1,3 +1,4 @@
+import { levelCukup, type KunciIzin, type Level } from "./auth/izin";
 import { GalatSedia, KATALOG_GALAT } from "./galat";
 import { NAMA_COOKIE_CSRF, NAMA_COOKIE_SESI, MASA_JAM, deviceDari, ipKlien, samaAman, sesiDariToken, sha256Hex, type SesiAktif } from "./auth/sesi";
 
@@ -75,4 +76,9 @@ export function bungkus(opsi: { publik?: boolean }, fn: (k: Konteks) => Promise<
       return json(galatBody("GALAT_SERVER", g.pesan), { status: g.status });
     }
   };
+}
+
+/** Endpoint minimum from §15.2: throws 403 TIDAK_ADA_IZIN unless the session holds at least `minimal` on `kunci`. */
+export function wajibIzin(sesi: SesiAktif | null, kunci: KunciIzin, minimal: Level): void {
+  if (!sesi || !levelCukup(sesi.izin[kunci], minimal)) throw new GalatSedia("TIDAK_ADA_IZIN");
 }

@@ -11,6 +11,9 @@ export type StokObat = {
 };
 type Conn = Tx | typeof db;
 
+export const isiObat = (o: { zatAktif: string | null; kekuatan: string | null; bentuk: string | null }) =>
+  [o.zatAktif, o.kekuatan, o.bentuk].filter(Boolean).join(" ");
+
 export const BATCH_TERSEDIA = ["SIAP_PAKAI", "PERLU_DIPAKAI_DULU"] as const;
 
 /** §7.3 kebutuhan_nyata_harian, 90 days. [ASUMSI] tak_terlayani dan pengganti ditambahkan di Rencana 3 saat tabelnya ada */
@@ -52,7 +55,7 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
     const r = risikoEd(bs, h, sekarang);
     const lk = lamaKirim ?? 0;
     return {
-      obatId: o.id, nama: o.nama, isi: [o.zatAktif, o.kekuatan, o.bentuk].filter(Boolean).join(" "),
+      obatId: o.id, nama: o.nama, isi: isiObat(o),
       golongan: o.golongan, satuan: o.satuanJual, stok, harian: h, hariCukup,
       edTerdekatHari: bs.length ? Math.min(...bs.map((b) => hariKeEd(b.ed, sekarang))) : null,
       nilaiBerisiko: r.nilai, jarang: r.jarang, lamaKirim: lk,

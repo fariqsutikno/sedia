@@ -1,6 +1,32 @@
 import { Hero } from "../../../components/shell/Hero";
+import { TabelStok } from "../../../components/stok/TabelStok";
+import { levelCukup } from "../../../server/auth/izin";
+import { wajibSesi } from "../../../server/auth/sesi";
+import { KATALOG_GALAT } from "../../../server/galat";
+import { daftarStok, paramStok, tanpaBatch } from "../../../server/stok/daftar";
 
-// Placeholder until Task 9 builds the stock page.
-export default function Stok() {
-  return <Hero judul="Stok" kalimat="Daftar stok obat." />;
+export default async function Stok({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sesi = await wajibSesi();
+  const judul = "Stok";
+  if (!levelCukup(sesi.izin.stok, "lihat")) return <Hero judul={judul} kalimat={KATALOG_GALAT.TIDAK_ADA_IZIN.pesan} />;
+
+  const sp = await searchParams;
+  const param = paramStok((k) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; }, false);
+  const sekarang = new Date();
+  const rows = await daftarStok(sesi.klinikId, param, sekarang);
+  // The "Pakai dulu" note states the clinic-wide total, not just what the search leaves visible.
+  const total = param.tab !== "pakai_dulu" ? 0
+    : (param.cari ? await daftarStok(sesi.klinikId, { tab: "pakai_dulu" }, sekarang) : rows).reduce((t, r) => t + r.nilaiBerisiko, 0);
+
+  return (
+    <>
+      <Hero
+        judul={judul}
+        kalimat="Sisa per obat dari semua batch aktif. Barang ditahan dan karantina tidak dihitung."
+        // [ASUMSI] Q38: alur "Lapor rusak / ED" arrives in Rencana 7; disabled until then.
+        aksi={<button className="btn" disabled title="Segera tersedia">Lapor rusak / ED</button>}
+      />
+      <TabelStok rows={rows.map(tanpaBatch)} param={param} totalBerisiko={total} />
+    </>
+  );
 }

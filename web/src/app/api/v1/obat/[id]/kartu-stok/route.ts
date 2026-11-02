@@ -1,0 +1,27 @@
+import { GalatSedia } from "../../../../../../server/galat";
+import { bungkus, json, wajibIzin } from "../../../../../../server/http";
+import { kartuStok } from "../../../../../../server/stok/kartu";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TGL = /^\d{4}-\d{2}-\d{2}$/;
+/** Dates are Asia/Jakarta calendar days; `sampai` includes the whole day. */
+const waktu = (tgl: string | null, akhir: boolean) => {
+  if (tgl === null) return undefined;
+  const d = TGL.test(tgl) ? new Date(`${tgl}T${akhir ? "23:59:59.999" : "00:00:00"}+07:00`) : null;
+  if (!d || Number.isNaN(d.getTime())) throw new GalatSedia("DATA_TIDAK_SAH");
+  return d;
+};
+
+export const GET = bungkus({}, async ({ req, sesi }) => {
+  wajibIzin(sesi, "stok", "lihat");
+  const url = new URL(req.url);
+  const id = url.pathname.split("/").at(-2) ?? "";
+  const batchId = url.searchParams.get("batch_id");
+  if (!UUID.test(id)) throw new GalatSedia("TIDAK_DITEMUKAN");
+  if (batchId !== null && !UUID.test(batchId)) throw new GalatSedia("DATA_TIDAK_SAH");
+  // `lokasi` (ruang periksa) is accepted but ignored: that tab only exists when the setting is on ([P]).
+  const kartu = await kartuStok(sesi!.klinikId, id, {
+    batchId: batchId ?? undefined, dari: waktu(url.searchParams.get("dari"), false), sampai: waktu(url.searchParams.get("sampai"), true),
+  });
+  return json(kartu);
+});
