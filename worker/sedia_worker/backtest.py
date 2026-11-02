@@ -49,6 +49,7 @@ def _pinball(y: float, pred: float, q: float) -> float:
 def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilModel:
     y = seri["jumlah"].astype("float64").to_numpy()
     residu = {h: [] for h in range(1, HORIZON + 1)}
+    sasaran = {h: [] for h in range(1, HORIZON + 1)}  # indeks minggu target tiap residu
     galat = total = 0.0
     kena = n = 0
     p10 = p90 = 0.0
@@ -56,12 +57,13 @@ def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilMo
     for i in [*pemanasan, *indeks_origin]:
         skor = i >= indeks_origin[0]
         yhat = model.ramal(kode, seri.iloc[:i], kalender, h=HORIZON, params=params)
-        sebelum = {h: list(r) for h, r in residu.items()}  # hanya origin < i
+        sebelum = {h: [r for r, s in zip(residu[h], sasaran[h]) if s < i] for h in residu}  # target sudah lewat saat origin i
         for h in range(1, HORIZON + 1):
             j = i + h - 1
             if j >= len(y) or np.isnan(y[j]):
                 continue
             residu[h].append(float(y[j] - yhat[h - 1]))
+            sasaran[h].append(j)
             if not skor:
                 continue
             bawah, atas = _batas(sebelum[h], yhat[h - 1])

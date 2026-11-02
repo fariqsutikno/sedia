@@ -24,4 +24,5 @@ packages = ["sedia_worker", "tools"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-markers = ["lambat: uji lambat, tetap jalan secara bawaan"]
+addopts = '-m "not lambat"'
+markers = ["lambat: uji lambat (AC-AI-4 multi-seed), opt-in dengan -m lambat"]

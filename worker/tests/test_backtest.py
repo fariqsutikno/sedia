@@ -39,10 +39,12 @@ def test_residu_tanpa_masa_depan(model_stub, monkeypatch):
     monkeypatch.setattr(backtest, "_batas", lambda res, yhat: dilihat.append(list(res)) or asli(res, yhat))
     seri = _seri([10 + (i % 5) for i in range(26)])
     r = uji_ulang(seri, seri.iloc[:0], "glm")
-    # h=1 dipanggil sekali per origin; urutan panggilan origin 0: h1..h4, origin 1: ...
-    h1_per_origin = dilihat[0::4][:5]
-    for k, res in enumerate(h1_per_origin):
-        assert res == r.residu[1][:k]
+    # residu origin j pada h baru dipakai di origin i bila minggu targetnya (j+h-1) < i
+    panggilan = iter(dilihat)
+    for i in range(26):
+        for h in range(1, 5):
+            if i + h - 1 < 26:
+                assert next(panggilan) == r.residu[h][:max(i - h + 1, 0)], (i, h)
 
 
 def test_pilih_aturan():
