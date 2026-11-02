@@ -75,9 +75,10 @@ def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
     awal = lama()
     monkeypatch.setattr(model, "ramal", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("rusak")))
     jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
-    st, galat = engine.connect().execute(text(
-        "SELECT status, galat FROM job_run WHERE klinik_id = :k AND job = 'perkiraan' AND run_date = :d"),
-        {"k": contoh, "d": HARI + timedelta(days=1)}).one()
+    with engine.connect() as c:
+        st, galat = c.execute(text(
+            "SELECT status, galat FROM job_run WHERE klinik_id = :k AND job = 'perkiraan' AND run_date = :d"),
+            {"k": contoh, "d": HARI + timedelta(days=1)}).one()
     assert (st, bool(galat)) == ("gagal", True)
     assert lama() == awal
     assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Perkiraan SEDIA'", k=contoh) == 6
@@ -120,3 +121,16 @@ def test_api_jalankan(engine, monkeypatch):
     r = k.post("/jobs/xyz/jalankan", headers=h)
     assert r.status_code == 404 and r.json()["kode"] == "TIDAK_DITEMUKAN"
     assert k.get("/jobs", headers=h).status_code == 200
+
+
+def test_perkiraan_minggu_lama_dibuang(engine, contoh):
+    with engine.connect() as c:
+        akhir = c.execute(text("SELECT max(tanggal) FROM riwayat_kunjungan WHERE klinik_id = :k"), {"k": contoh}).scalar()
+    with engine.begin() as c:
+        c.execute(text("INSERT INTO riwayat_kunjungan (klinik_id, tanggal, kode_icd10, sumber) "
+                       "SELECT :k, d::date, 'J06.9', 'contoh' FROM generate_series(cast(:a as date) + 1, cast(:a as date) + 14, '1 day') d"),
+                  {"k": contoh, "a": akhir})
+    jobs.jalankan(engine, "agregasi", contoh, HARI + timedelta(days=1))
+    jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
+    assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
+    assert _n(engine, "SELECT count(*) FROM (SELECT 1 FROM perkiraan WHERE klinik_id = :k GROUP BY kelompok_id, h HAVING count(*) > 1) x", k=contoh) == 0

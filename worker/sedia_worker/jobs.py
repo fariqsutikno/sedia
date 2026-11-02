@@ -21,6 +21,7 @@ HARI_USANG = 7
 TAHAP_RATA_RATA = "Rata-rata pemakaian"
 PESAN_TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian."
 PESAN_DATA_BARU = "Data klinik masih kurang dari 12 bulan; perkiraan memakai rata-rata pemakaian terakhir"
+PESAN_BELUM_UJI = "Kelompok ini belum punya hasil uji ulang; perkiraan memakai rata-rata pemakaian terakhir"
 PESAN_STOK_MINIMUM = "Data klinik masih kurang dari 3 bulan; usulan memakai stok minimum"
 VERSI_TANPA_UJI = 0  # perkiraan rata-rata sederhana (data < 12 bulan) tanpa baris model_registry
 JENIS_NOTIFIKASI = "perkiraan_tidak_tersedia"
@@ -104,6 +105,8 @@ def job_uji_ulang(engine: Engine, klinik_id: UUID, run_date: date) -> int:
                 continue
             terpilih = backtest.pilih(hasil)
             dari, sampai = seri["minggu"].min().date(), seri["minggu"].max().date()
+            c.execute(text("DELETE FROM backtest WHERE klinik_id = :k AND kelompok_id = :g AND run_date = :d"),
+                      {"k": klinik_id, "g": k.id, "d": run_date})
             n += _upsert(c, "backtest", [dict(
                 klinik_id=klinik_id, kelompok_id=k.id, model=h.model, wape=h.wape, cakupan_rentang=h.cakupan,
                 pinball_10=h.pinball_10, pinball_90=h.pinball_90, wape_h1_12=h.wape_h1_12, cakupan_h1_12=h.cakupan_h1_12,
@@ -147,6 +150,7 @@ def _perkiraan(c: Connection, klinik_id: UUID, kelompok: list, seri_per_kelompok
             continue
         seri = seri_per_kelompok[k.id]
         r = registry.get(k.id) if tahap == "Perkiraan SEDIA" else None
+        tahap_k = tahap if r or tahap != "Perkiraan SEDIA" else TAHAP_RATA_RATA
         hasil = _dari_registry(r) if r else _tanpa_residu("ma")
         yhat = model.ramal(hasil.model, seri, kal, HORIZON, hasil.params)
         bawah, atas, kasar = backtest.interval(hasil, yhat)
@@ -156,11 +160,13 @@ def _perkiraan(c: Connection, klinik_id: UUID, kelompok: list, seri_per_kelompok
             angka=float(yhat[h - 1]), batas_bawah=float(bawah[h - 1]), batas_atas=float(atas[h - 1]),
             model=hasil.model, model_versi=r.versi if r else VERSI_TANPA_UJI, kasar=bool(kasar)) for h in range(1, HORIZON + 1)],
             ["klinik_id", "kelompok_id", "minggu"])
+        c.execute(text("DELETE FROM perkiraan WHERE klinik_id = :k AND kelompok_id = :g AND minggu <> ALL(:m)"),
+                  {"k": klinik_id, "g": k.id, "m": [(senin + timedelta(weeks=h)).date() for h in range(1, HORIZON + 1)]})
         if r:
             f, alasan = faktor.hitung_faktor(k.nama, seri, yhat, model.kontribusi_kejadian(hasil.model, seri, kal, HORIZON))
             faktor_rows.append(_faktor_baris(klinik_id, k.id, f, alasan, tahap))
         else:
-            faktor_rows.append(_faktor_baris(klinik_id, k.id, 1, PESAN_DATA_BARU, tahap))
+            faktor_rows.append(_faktor_baris(klinik_id, k.id, 1, PESAN_DATA_BARU if tahap != "Perkiraan SEDIA" else PESAN_BELUM_UJI, tahap_k))
     _upsert(c, "faktor_kelompok", faktor_rows, ["klinik_id", "kelompok_id"])
     return n
 
@@ -177,7 +183,8 @@ def job_perkiraan(engine: Engine, klinik_id: UUID, run_date: date) -> int:
             kelompok, kal = _kelompok(c, klinik_id), _kalender(c, klinik_id)
             seri = _seri_semua(c, klinik_id, kelompok, kal)
             punya_registry = bool(_registry_terpilih(c, klinik_id))
-        if not punya_registry:
+        bulan = faktor.bulan_data(next(iter(seri.values()))) if seri else 0.0
+        if not punya_registry and faktor.tahap(bulan) == "Perkiraan SEDIA":
             job_uji_ulang(engine, klinik_id, run_date)
         with engine.begin() as c:
             return _perkiraan(c, klinik_id, kelompok, seri, kal, _registry_terpilih(c, klinik_id))
@@ -212,11 +219,10 @@ _BADAN = {n: globals()[f"job_{n}"] for n in JOB}
 
 def jalankan(engine: Engine, job: str, klinik_id: UUID, run_date: date) -> int:
     kunci = dict(k=klinik_id, j=job, d=run_date)
-    with engine.begin() as c:
-        c.execute(text(
-            "INSERT INTO job_run (klinik_id, job, run_date, status, mulai) VALUES (:k, :j, :d, 'berjalan', now()) "
-            "ON CONFLICT (klinik_id, job, run_date) DO UPDATE SET status = 'berjalan', mulai = now(), selesai = NULL, "
-            "baris = NULL, galat = NULL, updated_at = now(), version = job_run.version + 1"), kunci)
+    try:
+        _catat_mulai(engine, kunci)
+    except Exception:
+        return 0  # DB tak terjangkau: tak ada tempat mencatat; jalankan tak pernah melempar
     try:
         baris, status, galat = _BADAN[job](engine, klinik_id, run_date), "berhasil", None
     except Exception as e:
@@ -226,6 +232,14 @@ def jalankan(engine: Engine, job: str, klinik_id: UUID, run_date: date) -> int:
                        "version = version + 1 WHERE klinik_id = :k AND job = :j AND run_date = :d"),
                   dict(kunci, s=status, b=baris, g=galat))
     return baris or 0
+
+
+def _catat_mulai(engine: Engine, kunci: dict) -> None:
+    with engine.begin() as c:
+        c.execute(text(
+            "INSERT INTO job_run (klinik_id, job, run_date, status, mulai) VALUES (:k, :j, :d, 'berjalan', now()) "
+            "ON CONFLICT (klinik_id, job, run_date) DO UPDATE SET status = 'berjalan', mulai = now(), selesai = NULL, "
+            "baris = NULL, galat = NULL, updated_at = now(), version = job_run.version + 1"), kunci)
 
 
 def semua_klinik(engine: Engine) -> list[UUID]:
