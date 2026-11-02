@@ -1,0 +1,36 @@
+# SEDIA PRD — Assumptions and open questions
+
+> Part of the SEDIA spec set. Start at **00-README.md**. Section numbers (§) are global across all files; the README maps each § to its file.
+
+## 12. Assumptions and open questions
+
+| # | Item | Type | Owner / how to resolve |
+|---|---|---|---|
+| Q1 | All personas and routines | [ASUMSI] | 5 test sessions × 45 min (2 apoteker, 1 dokter, 1 kasir/perawat, 1 pemilik), think-aloud with the help tasks; record times and words used |
+| Q2 | Does the apoteker order per PBF or per need? | [ASUMSI] | Test session |
+| Q3 | Will owners approve in the app instead of WhatsApp? | [ASUMSI] | Test session |
+| Q4 | Is the blind stock count acceptable for small clinics (speed)? | [ASUMSI] | Test session + pilot |
+| Q5  | The responsible pharmacist approving "Beda isi" when the doctor does not answer | **Decided** | Allowed after N minutes (default 15, adjustable) with a written reason; doctor notified (§8). Pharmacist advisor to confirm the wording |
+| Q6  | "Bayar dulu" payment order | **Decided** | Mockup flow wins; both orders supported as a setting (§8) |
+| Q7  | Payer/portion billing model | **Decided** | Mockup model wins; payer rules adjustable in Penjamin & cara bayar (§8) |
+| Q8  | Urgent order limit Rp 500.000; OOT per-prescription limits | **Decided** (defaults) | Rp 500.000 default, adjustable; OOT limits per medicine set by the pharmacist advisor |
+| Q9  | Medical-record retention period and RME vendor obligations | Verify (team) | Team checks the current regulation before [P] sales |
+| Q10 | Backtest results (WAPE, coverage, simulated expired-stock Rp, stock-out weeks, stock value vs the old method) | Missing evidence | **Highest priority before Seleksi Tahap 2**; run on synthetic data now and on UKK Excel data when available |
+| Q11 | Outcome targets (stock-out days, expired value) | Open | Set after the baseline from pilot data |
+| Q12 | MoU and relationship with the spec author | **Closed** | Settled by the team |
+| Q13 | Pricing model | **Decided** | Subscription **per unique patient with ≥ 1 visit in the month**, billed monthly. Price points and minimum fee still open. Usage meter: count distinct `pasien_id` in `kunjungan` per month, excluding Mode data contoh |
+| Q14 | Mockup number inconsistencies | **Decided** | Ignore mockup numbers; use §7.3. Sample data lives only in Mode data contoh (§7.8.3) |
+| Q15 | RM number format | **Decided** | Configurable; default `RM-{YY}-{NNNN}`; import of existing numbers (§7.7) |
+| Q16 | KFA / SATUSEHAT access | **Deferred to [P]** | Not needed while patients are members only; local `obat_ref` in [M]; enabled per facility serving the general public (§15.8.2) |
+| Q17 | ICD-10 edition | **Decided** | WHO ICD-10 2019 |
+| Q18 | ICD-9-CM source and license | **Mostly resolved** | CMS final release v32 (US-government work, generally public domain); confirm national edition need for [P] (§15.8.3) |
+| Q19 | Region dataset vs latest Kepmendagri | **Accepted** | Use the maintained open dataset; re-check yearly (§15.8.4) |
+| Q20 | LLM cost per clinic per month and the budget cap | Open | Measure during [L]; set `SEDIA_LLM_MODEL` and the cap (§14.8.1) |
+| Q21 | WhatsApp Business Platform cost and template approval for automatic notifications | Open, [P] | Decide before [P] (§15.8.5) |
+| Q22 | Default ICD-10 → disease-group mapping | **Accepted** as default | Adjustable per clinic (§14.2) |
+| Q23 | Substitution class mapping (ATC level 4) and allergy exclusion | **Accepted** as default | Adjustable per clinic (§14.6.4) |
+| Q24 | Nurse authority to give obat keras under delegation; form of the standing order | [PERLU SETUJU] regulation | Pharmacist advisor / current regulation before [M] (§7.8.2) |
+| Q25 | Subscription price points, minimum monthly fee, and free tier for very small UKK | Open | Team + supervisor (Q13) |
+| Q26 | Is the LLM call (Tanya laporan, narrative paragraph) an "outbound send" blocked in Mode data contoh (§7.8.3)? | **Decided** (Fariq, 2 Nov 2026) | Allowed: only the question, template catalog, and non-identifying clinic metadata are sent (§14.0 P6). WhatsApp, email, SATUSEHAT stay blocked |
+| Q27 | LLM provider fixed to Claude (§9.2, §14.8.1)? | **Decided** (Fariq, 2 Nov 2026) | Switchable by env: `SEDIA_LLM_PROVIDER` = `anthropic` (default) or `openai_compat`, plus model/base URL/key. Same guards and eval set (§14.8.5) for every provider |
+| Q28 | How is offline shown at the final without the test-only internet toggle (§13.1)? | **Decided** (Fariq, 2 Nov 2026) | Run the [M] clinic-server Compose on a laptop and disconnect Wi-Fi for real; real connectivity detection + outbox built from [L] |

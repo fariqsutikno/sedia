@@ -1,0 +1,280 @@
+# SEDIA PRD — AI build spec
+
+> Part of the SEDIA spec set. Start at **00-README.md**. Section numbers (§) are global across all files; the README maps each § to its file.
+
+## 14. AI build spec
+
+### 14.0 Principles (apply to every component)
+1. **SEDIA suggests, people decide.** No AI component writes orders, substitutions, prices, or verdicts on its own.
+2. **Formulas first, models on top.** Usulan, risk, and prices are deterministic (§7.3). Models only produce the demand factor and the reason sentence.
+3. **Every number on screen comes from code**, never from LLM text.
+4. **Explainable output.** Each suggestion stores the inputs needed to show "Cara menghitung" / the calculation drawer.
+5. **Honest evaluation.** The model in use must beat a simple baseline in a backtest on the clinic's own data, or SEDIA falls back to the simple method and says so.
+6. **Privacy.** No patient identity leaves the clinic's database for AI purposes. Forecasting uses aggregates. The LLM receives only the question, the template catalog, and non-identifying clinic metadata.
+7. **Disclaimer on every AI output** (§9.4).
+
+### 14.1 Components overview
+
+| ID | Component | Type | Runs | Output table | Screens | Tag |
+|---|---|---|---|---|---|---|
+| AI-1 | Weekly aggregation | ETL | nightly 01.00 | `agg_kunjungan_mingguan`, `agg_pemakaian_harian` | (input to all) | [L] |
+| AI-2 | Disease-group forecast | Statistical/ML | nightly 01.30; retrain + backtest weekly (Sunday 02.00) | `perkiraan`, `backtest`, `model_registry` | Perkiraan kebutuhan | [L] |
+| AI-3 | Usulan builder | Deterministic (uses AI-2 factor) | nightly 03.00 + on demand | `usulan_pesanan`, `usulan_detail` | Usulan, Persetujuan, Hari ini | [L] |
+| AI-4 | Expiry risk | Deterministic | nightly 03.10 + on every stock movement | `batch.status`, `risiko_ed` (view) | Stok, Hari ini, Usulan | [L] |
+| AI-5 | Substitution suggester | Rules over `obat_ref` attributes (KFA when available) | on request (< 100 ms) | none (live) | Pemeriksaan, Resep & obat | [L] |
+| AI-6 | Temuan & Apresiasi engine | Rules + statistical baselines | nightly 04.00 + near-real-time for T-PJ-TTD | `temuan`, `apresiasi` | Catatan aktivitas, Hari ini | [L] 5 rules, [M] all |
+| AI-7 | Tanya laporan | LLM intent → whitelisted template | on request (≤ 8 s) | `laporan_log` | Laporan | [L] 4 templates, [P] full |
+| AI-8 | Narrative paragraph | LLM rewrite of structured reasons | after AI-3 | `usulan_pesanan.narasi` | Usulan ("KENAPA BULAN INI BERBEDA"), Persetujuan sentence | [L] |
+
+Job order and dependencies: AI-1 → AI-2 → AI-3 → AI-4 → AI-8 → AI-6. Every job is idempotent per `(klinik_id, run_date)` and records itself in `job_run` (start, end, status, rows, error).
+
+### 14.2 Data pipeline (AI-1)
+
+**Disease groups.** Table `kelompok_penyakit` maps a main diagnosis (ICD-10) to one group by prefix. Default mapping (editable in [P]; the pharmacist advisor should review it):
+
+| Group (UI) | ICD-10 prefixes (main diagnosis) |
+|---|---|
+| Batuk pilek (ISPA) | J00–J06, J20–J22, J30, J45 (acute exacerbation coded as visit), R05 |
+| Lambung | K21, K25–K31, R10.1, R11 |
+| Diare | A00–A09, K52, R19.7 |
+| Kulit | B35–B37, B86, L00–L99 |
+| Nyeri & demam | R50–R52, M54, M79, G43–G44, R51 |
+| Penyakit kronis | E10–E14, I10–I15, E78 |
+| Lainnya | everything else (not forecast; factor = 1) |
+
+Precedence: the first matching prefix in table order wins; diagnoses are matched on the main diagnosis only.
+
+**Weekly visit series** (`agg_kunjungan_mingguan`): one row per `(klinik_id, kelompok_id, minggu)`.
+- `minggu` = ISO week starting Monday, in the clinic's time zone.
+- `jumlah` = count of visits with status ≠ Batal whose main diagnosis maps to the group.
+- `hari_buka` = days the clinic was open that week (from opening hours + `kalender_kejadian` closures). A week with `hari_buka = 0` gets `jumlah = NULL` (not zero) and is excluded from training and scoring.
+- Partial weeks at the edges of the data are dropped.
+- Outliers: flag values > median + 5·MAD of the trailing 26 weeks as `outlier = true`. They are kept for training (outbreaks are real), but the flag is shown in the backtest report.
+
+**Daily medicine demand** (`agg_pemakaian_harian`): one row per `(obat_id, tanggal)` with `keluar_pelayanan`, `tak_terlayani`, `keluar_sebagai_pengganti`, `pengganti_untuk_ini`, and `kebutuhan_nyata` per §7.3.
+
+**Imported history.** "Impor data Excel lama" accepts visits (date, diagnosis code or text, payer) and medicine usage (date, medicine, quantity). Text diagnoses are mapped with the same matcher as the diagnosis search (§14.6.3). Unmapped rows are reported and never guessed. Imported rows carry `sumber = impor` and count towards the data-age stage.
+
+### 14.3 Features for AI-2
+
+All features are computed per group per week, with no information from the target week or later (no leakage).
+
+| Feature | Definition |
+|---|---|
+| `lag_1`, `lag_2`, `lag_4`, `lag_52` | `jumlah` 1, 2, 4, 52 weeks earlier (NULL if unavailable) |
+| `ma_4`, `ma_8` | Mean of the previous 4 / 8 non-NULL weeks |
+| `fourier_s1,c1,s2,c2` | sin/cos of 2πk·week_of_year/52.18 for k = 1, 2 |
+| `musim_hujan` | Fraction of the week's days inside a "Musim hujan" event |
+| `ev_{kode}` | Fraction of the week's days inside each active calendar event type: `ujian`, `libur_akademik`, `orientasi`, `ramadan`, `libur_nasional`, `vaksinasi`, `lokal` |
+| `hari_buka` | Open days in the week (exposure; offset for count models) |
+| `tren` | Weeks since the first data week |
+
+Calendar events come from `kalender_kejadian`; each event row has `kode_jenis` (above) and dates. Recurring events (`berulang = true`) project forward for forecasting. Unknown future events are assumed absent.
+
+### 14.4 Candidate models (AI-2)
+
+Per group, fit all eligible candidates; pick one per §14.5.
+
+| Code | Model | Eligible when | Notes |
+|---|---|---|---|
+| (a) `snaive` | Seasonal naive: forecast = value 52 weeks earlier (scaled by `hari_buka` ratio) | ≥ 56 weeks of data | Also the "Cara lama" baseline on the accuracy card |
+| (b) `ma` | Moving average of the last 4 weeks (try 4, 6, 8; choose by backtest) | ≥ 8 weeks | Default fallback |
+| (c) `glm` | Negative binomial regression (log link), offset log(`hari_buka`), features: Fourier, `musim_hujan`, `ev_*`, `lag_1`, `ma_4`, `tren` | ≥ 52 weeks | Use statsmodels; if the dispersion estimate fails, use Poisson |
+| (d) `gbq` | Gradient-boosted quantile model (LightGBM, objective `quantile`, α = 0.1 / 0.5 / 0.9), all features | ≥ 104 weeks **and** total weekly count mean ≥ 10 | Small data overfits easily; keep `num_leaves ≤ 15`, `min_data_in_leaf ≥ 10`, `n_estimators ≤ 300` with early stopping on the last 12 training weeks |
+
+Point forecast = mean (a, b, c) or median (d). Horizon: 1–4 weeks ahead. Negative or fractional outputs are clipped to ≥ 0 and displayed rounded.
+
+### 14.5 Backtest and model selection
+
+**Rolling origin.**
+- Minimum training window: 52 weeks (for `ma`: 8).
+- Evaluation origins: each of the last 26 weeks (fewer if data is short; minimum 12). At each origin, train on all data before the origin and forecast h = 1…4.
+- Metrics per model per group:
+  - `WAPE = Σ|y − ŷ| / Σ y` over all origins and h = 1…4 (the primary metric; shown as "Meleset rata-rata ±X%").
+  - `cakupan` = share of (origin, h) pairs where y lies in [lower, upper] of the 80% interval (target 0.70–0.90).
+  - Pinball loss at 0.1/0.9 (diagnostic only).
+- **Selection rule:**
+  1. Keep models with `cakupan` in [0.70, 0.90] (after calibration, §14.6.1).
+  2. Pick the lowest WAPE.
+  3. If the winner does not beat `snaive` by ≥ 10% relative WAPE, use `ma` instead (simpler wins when the gain is small).
+  4. If `snaive` is ineligible (< 56 weeks), compare against `ma` only.
+  5. Ties within 2% → the simpler model (order a < b < c < d).
+- Store every result in `backtest` and the chosen model in `model_registry` with `dipilih = true`.
+
+**Screen card "Seberapa tepat perkiraan sebelumnya?"** uses the last 12 origins at h = 1: Meleset rata-rata = WAPE of the chosen model; Cara lama = WAPE of `snaive` (or "belum cukup data" if < 56 weeks); Kejadian di dalam rentang = covered weeks / 12.
+
+**Policy simulation (for the competition report and the owner's ROI).** Replay the last 26 weeks day by day per medicine:
+- *Old method:* order monthly = last month's usage (or the clinic's stated rule).
+- *SEDIA:* order with §7.3 using the forecast available on each order date.
+- Same lead times, starting stock, and batch ED rules (new batches ED = 12 months unless history says otherwise).
+- Output per policy: stock-out days (days with unmet demand > 0), unmet units, expired value (Rp), average stock value (Rp), number of orders.
+
+**Required backtest report** (`docs/backtest/backtest-report.md`, generated by a script):
+
+| Group | Model | WAPE h1–4 | Cakupan 80% | vs snaive | Chosen |
+|---|---|---|---|---|---|
+| … | … | … | … | … | … |
+
+| Policy | Stock-out days | Unmet units | Expired Rp | Avg stock Rp | Orders |
+|---|---|---|---|---|---|
+| Old method | … | … | … | … | … |
+| SEDIA | … | … | … | … | … |
+
+Plus: data range, outlier weeks, and a one-paragraph plain-language summary. Run it first on synthetic data (§14.9), then on UKK data.
+
+### 14.6 Intervals, factor, cold start, substitution
+
+#### 14.6.1 Interval calibration (conformal)
+For the chosen model, collect backtest residuals `r = y − ŷ` per horizon h. Lower = ŷ + q₀.₁(r), upper = ŷ + q₀.₉(r), clipped at ≥ 0. Recompute weekly with the backtest. If fewer than 12 residuals exist, use ±15% of ŷ and label the range "perkiraan kasar".
+
+#### 14.6.2 From group forecast to medicine factor (feeds §7.3)
+```text
+f_next4   = Σ forecast(h=1..4) for the medicine's group
+base_12   = mean(jumlah over the last 12 non-NULL weeks) × 4
+faktor    = clamp(f_next4 / base_12, 0.5, 1.5)    # 1.0 if group = Lainnya or base_12 = 0
+alasan    = template by faktor:
+  ≥ 1.10 → "Kasus {kelompok} diperkirakan naik {round((faktor−1)×100)}% ({penyebab})"
+  ≤ 0.90 → "Kasus {kelompok} diperkirakan turun {round((1−faktor)×100)}% ({penyebab})"
+  else   → "Kasus {kelompok} stabil"
+penyebab  = the calendar event with the largest positive (or negative) contribution in the next 4 weeks
+            (glm: largest |coef × feature|; other models: the overlapping event with the largest historical effect);
+            if none, omit the parentheses
+```
+The band for the medicine's monthly need = `butuh × lower/ŷ` … `butuh × upper/ŷ`, which feeds `cadangan` and the range sentence (§7.3).
+
+#### 14.6.3 Cold start (data-age stages, §7.3)
+- < 3 months (counting imports): stage "Stok minimum"; Perkiraan shows the empty state; Usulan uses `stok_minimum`.
+- 3–12 months: stage "Rata-rata pemakaian"; factor = 1; groups may show a provisional chart with `ma` only and the label "perkiraan kasar".
+- ≥ 12 months: stage "Perkiraan SEDIA" with the selection rule.
+- The stage is per clinic; a group with too little data (mean < 2 visits/week) stays at factor 1 with the reason "Kasus {kelompok} terlalu sedikit untuk diperkirakan".
+
+#### 14.6.4 Substitution suggester (AI-5)
+Input: the prescribed `obat_id` and the quantity short. Candidates are active medicines with available stock ≥ 1:
+- **Sama isinya · boleh langsung**: same `zat_aktif` set, same `kekuatan`, same `bentuk` (from `obat_ref` attributes). Sort by price difference to the patient, then stock.
+- **Beda isi · perlu dokter**: same `kelas_terapi` (ATC level 4, stored in `obat_ref`) and different `zat_aktif`. Exclude candidates that conflict with the patient's recorded allergies (match on `zat_aktif` and class). Sort by formulary first, then stock.
+- Always add **Serahkan sebagian** when stock > 0.
+- Show at most 2 per tier. Price line: `(harga_jual_pengganti − harga_jual_asli) × jumlah` → "+Rp X dibayar pasien", or "Ditanggung {penjamin}" if the substitute is covered.
+- OOT/narkotika/psikotropika candidates are never suggested as substitutes for a non-controlled medicine.
+- **Pharmacist advisor review required** for the class mapping before [M] (Q5).
+
+### 14.7 Temuan & Apresiasi engine (AI-6)
+- Rules are listed in §7.5. Each rule is a SQL/pandas function `rule(klinik_id, as_of) → list[finding]` with a unique `aturan_kode`.
+- **Baselines** (percentiles, medians) use the clinic's own trailing 90 days, excluding the evaluation window. Rules needing a baseline are inactive until 30 days of data exist.
+- **Dedup:** one open Temuan per `(aturan_kode, subjek, objek)`; a new hit updates the existing row's `apa` and `terakhir_terjadi`.
+- **Suppression:** after the owner marks "Wajar", the same `(aturan_kode, subjek)` is suppressed for 30 days unless the magnitude doubles.
+- **Explanation:** each rule fills `penjelasan` with the benign context it checked (e.g. "4 resep untuk 4 pasien berbeda, semua dengan NIK. Bisa karena musim batuk."). No LLM.
+- T-PJ-TTD runs on visit close (near real time); all others run nightly.
+- Every rule ships with a unit test: one seeded positive case and one near-miss negative case (AC-CA-2).
+
+### 14.8 LLM components (AI-7, AI-8)
+
+#### 14.8.1 Provider and settings
+- Claude API (Messages API). Model ID in config (`SEDIA_LLM_MODEL`); use a small fast model for AI-7 intent mapping and the same or a mid-size model for AI-8. Pin an exact model version; never "latest".
+- Timeout 8 s, 1 retry on 5xx/timeout, then fallback. Temperature 0.
+- Calls go out from the server only (cloud or clinic server with internet). When offline, AI-7 shows "Tanya laporan butuh internet. Pilih salah satu contoh laporan di bawah." (the suggestion chips work offline because they map directly to templates), and AI-8 uses the template paragraph.
+- Log `laporan_log`: question, chosen template, parameters, latency, tokens, user, success. **No result rows in the log.**
+- Budget guard: a per-clinic monthly token cap (config). When it is reached, AI-7 says "Batas Tanya laporan bulan ini sudah tercapai. Laporan contoh tetap bisa dipakai."
+
+#### 14.8.2 Report template catalog (AI-7)
+Each template is a parameterized server query that applies the user's permissions and the rupiah visibility rule.
+
+| `template_kode` | Meaning (Dipahami sebagai) | Parameters | Output columns | Chart | Tag |
+|---|---|---|---|---|---|
+| `obat_terlaris` | Obat paling banyak keluar {periode} {per penjamin?} | periode, penjamin_id?, top_n=10 | Obat, Penjamin, Jumlah, Nilai | bar | [L] |
+| `biaya_per_kunjungan` | Biaya rata-rata per kunjungan {penjamin} {periode} | penjamin_id, periode (months) | Bulan, Kunjungan, Biaya, Per kunjungan | bar per month | [L] |
+| `top_penyakit` | 10 besar penyakit (ICD-10) {periode} | periode, top_n=10, penjamin_id? | Kode, Diagnosa, Kunjungan, % | — | [L] |
+| `risiko_ed` | Obat yang hampir kedaluwarsa dan nilainya | batas_hari=90 | Obat, Batch, ED, Tidak terpakai, Nilai | — | [L] |
+| `belanja_pemasok` | Belanja obat per pemasok {periode} | periode | Pemasok, Pesanan, Nilai, Tepat waktu | bar | [P] |
+| `stok_kosong` | Obat yang pernah kosong {periode} | periode | Obat, Hari kosong, Permintaan tak terlayani | — | [P] |
+| `pemakaian_oot` | Pemakaian OOT & golongan khusus {periode} | periode | Obat, Keluar, Resep, Pasien | — | [P] |
+| `piutang_penjamin` | Piutang per penjamin dan umurnya | per_tanggal | Penjamin, Invoice, Nilai, Umur (hari) | — | [P] |
+| `kunjungan_harian` | Jumlah kunjungan per hari/minggu {periode} | periode, granularitas | Tanggal, Kunjungan | line | [P] |
+| `selisih_kas` | Selisih tutup kasir per petugas {periode} | periode | Tanggal, Petugas, Selisih, Keterangan | — | [P] |
+
+`periode` values: `hari_ini`, `minggu_ini`, `bulan_ini`, `bulan_lalu`, `n_bulan_terakhir:{n}`, `bulan:{YYYY-MM}`, `rentang:{YYYY-MM-DD}..{YYYY-MM-DD}`.
+
+#### 14.8.3 AI-7 request contract
+System prompt (Indonesian context, English instructions):
+```text
+You map an Indonesian clinic owner's question to ONE report template.
+Return ONLY JSON matching the schema. Never invent templates or parameters.
+If the question cannot be answered by any template, return {"template_kode": null, "alasan": "<short Indonesian reason>"}.
+Today is {tanggal_hari_ini}. Clinic payers: {daftar_penjamin_id_dan_nama}. Disease groups: {daftar_kelompok}.
+Templates:
+{catalog_as_json: kode, meaning, parameters with types and allowed values}
+Write "dipahami_sebagai" as one short Indonesian sentence a clinic owner understands, without codes.
+```
+User message: the raw question (max 300 characters).
+
+Output schema:
+```json
+{
+  "type": "object",
+  "required": ["template_kode"],
+  "properties": {
+    "template_kode": {"type": ["string", "null"], "enum": ["obat_terlaris","biaya_per_kunjungan","top_penyakit","risiko_ed","belanja_pemasok","stok_kosong","pemakaian_oot","piutang_penjamin","kunjungan_harian","selisih_kas", null]},
+    "parameter": {"type": "object"},
+    "dipahami_sebagai": {"type": "string", "maxLength": 160},
+    "alasan": {"type": "string"}
+  }
+}
+```
+Server steps: validate the JSON → validate the parameters against the template's types and the user's permissions (e.g. a user without Kasir Lihat cannot run `selisih_kas`) → run the query → build the table, chart, and "Cara menghitung" (static text per template) → return. Invalid output → one retry with the validation error appended → fallback message (§5.15).
+
+#### 14.8.4 AI-8 narrative paragraph
+Input (built by code after AI-3):
+```json
+{"bulan":"November 2026","total":1523900,"bulan_lalu":1120000,
+ "alasan_utama":[{"jenis":"kelompok_naik","kelompok":"batuk pilek","persen":25,"penyebab":"musim hujan"},
+                 {"jenis":"tak_terlayani","obat":"Amoksisilin","jumlah":14,"satuan":"kapsul"}],
+ "ditahan":[{"obat":"Vitamin C"},{"obat":"Deksametason"},{"obat":"Lansoprazol"}]}
+```
+Prompt rule: "Write 2–3 plain Indonesian sentences for a clinic pharmacist. Use only the facts given. Do not write any number except those in the input, copied exactly. No technical words (forecast, model, AI)." Server check: every number in the output must appear in the input, and the forbidden words (§3 right column) must be absent. Otherwise use the template paragraph:
+`"{alasan_utama joined}. {ditahan joined} tidak dipesan karena stok lama akan kedaluwarsa sebelum habis."`
+
+#### 14.8.5 Evaluation set (CI)
+- `eval/tanya_laporan.jsonl`: ≥ 40 Indonesian questions, informal and with typos (e.g. "obat apa yg paling laku bulan ini buat santri", "biaya per pasien pondok 3 bln", "penyakit terbanyak oktober", "obat mau ed"), each with the expected `template_kode` and parameters. Include ≥ 8 questions that must return `null`. The 4 suggestion chips in the mockup must be in the set.
+- Pass thresholds: template accuracy ≥ 90%, parameter accuracy ≥ 85%, 100% correct `null` on clearly out-of-scope questions.
+- AI-8: 20 structured inputs; pass = 100% number check + forbidden-word check, with a human review of tone for 5 samples per release.
+- Run on every change to prompts, the catalog, or the model ID.
+
+### 14.9 Synthetic data generator (needed now, before real data)
+Script `tools/synth/generate.py --seed 42 --weeks 156 --out data/synth/` produces CSVs matching the import format (§14.2).
+
+**Weekly visits per group:** `y ~ NegBin(mean = base × season × events × trend, dispersion k)`:
+
+| Group | base/week | season (Nov–Mar) | events | k |
+|---|---|---|---|---|
+| ISPA | 40 | ×1.25 | orientasi ×1.10 | 8 |
+| Lambung | 24 | ×1.0 | ujian ×1.15, ramadan ×1.20 | 10 |
+| Diare | 10 | ×1.10 | — | 6 |
+| Kulit | 7 | ×1.0 | orientasi ×1.40 (skabies) | 5 |
+| Nyeri & demam | 30 | ×1.05 | — | 10 |
+| Kronis | 15 | ×1.0 | — | 30 |
+
+- All groups: `libur_akademik` ×0.4 (campus/pondok profile) or ×0.9 (general profile); trend +3%/year; 2 random outbreak weeks per year in ISPA or Diare (×1.6–2.0).
+- Calendar: academic year with UTS (week 9–10 of the semester), UAS, a holiday (Dec–Jan and Jun–Jul), orientasi (Jul), Ramadan dates per year, and the rainy season Nov–Mar.
+- **Daily prescriptions:** spread the weekly visits over open days; each visit gets a main diagnosis from its group's ICD-10 distribution and medicines from a per-diagnosis template (use the mockup's favorites: K30 → Antasida 10 + Omeprazol 7; J06.9 → Parasetamol 10 + Ambroksol 10 + Setirizin 5; …) with ±30% quantity noise.
+- **Stock simulation:** initial batches; monthly orders by the "old method"; lead times per supplier (3/5/7 days, 88–96% fill); ED 9–24 months; record stock-outs as `tak_terlayani`.
+- Output files: `kunjungan.csv` (tanggal, kode_icd10, kelompok, penjamin), `pemakaian.csv` (tanggal, obat, jumlah, tak_terlayani), `kalender.csv`, `batch_awal.csv`, `pesanan.csv`.
+- The generator is also the seed source for the demo (the mockup's 14 months of history).
+
+### 14.10 Model registry, versioning, and failure handling
+- `model_registry`: klinik_id, kelompok_id, model_kode, params (JSON), trained_at, data_from, data_to, data_hash, metrics (JSON), artifact_uri (for `gbq`), dipilih, versi.
+- Forecast rows carry `model_versi`. The Perkiraan page shows "Dasar: {n} bulan data klinik + kalender kejadian. Model terpilih lewat uji ulang data lama." (never the model name).
+- **Failure:** if a nightly forecast fails, keep the last good forecast. If it is older than 7 days, switch the clinic to stage "Rata-rata pemakaian", show "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian." on Usulan, and notify the admin.
+- Retraining: weekly, or on demand after an import of ≥ 4 weeks of history.
+
+### 14.11 Monitoring
+- Weekly: realized WAPE (h = 1) and coverage over the trailing 8 weeks per group.
+- Alert (admin notification + `job_run` warning) when coverage < 0.60 or realized WAPE > 1.5× the backtest WAPE for 4 consecutive weeks → force retrain; if still failing → fall back to `ma` for that group.
+- Usage metrics for product decisions: % of usulan lines changed by the pharmacist, % approved unchanged, substitution acceptance by tier, Temuan marked Wajar vs Tindak lanjuti (high Wajar rates mean a rule is too noisy).
+
+### 14.12 AI acceptance criteria
+- AC-AI-2: The backtest script runs end to end on synthetic data and writes the report in §14.5 with all six groups.
+- AC-AI-3: On synthetic data with a known +25% rainy-season effect for ISPA, the ISPA factor for a November order lies within 1.15–1.35, and the reason text says "naik" with "musim hujan".
+- AC-AI-4: Removing all calendar events from a synthetic run makes `snaive`/`ma` win for groups with no seasonality (the selection rule works).
+- AC-AI-5: Usulan quantities recompute identically from `rincian_hitung` (the drawer numbers reproduce the line).
+- AC-AI-6: Tanya laporan meets the eval thresholds in §14.8.5; no patient name or NIK appears in any LLM request (asserted by a request-capture test).
+- AC-AI-7: AI-8 output passes the number check; on a forced LLM failure, the template paragraph appears and the page does not error.
+- AC-AI-8: Nightly jobs for 3 years × 6 groups × 300 medicines finish in < 30 minutes on the clinic server (4 cores, 8 GB).
