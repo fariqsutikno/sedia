@@ -1,0 +1,141 @@
+"""Empat model kandidat AI-2 (spec §14.4). Semua ramalan titik, dipotong ≥ 0."""
+import warnings
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+from sedia_worker.fitur import HARI_PER_MINGGU, JENIS_KEJADIAN, bangun
+
+MODEL = ("snaive", "ma", "glm", "gbq")
+MIN_MINGGU = {"snaive": 56, "ma": 8, "glm": 52, "gbq": 104}
+MIN_RATA_GBQ = 10
+JENDELA_BAWAAN = 4
+MINGGU_SETAHUN = 52
+MINGGU_VALIDASI_GBQ = 12
+SABAR_GBQ = 30
+N_POHON_GBQ = 300
+FITUR_GLM = ["fourier_s1", "fourier_c1", "fourier_s2", "fourier_c2", "musim_hujan",
+             *[f"ev_{k}" for k in JENIS_KEJADIAN], "lag_1", "ma_4", "tren"]
+PARAM_GBQ = dict(objective="quantile", alpha=0.5, num_leaves=15, min_data_in_leaf=10,
+                 learning_rate=0.05, deterministic=True, num_threads=1, force_row_wise=True, verbose=-1)
+
+
+def layak(kode: str, seri: pd.DataFrame) -> bool:
+    ada = seri["jumlah"].dropna()
+    if kode == "gbq" and ada.mean() < MIN_RATA_GBQ:
+        return False
+    return len(ada) >= MIN_MINGGU[kode]
+
+
+def _rata_terakhir(latih: pd.DataFrame, n: int) -> float:
+    return float(latih["jumlah"].dropna().astype("float64").iloc[-n:].mean())
+
+
+def _rekursif(latih, kalender, h, prediksi) -> np.ndarray:
+    """Tiap langkah: bangun fitur minggu berikutnya dari latih + ramalan sebelumnya, lalu `prediksi(baris_fitur)`."""
+    kerja = latih[["minggu", "jumlah"]].copy()
+    kerja["jumlah"] = kerja["jumlah"].astype("float64")
+    hasil = []
+    for _ in range(h):
+        baris = bangun(kerja, kalender, 1).iloc[[-1]]
+        nilai = max(float(prediksi(baris)), 0.0)
+        hasil.append(nilai)
+        kerja.loc[len(kerja)] = [pd.Timestamp(kerja["minggu"].iloc[-1]) + pd.Timedelta(days=HARI_PER_MINGGU), nilai]
+    return np.array(hasil)
+
+
+def _snaive(latih, kalender, h):
+    f = bangun(latih, kalender, h)
+    f["hb_lalu"] = f["hari_buka"].shift(MINGGU_SETAHUN)
+    depan = f.iloc[-h:]
+    ma = _rata_terakhir(latih, JENDELA_BAWAAN)
+    nilai = depan["lag_52"] * depan["hb_lalu"].rdiv(depan["hari_buka"])  # lag × hari_buka sekarang / lalu
+    return nilai.fillna(ma).to_numpy()
+
+
+def _matriks_glm(f: pd.DataFrame) -> pd.DataFrame:
+    x = f[FITUR_GLM].copy()
+    x["ma_4"] = np.log1p(x["ma_4"])
+    x["lag_1"] = np.log1p(x["lag_1"].fillna(f["ma_4"]))
+    x["tren"] = x["tren"] / MINGGU_SETAHUN
+    return x
+
+
+def _fit_glm(latih, kalender):
+    """Kembalikan (koefisien per kolom, kolom terpakai). NegBin; Poisson bila gagal atau α tak hingga."""
+    f = bangun(latih, kalender)
+    x = _matriks_glm(f)
+    y = latih["jumlah"].astype("float64").to_numpy()
+    sah = ~np.isnan(y) & x.notna().all(axis=1).to_numpy() & (f["hari_buka"] > 0).to_numpy()
+    x, y, hb = x[sah], y[sah], f["hari_buka"].to_numpy()[sah]
+    x = x.loc[:, x.nunique() > 1]  # kolom konstan (mis. kejadian tak pernah ada) membuat matriks singular
+    x = sm.add_constant(x, has_constant="add")
+    offset = np.log(hb)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            b = sm.NegativeBinomial(y, x, offset=offset).fit(disp=0, maxiter=200).params
+            alfa = b.iloc[-1]
+            if not (np.isfinite(b).all() and alfa > 0):
+                raise ValueError("dispersi tak sah")
+            return b.iloc[:-1], list(x.columns)
+        except Exception:
+            b = sm.GLM(y, x, family=sm.families.Poisson(), offset=offset).fit().params
+            return b, list(x.columns)
+
+
+def _glm(latih, kalender, h):
+    b, kolom = _fit_glm(latih, kalender)
+
+    def prediksi(baris):
+        hb = baris["hari_buka"].iloc[0]
+        x = sm.add_constant(_matriks_glm(baris), has_constant="add")[kolom].to_numpy()[0]
+        return np.exp(x @ b.to_numpy() + np.log(hb)) if hb > 0 else 0.0
+    return _rekursif(latih, kalender, h, prediksi)
+
+
+def _gbq(latih, kalender, h, rng_seed):
+    f = bangun(latih, kalender)
+    y = latih["jumlah"].astype("float64").to_numpy()
+    f, y = f[~np.isnan(y)], y[~np.isnan(y)]
+    n = len(y) - MINGGU_VALIDASI_GBQ
+    latih_set, uji_set = lgb.Dataset(f.iloc[:n], y[:n]), lgb.Dataset(f.iloc[n:], y[n:])
+    m = lgb.train({**PARAM_GBQ, "seed": rng_seed}, latih_set, N_POHON_GBQ, valid_sets=[uji_set],
+                  callbacks=[lgb.early_stopping(SABAR_GBQ, verbose=False)])
+    return _rekursif(latih, kalender, h, lambda baris: m.predict(baris)[0])
+
+
+def ramal(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, h: int = 4, params: dict | None = None,
+          rng_seed: int = 42) -> np.ndarray:
+    if kode == "snaive":
+        out = _snaive(latih, kalender, h)
+    elif kode == "ma":
+        out = np.full(h, _rata_terakhir(latih, (params or {}).get("jendela", JENDELA_BAWAAN)))
+    elif kode == "glm":
+        out = _glm(latih, kalender, h)
+    elif kode == "gbq":
+        out = _gbq(latih, kalender, h, rng_seed)
+    else:
+        raise ValueError(kode)
+    return np.clip(out, 0, None)
+
+
+def kontribusi_kejadian(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, h: int = 4) -> dict[str, float]:
+    """Kontribusi bertanda tiap jenis kejadian pada perkiraan h minggu ke depan."""
+    f = bangun(latih, kalender, h)
+    depan = f.iloc[-h:]
+    if kode == "glm":
+        b, kolom = _fit_glm(latih, kalender)
+        return {k: float((b[f"ev_{k}"] * depan[f"ev_{k}"].sum()) if f"ev_{k}" in kolom else 0.0) for k in JENIS_KEJADIAN}
+    y = latih["jumlah"].astype("float64").reset_index(drop=True)
+    hasil = {}
+    for k in JENIS_KEJADIAN:
+        ada = (f[f"ev_{k}"].iloc[:len(y)] > 0) & y.notna()
+        lain = y[~ada & y.notna()]
+        if not ada.any() or lain.empty or lain.mean() == 0:
+            hasil[k] = 0.0
+            continue
+        hasil[k] = float((y[ada].mean() / lain.mean() - 1) * depan[f"ev_{k}"].mean())
+    return hasil
