@@ -76,4 +76,28 @@ describe("mutasi stok", () => {
     const [{ status }] = await tx.select().from(batch).where(eq(batch.id, b.id));
     expect(status).toBe("HABIS");
   }));
+
+  it("sweep_mencatat_perubahan_status_saja", () => dalamTx(async (tx, k) => {
+    const { o, b } = await siapkan(tx, k, "2026-11-01");
+    const [b2] = await tx.insert(batch).values({ klinikId: k, obatId: o.id, noBatch: "B2", ed: "2026-10-01" }).returning();
+    await catatMutasi(tx, mut(k, b.id, "masuk", 5));
+    await catatMutasi(tx, mut(k, b2.id, "masuk", 5));
+    const hitung = async () => (await tx.select().from(catatanAktivitas).where(eq(catatanAktivitas.klinikId, k))).length;
+    const awal = await hitung();
+    await perbaruiStatusBatch(tx, k, SEKARANG);
+    expect(await hitung()).toBe(awal + 2);
+    const [row] = await tx.select().from(catatanAktivitas).where(eq(catatanAktivitas.jenis, "Status batch")).limit(1);
+    expect(row.penggunaId).toBeNull();
+    await perbaruiStatusBatch(tx, k, SEKARANG);
+    expect(await hitung()).toBe(awal + 2);
+    const [{ version }] = await tx.select().from(batch).where(eq(batch.id, b.id));
+    expect(version).toBe(2);
+  }));
+
+  it.each([
+    ["nol", "masuk", 0], ["masuk_negatif", "masuk", -1], ["keluar_positif", "keluar_resep", 1],
+  ] as const)("jumlah_tidak_sah_%s", (_n, jenis, jumlah) => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2027-06-01");
+    await expect(catatMutasi(tx, mut(k, b.id, jenis, jumlah))).rejects.toMatchObject({ kode: "JUMLAH_TIDAK_SAH", status: 422 });
+  }));
 });

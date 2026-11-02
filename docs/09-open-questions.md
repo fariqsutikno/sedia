@@ -36,3 +36,4 @@
 | Q28 | How is offline shown at the final without the test-only internet toggle (§13.1)? | **Decided** (Fariq, 2 Nov 2026) | Run the [M] clinic-server Compose on a laptop and disconnect Wi-Fi for real; real connectivity detection + outbox built from [L] |
 | Q29 | Which purchase price values stock (`nilai_berisiko`, `nilai_stok`): `batch.harga_beli` per batch (§7.3 says per batch); `obat.harga_beli_acuan` only as fallback when a batch has none | [ASUMSI] | team |
 | Q32 | Catatan aktivitas `jenis` for stock movements §7.6 does not list (`pemusnahan`, `keluar_ruang`) | [ASUMSI] | Add two jenis: "Pemusnahan" and "Keluar ruang periksa"; all other mutations map to existing §7.6 jenis |
+| Q33 | §7.6 has no jenis for automatic batch status changes (Kedaluwarsa at ED, Perlu dipakai dulu) | [ASUMSI] | Add jenis "Status batch", written by Sistem (pengguna null), one row per batch whose status actually changes |

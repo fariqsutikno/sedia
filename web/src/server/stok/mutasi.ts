@@ -15,11 +15,16 @@ const JENIS_AKTIVITAS: Record<JenisMutasi, JenisAktivitas> = {
   penyesuaian: "Stok opname",
 };
 
+const LABEL: Record<string, string> = { SIAP_PAKAI: "Siap pakai", PERLU_DIPAKAI_DULU: "Perlu dipakai dulu", KEDALUWARSA: "Kedaluwarsa" };
+
 /** `jumlah` is signed (keluar = negative). Writes one mutasi_stok row and one catatan_aktivitas row. */
 export async function catatMutasi(tx: Tx, m: {
   klinikId: string; batchId: string; jenis: JenisMutasi; jumlah: number;
   dokumenJenis: string; dokumenId: string; olehId: string | null;
 }): Promise<void> {
+  const ok = m.jenis === "penyesuaian" ? m.jumlah !== 0
+    : ["masuk", "retur_pasien"].includes(m.jenis) ? m.jumlah > 0 : m.jumlah < 0;
+  if (!ok) throw new GalatSedia("JUMLAH_TIDAK_SAH");
   const [b] = await tx
     .select({ status: batch.status, noBatch: batch.noBatch, nama: obat.nama, satuan: obat.satuanJual })
     .from(batch).innerJoin(obat, eq(obat.id, batch.obatId))
@@ -51,10 +56,12 @@ export async function catatMutasi(tx: Tx, m: {
 export async function perbaruiStatusBatch(tx: Tx, klinikId: string, sekarang: Date): Promise<void> {
   const rows = await tx.select({
     id: batch.id, obatId: batch.obatId, ed: batch.ed, status: batch.status, hargaBeli: batch.hargaBeli,
+    noBatch: batch.noBatch, nama: obat.nama,
     jumlah: sql<string>`coalesce(sum(${mutasiStok.jumlah}), 0)`,
-  }).from(batch).leftJoin(mutasiStok, eq(mutasiStok.batchId, batch.id))
+  }).from(batch).innerJoin(obat, eq(obat.id, batch.obatId))
+    .leftJoin(mutasiStok, eq(mutasiStok.batchId, batch.id))
     .where(and(eq(batch.klinikId, klinikId), inArray(batch.status, [...BATCH_TERSEDIA])))
-    .groupBy(batch.id);
+    .groupBy(batch.id, obat.nama);
   const harian = await harianPerObat(tx, klinikId, sekarang);
   const baru = new Map<string, typeof rows[number]["status"]>();
   const hidup = new Map<string, { id: string; ed: string; jumlah: number; hargaBeli: number }[]>();
@@ -74,6 +81,11 @@ export async function perbaruiStatusBatch(tx: Tx, klinikId: string, sekarang: Da
     const s = baru.get(r.id);
     if (s && s !== r.status) {
       await tx.update(batch).set({ status: s, updatedAt: sql`now()`, version: sql`${batch.version} + 1` }).where(eq(batch.id, r.id));
+      await catatAktivitas(tx, {
+        klinikId, penggunaId: null, jenis: "Status batch", objekJenis: "batch", objekId: r.id,
+        apa: `Batch ${r.noBatch} ${r.nama}: ${LABEL[r.status]} → ${LABEL[s]}`,
+        sebelum: { status: r.status }, sesudah: { status: s },
+      });
     }
   }
 }
