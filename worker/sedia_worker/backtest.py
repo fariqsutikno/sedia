@@ -1,0 +1,106 @@
+"""Uji ulang rolling-origin, pita konformal, dan aturan pemilihan model (spec §14.5-14.6.1)."""
+from dataclasses import dataclass, field
+
+import numpy as np
+import pandas as pd
+
+from sedia_worker import model
+
+N_ORIGIN = 26
+MIN_ORIGIN = 12
+N_ORIGIN_KARTU = 12
+HORIZON = 4
+KUANTIL_BAWAH, KUANTIL_ATAS = 0.1, 0.9
+MIN_RESIDU = 12
+LEBAR_KASAR = 0.15  # [ASUMSI] Q43
+CAKUPAN_MIN, CAKUPAN_MAKS = 0.70, 0.90
+GAIN_MIN_ATAS_BASELINE = 0.10
+TOLERANSI_SERI = 0.02
+JENDELA_MA = (4, 6, 8)
+
+
+@dataclass
+class HasilModel:
+    model: str
+    params: dict
+    wape: float
+    cakupan: float
+    pinball_10: float
+    pinball_90: float
+    wape_h1_12: float
+    cakupan_h1_12: int
+    n_origin: int
+    residu: dict[int, list[float]] = field(default_factory=dict)
+
+
+def _batas(residu: list[float], yhat: float) -> tuple[float, float]:
+    if len(residu) < MIN_RESIDU:
+        return yhat * (1 - LEBAR_KASAR), yhat * (1 + LEBAR_KASAR)
+    bawah, atas = np.quantile(residu, [KUANTIL_BAWAH, KUANTIL_ATAS])
+    return max(yhat + bawah, 0.0), max(yhat + atas, 0.0)
+
+
+def _pinball(y: float, pred: float, q: float) -> float:
+    d = y - pred
+    return max(q * d, (q - 1) * d)
+
+
+def _jalankan(seri, kalender, kode, params, indeks_origin) -> HasilModel:
+    y = seri["jumlah"].astype("float64").to_numpy()
+    residu = {h: [] for h in range(1, HORIZON + 1)}
+    galat = total = 0.0
+    kena = n = 0
+    p10 = p90 = 0.0
+    h1 = []  # (galat, y, kena) pada h=1 per origin
+    for i in indeks_origin:
+        yhat = model.ramal(kode, seri.iloc[:i], kalender, h=HORIZON, params=params)
+        sebelum = {h: list(r) for h, r in residu.items()}  # hanya origin < i
+        for h in range(1, HORIZON + 1):
+            j = i + h - 1
+            if j >= len(y) or np.isnan(y[j]):
+                continue
+            bawah, atas = _batas(sebelum[h], yhat[h - 1])
+            e = abs(y[j] - yhat[h - 1])
+            galat, total = galat + e, total + y[j]
+            ada = bawah <= y[j] <= atas
+            kena, n = kena + ada, n + 1
+            p10 += _pinball(y[j], bawah, KUANTIL_BAWAH)
+            p90 += _pinball(y[j], atas, KUANTIL_ATAS)
+            residu[h].append(float(y[j] - yhat[h - 1]))
+            if h == 1:
+                h1.append((e, y[j], ada))
+    h1 = h1[-N_ORIGIN_KARTU:]
+    sum_y1 = sum(b for _, b, _ in h1)
+    return HasilModel(kode, params, galat / total if total else float("nan"), kena / n, p10 / n, p90 / n,
+                      sum(a for a, _, _ in h1) / sum_y1 if sum_y1 else float("nan"),
+                      int(sum(k for _, _, k in h1)), len(indeks_origin), residu)
+
+
+def uji_ulang(seri: pd.DataFrame, kalender: pd.DataFrame, kode: str) -> HasilModel | None:
+    ada = np.flatnonzero(seri["jumlah"].notna().to_numpy())[-N_ORIGIN:]
+    if len(ada) < MIN_ORIGIN or not model.layak(kode, seri.iloc[:ada[0]]):
+        return None
+    kandidat = [{"jendela": w} for w in JENDELA_MA] if kode == "ma" else [{}]
+    return min((_jalankan(seri, kalender, kode, p, ada) for p in kandidat), key=lambda r: r.wape)
+
+
+def pilih(hasil: list[HasilModel]) -> str:
+    if not hasil:
+        raise ValueError("tidak ada model yang layak")
+    urut = {k: i for i, k in enumerate(model.MODEL)}
+    aktif = [r for r in hasil if CAKUPAN_MIN <= r.cakupan <= CAKUPAN_MAKS] or hasil  # [ASUMSI] Q45
+    terbaik = min(r.wape for r in aktif)
+    menang = min((r for r in aktif if r.wape <= terbaik * (1 + TOLERANSI_SERI)), key=lambda r: urut[r.model])
+    wape = {r.model: r.wape for r in hasil}
+    pembanding = "snaive" if "snaive" in wape else "ma"
+    if menang.model in ("snaive", "ma") or pembanding not in wape:
+        return menang.model
+    if menang.wape > wape[pembanding] * (1 - GAIN_MIN_ATAS_BASELINE):
+        return "ma" if "ma" in wape else menang.model
+    return menang.model
+
+
+def interval(hasil: HasilModel, yhat: np.ndarray) -> tuple[np.ndarray, np.ndarray, bool]:
+    batas = [_batas(hasil.residu[h], float(y)) for h, y in enumerate(yhat, 1)]
+    kasar = any(len(hasil.residu[h]) < MIN_RESIDU for h in range(1, len(yhat) + 1))
+    return np.array([b for b, _ in batas]), np.array([a for _, a in batas]), kasar
