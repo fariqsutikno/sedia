@@ -36,15 +36,16 @@ def _rasio_musim(s, kelompok="ispa"):
 
 def test_deterministik():
     a, b = generate(42, 156), generate(42, 156)
-    pd.testing.assert_frame_equal(a.kunjungan, b.kunjungan)
+    for nama in ("kunjungan", "pemakaian", "kalender", "batch_awal", "pesanan"):
+        pd.testing.assert_frame_equal(getattr(a, nama), getattr(b, nama))
 
 
 def test_enam_kelompok_dan_rentang():
     s = generate(42, 156)
     assert set(s.kunjungan.kelompok) == set(GRUP) and len(GRUP) == 6
     tanggal = pd.to_datetime(s.kunjungan.tanggal).dt.date
-    assert tanggal.min() >= date(2023, 11, 6) and tanggal.max() < HARI_INI
-    assert generate(1, 4, mulai=date(2025, 1, 6)).kunjungan.tanggal.min() >= date(2025, 1, 6)
+    assert tanggal.min() == date(2023, 11, 6) and tanggal.max() < HARI_INI
+    assert generate(1, 4, mulai=date(2025, 1, 6)).kunjungan.tanggal.min() == date(2025, 1, 6)
 
 
 def test_musim_hujan_ispa():

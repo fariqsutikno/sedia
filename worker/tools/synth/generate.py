@@ -20,7 +20,8 @@ NOISE_RESEP = (0.7, 1.3)
 FILL_PEMASOK = (0.88, 0.96)
 ED_BULAN = (9, 24)
 HARI_PER_BULAN = 30
-PESAN_FAKTOR = 1.15  # metode lama: pesan sebesar pemakaian 30 hari terakhir + cadangan kecil
+PESAN_FAKTOR = 1.15  # [ASUMSI] synthetic only; metode lama: pesan sebesar pemakaian 30 hari terakhir + cadangan kecil
+# [ASUMSI] synthetic only: bauran penjamin
 PENJAMIN = {"kampus": (0.60, 0.30, 0.10), "umum": (0.30, 0.55, 0.15)}
 NAMA_PENJAMIN = ("umum", "bpjs", "asuransi")
 
@@ -62,7 +63,7 @@ def _kalender(tahun_awal: int, tahun_akhir: int) -> pd.DataFrame:
             ("Musim hujan", "musim_hujan", d(y, 11, 1), d(y + 1, 3, 31), True, False),
             ("Libur akademik akhir tahun", "libur_akademik", d(y, 12, 15), d(y + 1, 1, 10), True, False),
             ("Libur akademik pertengahan tahun", "libur_akademik", d(y, 6, 15), d(y, 7, 31), True, False),
-            ("Orientasi mahasiswa baru", "orientasi", d(y, 8, 1), d(y, 8, 14), True, False),
+            ("Orientasi mahasiswa baru", "orientasi", d(y, 7, 18), d(y, 7, 31), True, False),
             ("Libur nasional 17 Agustus", "libur_nasional", d(y, 8, 17), d(y, 8, 17), True, True),
         ]
         for semester, awal in (("genap", d(y, 2, 1)), ("ganjil", d(y, 8, 1))):
@@ -96,7 +97,7 @@ def _wabah(rng, minggu: pd.DatetimeIndex) -> pd.DataFrame:
     return pd.DataFrame(baris, columns=["minggu", "kelompok", "faktor"])
 
 
-def _kunjungan(rng, mulai, weeks, profil, tanpa_kejadian, kal, buka, wabah):
+def _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah):
     hari = pd.date_range(mulai, periods=weeks * 7)
     minggu = hari[::7]
     tren = TREN_PER_TAHUN ** (np.arange(weeks) / 52)
@@ -155,14 +156,16 @@ def _stok(rng, mulai, weeks, permintaan, buka_hari):
         batch_awal.append((obat, f"{obat[:3].upper()}{mulai:%y%m}", ed, awal, harga_beli))
         batches = [[ed, awal]]  # [ed, sisa], dilayani ED terdekat dulu
         datang: list[tuple[date, list]] = []
-        bulan_pesan = None
+        bulan_terakhir = (mulai.year, mulai.month)
         for i, t in enumerate(hari):
             for tiba in [d for d in datang if d[0] <= t]:
                 batches.append(tiba[1])
                 datang.remove(tiba)
             batches = sorted((b for b in batches if b[0] > t and b[1] > 0), key=lambda b: b[0])
-            if buka_hari[i] and (t.year, t.month) != bulan_pesan and i > 0:
-                bulan_pesan = (t.year, t.month)
+            bulan_baru = buka_hari[i] and (t.year, t.month) != bulan_terakhir
+            if buka_hari[i]:
+                bulan_terakhir = (t.year, t.month)
+            if bulan_baru and i >= HARI_PER_BULAN:  # pesanan pertama: awal bulan setelah >=30 hari data
                 jumlah = int(np.ceil(PESAN_FAKTOR * diminta[max(0, i - HARI_PER_BULAN):i].sum()))
                 if jumlah > 0:
                     tiba = t + timedelta(days=LEAD_HARI[pemasok])
@@ -197,12 +200,12 @@ def generate(
     kal = _kalender(mulai.year, (mulai + timedelta(weeks=weeks)).year)
     kal = kal[(kal.selesai >= mulai) & (kal.mulai <= mulai + timedelta(weeks=weeks))].reset_index(drop=True)
     hari = pd.date_range(mulai, periods=weeks * 7)
-    tutup = _hari_dalam(hari, kal[kal.tutup], "libur_nasional")
-    buka = (hari.day_of_week < 6) & ~tutup  # Senin–Sabtu
     wabah = _wabah(rng, hari[::7])
     if tanpa_kejadian:
         kal, wabah = kal.iloc[0:0], wabah.iloc[0:0]
-    kunjungan = _kunjungan(rng, mulai, weeks, profil, tanpa_kejadian, kal, buka, wabah)
+    tutup = _hari_dalam(hari, kal[kal.tutup], "libur_nasional")
+    buka = (hari.day_of_week < 6) & ~tutup  # Senin–Sabtu
+    kunjungan = _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah)
     pemakaian, batch_awal, pesanan = _stok(rng, mulai, weeks, _permintaan(rng, kunjungan), buka)
     return Synth(kunjungan, pemakaian, kal[KOLOM["kalender"]], batch_awal, pesanan, wabah)
 
