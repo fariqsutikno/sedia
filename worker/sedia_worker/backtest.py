@@ -9,6 +9,7 @@ from sedia_worker import model
 N_ORIGIN = 26
 MIN_ORIGIN = 12
 N_ORIGIN_KARTU = 12
+N_PEMANASAN = 12  # origin tak dinilai; residunya hanya mengisi kuantil konformal
 HORIZON = 4
 KUANTIL_BAWAH, KUANTIL_ATAS = 0.1, 0.9
 MIN_RESIDU = 12
@@ -45,19 +46,23 @@ def _pinball(y: float, pred: float, q: float) -> float:
     return max(q * d, (q - 1) * d)
 
 
-def _jalankan(seri, kalender, kode, params, indeks_origin) -> HasilModel:
+def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilModel:
     y = seri["jumlah"].astype("float64").to_numpy()
     residu = {h: [] for h in range(1, HORIZON + 1)}
     galat = total = 0.0
     kena = n = 0
     p10 = p90 = 0.0
     h1 = []  # (galat, y, kena) pada h=1 per origin
-    for i in indeks_origin:
+    for i in [*pemanasan, *indeks_origin]:
+        skor = i >= indeks_origin[0]
         yhat = model.ramal(kode, seri.iloc[:i], kalender, h=HORIZON, params=params)
         sebelum = {h: list(r) for h, r in residu.items()}  # hanya origin < i
         for h in range(1, HORIZON + 1):
             j = i + h - 1
             if j >= len(y) or np.isnan(y[j]):
+                continue
+            residu[h].append(float(y[j] - yhat[h - 1]))
+            if not skor:
                 continue
             bawah, atas = _batas(sebelum[h], yhat[h - 1])
             e = abs(y[j] - yhat[h - 1])
@@ -66,7 +71,6 @@ def _jalankan(seri, kalender, kode, params, indeks_origin) -> HasilModel:
             kena, n = kena + ada, n + 1
             p10 += _pinball(y[j], bawah, KUANTIL_BAWAH)
             p90 += _pinball(y[j], atas, KUANTIL_ATAS)
-            residu[h].append(float(y[j] - yhat[h - 1]))
             if h == 1:
                 h1.append((e, y[j], ada))
     h1 = h1[-N_ORIGIN_KARTU:]
@@ -80,8 +84,10 @@ def uji_ulang(seri: pd.DataFrame, kalender: pd.DataFrame, kode: str) -> HasilMod
     ada = np.flatnonzero(seri["jumlah"].notna().to_numpy())[-N_ORIGIN:]
     if len(ada) < MIN_ORIGIN or not model.layak(kode, seri.iloc[:ada[0]]):
         return None
+    awal = np.flatnonzero(seri["jumlah"].notna().to_numpy())
+    pemanasan = [i for i in awal[awal < ada[0]][-N_PEMANASAN:] if i >= model.MIN_MINGGU[kode]]
     kandidat = [{"jendela": w} for w in JENDELA_MA] if kode == "ma" else [{}]
-    return min((_jalankan(seri, kalender, kode, p, ada) for p in kandidat), key=lambda r: r.wape)
+    return min((_jalankan(seri, kalender, kode, p, ada, pemanasan) for p in kandidat), key=lambda r: r.wape)
 
 
 def pilih(hasil: list[HasilModel]) -> str:
@@ -92,10 +98,10 @@ def pilih(hasil: list[HasilModel]) -> str:
     terbaik = min(r.wape for r in aktif)
     menang = min((r for r in aktif if r.wape <= terbaik * (1 + TOLERANSI_SERI)), key=lambda r: urut[r.model])
     wape = {r.model: r.wape for r in hasil}
-    pembanding = "snaive" if "snaive" in wape else "ma"
-    if menang.model in ("snaive", "ma") or pembanding not in wape:
+    baseline = min((w for k, w in wape.items() if k in ("snaive", "ma")), default=None)  # [ASUMSI] Q49
+    if menang.model in ("snaive", "ma") or baseline is None:
         return menang.model
-    if menang.wape > wape[pembanding] * (1 - GAIN_MIN_ATAS_BASELINE):
+    if menang.wape > baseline * (1 - GAIN_MIN_ATAS_BASELINE):
         return "ma" if "ma" in wape else menang.model
     return menang.model
 
