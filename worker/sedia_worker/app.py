@@ -14,10 +14,12 @@ def wajib_token(request: Request) -> None:
         raise HTTPException(401, detail={"kode": "TIDAK_BERWENANG"})
 
 
-@app.exception_handler(HTTPException)
-async def _galat(_: Request, e: HTTPException):
+async def galat_http(_: Request, e: HTTPException):
     body = e.detail if isinstance(e.detail, dict) else {"kode": "GALAT", "pesan": str(e.detail)}
     return JSONResponse(body, status_code=e.status_code)
+
+
+app.add_exception_handler(HTTPException, galat_http)
 
 
 @app.get("/sehat")

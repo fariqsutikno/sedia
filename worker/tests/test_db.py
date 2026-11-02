@@ -1,8 +1,8 @@
 import pytest
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from sedia_worker.app import app, wajib_token
+from sedia_worker.app import app, galat_http, wajib_token
 from sedia_worker.config import muat
 from sedia_worker.db import mesin, tabel
 
@@ -12,6 +12,7 @@ def klien_terlindung(monkeypatch):
     monkeypatch.setenv("SEDIA_WORKER_TOKEN", "benar")
     monkeypatch.setenv("DATABASE_URL", "postgres://x/x")
     uji = FastAPI()
+    uji.add_exception_handler(HTTPException, galat_http)
     uji.get("/uji", dependencies=[Depends(wajib_token)])(lambda: {})
     return TestClient(uji)
 
