@@ -26,22 +26,21 @@ def bulan_data(seri_semua: pd.DataFrame) -> float:
 
 
 def _penyebab(kontribusi: dict[str, float], naik: bool) -> str:
-    kode = max(kontribusi, key=kontribusi.get) if naik and kontribusi else None
-    if not naik and kontribusi:
-        kode = min(kontribusi, key=kontribusi.get)
-    if kode is None or (kontribusi[kode] <= 0 if naik else kontribusi[kode] >= 0):
+    if not kontribusi:
         return ""
-    return f" ({LABEL_KEJADIAN[kode]})"
+    kode = max(kontribusi, key=kontribusi.get) if naik else min(kontribusi, key=kontribusi.get)
+    searah = kontribusi[kode] > 0 if naik else kontribusi[kode] < 0
+    return f" ({LABEL_KEJADIAN[kode]})" if searah else ""
 
 
 def hitung_faktor(nama_kelompok: str, seri: pd.DataFrame, ramalan4: np.ndarray,
                   kontribusi: dict[str, float]) -> tuple[float, str]:
     kelompok = re.sub(r"\s*\(.*\)", "", nama_kelompok).lower()
     terakhir = seri["jumlah"].dropna().astype(float).tail(MINGGU_DASAR)
-    if terakhir.mean() < MIN_RATA_MINGGUAN:
+    if not terakhir.mean() >= MIN_RATA_MINGGUAN:  # juga menangkap NaN (seri kosong)
         return 1.0, f"Kasus {kelompok} terlalu sedikit untuk diperkirakan"
     dasar = terakhir.mean() * 4
-    faktor = float(np.clip(np.sum(ramalan4) / dasar, FAKTOR_MIN, FAKTOR_MAKS)) if dasar else 1.0
+    faktor = float(np.clip(np.sum(ramalan4) / dasar, FAKTOR_MIN, FAKTOR_MAKS))
     if faktor >= 1 + AMBANG_BERUBAH:
         return faktor, f"Kasus {kelompok} diperkirakan naik {round((faktor - 1) * 100)}%{_penyebab(kontribusi, True)}"
     if faktor <= 1 - AMBANG_BERUBAH:

@@ -30,8 +30,11 @@ def test_templat():
     assert hitung_faktor(NAMA, SERI, np.full(4, 12.5), {})[1] == "Kasus batuk pilek diperkirakan naik 25%"
 
 
-def test_base_nol():
-    assert hitung_faktor("Kulit", _seri([2] * 3 + [0] * 12), np.full(4, 5.0), {})[0] == 1.0
+def test_seri_kosong_atau_semua_na():
+    sedikit = (1.0, "Kasus kulit terlalu sedikit untuk diperkirakan")
+    assert hitung_faktor("Kulit", _seri([]), np.full(4, 5.0), {}) == sedikit
+    assert hitung_faktor("Kulit", _seri([pd.NA] * 5), np.full(4, 5.0), {}) == sedikit
+    assert hitung_faktor("Kulit", _seri([2] * 3 + [0] * 12), np.full(4, 5.0), {})[1] == sedikit[1]
 
 
 def test_kelompok_sedikit():
