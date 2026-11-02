@@ -4,6 +4,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { DATABASE_URL_TEST } from "../../db/env";
 import type { Tx } from "../../db";
 import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan } from "../../db/schema/ai";
+import { klinik } from "../../db/schema/klinik";
+import { kelompokPenyakit } from "../../db/schema/obat";
 import { seed } from "../../db/seed";
 import { izinEfektif } from "../auth/izin";
 import type { SesiAktif } from "../auth/sesi";
@@ -70,6 +72,13 @@ describe("bacaPerkiraan", () => {
 
   it("kelompok_tak_dikenal_404", () => dalamSeed(async (tx, k) => {
     await expect(bacaPerkiraan(k, crypto.randomUUID(), tx)).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN", status: 404 });
+  }));
+
+  it("kelompok_klinik_lain_404", () => dalamSeed(async (tx, k) => {
+    const lain = crypto.randomUUID();
+    await tx.insert(klinik).values({ id: lain, klinikId: lain, nama: "Klinik lain", profilFasilitas: "klinik_pratama" });
+    const [{ id }] = await tx.insert(kelompokPenyakit).values({ klinikId: lain, nama: "Milik lain" }).returning({ id: kelompokPenyakit.id });
+    await expect(bacaPerkiraan(k, id, tx)).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN", status: 404 });
   }));
 
   it("tanpa_izin_403", () => {
