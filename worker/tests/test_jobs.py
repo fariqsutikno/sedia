@@ -1,0 +1,122 @@
+import uuid
+from datetime import date, timedelta
+
+import numpy as np
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+from sedia_worker import cli, jobs, model
+from sedia_worker.app import app
+from tools.synth.generate import generate
+
+HARI = date(2026, 11, 2)
+TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian."
+
+
+def _n(engine, sql, **p):
+    with engine.connect() as c:
+        return c.execute(text(sql), p).scalar()
+
+
+@pytest.fixture
+def contoh(engine, klinik_id):
+    # Satu-satunya tempat bersih-bersih: baris turunan harus hilang sebelum fixture klinik_id menghapus klinik.
+    cli.isi_contoh(engine, str(klinik_id), HARI)
+    yield klinik_id
+    _bersihkan(engine, klinik_id)
+
+
+def _bersihkan(engine, kid):
+    with engine.begin() as c:
+        for t in ("notifikasi", "pengguna", "paket", "faktor_kelompok", "perkiraan", "backtest", "model_registry", "job_run",
+                  "agg_kunjungan_mingguan", "agg_pemakaian_harian", "riwayat_kunjungan", "kalender_kejadian"):
+            c.execute(text(f"DELETE FROM {t} WHERE klinik_id = :k"), {"k": kid})
+
+
+def test_idempoten(engine, contoh):
+    sebelum = _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh)
+    for _ in range(2):
+        jobs.jalankan(engine, "perkiraan", contoh, HARI)
+    assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == sebelum == 24
+    assert _n(engine, "SELECT count(*) FROM job_run WHERE klinik_id = :k AND job = 'perkiraan'", k=contoh) == 1
+
+
+def test_isi_contoh_hanya_mode_contoh(engine, klinik_id):
+    with engine.begin() as c:
+        c.execute(text("UPDATE klinik SET mode_data = 'asli' WHERE id = :k"), {"k": klinik_id})
+    with pytest.raises(SystemExit) as e:
+        cli.isi_contoh(engine, str(klinik_id), HARI)
+    assert e.value.code
+    assert _n(engine, "SELECT count(*) FROM riwayat_kunjungan WHERE klinik_id = :k", k=klinik_id) == 0
+
+
+def test_perkiraan_empat_minggu_per_kelompok(engine, contoh):
+    with engine.connect() as c:
+        baris = c.execute(text("SELECT kelompok_id, angka, batas_bawah, batas_atas FROM perkiraan WHERE klinik_id = :k"),
+                          {"k": contoh}).all()
+    assert len(baris) == 24 and len({b.kelompok_id for b in baris}) == 6
+    assert all(0 <= b.batas_bawah <= b.angka <= b.batas_atas for b in baris)
+    assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Perkiraan SEDIA'", k=contoh) == 6
+    assert _n(engine, "SELECT count(*) FROM model_registry WHERE klinik_id = :k AND dipilih", k=contoh) == 6
+
+
+def _ulang_mundur(engine, kid, hari):
+    with engine.begin() as c:
+        c.execute(text("UPDATE job_run SET run_date = run_date - :h WHERE klinik_id = :k AND job = 'perkiraan'"),
+                  {"h": hari, "k": kid})
+
+
+def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
+    def lama():
+        with engine.connect() as c:
+            return c.execute(text("SELECT minggu, angka, version FROM perkiraan WHERE klinik_id = :k ORDER BY 1, 2"), {"k": contoh}).all()
+    awal = lama()
+    monkeypatch.setattr(model, "ramal", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("rusak")))
+    jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
+    st, galat = engine.connect().execute(text(
+        "SELECT status, galat FROM job_run WHERE klinik_id = :k AND job = 'perkiraan' AND run_date = :d"),
+        {"k": contoh, "d": HARI + timedelta(days=1)}).one()
+    assert (st, bool(galat)) == ("gagal", True)
+    assert lama() == awal
+    assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Perkiraan SEDIA'", k=contoh) == 6
+
+    # Sukses terakhir (HARI) sekarang 8 hari lalu.
+    _ulang_mundur(engine, contoh, 8)
+    with engine.begin() as c:
+        paket, orang = uuid.uuid4(), uuid.uuid4()
+        c.execute(text("INSERT INTO paket (id, klinik_id, nama, jenis, izin) VALUES (:p, :k, 'Uji', 'klinik', '{\"pengaturan\":\"lihat\"}')"),
+                  {"p": paket, "k": contoh})
+        c.execute(text("INSERT INTO pengguna (id, klinik_id, nama, username, password_hash, paket_id) VALUES (:u, :k, 'A', :n, 'x', :p)"),
+                  {"u": orang, "k": contoh, "n": f"u{orang.hex[:8]}", "p": paket})
+    jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
+    assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == 6
+    assert _n(engine, "SELECT count(*) FROM notifikasi WHERE klinik_id = :k AND judul = :j", k=contoh, j=TIDAK_TERSEDIA) == 1
+    assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
+
+
+def test_klinik_baru_tanpa_perkiraan(engine, klinik_id):
+    s = generate(42, 8)
+    with engine.begin() as c:
+        c.execute(text("INSERT INTO riwayat_kunjungan (klinik_id, tanggal, kode_icd10, sumber) VALUES (:k, :t, :c, 'contoh')"),
+                  [{"k": klinik_id, "t": t.date(), "c": c_} for t, c_ in zip(pd.to_datetime(s.kunjungan.tanggal), s.kunjungan.kode_icd10)])
+    try:
+        jobs.jalankan(engine, "agregasi", klinik_id, HARI)
+        assert jobs.jalankan(engine, "perkiraan", klinik_id, HARI) == 0
+        assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=klinik_id) == 0
+        assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Stok minimum' AND faktor = 1", k=klinik_id) == 6
+    finally:
+        _bersihkan(engine, klinik_id)
+
+
+def test_api_jalankan(engine, monkeypatch):
+    monkeypatch.setenv("SEDIA_WORKER_TOKEN", "benar")
+    monkeypatch.setenv("DATABASE_URL", str(engine.url.render_as_string(hide_password=False)).replace("postgresql+psycopg", "postgres"))
+    k, h = TestClient(app), {"X-Sedia-Token": "benar"}
+    assert k.post("/jobs/agregasi/jalankan").status_code == 401
+    r = k.post("/jobs/agregasi/jalankan", headers=h)
+    assert r.status_code == 200 and r.json()["job"] == "agregasi" and isinstance(r.json()["hasil"], list)
+    r = k.post("/jobs/xyz/jalankan", headers=h)
+    assert r.status_code == 404 and r.json()["kode"] == "TIDAK_DITEMUKAN"
+    assert k.get("/jobs", headers=h).status_code == 200

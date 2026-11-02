@@ -1,11 +1,42 @@
 import hmac
+from contextlib import asynccontextmanager
+from functools import lru_cache
 
-from fastapi import FastAPI, HTTPException, Request
+from apscheduler.schedulers.background import BackgroundScheduler
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
+from sedia_worker import jobs
 from sedia_worker.config import muat
+from sedia_worker.db import mesin
 
-app = FastAPI()
+ZONA = "Asia/Jakarta"
+# (job, kolom cron): spec §14.1
+JADWAL = [("agregasi", dict(hour=1, minute=0)), ("perkiraan", dict(hour=1, minute=30)),
+          ("uji_ulang", dict(day_of_week="sun", hour=2, minute=0)), ("sapu_batch", dict(hour=3, minute=10))]
+
+
+@lru_cache
+def _mesin(url: str):
+    return mesin(url)
+
+
+def engine():
+    return _mesin(muat().database_url)
+
+
+@asynccontextmanager
+async def umur(_: FastAPI):
+    jadwal = BackgroundScheduler(timezone=ZONA, job_defaults={"coalesce": True, "max_instances": 1})
+    for job, cron in JADWAL:
+        jadwal.add_job(jobs.jalankan_semua, "cron", args=[engine(), job], id=job, **cron)
+    jadwal.add_job(jobs.jalankan_semua, args=[engine(), "sapu_batch"], id="sapu_batch_awal")  # sekali saat start
+    jadwal.start()
+    yield
+    jadwal.shutdown(wait=False)
+
+
+app = FastAPI(lifespan=umur)
 
 
 def wajib_token(request: Request) -> None:
@@ -25,3 +56,15 @@ app.add_exception_handler(HTTPException, galat_http)
 @app.get("/sehat")
 def sehat():
     return {"status": "ok"}
+
+
+@app.post("/jobs/{job}/jalankan", dependencies=[Depends(wajib_token)])
+def jalankan_job(job: str):
+    if job not in jobs.JOB:
+        raise HTTPException(404, detail={"kode": "TIDAK_DITEMUKAN"})
+    return {"job": job, "hasil": jobs.jalankan_semua(engine(), job)}
+
+
+@app.get("/jobs", dependencies=[Depends(wajib_token)])
+def daftar_job():
+    return jobs.terakhir(engine())
