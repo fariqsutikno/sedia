@@ -1,0 +1,163 @@
+"""Laporan uji ulang (spec §14.5): tabel model per kelompok, simulasi kebijakan, ringkasan."""
+import argparse
+from datetime import date
+from pathlib import Path
+
+import pandas as pd
+
+from sedia_worker import faktor as faktor_mod, model, simulasi
+from sedia_worker.agregasi import mingguan
+from sedia_worker.backtest import pilih, uji_ulang
+from tools.synth.generate import GRUP, generate
+
+MINGGU_SIMULASI = 26
+
+
+def _persen(x: float) -> str:
+    return f"{x * 100:.0f}%"
+
+
+def _rupiah(x: int) -> str:
+    return "Rp " + f"{x:,}".replace(",", ".")
+
+
+def _uji_semua(seri, kalender):
+    return [h for h in (uji_ulang(seri, kalender, k) for k in model.MODEL) if h]
+
+
+def _faktor_sedia(synth, minggu):
+    """Faktor tiap kelompok pada tiap tanggal pesan, hanya dari data sebelum tanggal itu.
+    Model dipilih sekali per kelompok lewat uji ulang data sampai awal jendela simulasi (bukan tiap bulan: hemat waktu)."""
+    mulai, akhir = simulasi.jendela(synth, minggu)
+    tgl = pd.to_datetime(synth.kunjungan["tanggal"])
+
+    def seri_sebelum(d):
+        return mingguan(synth.kunjungan[tgl < pd.Timestamp(d)], synth.kalender)
+
+    awal = seri_sebelum(mulai)
+    hasil = {}
+    for kunci, nama in ((k, v["nama"]) for k, v in GRUP.items()):
+        seri = awal[awal.kelompok == kunci].reset_index(drop=True)
+        uji = _uji_semua(seri, synth.kalender)
+        pilihan = next(h for h in uji if h.model == pilih(uji)) if uji else None
+        hasil[kunci] = (nama, pilihan)
+    faktor = {k: {} for k in GRUP}
+    for d in simulasi.tanggal_pesan(mulai, akhir):
+        sebelum = seri_sebelum(d)
+        for kunci, (nama, pilihan) in hasil.items():
+            seri = sebelum[sebelum.kelompok == kunci].reset_index(drop=True)
+            if pilihan is None:
+                faktor[kunci][d] = 1.0
+                continue
+            ramalan = model.ramal(pilihan.model, seri, synth.kalender, h=4, params=pilihan.params)
+            faktor[kunci][d] = faktor_mod.hitung_faktor(nama, seri, ramalan, {})[0]
+    return faktor
+
+
+def _tabel_model(synth, seri_semua):
+    baris, tulisan_ringkas = [], []
+    for kunci, g in GRUP.items():
+        seri = seri_semua[seri_semua.kelompok == kunci].reset_index(drop=True)
+        uji = _uji_semua(seri, synth.kalender)
+        pilihan = pilih(uji)
+        wape_snaive = next((h.wape for h in uji if h.model == "snaive"), None)
+        for h in uji:
+            vs = "—" if wape_snaive is None else f"{(h.wape / wape_snaive - 1) * 100:+.0f}%"
+            baris.append(f"| {g['nama']} | {h.model} | {_persen(h.wape)} | {_persen(h.cakupan)} | {vs} | "
+                         f"{'✓' if h.model == pilihan else ''} |")
+        tulisan_ringkas.append((g["nama"], pilihan, next(h for h in uji if h.model == pilihan).wape, wape_snaive))
+    return baris, tulisan_ringkas
+
+
+def _ringkasan(lama, sedia, pilihan) -> str:
+    def banding(nama, a, b, rupiah=False):
+        f = _rupiah if rupiah else (lambda x: f"{x:,.0f}".replace(",", "."))
+        arah = "lebih baik" if b < a else "lebih buruk" if b > a else "sama"
+        return f"{nama}: {f(b)} untuk SEDIA lawan {f(a)} metode lama ({arah})"
+    metrik = [banding("hari kosong", lama.hari_kosong, sedia.hari_kosong),
+              banding("unit tak terlayani", lama.unit_tak_terlayani, sedia.unit_tak_terlayani),
+              banding("obat kedaluwarsa", lama.nilai_kedaluwarsa, sedia.nilai_kedaluwarsa, True),
+              banding("rata-rata nilai stok", lama.rata_nilai_stok, sedia.rata_nilai_stok, True)]
+    menang = sum(s < l for s, l in [(sedia.hari_kosong, lama.hari_kosong),
+                                    (sedia.unit_tak_terlayani, lama.unit_tak_terlayani),
+                                    (sedia.nilai_kedaluwarsa, lama.nilai_kedaluwarsa),
+                                    (sedia.rata_nilai_stok, lama.rata_nilai_stok)])
+    lawan_snaive = [(w, s) for _, _, w, s in pilihan if s is not None]
+    kalah = sum(w > s for w, s in lawan_snaive)
+    model_teks = (f"Model terpilih tidak lebih meleset dari cara lama (perkiraan musim lalu) pada {len(lawan_snaive) - kalah} "
+                  f"dari {len(lawan_snaive)} kelompok." if lawan_snaive else
+                  "Data belum cukup untuk membandingkan dengan cara lama (perkiraan musim lalu).")
+    kesimpulan = (f"SEDIA lebih baik pada {menang} dari 4 ukuran" if menang
+                  else "SEDIA tidak lebih baik pada satu pun dari 4 ukuran")
+    return (f"{model_teks} Pada simulasi {MINGGU_SIMULASI} minggu terakhir, {kesimpulan}. "
+            + "; ".join(metrik) + f". Jumlah pesanan {sedia.jumlah_pesanan} (SEDIA) lawan {lama.jumlah_pesanan} (lama).")
+
+
+def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus") -> None:
+    synth = generate(seed, weeks, profil=profil)
+    seri_semua = mingguan(synth.kunjungan, synth.kalender)
+    baris_model, pilihan = _tabel_model(synth, seri_semua)
+    lama, sedia = simulasi.jalankan(synth, _faktor_sedia(synth, MINGGU_SIMULASI), MINGGU_SIMULASI)
+    tgl = pd.to_datetime(synth.kunjungan["tanggal"])
+    akhir = tgl.max().date()
+
+    outlier = []
+    for kunci, g in GRUP.items():
+        m = seri_semua[(seri_semua.kelompok == kunci) & seri_semua.outlier].minggu
+        outlier.append(f"- {g['nama']}: " + (", ".join(f"{x:%Y-%m-%d}" for x in m) if len(m) else "tidak ada"))
+
+    def baris_kebijakan(h):
+        return (f"| {h.nama} | {h.hari_kosong} | {h.unit_tak_terlayani:,.0f} | {_rupiah(h.nilai_kedaluwarsa)} | "
+                f"{_rupiah(h.rata_nilai_stok)} | {h.jumlah_pesanan} |").replace(",", ".")
+
+    teks = "\n".join([
+        "# Laporan uji ulang SEDIA",
+        "",
+        f"Data sintetis (profil {profil}, seed {seed}): {tgl.min():%Y-%m-%d} sampai {akhir:%Y-%m-%d}, {weeks} minggu.",
+        "",
+        "## Ketepatan model per kelompok",
+        "",
+        "| Group | Model | WAPE h1–4 | Cakupan 80% | vs snaive | Chosen |",
+        "|---|---|---|---|---|---|",
+        *baris_model,
+        "",
+        "`vs snaive` = perubahan relatif WAPE terhadap snaive (negatif = lebih baik); \"—\" bila snaive belum layak (< 56 minggu).",
+        "",
+        f"## Simulasi kebijakan pesan ({MINGGU_SIMULASI} minggu terakhir)",
+        "",
+        "| Policy | Stock-out days | Unmet units | Expired Rp | Avg stock Rp | Orders |",
+        "|---|---|---|---|---|---|",
+        baris_kebijakan(lama),
+        baris_kebijakan(sedia),
+        "",
+        "Stock-out days dihitung per obat per hari. Model SEDIA untuk simulasi dipilih sekali per kelompok lewat uji ulang "
+        "data sampai awal jendela simulasi; faktor dihitung ulang tiap tanggal pesan dari data sebelum tanggal itu.",
+        "",
+        "## Minggu pencilan",
+        "",
+        *outlier,
+        "",
+        "## Ringkasan",
+        "",
+        _ringkasan(lama, sedia, pilihan),
+        "",
+        "---",
+        f"Dibuat oleh `tools/backtest/report.py --seed {seed} --weeks {weeks}` pada {akhir:%Y-%m-%d} (tanggal akhir data).",
+        "",
+    ])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(teks, encoding="utf-8")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--weeks", type=int, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--profil", choices=["kampus", "umum"], default="kampus")
+    a = p.parse_args()
+    tulis(a.seed, a.weeks, a.out, a.profil)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,31 @@
+from datetime import date
+
+import pandas as pd
+import pytest
+
+from sedia_worker import simulasi
+from tools.synth.generate import generate
+
+
+@pytest.fixture(scope="module")
+def synth():
+    return generate(seed=7, weeks=60)
+
+
+def _faktor(synth, nilai=1.0):
+    mulai, akhir = simulasi.jendela(synth)
+    return {k: {d: nilai for d in simulasi.tanggal_pesan(mulai, akhir)} for k in set(simulasi.kelompok_obat().values())}
+
+
+def test_simulasi_konservasi(synth):
+    mulai, akhir = simulasi.jendela(synth)
+    p = synth.pemakaian
+    p = p[pd.to_datetime(p.tanggal).dt.date >= mulai]
+    total = float(p.jumlah.sum() + p.tak_terlayani.sum())
+    for h in simulasi.jalankan(synth, _faktor(synth)):  # assert stok >= 0 ada di dalam putaran
+        assert h.unit_terlayani + h.unit_tak_terlayani == pytest.approx(total)
+
+
+def test_simulasi_sama_awal(synth):
+    lama, sedia = simulasi.jalankan(synth, _faktor(synth, 1.2))
+    assert lama.nilai_stok_awal == sedia.nilai_stok_awal > 0
