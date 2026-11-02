@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../src/db";
 import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan } from "../src/db/schema/ai";
 import { kelompokPenyakit } from "../src/db/schema/obat";
@@ -14,9 +14,16 @@ async function klinikSari() {
   return sari.klinikId;
 }
 
+const TABEL = [perkiraan, backtest, faktorKelompok, aggKunjunganMingguan] as const;
+// Ids of the rows this helper inserted; cleanup removes only these, never real worker output.
+const dimasukkan = new Map<(typeof TABEL)[number], string[]>(TABEL.map((t) => [t, []]));
+const catat = (t: (typeof TABEL)[number], rows: { id: string }[]) => dimasukkan.get(t)!.push(...rows.map((r) => r.id));
+
 export async function kosongkanPerkiraan() {
-  const k = await klinikSari();
-  for (const t of [perkiraan, backtest, faktorKelompok, aggKunjunganMingguan]) await db.delete(t).where(eq(t.klinikId, k));
+  for (const [t, ids] of dimasukkan) {
+    if (ids.length) await db.delete(t).where(inArray(t.id, ids));
+    ids.length = 0;
+  }
 }
 
 /** Same row shape the worker writes (mirrors src/server/perkiraan/baca.test.ts). Group i gets its own reason and range. */
@@ -26,17 +33,17 @@ export async function isiPerkiraan() {
   const kelompok = await db.select({ id: kelompokPenyakit.id }).from(kelompokPenyakit)
     .where(and(eq(kelompokPenyakit.klinikId, k), eq(kelompokPenyakit.aktif, true)));
   for (const [g, { id }] of kelompok.entries()) {
-    await db.insert(aggKunjunganMingguan).values(Array.from({ length: 20 }, (_, i) =>
-      ({ klinikId: k, kelompokId: id, minggu: senin(i), jumlah: 30 + i + 3 * g, hariBuka: 6, outlier: false })));
-    await db.insert(perkiraan).values([1, 2, 3, 4].map((h) =>
-      ({ klinikId: k, kelompokId: id, minggu: senin(19 + h), h, angka: String(50 + 3 * g), batasBawah: String(40 + 3 * g), batasAtas: String(60 + 3 * g), model: "glm", modelVersi: 1, kasar: false })));
+    catat(aggKunjunganMingguan, await db.insert(aggKunjunganMingguan).values(Array.from({ length: 20 }, (_, i) =>
+      ({ klinikId: k, kelompokId: id, minggu: senin(i), jumlah: 30 + i + 3 * g, hariBuka: 6, outlier: false }))).returning({ id: aggKunjunganMingguan.id }));
+    catat(perkiraan, await db.insert(perkiraan).values([1, 2, 3, 4].map((h) =>
+      ({ klinikId: k, kelompokId: id, minggu: senin(19 + h), h, angka: String(50 + 3 * g), batasBawah: String(40 + 3 * g), batasAtas: String(60 + 3 * g), model: "glm", modelVersi: 1, kasar: false }))).returning({ id: perkiraan.id }));
     const dasar = { klinikId: k, kelompokId: id, pinball10: "1", pinball90: "1", nOrigin: 12, periode: "x", runDate: "2026-11-01" };
-    await db.insert(backtest).values([
+    catat(backtest, await db.insert(backtest).values([
       { ...dasar, model: "glm", wape: "0.2", cakupanRentang: "0.8", wapeH112: "0.11", cakupanH112: 10, dipilih: true },
       { ...dasar, model: "snaive", wape: "0.3", cakupanRentang: "0.8", wapeH112: "0.23", cakupanH112: 8, dipilih: false },
-    ]);
-    await db.insert(faktorKelompok).values({
+    ]).returning({ id: backtest.id }));
+    catat(faktorKelompok, await db.insert(faktorKelompok).values({
       klinikId: k, kelompokId: id, faktor: g % 2 ? "1.2" : "1", alasan: `Alasan ${g}`, tahap: "Perkiraan SEDIA", dihitungPada: new Date(),
-    });
+    }).returning({ id: faktorKelompok.id }));
   }
 }

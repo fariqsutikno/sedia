@@ -54,7 +54,8 @@ export function GrafikPerkiraan({ nyata, ramalan }: Pick<Perkiraan, "nyata" | "r
     ? `M${[mulai, ...sisi((t) => t[2])].join("L")}L${[...sisi((t) => t[1])].reverse().concat(mulai).join("L")}Z` : "";
   const garisRamalan = mulai && titikRamalan.length ? `M${[mulai, ...sisi((t) => t[3])].join("L")}` : "";
   const xHariIni = x(jumlahNyata - 0.5);
-  const minggu = [...nyata.map((a) => a.minggu), ...ramalan.map((r) => r.minggu)];
+  const labelMinggu = [...nyata.map((a) => a.minggu), ...ramalan.map((r) => r.minggu)]
+    .map((m, i) => (i === 0 ? BULAN[+m.split("-")[1] - 1] : labelBulan(m)));
 
   return (
     <div className="card">
@@ -73,8 +74,8 @@ export function GrafikPerkiraan({ nyata, ramalan }: Pick<Perkiraan, "nyata" | "r
         ))}
         <line x1={xHariIni} x2={xHariIni} y1={P / 2} y2={H - P} stroke="var(--line-strong)" strokeDasharray="2 3" />
         <text x={xHariIni + 6} y={P / 2 + 10} fontSize="11" fill="var(--ink-muted)">Hari ini</text>
-        {minggu.map((m, i) => (i === 0 ? BULAN[+m.split("-")[1] - 1] : labelBulan(m)) && (
-          <text key={m} x={x(i)} y={H - 12} fontSize="11" textAnchor="middle" fill="var(--ink-muted)">{i === 0 ? BULAN[+m.split("-")[1] - 1] : labelBulan(m)}</text>
+        {labelMinggu.map((l, i) => l && (
+          <text key={i} x={x(i)} y={H - 12} fontSize="11" textAnchor="middle" fill="var(--ink-muted)">{l}</text>
         ))}
       </svg>
       <div className="row small muted" style={{ gap: 16 }}>

@@ -33,6 +33,7 @@ test.describe("dengan data worker", () => {
     await page.locator(".tabs a").nth(1).click();
     await expect(page).toHaveURL(/kelompok=/);
     await expect(page.locator(".tabs a.on")).toHaveCount(1);
+    await expect(page.locator(".tabs a[aria-current=page]")).toHaveCount(1);
     await expect(page.locator(".ai")).not.toHaveText(sebelum);
   });
 
