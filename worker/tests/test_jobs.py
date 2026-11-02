@@ -12,6 +12,7 @@ from sedia_worker.app import app
 from tools.synth.generate import generate
 
 HARI = date(2026, 11, 2)
+MINGGU_UJI = 61  # cukup untuk semua jalur job; 156 minggu memperlambat uji_ulang
 TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian"
 
 
@@ -23,7 +24,7 @@ def _n(engine, sql, **p):
 @pytest.fixture
 def contoh(engine, klinik_id):
     # Satu-satunya tempat bersih-bersih: baris turunan harus hilang sebelum fixture klinik_id menghapus klinik.
-    cli.isi_contoh(engine, str(klinik_id), HARI)
+    cli.isi_contoh(engine, str(klinik_id), HARI, minggu=MINGGU_UJI)
     yield klinik_id
     _bersihkan(engine, klinik_id)
 

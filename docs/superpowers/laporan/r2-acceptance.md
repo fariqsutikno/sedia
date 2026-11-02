@@ -26,7 +26,7 @@ Hasil akhir: `cd worker && uv run pytest` 54 lulus (+ `-m lambat` AC-AI-4 lulus,
 ## Yang perlu diketahui Fariq
 
 - **Simulasi kebijakan: SEDIA kalah di layanan.** 54 hari-obat kosong (1.407 unit) lawan 0 untuk metode lama, dengan nilai stok rata-rata separuhnya (Rp 2,9 jt lawan Rp 5,8 jt) dan kedaluwarsa Rp 0 keduanya. Laporan menuliskannya apa adanya (§14.0 butir 5). Penyetelan (cadangan, irama pesan) adalah keputusan berikutnya, bukan bug: reviewer memeriksa kedua kebijakan memakai stok awal, isi kiriman, lama kirim, dan aturan ED yang sama tanpa melihat data masa depan.
-- **Demo 14 bulan:** dengan 61 minggu data, snaive belum layak diuji ulang, jadi kartu menampilkan "Cara lama: belum cukup data", dan ISPA terbaca "stabil" (bukan "naik 25%" seperti mockup). Bila demo final perlu kalimat naik dan pembanding cara lama, `isi-contoh` bisa memuat 156 minggu.
+- **Data demo 156 minggu** (keputusan Fariq): `isi-contoh` memuat 3 tahun riwayat (±2 menit). Kartu ISPA: "Kasus batuk pilek diperkirakan naik 23% (musim hujan)", meleset ±33% lawan cara lama ±39%, 9 dari 12 minggu di dalam rentang; garis Dasar menyebut 35 bulan. Tes job tetap memakai 61 minggu supaya cepat.
 - **Token worker** wajib sama di `.env` (Compose) dan `web/.env.local` (web). Tanpa itu sapuan status batch gagal 401 dan tercatat `gagal` di `job_run`.
 - Data contoh berakhir 2 Nov 2026 (tetap); setelah > 7 hari tanpa data baru, klinik contoh turun ke "Rata-rata pemakaian".
 

@@ -20,6 +20,8 @@ Disalin dari ledger SDD. Format: keputusan — alasan — biaya bila keliru.
 - Kolom `kelompok_penyakit.urutan` ditambahkan — §14.2 menjadikan urutan tabel aturan; `created_at` seri dalam satu transaksi — satu migrasi.
 - Port worker hanya di 127.0.0.1; `.env.example` tanpa token bawaan — keamanan dasar — tidak ada.
 
+- `isi-contoh` memuat 156 minggu, bukan 14 bulan seperti mockup (keputusan Fariq) — snaive butuh ≥ 78 minggu untuk diuji ulang, jadi kartu akurasi baru punya pembanding cara lama — muat ±2 menit, garis Dasar menyebut 35 bulan.
+
 ## Sisa catatan kecil (ditunda)
 - CHECK constraint untuk `job_run.status` dan kode model.
 - "N dari 12" ditulis mati walau minggu h=1 bisa < 12 bila ada minggu NULL.

@@ -12,7 +12,7 @@ from sedia_worker.db import mesin, tabel
 from tools.synth.generate import generate
 
 SEED_CONTOH = 42
-MINGGU_CONTOH = 61  # ≈ 14 bulan, sama dengan mockup
+MINGGU_CONTOH = 156  # 3 tahun: snaive layak diuji ulang, jadi kartu akurasi punya pembanding "Cara lama"
 
 
 def _klinik_contoh(engine: Engine, klinik: str) -> str:
@@ -28,9 +28,9 @@ def _klinik_contoh(engine: Engine, klinik: str) -> str:
     return klinik
 
 
-def isi_contoh(engine: Engine, klinik: str, run_date: date | None = None) -> None:
+def isi_contoh(engine: Engine, klinik: str, run_date: date | None = None, minggu: int = MINGGU_CONTOH) -> None:
     kid = _klinik_contoh(engine, klinik)
-    s = generate(SEED_CONTOH, MINGGU_CONTOH)
+    s = generate(SEED_CONTOH, minggu)
     with engine.begin() as c:
         for nama, df, kolom in (("riwayat_kunjungan", s.kunjungan.assign(sumber="contoh"), ["tanggal", "kode_icd10", "penjamin", "sumber"]),
                                 ("kalender_kejadian", s.kalender, ["nama", "kode_jenis", "mulai", "selesai", "berulang", "tutup"])):
