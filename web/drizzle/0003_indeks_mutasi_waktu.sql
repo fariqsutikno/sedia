@@ -1,0 +1,1 @@
+CREATE INDEX "mutasi_klinik_waktu_idx" ON "mutasi_stok" USING btree ("klinik_id","waktu");

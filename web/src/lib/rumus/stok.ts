@@ -1,11 +1,16 @@
 // Pure formulas from docs/04-data-rules.md §7.3.
+import { ZONA_KLINIK } from "../zona";
+
 export type BatchHitung = { id: string; ed: string; jumlah: number; hargaBeli: number };
 
-const tanggalJakarta = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" });
+const tanggalJakarta = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_KLINIK });
 const hariUtc = (ymd: string) => Date.parse(ymd + "T00:00:00Z") / 86_400_000;
 
+/** Today as YYYY-MM-DD in the clinic zone. */
+export const hariIni = (sekarang: Date): string => tanggalJakarta.format(sekarang);
+
 export function hariKeEd(ed: string, sekarang: Date): number {
-  return hariUtc(ed) - hariUtc(tanggalJakarta.format(sekarang));
+  return hariUtc(ed) - hariUtc(hariIni(sekarang));
 }
 
 export function habisTeks(hari: number): string {

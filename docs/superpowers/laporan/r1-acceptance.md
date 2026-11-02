@@ -1,6 +1,6 @@
 # SEDIA Rencana 1 (v0.1.0) — Pemeriksaan penerimaan
 
-Hasil: `pnpm -C web test` 75 lulus; `lint` bersih; `build` berhasil; `e2e` 10 lulus.
+Hasil (setelah gelombang perbaikan akhir): `pnpm -C web test` 96 lulus; `lint` bersih; `build` berhasil; `e2e` 10 lulus.
 
 ## Kriteria Rencana 1
 
@@ -17,7 +17,7 @@ Hasil: `pnpm -C web test` 75 lulus; `lint` bersih; `build` berhasil; `e2e` 10 lu
 | # | Hal yang dijaga | Bukti | Status |
 |---|---|---|---|
 | 1 | Obat tanpa pemakaian: "lebih dari setahun", bukan Infinity/NaN | `web/src/lib/rumus/stok.test.ts` · `habisAtauLama` (kasus `habisAtauLama(50, 0)`). Tampilan di halaman tidak diuji e2e. | Sebagian |
-| 2 | Batch lewat ED: KEDALUWARSA, tidak dihitung stok, diabaikan ED terdekat | `web/src/server/stok/mutasi.test.ts` · `stok_mengabaikan_batch_kedaluwarsa` | Lulus |
+| 2 | Batch lewat ED: KEDALUWARSA, tidak dihitung stok, diabaikan ED terdekat | Jalur baca nyata (`bacaStokObat`, `kartuStok`) menyaring `ed >= hari ini` (WIB) tanpa menunggu sapuan status: `web/src/server/stok/mutasi.test.ts` · `ed_kemarin_dengan_status_tersimpan_siap_pakai_tidak_dihitung` dan `stok_mengabaikan_batch_kedaluwarsa`. Sapuan harian dalam proses: `web/src/server/stok/sapu.test.ts` | Lulus |
 | 3 | Pencarian `%`, `_`, `'` dibaca apa adanya | `web/src/server/stok/daftar.test.ts` · `cari_karakter_khusus`; e2e "cari: URL menjadi keadaan, simbol dibaca apa adanya…" (`_`) | Lulus |
 | 4 | Hari ke ED dihitung per hari kalender WIB | `web/src/lib/rumus/stok.test.ts` · `hariKeEd_zona_jakarta` | Lulus |
 | 5 | Sesi kedaluwarsa/palsu: ke `/masuk` atau 401 berbahasa Indonesia, tanpa jejak tumpukan | `web/src/server/auth/sesi.test.ts` · `sesi_tidak_valid`, `tanpa_sesi_401_dengan_tubuh_galat`, `me_tanpa_sesi_401`; e2e "API stok: galat sesuai katalog" (401). Pengalihan halaman ke `/masuk` dengan cookie palsu tidak diuji e2e khusus. | Sebagian |

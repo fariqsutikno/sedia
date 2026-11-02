@@ -25,7 +25,7 @@ const tersedia = (s: string) => (BATCH_TERSEDIA as readonly string[]).includes(s
 describe("kartuStok", () => {
   it("kartu_rekonsiliasi (AC-ST-2)", () => dalamSeed(async (tx, k) => {
     for (const s of await bacaStokObat(k, SEKARANG, tx)) {
-      const kartu = await kartuStok(k, s.obatId, {}, tx);
+      const kartu = await kartuStok(k, s.obatId, { sekarang: SEKARANG }, tx);
       let prev = 0;
       for (const r of kartu.baris) {
         expect(r.sisa, s.nama).toBeCloseTo(prev + r.masuk - r.keluar, 2);

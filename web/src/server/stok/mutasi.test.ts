@@ -101,3 +101,55 @@ describe("mutasi stok", () => {
     await expect(catatMutasi(tx, mut(k, b.id, jenis, jumlah))).rejects.toMatchObject({ kode: "JUMLAH_TIDAK_SAH", status: 422 });
   }));
 });
+
+describe("batch yang tidak bisa dipakai", () => {
+  const setStatus = (tx: Tx, id: string, status: "KARANTINA" | "DITAHAN" | "KEDALUWARSA") =>
+    tx.update(batch).set({ status }).where(eq(batch.id, id));
+
+  it("ed_kemarin_dengan_status_tersimpan_siap_pakai_tidak_dihitung", () => dalamTx(async (tx, k) => {
+    const { o, b } = await siapkan(tx, k, "2026-11-01"); // yesterday (Jakarta) vs SEKARANG = 2 Nov
+    await catatMutasi(tx, mut(k, b.id, "masuk", 50));
+    const [b2] = await tx.insert(batch).values({ klinikId: k, obatId: o.id, noBatch: "B2", ed: "2026-12-01" }).returning();
+    await catatMutasi(tx, mut(k, b2.id, "masuk", 7));
+    const [{ status }] = await tx.select().from(batch).where(eq(batch.id, b.id));
+    expect(status).toBe("SIAP_PAKAI"); // sweep has not run
+    const [s] = await bacaStokObat(k, SEKARANG, tx);
+    expect(s.stok).toBe(7);
+    expect(s.edTerdekatHari).toBe(29);
+    expect(s.batches.map((x) => x.id)).toEqual([b2.id]);
+  }));
+
+  it.each([["KARANTINA", "Karantina"], ["DITAHAN", "Ditahan"], ["KEDALUWARSA", "Kedaluwarsa"]] as const)(
+    "keluar_dari_batch_%s_ditolak", (status, kata) => dalamTx(async (tx, k) => {
+      const { b } = await siapkan(tx, k, "2027-06-01");
+      await catatMutasi(tx, mut(k, b.id, "masuk", 10));
+      await setStatus(tx, b.id, status);
+      await expect(catatMutasi(tx, mut(k, b.id, "keluar_resep", -1)))
+        .rejects.toMatchObject({ kode: "BATCH_TIDAK_BISA_DIPAKAI", status: 422, message: `Batch ini tidak bisa dipakai karena ${kata}.` });
+      await expect(catatMutasi(tx, { ...mut(k, b.id, "keluar_resep", -1), jenis: "keluar_ruang" })).rejects.toMatchObject({ kode: "BATCH_TIDAK_BISA_DIPAKAI" });
+    }));
+
+  it("jenis_yang_sah_pada_batch_tertahan_lolos_dan_status_tetap", () => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2027-06-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 10));
+    await setStatus(tx, b.id, "KARANTINA");
+    for (const jenis of ["karantina", "retur_pbf", "penyesuaian", "pemusnahan"] as const) {
+      await catatMutasi(tx, { ...mut(k, b.id, "keluar_resep", -2), jenis });
+    }
+    await catatMutasi(tx, mut(k, b.id, "masuk", 1)); // increases are never blocked
+    await catatMutasi(tx, { ...mut(k, b.id, "keluar_resep", -3), jenis: "pemusnahan" }); // down to 0
+    const [{ status }] = await tx.select().from(batch).where(eq(batch.id, b.id));
+    expect(status).toBe("KARANTINA"); // reaching 0 does not turn it HABIS
+  }));
+
+  it("nol_menjadi_habis_hanya_dari_status_tersedia", () => dalamTx(async (tx, k) => {
+    const { o, b } = await siapkan(tx, k, "2027-06-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 4));
+    await tx.update(batch).set({ status: "PERLU_DIPAKAI_DULU" }).where(eq(batch.id, b.id));
+    await catatMutasi(tx, mut(k, b.id, "keluar_resep", -4));
+    expect((await tx.select().from(batch).where(eq(batch.id, b.id)))[0].status).toBe("HABIS");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 3)); // new stock revives it
+    expect((await tx.select().from(batch).where(eq(batch.id, b.id)))[0].status).toBe("SIAP_PAKAI");
+    void o;
+  }));
+});

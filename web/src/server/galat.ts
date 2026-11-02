@@ -12,6 +12,7 @@ export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = 
   GALAT_SERVER: { status: 500, pesan: "Terjadi masalah di sistem. Coba lagi sebentar lagi." },
   DATA_TIDAK_SAH: { status: 400, pesan: "Data yang dikirim tidak lengkap." },
   STOK_TIDAK_CUKUP: { status: 422, pesan: "Stok {obat} tinggal {n} {satuan}." },
+  BATCH_TIDAK_BISA_DIPAKAI: { status: 422, pesan: "Batch ini tidak bisa dipakai karena {status}." },
   JUMLAH_TIDAK_SAH: { status: 422, pesan: "Jumlah tidak sesuai dengan jenis transaksi." },
 };
 

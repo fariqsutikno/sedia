@@ -1,9 +1,10 @@
+import { ZONA_KLINIK } from "../../lib/zona";
 import { Ikon } from "./Ikon";
 import { JudulHalaman, TombolMenu } from "./Laci";
 import { MenuAkun } from "./MenuAkun";
 
-const isoTanggal = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date());
-const tanggal = () => new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date());
+const isoTanggal = () => new Intl.DateTimeFormat("sv-SE", { timeZone: ZONA_KLINIK }).format(new Date());
+const tanggal = () => new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: ZONA_KLINIK }).format(new Date());
 
 export function TopBar({ nama, paket, petaJudul, namaCookieCsrf }: { nama: string; paket: string; petaJudul: Record<string, string>; namaCookieCsrf: string }) {
   // same initials rule as the mockup: strip title prefix, first letters of the first two words

@@ -1,3 +1,4 @@
+import { ZONA_KLINIK } from "../../lib/zona";
 import { eq } from "drizzle-orm";
 import { db, type Tx } from "../index";
 import { klinik } from "../schema/klinik";
@@ -24,7 +25,7 @@ function mulberry32(a: number) {
   };
 }
 
-const tglJakarta = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" });
+const tglJakarta = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_KLINIK });
 
 // [ASUMSI] paket bawaan lengkap §5.18 di Rencana 8
 const MENU_KE_KUNCI: Record<string, string> = {

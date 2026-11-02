@@ -25,6 +25,7 @@ export function MenuAkun({ nama, paket, inisial, namaCookieCsrf }: { nama: strin
     setGalat(false);
     const csrf = document.cookie.split("; ").find((c) => c.startsWith(`${namaCookieCsrf}=`))?.slice(namaCookieCsrf.length + 1) ?? "";
     const res = await fetch("/api/v1/auth/keluar", { method: "POST", headers: { "X-CSRF-Token": csrf } }).catch(() => null);
+    if (res?.status === 401) { router.replace("/masuk"); router.refresh(); return; } // already signed out elsewhere
     if (!res?.ok) { setSibuk(false); setGalat(true); return; }
     router.replace("/masuk");
     router.refresh();

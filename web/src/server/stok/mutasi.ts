@@ -15,6 +15,11 @@ const JENIS_AKTIVITAS: Record<JenisMutasi, JenisAktivitas> = {
   penyesuaian: "Stok opname",
 };
 
+/** Batches that may not be drawn down (status words as the UI shows them)... */
+const STATUS_TERTAHAN: Record<string, string> = { KARANTINA: "Karantina", DITAHAN: "Ditahan", KEDALUWARSA: "Kedaluwarsa" };
+/** ...except by the movements that legitimately act on them. */
+const JENIS_PADA_TERTAHAN: JenisMutasi[] = ["karantina", "pemusnahan", "retur_pbf", "penyesuaian"];
+
 const LABEL: Record<string, string> = { SIAP_PAKAI: "Siap pakai", PERLU_DIPAKAI_DULU: "Perlu dipakai dulu", KEDALUWARSA: "Kedaluwarsa" };
 
 /** `jumlah` is signed (keluar = negative). Writes one mutasi_stok row and one catatan_aktivitas row. */
@@ -31,6 +36,9 @@ export async function catatMutasi(tx: Tx, m: {
     .where(and(eq(batch.id, m.batchId), eq(batch.klinikId, m.klinikId)))
     .for("update", { of: batch });
   if (!b) throw new Error(`batch ${m.batchId} tidak ditemukan`);
+  if (m.jumlah < 0 && STATUS_TERTAHAN[b.status] && !JENIS_PADA_TERTAHAN.includes(m.jenis)) {
+    throw new GalatSedia("BATCH_TIDAK_BISA_DIPAKAI", { status: STATUS_TERTAHAN[b.status] });
+  }
   const [{ s }] = await tx.select({ s: sql<string>`coalesce(sum(${mutasiStok.jumlah}), 0)` })
     .from(mutasiStok).where(eq(mutasiStok.batchId, m.batchId));
   const sebelum = Number(s);
@@ -41,7 +49,9 @@ export async function catatMutasi(tx: Tx, m: {
     klinikId: m.klinikId, batchId: m.batchId, jenis: m.jenis, jumlah: String(m.jumlah),
     dokumenJenis: m.dokumenJenis, dokumenId: m.dokumenId, createdBy: m.olehId,
   });
-  if (sesudah === 0 || b.status === "HABIS") {
+  // Reaching 0 empties only a usable batch; KARANTINA / DITAHAN / KEDALUWARSA keep their status. New stock revives a HABIS batch.
+  const tersedia = (BATCH_TERSEDIA as readonly string[]).includes(b.status);
+  if ((sesudah === 0 && tersedia) || (b.status === "HABIS" && sesudah > 0)) {
     await tx.update(batch).set({ status: sesudah === 0 ? "HABIS" : "SIAP_PAKAI", updatedBy: m.olehId, updatedAt: sql`now()`, version: sql`${batch.version} + 1` })
       .where(eq(batch.id, m.batchId));
   }

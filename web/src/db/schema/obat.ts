@@ -66,4 +66,4 @@ export const mutasiStok = pgTable("mutasi_stok", {
   dokumenJenis: text("dokumen_jenis"),
   dokumenId: uuid("dokumen_id"),
   waktu: timestamp("waktu", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("mutasi_batch_idx").on(t.batchId)]);
+}, (t) => [index("mutasi_batch_idx").on(t.batchId), index("mutasi_klinik_waktu_idx").on(t.klinikId, t.waktu)]);

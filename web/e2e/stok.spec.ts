@@ -85,13 +85,22 @@ test("API stok: galat sesuai katalog", async ({ page, request }) => {
   await masukSebagai(page, "sari");
   const ok = await page.request.get("/api/v1/stok?tab=ed90&sort=ed");
   expect(ok.status()).toBe(200);
-  expect((await ok.json()).data[0].nama).toBe("Asam mefenamat 500 mg");
+  const baris = (await ok.json()).data[0];
+  expect(baris.nama).toBe("Asam mefenamat 500 mg");
+  // §15.1 wire format: snake_case, quantities as decimal strings, money as integers
+  expect(Object.keys(baris)).toEqual(expect.arrayContaining(["obat_id", "ed_terdekat_hari", "hari_cukup", "nilai_berisiko", "lama_kirim"]));
+  expect(baris.stok).toMatch(/^\d+(\.\d{1,2})?$/);
+  expect(Number.isInteger(baris.nilai_berisiko)).toBe(true);
   const buruk = await page.request.get("/api/v1/stok?sort=bukan");
   expect(buruk.status()).toBe(400);
   expect((await buruk.json()).error.kode).toBe("DATA_TIDAK_SAH");
   expect((await page.request.get("/api/v1/obat/bukan-uuid/kartu-stok")).status()).toBe(404);
-  const id = (await (await page.request.get("/api/v1/stok")).json()).data[0].obatId;
+  const id = (await (await page.request.get("/api/v1/stok")).json()).data[0].obat_id;
   expect((await page.request.get(`/api/v1/obat/${id}/kartu-stok?dari=2026-02-31`)).status()).toBe(400);
+  const kartu = await (await page.request.get(`/api/v1/obat/${id}/kartu-stok`)).json();
+  expect(typeof kartu.sisa_bisa_dipakai).toBe("string");
+  expect(kartu.batches[0]).toHaveProperty("no_batch");
+  expect(typeof kartu.baris[0].masuk).toBe("string");
   expect((await page.request.get(`/api/v1/obat/${id}/kartu-stok?dari=2026-02-28&sampai=2026-03-01`)).status()).toBe(200);
 });
 

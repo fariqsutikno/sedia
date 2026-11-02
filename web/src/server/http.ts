@@ -43,15 +43,37 @@ function asalSah(req: Request): boolean {
   try { return !!host && new URL(asal).host === host; } catch { return false; }
 }
 
-export type Konteks = { req: Request; sesi: SesiAktif | null; ip: string; device: string };
+export type Konteks = { req: Request; sesi: SesiAktif | null; ip: string; device: string; params: Record<string, string> };
+
+/** Reads a JSON body with a hard size cap (Content-Length first, then while streaming). Too big or not JSON: DATA_TIDAK_SAH. */
+export async function bacaJson(req: Request, maksByte: number): Promise<unknown> {
+  const len = req.headers.get("content-length");
+  if (len !== null && Number(len) > maksByte) throw new GalatSedia("DATA_TIDAK_SAH");
+  const bagian: Uint8Array[] = [];
+  let total = 0;
+  const pembaca = req.body?.getReader();
+  for (;;) {
+    const r = await pembaca?.read();
+    if (!r || r.done) break;
+    total += r.value.byteLength;
+    if (total > maksByte) { await pembaca!.cancel().catch(() => {}); throw new GalatSedia("DATA_TIDAK_SAH"); }
+    bagian.push(r.value);
+  }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(bagian))); } catch { throw new GalatSedia("DATA_TIDAK_SAH"); }
+}
 
 /**
  * Wraps every /api/v1 route handler: error body per §15.1, no-store, and for non-GET calls the Origin check plus the
  * double-submit CSRF token (header == cookie, and bound to the session via its stored sha256).
  * `publik` = no session needed (sign-in): Origin is still checked, the token is not (none exists yet).
+ * `params` = the dynamic route segments (Next 16 hands them over as a promise; resolved here).
+ * Next hooks from §15.1, not implemented yet: the `Idempotency-Key` header on POSTs that create records (replay returns
+ * the first result) and `If-Match` (row `version`) on updates (mismatch = 409). Both belong in this wrapper.
  */
-export function bungkus(opsi: { publik?: boolean }, fn: (k: Konteks) => Promise<Response>): (req: Request) => Promise<Response> {
-  return async (req) => {
+export function bungkus(
+  opsi: { publik?: boolean }, fn: (k: Konteks) => Promise<Response>,
+): (req: Request, ctx?: { params: Promise<Record<string, string>> }) => Promise<Response> {
+  return async (req, ctx) => {
     try {
       const ubah = !["GET", "HEAD", "OPTIONS"].includes(req.method);
       if (ubah && !asalSah(req)) throw new GalatSedia("PERMINTAAN_DITOLAK");
@@ -65,7 +87,7 @@ export function bungkus(opsi: { publik?: boolean }, fn: (k: Konteks) => Promise<
         if (!sesi) throw new GalatSedia("BELUM_MASUK");
         if (ubah && !samaAman(sha256Hex(header!), sesi.csrfHash)) throw new GalatSedia("PERMINTAAN_DITOLAK");
       }
-      return await fn({ req, sesi, ip: ipKlien(req.headers), device: deviceDari(req.headers) });
+      return await fn({ req, sesi, ip: ipKlien(req.headers), device: deviceDari(req.headers), params: (await ctx?.params) ?? {} });
     } catch (e) {
       if (e instanceof GalatSedia) {
         const clear = e.kode === "BELUM_MASUK" ? cookieHapus() : [];

@@ -24,7 +24,7 @@ export default function FormMasuk() {
       }
       setGalat((await r.json().catch(() => null))?.error?.pesan ?? "Terjadi masalah di sistem. Coba lagi sebentar lagi.");
     } catch {
-      setGalat("Tidak bisa terhubung ke server. Periksa sambungan lalu coba lagi.");
+      setGalat("Tidak bisa tersambung. Periksa sambungan lalu coba lagi.");
     }
     setSibuk(false);
   }

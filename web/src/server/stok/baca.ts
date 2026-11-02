@@ -2,7 +2,7 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { pemasok } from "../../db/schema/pengadaan";
-import { hariKeEd, risikoEd, statusStok, type BatchHitung } from "../../lib/rumus/stok";
+import { hariIni, hariKeEd, risikoEd, statusStok, type BatchHitung } from "../../lib/rumus/stok";
 
 export type StokObat = {
   obatId: string; nama: string; isi: string; golongan: string; satuan: string;
@@ -41,7 +41,8 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
       id: batch.id, obatId: batch.obatId, ed: batch.ed, hargaBeli: batch.hargaBeli,
       jumlah: sql<string>`coalesce(sum(${mutasiStok.jumlah}), 0)`,
     }).from(batch).leftJoin(mutasiStok, eq(mutasiStok.batchId, batch.id))
-      .where(and(eq(batch.klinikId, klinikId), inArray(batch.status, [...BATCH_TERSEDIA])))
+      // A batch past ED is out of stock even if the daily sweep has not flipped its status yet (reads stay side-effect-free).
+      .where(and(eq(batch.klinikId, klinikId), inArray(batch.status, [...BATCH_TERSEDIA]), gte(batch.ed, hariIni(sekarang))))
       .groupBy(batch.id),
     harianPerObat(conn, klinikId, sekarang),
   ]);

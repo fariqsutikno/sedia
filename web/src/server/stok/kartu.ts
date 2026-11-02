@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
+import { hariIni } from "../../lib/rumus/stok";
 import { GalatSedia } from "../galat";
 import { BATCH_TERSEDIA, isiObat } from "./baca";
 
@@ -27,7 +28,7 @@ const bulat = (n: number) => Math.round(n * 100) / 100;
  * Filters only hide rows after the balance is computed, so `sisa` is never distorted by them.
  */
 export async function kartuStok(
-  klinikId: string, obatId: string, f: { batchId?: string; dari?: Date; sampai?: Date } = {}, conn: Tx | typeof db = db,
+  klinikId: string, obatId: string, f: { batchId?: string; dari?: Date; sampai?: Date; sekarang?: Date } = {}, conn: Tx | typeof db = db,
 ): Promise<KartuStok> {
   const [o] = await conn.select().from(obat).where(and(eq(obat.id, obatId), eq(obat.klinikId, klinikId)));
   if (!o) throw new GalatSedia("TIDAK_DITEMUKAN");
@@ -57,6 +58,7 @@ export async function kartuStok(
   }
   const batches = bs.map((b) => ({ id: b.id, noBatch: b.noBatch, ed: b.ed, status: b.status, sisa: sisaBatch.get(b.id)! }))
     .sort((a, b) => a.ed.localeCompare(b.ed));
-  const sisaBisaDipakai = bulat(batches.filter((b) => (BATCH_TERSEDIA as readonly string[]).includes(b.status)).reduce((t, b) => t + b.sisa, 0));
+  const hari = hariIni(f.sekarang ?? new Date());
+  const sisaBisaDipakai = bulat(batches.filter((b) => (BATCH_TERSEDIA as readonly string[]).includes(b.status) && b.ed >= hari).reduce((t, b) => t + b.sisa, 0));
   return { obat: { nama: o.nama, isi: isiObat(o), satuan: o.satuanJual }, baris, batches, sisaBisaDipakai };
 }

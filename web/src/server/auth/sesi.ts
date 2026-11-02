@@ -1,5 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
+import { cache } from "react";
 import { and, count, eq, getTableColumns, gt, isNull, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { klinik } from "../../db/schema/klinik";
@@ -28,6 +29,7 @@ export type SesiAktif = {
   sesiId: string; csrfHash: string; penggunaId: string; klinikId: string; nama: string; paketNama: string;
   izin: IzinPenuh; flags: { dokter: boolean; apotekerPj: boolean; lihatRupiah: boolean };
   profil: ProfilFasilitas; modeData: "contoh" | "asli";
+  modelLayanan: "umum" | "campuran" | "lembaga" | null;
 };
 
 export const sha256Hex = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -232,7 +234,7 @@ export async function sesiDariToken(token: string | undefined | null, conn: Conn
   const [r] = await conn.select({
     sesiId: sesi.id, csrfHash: sesi.csrfHash, penggunaId: pengguna.id, klinikId: pengguna.klinikId, nama: pengguna.nama,
     override: pengguna.izinOverride, dokter: pengguna.dokter, apotekerPj: pengguna.apotekerPj, lihatRupiah: pengguna.lihatRupiah,
-    paketNama: paket.nama, paketIzin: paket.izin, profil: klinik.profilFasilitas, modeData: klinik.modeData,
+    paketNama: paket.nama, paketIzin: paket.izin, profil: klinik.profilFasilitas, modeData: klinik.modeData, modelLayanan: klinik.modelLayanan,
   }).from(sesi)
     .innerJoin(pengguna, eq(pengguna.id, sesi.penggunaId))
     .innerJoin(paket, eq(paket.id, pengguna.paketId))
@@ -249,20 +251,21 @@ export async function sesiDariToken(token: string | undefined | null, conn: Conn
     sesiId: r.sesiId, csrfHash: r.csrfHash, penggunaId: r.penggunaId, klinikId: r.klinikId, nama: r.nama,
     paketNama: r.paketNama, izin: izinEfektif([bersihkanIzin(r.paketIzin)], bersihkanIzin(r.override)),
     flags: { dokter: r.dokter, apotekerPj: r.apotekerPj, lihatRupiah: r.lihatRupiah },
-    profil: r.profil, modeData: r.modeData,
+    profil: r.profil, modeData: r.modeData, modelLayanan: r.modelLayanan,
   };
 }
 
-/** For server components and actions: reads the session cookie via next/headers. */
-export async function ambilSesi(): Promise<SesiAktif | null> {
+/** For server components and actions: reads the session cookie via next/headers. React cache(): layout and page share one lookup per request. */
+export const ambilSesi = cache(async (): Promise<SesiAktif | null> => {
   const { cookies } = await import("next/headers");
   return sesiDariToken((await cookies()).get(NAMA_COOKIE_SESI)?.value);
-}
+});
 
+/** Server components: no session means back to the sign-in page (redirect throws; it never returns null). */
 export async function wajibSesi(): Promise<SesiAktif> {
   const s = await ambilSesi();
-  if (!s) throw new GalatSedia("BELUM_MASUK");
-  return s;
+  if (!s) (await import("next/navigation")).redirect("/masuk");
+  return s!;
 }
 
 /** Sign out: ends this session and writes the audit row. */

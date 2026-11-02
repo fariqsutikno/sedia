@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+// Must mirror NAMA_COOKIE_SESI in server/auth/sesi.ts (this file stays free of server imports); change both together.
 const COOKIE = process.env.NODE_ENV === "production" ? "__Host-sedia_sesi" : "sedia_sesi";
 
 // Pages only (API routes answer 401 JSON themselves). Presence check is optimistic; real validation is ambilSesi().

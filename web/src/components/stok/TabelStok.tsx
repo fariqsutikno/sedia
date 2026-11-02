@@ -10,7 +10,8 @@ import { Ikon } from "../shell/Ikon";
 import { TombolKartu } from "./KartuStok";
 import { LABEL_SORT, Urutkan } from "./Urutkan";
 
-export type BarisStok = Omit<StokObat, "batches">;
+/** `nilaiBerisiko` is absent when the session may not see rupiah (§11.6). */
+export type BarisStok = Omit<StokObat, "batches" | "nilaiBerisiko"> & { nilaiBerisiko?: number };
 
 const TAB: [TabStok, string][] = [["semua", "Semua"], ["hampir_habis", "Hampir habis"], ["pakai_dulu", "Pakai dulu"], ["ed90", "ED ≤ 90 hari"]];
 const OOT = <abbr title="Obat-obat tertentu: diawasi ketat, wajib resep dan identitas pasien">OOT</abbr>; // mockup ABBR.OOT
@@ -24,12 +25,12 @@ function Status({ s }: { s: BarisStok }) {
   return (
     <>
       <span className={`chip ${kelas}`}>{teks}</span>
-      {s.nilaiBerisiko > 0 && <div className="small" style={{ color: "var(--warning)" }}>{rp(s.nilaiBerisiko)} berisiko</div>}
+      {s.nilaiBerisiko !== undefined && s.nilaiBerisiko > 0 && <div className="small" style={{ color: "var(--warning)" }}>{rp(s.nilaiBerisiko)} berisiko</div>}
     </>
   );
 }
 
-export function TabelStok({ rows, param, totalBerisiko }: { rows: BarisStok[]; param: ParamStok; totalBerisiko: number }) {
+export function TabelStok({ rows, param, totalBerisiko }: { rows: BarisStok[]; param: ParamStok; totalBerisiko?: number }) {
   const router = useRouter();
   const path = usePathname();
   const dir = param.dir ?? "asc";
@@ -80,7 +81,7 @@ export function TabelStok({ rows, param, totalBerisiko }: { rows: BarisStok[]; p
       </div>
       {param.tab === "pakai_dulu" && (
         <div className="note n-warn" style={{ marginBottom: 12 }}>
-          Total {rp(totalBerisiko)} akan kedaluwarsa sebelum terpakai jika pemakaian seperti biasa. Pesanan obat yang sama ditahan otomatis.
+          {totalBerisiko === undefined ? "Obat ini" : `Total ${rp(totalBerisiko)}`} akan kedaluwarsa sebelum terpakai jika pemakaian seperti biasa. Pesanan obat yang sama ditahan otomatis.
         </div>
       )}
       <Urutkan sort={param.sort} dir={dir} onUbah={(sort, d) => router.push(href({ sort, dir: d }))} />

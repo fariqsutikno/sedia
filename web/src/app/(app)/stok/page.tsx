@@ -1,5 +1,6 @@
 import { Hero } from "../../../components/shell/Hero";
 import { TabelStok } from "../../../components/stok/TabelStok";
+import { bolehLihatRupiah, redaksiRupiah } from "../../../server/redaksi";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibSesi } from "../../../server/auth/sesi";
 import { KATALOG_GALAT } from "../../../server/galat";
@@ -18,6 +19,10 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
   const total = param.tab !== "pakai_dulu" ? 0
     : (param.cari ? await daftarStok(sesi.klinikId, { tab: "pakai_dulu" }, sekarang) : rows).reduce((t, r) => t + r.nilaiBerisiko, 0);
 
+  // §11.6: without rupiah rights the money figure is removed, not blanked; the status word stays.
+  const rupiah = bolehLihatRupiah(sesi);
+  const tampil = rows.map((r) => redaksiRupiah(sesi, tanpaBatch(r), ["nilaiBerisiko"]));
+
   return (
     <>
       <Hero
@@ -26,7 +31,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
         // [ASUMSI] Q38: alur "Lapor rusak / ED" arrives in Rencana 7; disabled until then.
         aksi={<button className="btn" disabled title="Segera tersedia">Lapor rusak / ED</button>}
       />
-      <TabelStok rows={rows.map(tanpaBatch)} param={param} totalBerisiko={total} />
+      <TabelStok rows={tampil} param={param} totalBerisiko={rupiah ? total : undefined} />
     </>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
+import { ZONA_KLINIK } from "../../lib/zona";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { angka } from "../../lib/format";
-import type { KartuStok as Kartu } from "../../server/stok/kartu"; // type only
+import type { KartuWire as Kartu } from "../../server/stok/wire"; // type only
 
-const tgl = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric" });
+const tgl = new Intl.DateTimeFormat("id-ID", { timeZone: ZONA_KLINIK, day: "numeric", month: "short", year: "numeric" });
 const STATUS_BATCH: Record<string, string> = {
   SIAP_PAKAI: "", PERLU_DIPAKAI_DULU: "", KARANTINA: "karantina", KEDALUWARSA: "kedaluwarsa", HABIS: "habis", DITAHAN: "ditahan",
 };
@@ -60,14 +61,14 @@ function Dialog({ obatId, nama, tutup }: { obatId: string; nama: string; tutup: 
         {kartu && (
           <>
             <p className="small muted">
-              {kartu.obat.isi} · sisa sekarang <b className="num">{angka(kartu.sisaBisaDipakai)} {kartu.obat.satuan}</b>.
+              {kartu.obat.isi} · sisa sekarang <b className="num">{angka(Number(kartu.sisa_bisa_dipakai))} {kartu.obat.satuan}</b>.
               Setiap baris berasal dari transaksi; tidak bisa diubah langsung.
             </p>
             <div className="field">
               <label htmlFor={`${judul}-b`}>Batch</label>
               <select id={`${judul}-b`} value={batchId} onChange={(e) => setBatchId(e.target.value)}>
                 <option value="">Semua batch</option>
-                {kartu.batches.map((b) => <option key={b.id} value={b.id}>{b.noBatch}</option>)}
+                {kartu.batches.map((b) => <option key={b.id} value={b.id}>{b.no_batch}</option>)}
               </select>
             </div>
             <div className="tbl">
@@ -78,9 +79,9 @@ function Dialog({ obatId, nama, tutup }: { obatId: string; nama: string; tutup: 
                     <tr key={i}>
                       <td className="num small">{tgl.format(new Date(r.tanggal))}</td>
                       <td className="small">{r.keterangan}</td>
-                      <td className="r num">{r.masuk ? angka(r.masuk) : ""}</td>
-                      <td className="r num">{r.keluar ? angka(r.keluar) : ""}</td>
-                      <td className="r num">{angka(r.sisa)}</td>
+                      <td className="r num">{Number(r.masuk) ? angka(Number(r.masuk)) : ""}</td>
+                      <td className="r num">{Number(r.keluar) ? angka(Number(r.keluar)) : ""}</td>
+                      <td className="r num">{angka(Number(r.sisa))}</td>
                     </tr>
                   ))}
                   {kartu.baris.length === 0 && <tr><td colSpan={5} className="small muted">Belum ada transaksi.</td></tr>}
@@ -89,10 +90,10 @@ function Dialog({ obatId, nama, tutup }: { obatId: string; nama: string; tutup: 
             </div>
             <p className="small muted">
               Batch: {kartu.batches.map((b, i) => (
-                <span key={b.id}>{i > 0 && " · "}<span className="code">{b.noBatch}</span> {angka(b.sisa)}{STATUS_BATCH[b.status] ? ` (${STATUS_BATCH[b.status]})` : ""}</span>
+                <span key={b.id}>{i > 0 && " · "}<span className="code">{b.no_batch}</span> {angka(Number(b.sisa))}{STATUS_BATCH[b.status] ? ` (${STATUS_BATCH[b.status]})` : ""}</span>
               ))}
             </p>
-            <p className="small"><b>Sisa yang bisa dipakai: <span className="num">{angka(kartu.sisaBisaDipakai)} {kartu.obat.satuan}</span></b>. Batch karantina, kedaluwarsa, dan ditahan tidak dihitung.</p>
+            <p className="small"><b>Sisa yang bisa dipakai: <span className="num">{angka(Number(kartu.sisa_bisa_dipakai))} {kartu.obat.satuan}</span></b>. Batch karantina, kedaluwarsa, dan ditahan tidak dihitung.</p>
           </>
         )}
       </div>

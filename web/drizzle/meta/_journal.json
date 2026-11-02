@@ -22,6 +22,20 @@
       "when": 1793597764915,
       "tag": "0002_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793601365047,
+      "tag": "0003_indeks_mutasi_waktu",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793601365582,
+      "tag": "0004_append_only",
+      "breakpoints": true
     }
   ]
 }
