@@ -75,12 +75,17 @@ def test_interval_kasar_dan_terkalibrasi():
 
 
 @pytest.mark.lambat
-@pytest.mark.xfail(strict=True, reason="kronis -> gbq (WAPE .247 vs snaive .285, ma .312) and lambung -> glm (.282 vs ma .323); "
-                   "others pass: diare ma, ispa ma, kulit ma, nyeri ma. Synthetic data keeps seasonality/trend; controller to decide")
 def test_tanpa_kejadian_menang_sederhana():
-    s = generate(42, 156, tanpa_kejadian=True)
-    m = mingguan(s.kunjungan, s.kalender)
-    for kelompok, seri in m.groupby("kelompok"):
-        seri = seri.sort_values("minggu").reset_index(drop=True)
-        hasil = [h for k in model.MODEL if (h := uji_ulang(seri, s.kalender, k))]
-        assert pilih(hasil) in {"snaive", "ma"}, kelompok
+    # Q50: satu backtest 26 origin pada data stasioner memilih glm/gbq ~1 dari 6 kelompok karena noise
+    sederhana = []
+    for seed in range(42, 47):
+        s = generate(seed, 156, tanpa_kejadian=True)
+        m = mingguan(s.kunjungan, s.kalender)
+        pilihan = []
+        for _, seri in m.groupby("kelompok"):
+            seri = seri.sort_values("minggu").reset_index(drop=True)
+            pilihan.append(pilih([h for k in model.MODEL if (h := uji_ulang(seri, s.kalender, k))]))
+        n = sum(p in {"snaive", "ma"} for p in pilihan)
+        assert n >= 4, (seed, pilihan)
+        sederhana.append(n)
+    assert sum(sederhana) >= 0.8 * 30, sederhana

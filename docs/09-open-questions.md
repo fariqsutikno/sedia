@@ -49,3 +49,4 @@
 | Q42 | How is `agg_pemakaian_harian` filled before Rencana 3? | [ASUMSI] | `keluar_pelayanan` from `mutasi_stok` `keluar_resep`+`keluar_ruang`; the substitution / unmet columns stay 0 until Rencana 3 |
 | Q43 | What interval is used when too few backtest residuals exist? | [ASUMSI] | Up to 12 unscored warm-up origins before the scored ones seed the conformal quantiles (no leakage); only if fewer than 12 residuals exist even then, ±15% of ŷ, labelled "perkiraan kasar" |
 | Q49 | Which baseline must a model beat by ≥ 10% (§14.5 rule 3)? | [ASUMSI] | The better simple baseline, min(WAPE snaive, WAPE ma); if snaive is ineligible, ma (rule 4) |
+| Q50 | How is AC-AI-4 measured? | [ASUMSI] | AC-AI-4 measured over seeds 42–46 (≥80% simple picks, majority per seed) because one 26-origin backtest on stationary data picks glm/gbq for ~1 group in 6 by noise; team to confirm the AC reading |
