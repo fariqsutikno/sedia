@@ -94,3 +94,21 @@ test("API stok: galat sesuai katalog", async ({ page, request }) => {
   expect((await page.request.get(`/api/v1/obat/${id}/kartu-stok?dari=2026-02-31`)).status()).toBe(400);
   expect((await page.request.get(`/api/v1/obat/${id}/kartu-stok?dari=2026-02-28&sampai=2026-03-01`)).status()).toBe(200);
 });
+
+test("AC-SH-1: Stok tanpa scroll mendatar di 390, 820, 1100, 1440 px", async ({ page }) => {
+  await masukSebagai(page, "rina");
+  for (const width of [390, 820, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator("tbody tr").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `lebar ${width}`).toBeLessThanOrEqual(width);
+  }
+});
+
+test("yoga (Paket Admin klinik) tanpa izin Stok: API 403, halaman menampilkan pesan", async ({ page }) => {
+  await masukSebagai(page, "yoga");
+  const r = await page.request.get("/api/v1/stok");
+  expect(r.status()).toBe(403);
+  expect((await r.json()).error.kode).toBe("TIDAK_ADA_IZIN");
+  await page.goto("/stok");
+  await expect(page.getByText("Anda belum punya izin untuk ini. Hubungi admin klinik.")).toBeVisible();
+});
