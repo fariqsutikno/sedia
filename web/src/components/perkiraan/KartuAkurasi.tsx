@@ -4,7 +4,7 @@ export function KartuAkurasi({ akurasi }: { akurasi: NonNullable<Perkiraan["akur
   return (
     <div className="card" style={{ marginTop: 16 }}>
       <h3>Seberapa tepat perkiraan sebelumnya?</h3>
-      <p className="small muted" style={{ margin: "0 0 8px" }}>Uji ulang 12 minggu terakhir pada data klinik sendiri.</p>
+      <p className="small muted" style={{ margin: "0 0 8px" }}>Uji ulang {akurasi.dari} minggu terakhir pada data klinik sendiri.</p>
       <div className="grid g3">
         <div><div className="small muted">Meleset rata-rata</div><div className="num">±{akurasi.meleset}%</div></div>
         <div>

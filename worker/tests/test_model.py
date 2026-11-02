@@ -35,7 +35,8 @@ def test_snaive_skala_hari_buka():
     seri.loc[9, "jumlah"] = 6
     assert ramal("snaive", seri, kal, 4)[1] == 6
     # minggu tutup setahun lalu: tidak boleh inf, jatuh ke MA
-    seri2 = seri.copy(); seri2.loc[7, "jumlah"] = 10
+    seri2 = seri.copy()
+    seri2.loc[7, "jumlah"] = 10
     assert np.isfinite(ramal("snaive", seri2, kal, 4)).all()
 
 

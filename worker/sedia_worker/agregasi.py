@@ -1,9 +1,9 @@
 import numpy as np
 import pandas as pd
 
+from sedia_worker.config import ZONA_JAKARTA
 from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
 
-ZONA = "Asia/Jakarta"
 HARI_BUKA_PER_MINGGU = 6  # Senin–Sabtu [ASUMSI] Q44
 JENDELA_OUTLIER_MINGGU = 26
 MIN_RIWAYAT_OUTLIER = 8
@@ -81,7 +81,7 @@ def mingguan(kunjungan: pd.DataFrame, kalender: pd.DataFrame,
 def pemakaian_harian(mutasi: pd.DataFrame) -> pd.DataFrame:
     """Q42: kebutuhan_nyata = keluar_pelayanan; kolom pengganti/tak_terlayani belum ada sumbernya, jadi 0."""
     m = mutasi[mutasi["jenis"].isin(JENIS_KELUAR_PELAYANAN)]
-    tanggal = pd.to_datetime(m["waktu"], utc=True).dt.tz_convert(ZONA).dt.tz_localize(None).dt.normalize()
+    tanggal = pd.to_datetime(m["waktu"], utc=True).dt.tz_convert(ZONA_JAKARTA).dt.tz_localize(None).dt.normalize()
     d = (-m["jumlah"]).groupby([m["obat_id"], tanggal.rename("tanggal")]).sum().rename("keluar_pelayanan").reset_index()
     for kolom in ("tak_terlayani", "keluar_sebagai_pengganti", "pengganti_untuk_ini"):
         d[kolom] = 0

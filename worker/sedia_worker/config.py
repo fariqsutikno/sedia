@@ -1,6 +1,8 @@
 import os
 from dataclasses import dataclass
 
+ZONA_JAKARTA = "Asia/Jakarta"  # tanggal kalender klinik, jadwal cron, dan pengelompokan minggu
+
 
 @dataclass(frozen=True)
 class Config:

@@ -4,7 +4,7 @@ import httpx
 import pytest
 from sqlalchemy import text
 
-from sedia_worker import jobs
+from sedia_worker import jadwal_job, jobs
 
 HARI = date(2026, 11, 2)
 TOKEN = "rahasia-uji"
@@ -36,20 +36,20 @@ def test_sapu_berhasil(engine, klinik_id, monkeypatch):
         lihat["token"], lihat["path"] = req.headers["x-sedia-token"], req.url.path
         return httpx.Response(200, json={"ok": True})
     _palsu(monkeypatch, handler)
-    jobs.jalankan(engine, "sapu_batch", klinik_id, HARI)
+    jadwal_job.jalankan(engine, "sapu_batch", klinik_id, HARI)
     assert _status(engine, klinik_id).status == "berhasil"
     assert lihat == {"token": TOKEN, "path": "/api/internal/sapu-batch"}
 
 
 def test_sapu_ditolak_web(engine, klinik_id, monkeypatch):
     _palsu(monkeypatch, lambda req: httpx.Response(401))
-    jobs.jalankan(engine, "sapu_batch", klinik_id, HARI)
+    jadwal_job.jalankan(engine, "sapu_batch", klinik_id, HARI)
     s = _status(engine, klinik_id)
     assert s.status == "gagal" and TOKEN not in s.galat
 
 
 def test_sapu_web_mati(engine, klinik_id, monkeypatch):
     monkeypatch.setenv("SEDIA_WEB_URL", "http://127.0.0.1:1")
-    jobs.jalankan(engine, "sapu_batch", klinik_id, HARI)
+    jadwal_job.jalankan(engine, "sapu_batch", klinik_id, HARI)
     s = _status(engine, klinik_id)
     assert s.status == "gagal" and TOKEN not in s.galat

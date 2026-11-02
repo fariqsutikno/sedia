@@ -8,6 +8,9 @@ const LEBAR_MIN = 300;
 const LEBAR_MAKS = 640;
 const MARGIN_KARTU = 80; // card padding + page gutter around the plot
 const SEKAT_Y = [0, 0.25, 0.5, 0.75, 1];
+const LEBAR_SEMPIT = 480; // below this the chart uses the compact size
+const UKURAN_SEMPIT = { tinggi: 190, margin: 30, radius: 2.5 };
+const UKURAN_LEBAR = { tinggi: 200, margin: 36, radius: 3 };
 const RUANG_ATAS = 1.25;
 const HARI_PERTAMA_SENIN = 7;
 
@@ -32,24 +35,23 @@ export function GrafikPerkiraan({ nyata, ramalan }: Pick<Perkiraan, "nyata" | "r
   }, []);
 
   const W = Math.max(LEBAR_MIN, Math.min(LEBAR_MAKS, lebarMain - MARGIN_KARTU));
-  const H = W < 480 ? 190 : 200;
-  const P = W < 480 ? 30 : 36;
+  const { tinggi: H, margin: P, radius: radiusTitik } = W < LEBAR_SEMPIT ? UKURAN_SEMPIT : UKURAN_LEBAR;
   const aktual: Titik[] = nyata.map((n) => n.jumlah);
   const jumlahNyata = aktual.length;
   const semua: Titik[] = [...aktual, ...ramalan.map((r) => r.angka)];
   const n = semua.length;
-  const mx = Math.max(1, ...semua.filter((v): v is number => v !== null), ...ramalan.map((r) => r.atas)) * RUANG_ATAS;
+  const puncakY = Math.max(1, ...semua.filter((v): v is number => v !== null), ...ramalan.map((r) => r.atas)) * RUANG_ATAS;
   const x = (i: number) => P + (i * (W - 2 * P)) / Math.max(1, n - 1);
-  const y = (v: number) => H - P - (v / mx) * (H - 2 * P);
-  const f = (v: number) => v.toFixed(1);
+  const y = (v: number) => H - P - (v / puncakY) * (H - 2 * P);
+  const satuDesimal = (v: number) => v.toFixed(1);
 
   // NULL weeks break the line: a new subpath starts after each gap.
-  const garis = aktual.map((v, i) => (v === null ? "" : `${i === 0 || aktual[i - 1] === null ? "M" : "L"}${f(x(i))},${f(y(v))}`)).join("");
+  const garis = aktual.map((v, i) => (v === null ? "" : `${i === 0 || aktual[i - 1] === null ? "M" : "L"}${satuDesimal(x(i))},${satuDesimal(y(v))}`)).join("");
   const jangkar = aktual.map((v, i) => (v === null ? -1 : i)).reduce((a, b) => Math.max(a, b), -1);
   const dari = jangkar >= 0 ? ([[jangkar, aktual[jangkar] as number, aktual[jangkar] as number]] as [number, number, number][]) : [];
   const titikRamalan = ramalan.map((r, j) => [jumlahNyata + j, r.bawah, r.atas, r.angka] as const);
-  const sisi = (pilih: (t: (typeof titikRamalan)[number]) => number) => titikRamalan.map((t) => `${f(x(t[0]))},${f(y(pilih(t)))}`);
-  const mulai = dari.length ? `${f(x(dari[0][0]))},${f(y(dari[0][1]))}` : "";
+  const sisi = (pilih: (t: (typeof titikRamalan)[number]) => number) => titikRamalan.map((t) => `${satuDesimal(x(t[0]))},${satuDesimal(y(pilih(t)))}`);
+  const mulai = dari.length ? `${satuDesimal(x(dari[0][0]))},${satuDesimal(y(dari[0][1]))}` : "";
   const pita = mulai && titikRamalan.length
     ? `M${[mulai, ...sisi((t) => t[2])].join("L")}L${[...sisi((t) => t[1])].reverse().concat(mulai).join("L")}Z` : "";
   const garisRamalan = mulai && titikRamalan.length ? `M${[mulai, ...sisi((t) => t[3])].join("L")}` : "";
@@ -62,15 +64,15 @@ export function GrafikPerkiraan({ nyata, ramalan }: Pick<Perkiraan, "nyata" | "r
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ maxWidth: "100%", height: "auto", display: "block" }} role="img" aria-label="Grafik pasien per minggu">
         {SEKAT_Y.map((t) => (
           <g key={t}>
-            <line x1={P} x2={W - P} y1={y(mx * t)} y2={y(mx * t)} stroke="var(--line)" />
-            <text x={P - 6} y={y(mx * t) + 4} fontSize="11" textAnchor="end" fill="var(--ink-muted)" fontFamily="IBM Plex Mono">{Math.round(mx * t)}</text>
+            <line x1={P} x2={W - P} y1={y(puncakY * t)} y2={y(puncakY * t)} stroke="var(--line)" />
+            <text x={P - 6} y={y(puncakY * t) + 4} fontSize="11" textAnchor="end" fill="var(--ink-muted)" fontFamily="IBM Plex Mono">{Math.round(puncakY * t)}</text>
           </g>
         ))}
         <path d={pita} fill="var(--accent-tint)" />
         <path d={garis} fill="none" stroke="var(--primary)" strokeWidth="2" />
         <path d={garisRamalan} fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="5 4" />
         {semua.map((v, i) => v === null ? null : (
-          <circle key={i} cx={x(i)} cy={y(v)} r={W < 480 ? 2.5 : 3} fill={i < jumlahNyata ? "var(--primary)" : "var(--accent)"} />
+          <circle key={i} cx={x(i)} cy={y(v)} r={radiusTitik} fill={i < jumlahNyata ? "var(--primary)" : "var(--accent)"} />
         ))}
         <line x1={xHariIni} x2={xHariIni} y1={P / 2} y2={H - P} stroke="var(--line-strong)" strokeDasharray="2 3" />
         <text x={xHariIni + 6} y={P / 2 + 10} fontSize="11" fill="var(--ink-muted)">Hari ini</text>

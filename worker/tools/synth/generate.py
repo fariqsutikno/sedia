@@ -20,6 +20,7 @@ NOISE_RESEP = (0.7, 1.3)
 FILL_PEMASOK = (0.88, 0.96)
 ED_BULAN = (9, 24)
 HARI_PER_BULAN = 30
+HARI_BUKA_PER_MINGGU = 6  # Senin–Sabtu
 PESAN_FAKTOR = 1.15  # [ASUMSI] synthetic only; metode lama: pesan sebesar pemakaian 30 hari terakhir + cadangan kecil
 # [ASUMSI] synthetic only: bauran penjamin
 PENJAMIN = {"kampus": (0.60, 0.30, 0.10), "umum": (0.30, 0.55, 0.15)}
@@ -133,7 +134,7 @@ def _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah):
 def _permintaan(rng, kunjungan) -> pd.DataFrame:
     """Kebutuhan obat per tanggal dari template resep; noise ±30% per kunjungan."""
     bagian = []
-    for kunci, daftar in RESEP.items():
+    for daftar in RESEP.values():
         for kode, _, obat_list in daftar:
             tanggal = kunjungan.tanggal[kunjungan.kode_icd10 == kode]
             for obat, jumlah in obat_list:
@@ -204,7 +205,7 @@ def generate(
     if tanpa_kejadian:
         kal, wabah = kal.iloc[0:0], wabah.iloc[0:0]
     tutup = _hari_dalam(hari, kal[kal.tutup], "libur_nasional")
-    buka = (hari.day_of_week < 6) & ~tutup  # Senin–Sabtu
+    buka = (hari.day_of_week < HARI_BUKA_PER_MINGGU) & ~tutup  # Senin–Sabtu
     kunjungan = _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah)
     pemakaian, batch_awal, pesanan = _stok(rng, mulai, weeks, _permintaan(rng, kunjungan), buka)
     return Synth(kunjungan, pemakaian, kal[KOLOM["kalender"]], batch_awal, pesanan, wabah)

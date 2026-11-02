@@ -1,5 +1,4 @@
 import re
-from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -12,13 +11,17 @@ MIN_RATA_MINGGUAN = 2
 FAKTOR_MIN, FAKTOR_MAKS = 0.5, 1.5
 AMBANG_BERUBAH = 0.10
 HARI_PER_BULAN = 30.44
-BULAN_RATA_RATA, BULAN_PERKIRAAN = 3, 12
+BULAN_RATA_RATA, BULAN_PERKIRAAN = 3, 12  # cermin di web: page.tsx, baca.ts
+# Nilai ini juga enum DB tahap_perkiraan (web/src/db/schema); ubah keduanya bersama.
+TAHAP_STOK_MINIMUM = "Stok minimum"
+TAHAP_RATA_RATA = "Rata-rata pemakaian"
+TAHAP_PERKIRAAN = "Perkiraan SEDIA"
 
 
-def tahap(bulan_data: float) -> Literal["Stok minimum", "Rata-rata pemakaian", "Perkiraan SEDIA"]:
+def tahap(bulan_data: float) -> str:
     if bulan_data < BULAN_RATA_RATA:
-        return "Stok minimum"
-    return "Rata-rata pemakaian" if bulan_data < BULAN_PERKIRAAN else "Perkiraan SEDIA"
+        return TAHAP_STOK_MINIMUM
+    return TAHAP_RATA_RATA if bulan_data < BULAN_PERKIRAAN else TAHAP_PERKIRAAN
 
 
 def bulan_data(seri_semua: pd.DataFrame) -> float:

@@ -2,7 +2,7 @@ from datetime import date
 
 import pandas as pd
 
-from sedia_worker.agregasi import hari_buka, mingguan, minggu_iso, pemakaian_harian
+from sedia_worker.agregasi import hari_buka, minggu_iso, mingguan, pemakaian_harian
 from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
 from tools.synth.generate import generate
 
@@ -14,8 +14,7 @@ def _kunjungan(tanggal, kode="J06.9"):
 
 
 def test_prefiks_rentang_dan_urutan():
-    c = lambda k: cocokkan(k, ATURAN_BAWAAN)
-    assert [c("J06.9"), c("R10.1"), c("R51"), c("Z00"), c("K52.9")] == ["ispa", "lambung", "nyeri", None, "diare"]
+    assert [cocokkan(k, ATURAN_BAWAAN) for k in ("J06.9", "R10.1", "R51", "Z00", "K52.9")] == ["ispa", "lambung", "nyeri", None, "diare"]
 
 
 def test_minggu_senin_jakarta():

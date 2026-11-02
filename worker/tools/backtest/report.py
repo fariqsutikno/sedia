@@ -1,11 +1,11 @@
 """Laporan uji ulang (spec §14.5): tabel model per kelompok, simulasi kebijakan, ringkasan."""
 import argparse
-from datetime import date
 from pathlib import Path
 
 import pandas as pd
 
-from sedia_worker import faktor as faktor_mod, model, simulasi
+from sedia_worker import faktor as faktor_mod
+from sedia_worker import model, simulasi
 from sedia_worker.agregasi import mingguan
 from sedia_worker.backtest import interval, pilih, uji_ulang
 from tools.synth.generate import GRUP, generate
@@ -80,7 +80,7 @@ def _ringkasan(lama, sedia, pilihan) -> str:
               banding("unit tak terlayani", lama.unit_tak_terlayani, sedia.unit_tak_terlayani),
               banding("obat kedaluwarsa", lama.nilai_kedaluwarsa, sedia.nilai_kedaluwarsa, True),
               banding("rata-rata nilai stok", lama.rata_nilai_stok, sedia.rata_nilai_stok, True)]
-    menang = sum(s < l for s, l in [(sedia.hari_kosong, lama.hari_kosong),
+    menang = sum(sedia_nilai < lama_nilai for sedia_nilai, lama_nilai in [(sedia.hari_kosong, lama.hari_kosong),
                                     (sedia.unit_tak_terlayani, lama.unit_tak_terlayani),
                                     (sedia.nilai_kedaluwarsa, lama.nilai_kedaluwarsa),
                                     (sedia.rata_nilai_stok, lama.rata_nilai_stok)])

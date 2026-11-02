@@ -12,7 +12,7 @@ dependencies = [
 sedia-worker = "sedia_worker.cli:main"
 
 [dependency-groups]
-dev = ["pytest"]
+dev = ["pytest", "ruff"]
 
 [build-system]
 requires = ["hatchling"]
@@ -26,3 +26,14 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = '-m "not lambat"'
 markers = ["lambat: uji lambat (AC-AI-4 multi-seed), opt-in dengan -m lambat"]
+
+[tool.ruff]
+line-length = 160
+
+[tool.ruff.lint]
+select = ["E", "F", "N", "PLR2004", "B", "I"]
+ignore = ["B905"]  # zip() strict= is noise on equal-length numpy/pandas inputs
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+"sedia_worker/simulasi.py" = ["N803", "N806"]  # D, A are the spec's symbols for demand and arrivals

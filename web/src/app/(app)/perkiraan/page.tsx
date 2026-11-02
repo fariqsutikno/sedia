@@ -30,6 +30,7 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
         <Hero judul={JUDUL} />
         <div className="card stack">
           <span className="slot" data-slot="ilustrasi/perkiraan_belum" data-size="120x84" style={{ width: 120, height: 84 }} dangerouslySetInnerHTML={{ __html: ILUSTRASI }} />
+          {/* 3 and 12 months mirror worker faktor.BULAN_RATA_RATA / BULAN_PERKIRAAN. */}
           <h2>Perkiraan SEDIA belum aktif</h2>
           <p className="muted" style={{ margin: 0 }}>Klinik Anda baru punya data {p.bulanData} bulan. Saat ini usulan pesanan memakai <b>stok minimum</b>. Setelah 3 bulan memakai <b>rata-rata pemakaian</b>, dan setelah 12 bulan ditambah <b>perkiraan SEDIA</b>.</p>
           {/* [ASUMSI] Q38-style: import arrives in Rencana 8. */}

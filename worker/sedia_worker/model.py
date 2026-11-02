@@ -124,7 +124,7 @@ def ramal(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, h: int = 4, pa
     return np.clip(out, 0, None)
 
 
-def _kol(kode):
+def _kolom_fitur_kejadian(kode: str) -> str:
     return kode if kode == "musim_hujan" else f"ev_{kode}"
 
 
@@ -134,14 +134,14 @@ def kontribusi_kejadian(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, 
     depan = f.iloc[-h:]
     if kode == "glm":
         b, kolom = _fit_glm(latih, kalender)
-        return {k: float((b[_kol(k)] * depan[_kol(k)].sum()) if _kol(k) in kolom else 0.0) for k in KODE_KONTRIBUSI}
+        return {k: float(b[kol] * depan[kol].sum()) if (kol := _kolom_fitur_kejadian(k)) in kolom else 0.0 for k in KODE_KONTRIBUSI}
     y = latih["jumlah"].astype("float64").reset_index(drop=True)
     hasil = {}
     for k in KODE_KONTRIBUSI:
-        ada = (f[_kol(k)].iloc[:len(y)] > 0) & y.notna()
+        ada = (f[_kolom_fitur_kejadian(k)].iloc[:len(y)] > 0) & y.notna()
         lain = y[~ada & y.notna()]
         if not ada.any() or lain.empty or lain.mean() == 0:
             hasil[k] = 0.0
             continue
-        hasil[k] = float((y[ada].mean() / lain.mean() - 1) * depan[_kol(k)].mean())
+        hasil[k] = float((y[ada].mean() / lain.mean() - 1) * depan[_kolom_fitur_kejadian(k)].mean())
     return hasil

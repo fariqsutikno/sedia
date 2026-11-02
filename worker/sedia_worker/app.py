@@ -6,11 +6,10 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from sedia_worker import jobs
-from sedia_worker.config import muat
+from sedia_worker import jadwal_job, simpan
+from sedia_worker.config import ZONA_JAKARTA, muat
 from sedia_worker.db import mesin
 
-ZONA = "Asia/Jakarta"
 # (job, kolom cron): spec §14.1
 JADWAL = [("agregasi", dict(hour=1, minute=0)), ("perkiraan", dict(hour=1, minute=30)),
           ("uji_ulang", dict(day_of_week="sun", hour=2, minute=0)), ("sapu_batch", dict(hour=3, minute=10))]
@@ -27,11 +26,11 @@ def engine():
 
 @asynccontextmanager
 async def umur(_: FastAPI):
-    jadwal = BackgroundScheduler(timezone=ZONA, job_defaults={"coalesce": True, "max_instances": 1})
+    jadwal = BackgroundScheduler(timezone=ZONA_JAKARTA, job_defaults={"coalesce": True, "max_instances": 1})
     for job, cron in JADWAL:
-        jadwal.add_job(jobs.jalankan_semua, "cron", args=[engine(), job], id=job, **cron)
-    jadwal.add_job(jobs.jalankan_semua, "cron", args=[engine(), "sapu_batch"], id="sapu_batch_jam", minute=0)  # tiap jam: sapuan terlewat pulih
-    jadwal.add_job(jobs.jalankan_semua, args=[engine(), "sapu_batch"], id="sapu_batch_awal")  # sekali saat start
+        jadwal.add_job(jadwal_job.jalankan_semua, "cron", args=[engine(), job], id=job, **cron)
+    jadwal.add_job(jadwal_job.jalankan_semua, "cron", args=[engine(), "sapu_batch"], id="sapu_batch_jam", minute=0)  # tiap jam: sapuan terlewat pulih
+    jadwal.add_job(jadwal_job.jalankan_semua, args=[engine(), "sapu_batch"], id="sapu_batch_awal")  # sekali saat start
     jadwal.start()
     yield
     jadwal.shutdown(wait=False)
@@ -61,11 +60,11 @@ def sehat():
 
 @app.post("/jobs/{job}/jalankan", dependencies=[Depends(wajib_token)])
 def jalankan_job(job: str):
-    if job not in jobs.JOB:
+    if job not in jadwal_job.JOB:
         raise HTTPException(404, detail={"kode": "TIDAK_DITEMUKAN"})
-    return {"job": job, "hasil": jobs.jalankan_semua(engine(), job)}
+    return {"job": job, "hasil": jadwal_job.jalankan_semua(engine(), job)}
 
 
 @app.get("/jobs", dependencies=[Depends(wajib_token)])
 def daftar_job():
-    return jobs.terakhir(engine())
+    return simpan.job_terakhir_per_klinik(engine())

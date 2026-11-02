@@ -68,8 +68,9 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
     lead = LEAD_HARI[pemasok]
     s = (mulai - awal).days
     ba = synth.batch_awal[synth.batch_awal.obat == obat]
+    def diterima(q):
+        return int(round(q * ISI_PEMASOK))
     po = synth.pesanan[(synth.pesanan.obat == obat) & (synth.pesanan.tanggal < mulai)]
-    diterima = lambda q: int(round(q * ISI_PEMASOK))
     # Stok awal jendela direkonstruksi dengan memutar ulang riwayat: batch_awal + pesanan nyata - pemakaian nyata,
     # ED pesanan diasumsikan 12 bulan (generator tidak mencatat ED-nya), sehingga stok tak menumpuk tanpa batas.
     batches = [[ed, q] for ed, q in zip(ba.ed, ba.jumlah)]

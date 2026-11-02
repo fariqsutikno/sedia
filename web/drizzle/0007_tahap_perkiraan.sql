@@ -1,0 +1,2 @@
+CREATE TYPE "public"."tahap_perkiraan" AS ENUM('Stok minimum', 'Rata-rata pemakaian', 'Perkiraan SEDIA');--> statement-breakpoint
+ALTER TABLE "faktor_kelompok" ALTER COLUMN "tahap" SET DATA TYPE "public"."tahap_perkiraan" USING "tahap"::"public"."tahap_perkiraan";

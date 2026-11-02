@@ -1,10 +1,12 @@
 import { and, asc, desc, eq, ne } from "drizzle-orm";
 import { db, type Tx } from "../../db";
-import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan } from "../../db/schema/ai";
+import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan, type tahapPerkiraan } from "../../db/schema/ai";
 import { kelompokPenyakit } from "../../db/schema/obat";
 import { GalatSedia } from "../galat";
 
-export type Tahap = "Stok minimum" | "Rata-rata pemakaian" | "Perkiraan SEDIA";
+export type Tahap = (typeof tahapPerkiraan.enumValues)[number];
+/** Backtest window behind the accuracy card; mirrors worker backtest.N_ORIGIN_KARTU. */
+export const MINGGU_KARTU_AKURASI = 12;
 export type Perkiraan = {
   kelompok: { id: string; nama: string }[];
   dipilih: string;
@@ -16,15 +18,16 @@ export type Perkiraan = {
   faktor: number;
   alasan: string;
   kalimatRentang: string;
-  akurasi: { meleset: number; caraLama: number | null; diDalam: number; dari: 12 } | null;
+  akurasi: { meleset: number; caraLama: number | null; diDalam: number; dari: number } | null;
 };
 
 const MINGGU_NYATA = 12;
-const HARI_PER_BULAN = 30.44;
+const HARI_PER_BULAN = 30.44; // mirrors worker faktor.HARI_PER_BULAN
 const HARI_PER_MINGGU = 7;
 const MS_PER_HARI = 86_400_000;
 const NAMA_DIKECUALIKAN = "Lainnya";
-const persen = (wape: string) => Math.round(Number(wape) * 100);
+const PERSEN = 100;
+const persen = (wape: string) => Math.round(Number(wape) * PERSEN);
 
 /** Weeks of history behind the forecast, from the first to the end of the last aggregated week. */
 function bulanDariRentang(awal: string, akhir: string): number {
@@ -51,7 +54,7 @@ export async function bacaPerkiraan(klinikId: string, kelompokId: string | undef
     nyata: agg.slice(-MINGGU_NYATA).map((a) => ({ minggu: a.minggu, jumlah: a.jumlah })),
     faktor: fk ? Number(fk.faktor) : 1, alasan: fk?.alasan ?? "",
   };
-  const tahap = (fk?.tahap as Tahap | undefined) ?? (agg.length === 0 ? "Stok minimum" : hasil.length > 0 ? "Perkiraan SEDIA" : "Rata-rata pemakaian");
+  const tahap: Tahap = fk?.tahap ?? "Stok minimum"; // the worker writes a faktor_kelompok row for every kelompok after each run
   if (tahap === "Stok minimum" || hasil.length === 0) {
     return { ...dasar, tahap, ramalan: [], kasar: false, kalimatRentang: "", akurasi: null };
   }
@@ -63,7 +66,7 @@ export async function bacaPerkiraan(klinikId: string, kelompokId: string | undef
   if (bt[0]) {
     const [lama] = await conn.select().from(backtest)
       .where(and(milik(backtest), eq(backtest.model, "snaive"), eq(backtest.runDate, bt[0].runDate)));
-    akurasi = { meleset: persen(bt[0].wapeH112), caraLama: lama ? persen(lama.wapeH112) : null, diDalam: bt[0].cakupanH112, dari: 12 };
+    akurasi = { meleset: persen(bt[0].wapeH112), caraLama: lama ? persen(lama.wapeH112) : null, diDalam: bt[0].cakupanH112, dari: MINGGU_KARTU_AKURASI };
   }
   return {
     ...dasar, tahap, ramalan, kasar: hasil[0].kasar, akurasi,

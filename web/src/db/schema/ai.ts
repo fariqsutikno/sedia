@@ -9,6 +9,8 @@ const angka = (nama: string) => numeric(nama, { precision: 12, scale: 2 });
 export const kodeKejadian = pgEnum("kode_kejadian", [
   "musim_hujan", "ujian", "libur_akademik", "orientasi", "ramadan", "libur_nasional", "vaksinasi", "lokal",
 ]);
+// Worker faktor.TAHAP_* mirror these values.
+export const tahapPerkiraan = pgEnum("tahap_perkiraan", ["Stok minimum", "Rata-rata pemakaian", "Perkiraan SEDIA"]);
 export const sumberRiwayat = pgEnum("sumber_riwayat", ["impor", "contoh"]);
 
 // [ASUMSI] Q41: visit history until `kunjungan` exists (Rencana 3).
@@ -104,7 +106,7 @@ export const faktorKelompok = pgTable("faktor_kelompok", {
   kelompokId: uuid("kelompok_id").notNull().references(() => kelompokPenyakit.id),
   faktor: numeric("faktor", { precision: 6, scale: 3 }).notNull(),
   alasan: text("alasan").notNull(),
-  tahap: text("tahap").notNull(),
+  tahap: tahapPerkiraan("tahap").notNull(),
   dihitungPada: timestamp("dihitung_pada", { withTimezone: true }).notNull(),
 }, (t) => [unique("faktor_kelompok_uniq").on(t.klinikId, t.kelompokId)]);
 

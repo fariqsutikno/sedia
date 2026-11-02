@@ -8,7 +8,7 @@ from sedia_worker import model
 
 N_ORIGIN = 26
 MIN_ORIGIN = 12
-N_ORIGIN_KARTU = 12
+N_ORIGIN_KARTU = 12  # mirrors web baca.ts MINGGU_KARTU_AKURASI
 N_PEMANASAN = 12  # origin tak dinilai; residunya hanya mengisi kuantil konformal
 HORIZON = 4
 KUANTIL_BAWAH, KUANTIL_ATAS = 0.1, 0.9
@@ -26,11 +26,11 @@ class HasilModel:
     params: dict
     wape: float
     cakupan: float
-    pinball_10: float
-    pinball_90: float
-    wape_h1_12: float
-    cakupan_h1_12: int
-    n_origin: int
+    pinball_10: float = 0
+    pinball_90: float = 0
+    wape_h1_12: float = 0
+    cakupan_h1_12: int = 0
+    n_origin: int = 0
     residu: dict[int, list[float]] = field(default_factory=dict)
 
 

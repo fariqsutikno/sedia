@@ -1,13 +1,12 @@
 import uuid
 from datetime import date, timedelta
 
-import numpy as np
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from sedia_worker import cli, jobs, model
+from sedia_worker import cli, jadwal_job, model
 from sedia_worker.app import app
 from tools.synth.generate import generate
 
@@ -39,7 +38,7 @@ def _bersihkan(engine, kid):
 def test_idempoten(engine, contoh):
     sebelum = _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh)
     for _ in range(2):
-        jobs.jalankan(engine, "perkiraan", contoh, HARI)
+        jadwal_job.jalankan(engine, "perkiraan", contoh, HARI)
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == sebelum == 24
     assert _n(engine, "SELECT count(*) FROM job_run WHERE klinik_id = :k AND job = 'perkiraan'", k=contoh) == 1
 
@@ -75,7 +74,7 @@ def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
             return c.execute(text("SELECT minggu, angka, version FROM perkiraan WHERE klinik_id = :k ORDER BY 1, 2"), {"k": contoh}).all()
     awal = lama()
     monkeypatch.setattr(model, "ramal", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("rusak")))
-    jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
+    jadwal_job.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
     with engine.connect() as c:
         st, galat = c.execute(text(
             "SELECT status, galat FROM job_run WHERE klinik_id = :k AND job = 'perkiraan' AND run_date = :d"),
@@ -92,7 +91,7 @@ def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
                   {"p": paket, "k": contoh})
         c.execute(text("INSERT INTO pengguna (id, klinik_id, nama, username, password_hash, paket_id) VALUES (:u, :k, 'A', :n, 'x', :p)"),
                   {"u": orang, "k": contoh, "n": f"u{orang.hex[:8]}", "p": paket})
-    jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
+    jadwal_job.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
     assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == 6
     assert _n(engine, "SELECT count(*) FROM notifikasi WHERE klinik_id = :k AND judul = :j", k=contoh, j=TIDAK_TERSEDIA + ".") == 1
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
@@ -104,8 +103,8 @@ def test_klinik_baru_tanpa_perkiraan(engine, klinik_id):
         c.execute(text("INSERT INTO riwayat_kunjungan (klinik_id, tanggal, kode_icd10, sumber) VALUES (:k, :t, :c, 'contoh')"),
                   [{"k": klinik_id, "t": t.date(), "c": c_} for t, c_ in zip(pd.to_datetime(s.kunjungan.tanggal), s.kunjungan.kode_icd10)])
     try:
-        jobs.jalankan(engine, "agregasi", klinik_id, HARI)
-        assert jobs.jalankan(engine, "perkiraan", klinik_id, HARI) == 0
+        jadwal_job.jalankan(engine, "agregasi", klinik_id, HARI)
+        assert jadwal_job.jalankan(engine, "perkiraan", klinik_id, HARI) == 0
         assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=klinik_id) == 0
         assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Stok minimum' AND faktor = 1", k=klinik_id) == 6
     finally:
@@ -131,7 +130,7 @@ def test_perkiraan_minggu_lama_dibuang(engine, contoh):
         c.execute(text("INSERT INTO riwayat_kunjungan (klinik_id, tanggal, kode_icd10, sumber) "
                        "SELECT :k, d::date, 'J06.9', 'contoh' FROM generate_series(cast(:a as date) + 1, cast(:a as date) + 14, '1 day') d"),
                   {"k": contoh, "a": akhir})
-    jobs.jalankan(engine, "agregasi", contoh, HARI + timedelta(days=1))
-    jobs.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
+    jadwal_job.jalankan(engine, "agregasi", contoh, HARI + timedelta(days=1))
+    jadwal_job.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
     assert _n(engine, "SELECT count(*) FROM (SELECT 1 FROM perkiraan WHERE klinik_id = :k GROUP BY kelompok_id, h HAVING count(*) > 1) x", k=contoh) == 0
