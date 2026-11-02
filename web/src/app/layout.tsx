@@ -9,6 +9,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@/styles/sedia.css";
 import "@/styles/nav-link.css";
+import "@/styles/tabs-link.css";
 
 export const metadata: Metadata = { title: "SEDIA" };
 

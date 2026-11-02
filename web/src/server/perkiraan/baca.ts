@@ -36,7 +36,7 @@ function bulanDariRentang(awal: string, akhir: string): number {
 export async function bacaPerkiraan(klinikId: string, kelompokId: string | undefined, conn: Tx | typeof db = db): Promise<Perkiraan> {
   const tabs = await conn.select({ id: kelompokPenyakit.id, nama: kelompokPenyakit.nama }).from(kelompokPenyakit)
     .where(and(eq(kelompokPenyakit.klinikId, klinikId), eq(kelompokPenyakit.aktif, true), ne(kelompokPenyakit.nama, NAMA_DIKECUALIKAN)))
-    .orderBy(asc(kelompokPenyakit.createdAt), asc(kelompokPenyakit.id));
+    .orderBy(asc(kelompokPenyakit.urutan), asc(kelompokPenyakit.createdAt), asc(kelompokPenyakit.id));
   const dipilih = kelompokId ?? tabs[0]?.id;
   if (!dipilih || !tabs.some((t) => t.id === dipilih)) throw new GalatSedia("TIDAK_DITEMUKAN");
 

@@ -79,8 +79,8 @@ export async function seed(conn: Tx | typeof db, sekarang: Date): Promise<{ klin
       pem.set(k, r.id);
     }
     const klp = new Map<string, string>();
-    for (const [k, g] of Object.entries(KELOMPOK)) {
-      const [r] = await tx.insert(kelompokPenyakit).values({ klinikId, nama: g.nama, kodeIcd10Prefixes: g.prefixes }).returning({ id: kelompokPenyakit.id });
+    for (const [urutan, [k, g]] of Object.entries(KELOMPOK).entries()) {
+      const [r] = await tx.insert(kelompokPenyakit).values({ klinikId, urutan, nama: g.nama, kodeIcd10Prefixes: g.prefixes }).returning({ id: kelompokPenyakit.id });
       klp.set(k, r.id);
     }
 

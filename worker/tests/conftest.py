@@ -42,10 +42,10 @@ def klinik_id(engine):
         c.execute(text(
             "INSERT INTO klinik (id, klinik_id, nama, profil_fasilitas) VALUES (:k, :k, 'Klinik Uji', 'klinik_pratama')"
         ), {"k": kid})
-        for nama, prefixes in KELOMPOK.items():
+        for urutan, (nama, prefixes) in enumerate(KELOMPOK.items()):
             c.execute(text(
-                "INSERT INTO kelompok_penyakit (klinik_id, nama, kode_icd10_prefixes) VALUES (:k, :n, :p)"
-            ), {"k": kid, "n": nama, "p": prefixes})
+                "INSERT INTO kelompok_penyakit (klinik_id, nama, kode_icd10_prefixes, urutan) VALUES (:k, :n, :p, :u)"
+            ), {"k": kid, "n": nama, "p": prefixes, "u": urutan})
     yield kid
     with engine.begin() as c:
         c.execute(text("DELETE FROM kelompok_penyakit WHERE klinik_id = :k"), {"k": kid})

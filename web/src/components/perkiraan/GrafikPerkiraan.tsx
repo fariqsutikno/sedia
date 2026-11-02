@@ -73,8 +73,8 @@ export function GrafikPerkiraan({ nyata, ramalan }: Pick<Perkiraan, "nyata" | "r
         ))}
         <line x1={xHariIni} x2={xHariIni} y1={P / 2} y2={H - P} stroke="var(--line-strong)" strokeDasharray="2 3" />
         <text x={xHariIni + 6} y={P / 2 + 10} fontSize="11" fill="var(--ink-muted)">Hari ini</text>
-        {minggu.map((m, i) => labelBulan(m) && (
-          <text key={m} x={x(i)} y={H - 12} fontSize="11" textAnchor="middle" fill="var(--ink-muted)">{labelBulan(m)}</text>
+        {minggu.map((m, i) => (i === 0 ? BULAN[+m.split("-")[1] - 1] : labelBulan(m)) && (
+          <text key={m} x={x(i)} y={H - 12} fontSize="11" textAnchor="middle" fill="var(--ink-muted)">{i === 0 ? BULAN[+m.split("-")[1] - 1] : labelBulan(m)}</text>
         ))}
       </svg>
       <div className="row small muted" style={{ gap: 16 }}>

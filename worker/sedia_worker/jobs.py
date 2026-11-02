@@ -52,7 +52,7 @@ def hari_ini(engine: Engine) -> date:
 def _kelompok(c: Connection, klinik_id: UUID) -> list:
     return c.execute(text(
         "SELECT id, nama, kode_icd10_prefixes AS prefiks FROM kelompok_penyakit "
-        "WHERE klinik_id = :k AND aktif AND nama <> :l ORDER BY created_at, id"), {"k": klinik_id, "l": KELOMPOK_LAINNYA}).all()
+        "WHERE klinik_id = :k AND aktif AND nama <> :l ORDER BY urutan, created_at, id"), {"k": klinik_id, "l": KELOMPOK_LAINNYA}).all()
 
 
 def _kalender(c: Connection, klinik_id: UUID) -> pd.DataFrame:

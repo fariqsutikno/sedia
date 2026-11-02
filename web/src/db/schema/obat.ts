@@ -1,4 +1,4 @@
-import { bigint, boolean, date, index, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, index, integer, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { kolomJejak } from "../kolom";
 import { pemasok } from "./pengadaan";
 
@@ -18,6 +18,8 @@ export const kelompokPenyakit = pgTable("kelompok_penyakit", {
   nama: text("nama").notNull(),
   kodeIcd10Prefixes: text("kode_icd10_prefixes").array().notNull().default([]),
   aktif: boolean("aktif").notNull().default(true),
+  // §14.2: table order is meaningful (first matching prefix wins), so it is stored, not inferred from created_at.
+  urutan: integer("urutan").notNull().default(0),
 });
 
 export const obat = pgTable("obat", {
