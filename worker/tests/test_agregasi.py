@@ -1,0 +1,75 @@
+from datetime import date
+
+import pandas as pd
+
+from sedia_worker.agregasi import hari_buka, mingguan, minggu_iso, pemakaian_harian
+from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
+from tools.synth.generate import generate
+
+KAL_KOSONG = pd.DataFrame(columns=["nama", "kode_jenis", "mulai", "selesai", "berulang", "tutup"])
+
+
+def _kunjungan(tanggal, kode="J06.9"):
+    return pd.DataFrame({"tanggal": pd.to_datetime(tanggal), "kode_icd10": kode})
+
+
+def test_prefiks_rentang_dan_urutan():
+    c = lambda k: cocokkan(k, ATURAN_BAWAAN)
+    assert [c("J06.9"), c("R10.1"), c("R51"), c("Z00"), c("K52.9")] == ["ispa", "lambung", "nyeri", None, "diare"]
+
+
+def test_minggu_senin_jakarta():
+    assert minggu_iso(pd.Series(pd.to_datetime(["2026-11-01", "2026-11-02"]))).tolist() == list(pd.to_datetime(["2026-10-26", "2026-11-02"]))
+
+
+def test_minggu_tutup_null():
+    kal = pd.DataFrame([("Tutup", "libur", date(2026, 10, 12), date(2026, 10, 17), False, True)], columns=KAL_KOSONG.columns)
+    hari = pd.date_range("2026-10-05", "2026-10-25", freq="D")
+    hari = hari[hari.day_of_week < 6]
+    m = mingguan(_kunjungan(hari.drop(pd.date_range("2026-10-12", "2026-10-17"), errors="ignore")), kal)
+    ispa = m[m.kelompok == "ispa"].set_index("minggu")
+    assert pd.isna(ispa.loc["2026-10-12", "jumlah"]) and ispa.loc["2026-10-12", "hari_buka"] == 0
+    assert ispa.loc["2026-10-05", "jumlah"] == 6
+    assert hari_buka(kal, pd.Series(pd.to_datetime(["2026-10-12"]))).tolist() == [0]
+
+
+def test_minggu_tepi_dibuang():
+    m = mingguan(_kunjungan(pd.date_range("2026-10-07", "2026-10-25")), KAL_KOSONG)  # mulai Rabu
+    assert m.minggu.min() == pd.Timestamp("2026-10-12") and m.minggu.max() == pd.Timestamp("2026-10-19")
+
+
+def test_outlier_ditandai():
+    hari = []
+    for i in range(13):
+        hari += [pd.Timestamp("2026-01-05") + pd.Timedelta(weeks=i, days=d) for d in range(3) for _ in range(3 if i == 10 else 1)]
+    m = mingguan(_kunjungan(hari), KAL_KOSONG)
+    ispa = m[m.kelompok == "ispa"].set_index("minggu")
+    assert ispa.outlier.sum() == 1 and ispa.loc[pd.Timestamp("2026-01-05") + pd.Timedelta(weeks=10), "outlier"]
+    assert len(ispa) == 12  # minggu ke-13 tepi (3 hari) dibuang
+
+
+def test_jumlah_sama_dengan_synth():
+    s = generate(42, 60)
+    m = mingguan(s.kunjungan, s.kalender)
+    k = s.kunjungan.assign(minggu=minggu_iso(s.kunjungan.tanggal))
+    k = k[k.minggu.isin(m.minggu)]
+    assert m.jumlah.sum() == len(k)
+    per = k.groupby(["kelompok", "minggu"]).size()
+    got = m.dropna(subset=["jumlah"]).set_index(["kelompok", "minggu"]).jumlah
+    got = got[got > 0].astype(int)
+    assert got.sort_index().tolist() == per.sort_index().tolist()
+    # tanpa kolom kelompok (baris DB) hasilnya sama
+    assert mingguan(s.kunjungan.drop(columns="kelompok"), s.kalender).equals(m)
+
+
+def test_pemakaian_harian_jakarta():
+    mut = pd.DataFrame({
+        "obat_id": [1, 1, 1, 1],
+        "waktu": pd.to_datetime(["2026-10-31 17:00Z", "2026-10-31 16:00Z", "2026-11-01 02:00Z", "2026-11-01 02:00Z"]),
+        "jenis": ["keluar_resep", "keluar_ruang", "masuk", "keluar_resep"],
+        "jumlah": [-10, -5, 100, -3],
+    })
+    d = pemakaian_harian(mut)
+    assert d.tanggal.tolist() == list(pd.to_datetime(["2026-10-31", "2026-11-01"]))  # 16:00Z masih 31 Okt WIB, 17:00Z sudah 1 Nov
+    assert d.keluar_pelayanan.tolist() == [5, 13] and d.kebutuhan_nyata.tolist() == [5, 13]
+    assert (d.tak_terlayani == 0).all()

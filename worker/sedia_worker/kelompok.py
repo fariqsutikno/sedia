@@ -16,3 +16,14 @@ def cocokkan(kode_icd10: str, aturan: dict[str, list[str]]) -> str | None:
             elif kode.startswith(pola):
                 return kunci
     return None
+
+
+# Bawaan §14.2 (urutan tabel = prioritas). Tabel kelompok_penyakit di DB bisa menggantinya.
+ATURAN_BAWAAN = {
+    "ispa": ["J00-J06", "J20-J22", "J30", "J45", "R05"],
+    "lambung": ["K21", "K25-K31", "R10.1", "R11"],
+    "diare": ["A00-A09", "K52", "R19.7"],
+    "kulit": ["B35-B37", "B86", "L00-L99"],
+    "nyeri": ["R50-R52", "M54", "M79", "G43-G44", "R51"],
+    "kronis": ["E10-E14", "I10-I15", "E78"],
+}
