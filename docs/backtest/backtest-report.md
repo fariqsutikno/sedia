@@ -37,7 +37,7 @@ Data sintetis (profil kampus, seed 42): 2023-11-06 sampai 2026-10-31, 156 minggu
 | Policy | Stock-out days | Unmet units | Expired Rp | Avg stock Rp | Orders |
 |---|---|---|---|---|---|
 | Metode lama | 0 | 0 | Rp 0 | Rp 5.763.194 | 100 |
-| SEDIA | 241 | 9.011 | Rp 0 | Rp 2.754.372 | 48 |
+| SEDIA | 54 | 1.407 | Rp 0 | Rp 2.897.035 | 100 |
 
 Stock-out days dihitung per obat per hari. Model SEDIA untuk simulasi dipilih sekali per kelompok lewat uji ulang data sampai awal jendela simulasi; faktor dihitung ulang tiap tanggal pesan dari data sebelum tanggal itu.
 
@@ -52,7 +52,7 @@ Stock-out days dihitung per obat per hari. Model SEDIA untuk simulasi dipilih se
 
 ## Ringkasan
 
-Model terpilih tidak lebih meleset dari cara lama (perkiraan musim lalu) pada 6 dari 6 kelompok. Pada simulasi 26 minggu terakhir, SEDIA lebih baik pada 1 dari 4 ukuran. hari kosong: 241 untuk SEDIA lawan 0 metode lama (lebih buruk); unit tak terlayani: 9.011 untuk SEDIA lawan 0 metode lama (lebih buruk); obat kedaluwarsa: Rp 0 untuk SEDIA lawan Rp 0 metode lama (sama); rata-rata nilai stok: Rp 2.754.372 untuk SEDIA lawan Rp 5.763.194 metode lama (lebih baik). Jumlah pesanan 48 (SEDIA) lawan 100 (lama).
+Model terpilih tidak lebih meleset dari cara lama (perkiraan musim lalu) pada 6 dari 6 kelompok. Pada simulasi 26 minggu terakhir, SEDIA lebih baik pada 1 dari 4 ukuran. hari kosong: 54 untuk SEDIA lawan 0 metode lama (lebih buruk); unit tak terlayani: 1.407 untuk SEDIA lawan 0 metode lama (lebih buruk); obat kedaluwarsa: Rp 0 untuk SEDIA lawan Rp 0 metode lama (sama); rata-rata nilai stok: Rp 2.897.035 untuk SEDIA lawan Rp 5.763.194 metode lama (lebih baik). Jumlah pesanan 100 (SEDIA) lawan 100 (lama).
 
 ---
 Dibuat oleh `tools/backtest/report.py --seed 42 --weeks 156` pada 2026-10-31 (tanggal akhir data).

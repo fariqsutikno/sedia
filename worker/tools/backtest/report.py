@@ -7,7 +7,7 @@ import pandas as pd
 
 from sedia_worker import faktor as faktor_mod, model, simulasi
 from sedia_worker.agregasi import mingguan
-from sedia_worker.backtest import pilih, uji_ulang
+from sedia_worker.backtest import interval, pilih, uji_ulang
 from tools.synth.generate import GRUP, generate
 
 MINGGU_SIMULASI = 26
@@ -47,10 +47,12 @@ def _faktor_sedia(synth, minggu):
         for kunci, (nama, pilihan) in hasil.items():
             seri = sebelum[sebelum.kelompok == kunci].reset_index(drop=True)
             if pilihan is None:
-                faktor[kunci][d] = 1.0
+                faktor[kunci][d] = (1.0, None)
                 continue
             ramalan = model.ramal(pilihan.model, seri, synth.kalender, h=4, params=pilihan.params)
-            faktor[kunci][d] = faktor_mod.hitung_faktor(nama, seri, ramalan, {})[0]
+            _, atas, kasar = interval(pilihan, ramalan)
+            rasio = None if kasar or ramalan.sum() == 0 else float((atas.sum() - ramalan.sum()) / ramalan.sum())
+            faktor[kunci][d] = (faktor_mod.hitung_faktor(nama, seri, ramalan, {})[0], rasio)
     return faktor
 
 

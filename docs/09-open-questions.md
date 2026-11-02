@@ -50,3 +50,4 @@
 | Q43 | What interval is used when too few backtest residuals exist? | [ASUMSI] | Up to 12 unscored warm-up origins before the scored ones seed the conformal quantiles (no leakage); only if fewer than 12 residuals exist even then, ±15% of ŷ, labelled "perkiraan kasar" |
 | Q49 | Which baseline must a model beat by ≥ 10% (§14.5 rule 3)? | [ASUMSI] | The better simple baseline, min(WAPE snaive, WAPE ma); if snaive is ineligible, ma (rule 4) |
 | Q50 | How is AC-AI-4 measured? | [ASUMSI] | AC-AI-4 measured over seeds 42–46 (≥80% simple picks, majority per seed) because one 26-origin backtest on stationary data picks glm/gbq for ~1 group in 6 by noise; team to confirm the AC reading |
+| Q51 | Does the policy simulation include urgent orders? | [ASUMSI] | Policy simulation: SEDIA replay includes urgent (mendesak) orders when a line would be HARUS between monthly orders; old method orders monthly only, as the clinic's stated rule |

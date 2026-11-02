@@ -14,7 +14,7 @@ def synth():
 
 def _faktor(synth, nilai=1.0):
     mulai, akhir = simulasi.jendela(synth)
-    return {k: {d: nilai for d in simulasi.tanggal_pesan(mulai, akhir)} for k in set(simulasi.kelompok_obat().values())}
+    return {k: {d: (nilai, None) for d in simulasi.tanggal_pesan(mulai, akhir)} for k in set(simulasi.kelompok_obat().values())}
 
 
 def test_simulasi_konservasi(synth):

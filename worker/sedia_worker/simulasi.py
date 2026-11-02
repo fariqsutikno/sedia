@@ -1,6 +1,5 @@
 """Simulasi kebijakan pesan bulanan: metode lama vs SEDIA (spec §14.5, data §7.3). Khusus data sintetis."""
 import math
-from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -17,6 +16,7 @@ HARI_DASAR_SEDIA = 90
 HARI_PERIODE = 30
 KELIPATAN_KEMASAN = 10  # [ASUMSI] Q47
 CADANGAN_TANPA_BAND = 0.6
+HARI_CUKUP_TAMBAHAN = 3  # §7.3: HARUS bila hari_cukup < lama_kirim + 3
 
 
 @dataclass
@@ -77,6 +77,7 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
     dilayani = A.copy()
     awal_nilai = kedaluwarsa = nilai_stok = pesanan = hari_kosong = 0
     tak_terlayani = terlayani = 0.0
+    faktor_kini, rasio_band = 1.0, None
     for i in range(len(hari)):
         dalam = i >= s
         t = hari[i]
@@ -86,15 +87,23 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
         batches = sorted((b for b in batches if b[0] > t and b[1] > 0), key=lambda b: b[0])
         if i == s:
             awal_nilai = sum(q for _, q in batches) * harga
-        if dalam and t in tgl_pesan:
+        if t in faktor:
+            faktor_kini, rasio_band = faktor[t]
+        if dalam:
+            lewat_bulan = t in tgl_pesan
             if kebijakan == "lama":
-                usulan = dilayani[max(0, i - HARI_DASAR_LAMA):i].sum()
+                usulan = dilayani[max(0, i - HARI_DASAR_LAMA):i].sum() if lewat_bulan else 0
             else:
-                harian = D[max(0, i - HARI_DASAR_SEDIA):i].sum() / HARI_DASAR_SEDIA * faktor[t]
+                harian = D[max(0, i - HARI_DASAR_SEDIA):i].sum() / HARI_DASAR_SEDIA * faktor_kini
                 stok = sum(q for _, q in batches) + sum(x[2] for x in tiba)
-                mentah = max(0.0, harian * HARI_PERIODE + harian * lead * CADANGAN_TANPA_BAND - stok)
-                usulan = min(math.ceil(mentah / KELIPATAN_KEMASAN) * KELIPATAN_KEMASAN,
-                             math.floor(harian * HARI_ED_BARU / KELIPATAN_KEMASAN) * KELIPATAN_KEMASAN)
+                # Q51: pesanan mendesak bila garis akan HARUS (§7.3) dan tak ada kiriman di jalan
+                mendesak = not lewat_bulan and not tiba and harian > 0 and stok / harian < lead + HARI_CUKUP_TAMBAHAN
+                usulan = 0
+                if lewat_bulan or mendesak:
+                    cadangan = harian * lead * (CADANGAN_TANPA_BAND if rasio_band is None else rasio_band)
+                    mentah = max(0.0, harian * HARI_PERIODE + cadangan - stok)
+                    usulan = min(math.ceil(mentah / KELIPATAN_KEMASAN) * KELIPATAN_KEMASAN,
+                                 math.floor(harian * HARI_ED_BARU / KELIPATAN_KEMASAN) * KELIPATAN_KEMASAN)
             if usulan > 0:
                 pesanan += 1
                 tiba.append([t + timedelta(days=lead), t + timedelta(days=HARI_ED_BARU), diterima(usulan)])
@@ -113,9 +122,9 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
     return kedaluwarsa, nilai_stok, pesanan, hari_kosong, tak_terlayani, terlayani, awal_nilai
 
 
-def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, float]],
+def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, tuple[float, float | None]]],
              minggu: int = 26) -> tuple[HasilKebijakan, HasilKebijakan]:
-    """(metode lama, SEDIA). faktor_per_minggu[kunci kelompok][tanggal pesan] = faktor kelompok pada tanggal itu."""
+    """(metode lama, SEDIA). faktor_per_minggu[kunci kelompok][tanggal pesan] = (faktor, rasio band atas atau None)."""
     mulai, akhir = jendela(synth, minggu)
     awal = pd.to_datetime(synth.pemakaian["tanggal"]).min().date()
     hari = [awal + timedelta(days=i) for i in range((akhir - awal).days + 1)]
@@ -126,7 +135,7 @@ def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, float]],
     for kebijakan, nama in (("lama", "Metode lama"), ("sedia", "SEDIA")):
         jumlah = np.zeros(7)
         for obat in D:
-            faktor = defaultdict(lambda: 1.0, faktor_per_minggu.get(grup[obat], {}))  # tanggal tak ada -> 1.0
+            faktor = faktor_per_minggu.get(grup[obat], {}) if kebijakan == "sedia" else {}
             jumlah += _putar(kebijakan, obat, synth, awal, mulai, hari, D[obat], A[obat], tgl, faktor)
         ked, nilai, pesan, kosong, tak, ter, nilai_awal = jumlah
         hasil.append(HasilKebijakan(nama, int(kosong), float(tak), int(ked), int(nilai / ((akhir - mulai).days + 1)),
