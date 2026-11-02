@@ -7,8 +7,4 @@ export async function register() {
       console.warn("SEDIA: neither SEDIA_ORIGIN nor SEDIA_TRUST_PROXY is set; the Origin check compares against the Host header, which a proxy may rewrite. Set SEDIA_ORIGIN to the public https address.");
     }
   }
-  if (process.env.NEXT_RUNTIME === "nodejs") {
-    const { mulaiSapuHarian } = await import("./server/stok/sapu");
-    mulaiSapuHarian();
-  }
 }

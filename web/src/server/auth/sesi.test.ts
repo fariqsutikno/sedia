@@ -347,6 +347,7 @@ describe("rute /api/v1", () => {
   });
 
   it("setiap_rute_dibungkus_dan_tanpa_delete", () => {
+    // /api/internal is token-protected and tested in internal.test.ts, so it is not scanned here.
     const akar = join(__dirname, "../../app/api/v1");
     const rute: string[] = [];
     const jelajah = (d: string) => readdirSync(d).forEach((f) => { const p = join(d, f); if (statSync(p).isDirectory()) jelajah(p); else if (f === "route.ts") rute.push(p); });

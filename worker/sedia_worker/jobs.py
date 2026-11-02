@@ -3,13 +3,14 @@ import hashlib
 from datetime import date, timedelta
 from uuid import UUID
 
+import httpx
 import numpy as np
 import pandas as pd
 from sqlalchemy import func, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Connection, Engine
 
-from sedia_worker import agregasi, backtest, faktor, model
+from sedia_worker import agregasi, backtest, config, faktor, model
 from sedia_worker.backtest import HasilModel
 from sedia_worker.db import tabel
 
@@ -18,6 +19,8 @@ KELOMPOK_LAINNYA = "Lainnya"
 MAKS_GALAT = 500
 HORIZON = backtest.HORIZON
 HARI_USANG = 7
+SAPU_TIMEOUT_S = 60
+JOB_LINTAS_KLINIK = "sapu_batch"  # satu panggilan web menyapu semua klinik; dicatat atas klinik pertama
 TAHAP_RATA_RATA = "Rata-rata pemakaian"
 PESAN_TIDAK_TERSEDIA = "Perkiraan SEDIA sedang tidak tersedia; usulan memakai rata-rata pemakaian."
 PESAN_DATA_BARU = "Data klinik masih kurang dari 12 bulan; perkiraan memakai rata-rata pemakaian terakhir"
@@ -211,7 +214,14 @@ def _turun_ke_rata_rata(engine: Engine, klinik_id: UUID, run_date: date) -> None
 
 
 def job_sapu_batch(engine: Engine, klinik_id: UUID, run_date: date) -> int:
-    raise NotImplementedError("sapu_batch: Task 9")
+    """Web owns the §7.3 rule; the worker owns when. One call sweeps every klinik, so jalankan_semua runs it once."""
+    cfg = config.muat()
+    try:
+        r = httpx.post(f"{cfg.web_url}/api/internal/sapu-batch", headers={"X-Sedia-Token": cfg.worker_token}, timeout=SAPU_TIMEOUT_S)
+        r.raise_for_status()
+    except httpx.HTTPError as e:
+        raise RuntimeError(f"sapu_batch: {type(e).__name__}") from None  # request repr could carry the token header
+    return 0
 
 
 _BADAN = {n: globals()[f"job_{n}"] for n in JOB}
@@ -250,7 +260,8 @@ def semua_klinik(engine: Engine) -> list[UUID]:
 def jalankan_semua(engine: Engine, job: str, run_date: date | None = None) -> list[dict]:
     run_date = run_date or hari_ini(engine)
     hasil = []
-    for kid in semua_klinik(engine):
+    klinik = semua_klinik(engine)
+    for kid in klinik[:1] if job == JOB_LINTAS_KLINIK else klinik:
         jalankan(engine, job, kid, run_date)
         with engine.connect() as c:
             status, baris = c.execute(text("SELECT status, baris FROM job_run WHERE klinik_id = :k AND job = :j AND run_date = :d"),
