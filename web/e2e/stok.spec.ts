@@ -51,6 +51,19 @@ test("cari: URL menjadi keadaan, simbol dibaca apa adanya, tombol kembali memuli
   await expect(page.getByLabel("Cari obat…")).toHaveValue("_");
 });
 
+test("cari: spasi di tengah kata tidak hilang saat mengetik pelan", async ({ page }) => {
+  await masukSebagai(page, "rina");
+  const kotak = page.getByLabel("Cari obat…");
+  await kotak.pressSequentially("asam ");
+  await expect(page).toHaveURL(/q=asam$/);
+  await page.waitForTimeout(500);
+  await expect(kotak).toHaveValue("asam ");
+  await kotak.pressSequentially("mefenamat", { delay: 30 });
+  await expect(page).toHaveURL(/q=asam\+mefenamat|q=asam%20mefenamat/);
+  await expect(kotak).toHaveValue("asam mefenamat");
+  await expect(page.locator("tbody tr").first()).toContainText("Asam mefenamat");
+});
+
 test("Stok desktop: tanpa Urutkan, petunjuk tampil; 390 px: Urutkan tampil, petunjuk tersembunyi, tanpa scroll mendatar", async ({ page }) => {
   await masukSebagai(page, "rina");
   await expect(page.getByLabel("Urutkan", { exact: true })).toBeHidden();
@@ -77,4 +90,7 @@ test("API stok: galat sesuai katalog", async ({ page, request }) => {
   expect(buruk.status()).toBe(400);
   expect((await buruk.json()).error.kode).toBe("DATA_TIDAK_SAH");
   expect((await page.request.get("/api/v1/obat/bukan-uuid/kartu-stok")).status()).toBe(404);
+  const id = (await (await page.request.get("/api/v1/stok")).json()).data[0].obatId;
+  expect((await page.request.get(`/api/v1/obat/${id}/kartu-stok?dari=2026-02-31`)).status()).toBe(400);
+  expect((await page.request.get(`/api/v1/obat/${id}/kartu-stok?dari=2026-02-28&sampai=2026-03-01`)).status()).toBe(200);
 });

@@ -7,9 +7,10 @@ const TGL = /^\d{4}-\d{2}-\d{2}$/;
 /** Dates are Asia/Jakarta calendar days; `sampai` includes the whole day. */
 const waktu = (tgl: string | null, akhir: boolean) => {
   if (tgl === null) return undefined;
-  const d = TGL.test(tgl) ? new Date(`${tgl}T${akhir ? "23:59:59.999" : "00:00:00"}+07:00`) : null;
-  if (!d || Number.isNaN(d.getTime())) throw new GalatSedia("DATA_TIDAK_SAH");
-  return d;
+  const [y, m, h] = tgl.split("-").map(Number);
+  const nyata = TGL.test(tgl) && new Date(Date.UTC(y, m - 1, h)).toISOString().startsWith(tgl); // rejects 2026-02-31
+  if (!nyata) throw new GalatSedia("DATA_TIDAK_SAH");
+  return new Date(`${tgl}T${akhir ? "23:59:59.999" : "00:00:00"}+07:00`);
 };
 
 export const GET = bungkus({}, async ({ req, sesi }) => {

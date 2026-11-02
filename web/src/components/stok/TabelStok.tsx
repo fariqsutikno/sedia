@@ -47,10 +47,11 @@ export function TabelStok({ rows, param, totalBerisiko }: { rows: BarisStok[]; p
   const terkirim = useRef(param.cari ?? "");
   useEffect(() => { if ((param.cari ?? "") !== terkirim.current) { terkirim.current = param.cari ?? ""; setTeks(param.cari ?? ""); } }, [param.cari]);
   useEffect(() => {
-    if (teks.trim() === terkirim.current.trim()) return;
-    const t = setTimeout(() => { terkirim.current = teks; router.replace(href({ cari: teks.trim() || undefined })); }, 250);
+    if (teks.trim() === terkirim.current) return; // terkirim holds the trimmed value that is in the URL
+    const t = setTimeout(() => { terkirim.current = teks.trim(); router.replace(href({ cari: teks.trim() || undefined })); }, 250);
     return () => clearTimeout(t);
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a keystroke restarts the debounce
+  }, [teks]);
 
   const th = (k: SortStok) => {
     const aktif = param.sort === k;
