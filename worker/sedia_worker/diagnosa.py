@@ -9,6 +9,8 @@ from importlib import resources
 from typing import Literal
 
 AMBANG_FUZZY = 0.8
+# Teks pendek terlalu mudah "mirip" kunci lain ("ge" -> "gerd").
+MIN_HURUF_FUZZY = 5
 AWALAN_DIBUANG = re.compile(r"^(obs|observasi|susp|post)\b\s*")
 PEMISAH_KETERANGAN = re.compile(r"[,+/(]")
 
@@ -49,10 +51,15 @@ def petakan(teks: str | None, kamus: dict[str, str]) -> HasilPeta:
     if bersih in kamus:
         return _hasil(kamus, bersih, "persis")
     penuh = " ".join(teks.lower().split())
-    for kunci in sorted(kamus, key=len, reverse=True):
-        if re.search(rf"\b{re.escape(kunci)}\b", penuh):
-            return _hasil(kamus, kunci, "memuat")
+    # Keluhan yang ditulis pertama adalah keluhan utama; seri di posisi sama: kunci terpanjang.
+    awal_dan_kunci = [
+        (m.start(), -len(kunci), kunci)
+        for kunci in kamus
+        if (m := re.search(rf"\b{re.escape(kunci)}\b", penuh))
+    ]
+    if awal_dan_kunci:
+        return _hasil(kamus, min(awal_dan_kunci)[2], "memuat")
     mirip = get_close_matches(bersih, list(kamus), 1, AMBANG_FUZZY)
-    if mirip:
+    if len(bersih) >= MIN_HURUF_FUZZY and mirip:
         return _hasil(kamus, mirip[0], "fuzzy")
     return HasilPeta(None, "belum", None, False)
