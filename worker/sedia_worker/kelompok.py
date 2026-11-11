@@ -4,7 +4,7 @@ _RENTANG = re.compile(r"^([A-Z])(\d{2})-([A-Z])?(\d{2})$")
 
 
 def cocokkan(kode_icd10: str, aturan: dict[str, list[str]]) -> str | None:
-    """Kunci kelompok pertama (urutan tabel) yang cocok; aturan: "J00-J06" (rentang kategori) atau awalan "R10.1"."""
+    """Kunci kelompok pertama (urutan tabel) yang cocok; aturan: "J00-J06" (rentang kategori) atau awalan "R19.7"."""
     kode = kode_icd10.strip().upper()
     for kunci, pola_list in aturan.items():
         for pola in pola_list:

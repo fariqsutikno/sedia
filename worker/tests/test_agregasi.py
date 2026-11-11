@@ -1,4 +1,6 @@
+import re
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 from conftest import KELOMPOK
@@ -26,9 +28,20 @@ def test_kelompok_baru_dan_batas_k():
 
 def test_prefiks_seed_setara_rentang():
     # DB menyimpan awalan datar (seed web); hasilnya harus sama dengan rentang ATURAN_BAWAAN untuk semua kategori.
+    assert len(KELOMPOK) == len(ATURAN_BAWAAN)
     seed = dict(zip(ATURAN_BAWAAN, KELOMPOK.values()))
     kode = [f"{h}{n:02d}.{d}" for h in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" for n in range(100) for d in (0, 9)]
     assert [cocokkan(k, seed) for k in kode] == [cocokkan(k, ATURAN_BAWAAN) for k in kode]
+
+
+def test_seed_web_sama_dengan_conftest():
+    teks = (Path(__file__).resolve().parents[2] / "web/src/db/seed/data.ts").read_text()
+    seed = {}
+    for nama, prefiks in re.findall(r'nama: "([^"]+)", prefixes: \[([^\]]*)\]', teks):
+        seed[nama] = re.findall(r'"([^"]+)"', prefiks)
+    assert seed, "tidak ada kelompok terbaca dari data.ts"
+    seed.pop("Lainnya", None)
+    assert list(seed.items()) == list(KELOMPOK.items())
 
 
 def test_minggu_senin_jakarta():
