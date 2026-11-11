@@ -1,0 +1,125 @@
+nama_baku,nama_di_data,jenis,zat_aktif,kekuatan,bentuk,atc,golongan,icd10_indikasi,kelompok_penyakit,keyakinan,catatan
+Sanmol,Sanmol,obat,parasetamol,500 mg,tablet,N02BE01,bebas,R50.9 | R51 | J02.9,nyeri_demam,tinggi,Bentuk/kekuatan diasumsikan tablet 500 mg (Sanmol juga ada sirup/drops); cek stok sebenarnya
+Gastrucid tablet,Gastrucid,obat,magnesium hidroksida + aluminium hidroksida + simetikon,325 mg + 325 mg + 50 mg,tablet,A02AF02,bebas,K29.7 | K30 | K21.9,lambung,sedang,"Nama mentah ""Gastrucid"" tanpa bentuk; diasumsikan tablet kunyah. Dipisah dari Gastrucid Sirup"
+Caviplex,Caviplex | CAVIPLEX,suplemen,multivitamin + mineral (komposisi bervariasi menurut varian),,tablet,A11AA,bebas,R53 | E56.9,lainnya,rendah,"Varian Caviplex banyak (multivitamin, D, CDEZ); varian yang dipakai tidak diketahui"
+Metilprednisolon,Methylprednisolone | METHYLPREDNISOLONE ( 1 ),obat,metilprednisolon,,tablet,H02AB04,keras,J02.9 | J00 | J11.1,ispa,tinggi,Kekuatan tidak tertulis (umumnya 4 mg atau 8 mg); isi dari kemasan. Dua klinik digabung
+Tera-F,Tera-F,obat,parasetamol + guaifenesin + fenilpropanolamin + klorfeniramin,650 mg + 50 mg + 15 mg + 2 mg,tablet,N02BE51,bebas terbatas,J00 | J06.9 | J11.1,ispa,sedang,"Web (Halodoc, K24, Medicastore): kaplet flu; kekuatan konsisten antar sumber, belum dicek label BPOM"
+Domperidon,Domperidone,obat,domperidon,,tablet,A03FA03,keras,K30 | R11 | K29.7,lambung,tinggi,Umumnya 10 mg; kekuatan tidak tertulis
+Molagit,Molagit/Akita,obat,attapulgit + pektin,700 mg + 50 mg,tablet,A07BC,bebas,A09 | A08.4 | K52.9,diare,sedang,"Nama mentah ""Molagit/Akita"": Molagit dari web; Akita diasumsikan padanan generik (attapulgit), tidak terverifikasi"
+Cetirizine,Cetirizine | CETIRIZINE TABLET ( ALERGI GATAL ),obat,cetirizin,10 mg,tablet,R06AE07,keras,L50.9 | J30.4 | T78.4,lainnya,tinggi,"Golongan di Indonesia bervariasi (keras/OTC terbatas), verifikasi apoteker"
+Demacolin,Demacoline | DEMACOLIN,obat,parasetamol + pseudoefedrin + klorfeniramin,"500 mg + 7,5 mg + 2 mg",tablet,N02BE51,bebas terbatas,J00 | J06.9 | J11.1,ispa,sedang,Web konsisten 3 zat aktif; satu sumber menambah kafein 10 mg
+Sangobion/Samcobion,Sangobion/Samcobin,suplemen,besi (fero glukonat/fumarat) + asam folat + sianokobalamin + mangan + tembaga,,kapsul,B03AE,bebas,D50.9 | D64.9,anemia_haid,rendah,Dua merek digabung dalam satu ejaan (Sangobion vs Samcobion); komposisi/kekuatan beda antar sumber; Samcobion fumarat 250 mg menurut satu sumber
+Novastan,Novastan,obat,asam mefenamat,500 mg,tablet,M01AG01,keras,N94.6 | K02.9 | R52,nyeri_demam,sedang,Web: kaplet 500 mg (juga ada suspensi); bentuk diasumsikan kaplet
+Alleron,Alleron,obat,klorfeniramin maleat,4 mg,tablet,R06AB04,bebas terbatas,J30.4 | J00 | L50.9,ispa,tinggi,Verifikasi KFA Kemenkes: Chlorphenamine 4 mg
+Tolak Angin,Tolak angin,herbal,"ekstrak herbal majemuk (jahe, madu, adas, mint, dll)",,cairan,,herbal,R53 | J00 | R10.4,lainnya,sedang,Sachet cair herbal; komposisi lengkap tidak diperiksa
+Farsifen/Salfenal,Farsifen /Salfenal,obat,ibuprofen,,tablet,M01AE01,keras,R51 | G43.9 | M79.1,nyeri_demam,sedang,Salfenal = ibuprofen (Intrasal); Farsifen = ibuprofen; kekuatan tidak tertulis (200 atau 400 mg). Dua merek dalam satu nama mentah
+Ambroxol tablet,Ambroxol tablet,obat,ambroksol,,tablet,R05CB06,keras,J06.9 | R05 | J20.9,ispa,tinggi,Umumnya 30 mg; kekuatan tidak tertulis
+Vitamin C,Vitamin C,suplemen,asam askorbat,,tablet,A11GA01,bebas,R53 | K12.0,lainnya,sedang,Kekuatan/bentuk tidak tertulis
+Lacto B,Lacto B,suplemen,probiotik (Lactobacillus + Bifidobacterium) + vitamin,,lainnya,A07FA,bebas,A09 | K59.0,diare,sedang,Bentuk sachet serbuk; komposisi rinci tidak diperiksa
+Hansaplast plester lembaran,Hansaplast | HANSAPLAST PLESTER LEMBARAN,bmhp,,,lainnya,,bukan obat,T14.1,luka_cedera,sedang,"RAGU GABUNG: ""Hansaplast"" (putri) diasumsikan sama dengan plester lembaran (putra)"
+Salonpas Merah,Salonpas Merah | SALONPAS MERAH ( 1 ),obat,metil salisilat + mentol + kamfer (+ capsicum pada varian hot),,koyo,M02AC,bebas,M79.1 | M54.5 | M25.5,nyeri_demam,rendah,Varian merah (Hot?) tidak diverifikasi; kekuatan dikosongkan
+Omeprazol,Omeprazole,obat,omeprazol,,kapsul,A02BC01,keras,K29.7 | K21.9 | K30,lambung,tinggi,Kekuatan tidak tertulis (20 atau 40 mg)
+Salonpas Hijau (koyo),Salonpas Hijau | SALONPAS KOYO HIJAU ( 1 ),obat,metil salisilat + mentol + kamfer,,koyo,M02AC,bebas,M79.1 | M54.5 | M25.5,nyeri_demam,sedang,Kekuatan dikosongkan
+Oralit,Oralit,obat,natrium klorida + kalium klorida + natrium sitrat + glukosa,,lainnya,A07CA,bebas,A09 | E86 | A08.4,diare,tinggi,Serbuk larutan rehidrasi oral
+Lansoprazol,Lansoprazole | LANSOPRAZOLE,obat,lansoprazol,,kapsul,A02BC03,keras,K29.7 | K21.9 | K30,lambung,tinggi,Umumnya 30 mg; kekuatan tidak tertulis
+Deksametason,Dexamethasone,obat,deksametason,,tablet,H02AB02,keras,L30.9 | T78.4 | J02.9,lainnya,tinggi,"Umumnya 0,5 mg; kekuatan tidak tertulis"
+Farsifen Plus,Farsifen Plus,obat,ibuprofen + parasetamol + kafein,200 mg + 350 mg + 50 mg,tablet,M01AE51,bebas terbatas,R51 | G43.9 | M79.1,nyeri_demam,sedang,Web (KFA): ibuprofen 200 + paracetamol 350 + kafein 50
+Histigo (betahistin),Histigo | HISTIGO ( MIGRAIN ) / BETAHISTIN,obat,betahistin mesilat,6 mg,tablet,N07CA01,keras,R42 | H81.9 | G43.9,lainnya,sedang,"KFA: Betahistine mesilate 6 mg (Ifars). Raw putra menulis ""(MIGRAIN)"" tapi betahistin untuk vertigo; dx putra campur vertigo/migrain"
+Alkohol swab,Alkohol swab,bmhp,,,lainnya,,bukan obat,,layanan,tinggi,Kapas alkohol sekali pakai
+Zinc,Zinc,suplemen,zink,,tablet,A12CB01,bebas,A09 | E60,lainnya,rendah,"Hanya 1 baris, tanpa diagnosa; bentuk/garam/kekuatan tidak diketahui (zink sulfat dispersibel 20 mg untuk diare anak, atau suplemen)"
+Hidrokortison salep,Hydrocortisone | HYDROCORTISONE SALEP ( 1 ),obat,hidrokortison,,salep,D07AA02,keras,L30.9 | L23.9 | L25.9,kulit,tinggi,"Kekuatan tidak tertulis (1% atau 2,5%); ""( 1 )"" di nama putra tampak nomor urut, bukan kekuatan"
+Spasminal,Spasminal | SPASMINAL,obat,hioscin butilbromida + parasetamol,10 mg + 500 mg,tablet,A03DB04,keras,R10.4 | K59.1 | K30,lambung,rendah,Sumber web bertentangan: KFA = hioscin butilbromida 10 + parasetamol 500; Medicastore = metamizol 500 + belladona 10 + papaverin 25. Ambil KFA
+Kloramfenikol tetes mata,Chloram tetes mata,obat,kloramfenikol,,tetes mata,S01AA01,keras,H10.9 | H00.0,mata_telinga,tinggi,"Kekuatan tidak tertulis (umumnya 0,5%)"
+Masker KF94,Masker KF94,bmhp,,,lainnya,,bukan obat,,lainnya,tinggi,
+Dulcolax,Dulcolax,obat,bisakodil,5 mg,tablet,A06AB02,bebas terbatas,K59.0 | K64.9,lambung,sedang,Bentuk diasumsikan tablet (bukan supositoria)
+Kloramfenikol salep mata,Chloram salep mata,obat,kloramfenikol,,salep,S01AA01,keras,H10.9 | H00.0,mata_telinga,tinggi,Kekuatan tidak tertulis (umumnya 1%)
+Teosal,Teosal,obat,salbutamol + teofilin,1 mg + 150 mg,tablet,R03CC02,keras,J45.9 | J44.9,kronis,sedang,"Web (Klikdokter, Medicastore, Dexa Medica); K24 menulis 1,2 mg + 130 mg. ATC mengikuti salbutamol (kombinasi tak punya kode sendiri)"
+Gentamisin salep,Gentamicin salep,obat,gentamisin sulfat,"0,1%",salep,D06AX07,keras,L08.0 | L02.9 | T14.1,kulit,sedang,"Kekuatan standar 0,1% diasumsikan"
+Lancet,lancets | BLOOD LANCETS  ( JARUM RAPID TEST ),bmhp,,,lainnya,,bukan obat,Z13.1 | Z13.8,layanan,sedang,"Digabung: ""lancets"" (putri) dan ""BLOOD LANCETS ( JARUM RAPID TEST )"" (putra)"
+Asiklovir salep,Acyclovir salep | ACYCLOVIR SALEP,obat,asiklovir,5%,salep,D06BB03,keras,B02.9 | B00.9 | B02.8,kulit,sedang,Kekuatan 5% diasumsikan (salep kulit)
+Kassa steril,Kassa box | KASSA STERIL,bmhp,,,lainnya,,bukan obat,T14.1,luka_cedera,sedang,"RAGU GABUNG: ""Kassa box"" (putri) diasumsikan sama dengan KASSA STERIL (putra)"
+Minyak kayu putih,Minyak Kayu Putih | MINYAK KAYU PUTIH ( 2 ),herbal,minyak kayu putih (Melaleuca leucadendra),,cairan,,herbal,R11 | R14 | R53,lainnya,sedang,"Merek/ukuran botol tidak diketahui; ""( 2 )"" tampak nomor urut"
+Ventolin,Ventolin,obat,salbutamol,,inhaler,R03AC02,keras,J45.9 | J45.0,kronis,sedang,Kekuatan tidak tertulis (inhaler 100 mcg/dosis atau nebul); bentuk diasumsikan inhaler
+Povidon iodium (Betadine),Betadine | BETADINE KECIL,obat,povidon iodium,10%,cairan,D08AG02,bebas terbatas,T14.1 | L08.9,luka_cedera,tinggi,Ukuran botol berbeda digabung; 10% standar
+Sanadryl DMP,Sanadryl Sirup DMP | SANADRYL ANTITUSIF,obat,dekstrometorfan + difenhidramin + amonium klorida + natrium sitrat + mentol,"10 mg + 12,5 mg + 100 mg + 50 mg + 1 mg per 5 mL",sirup,R05DA09,bebas terbatas,R05 | J06.9,ispa,sedang,"RAGU GABUNG: ""SANADRYL ANTITUSIF"" diasumsikan = Sanadryl DMP (batuk kering)"
+Sanadryl Expectorant,Sanadryl Sirup Expectoran | SANADRYL EXPECTORANT,obat,difenhidramin + amonium klorida + kalium guaiakolsulfonat + natrium sitrat + mentol,"12,5 mg + 100 mg + 30 mg + 50 mg + 1 mg per 5 mL",sirup,R05CA,bebas terbatas,R05 | J06.9,ispa,sedang,"Web (K24, Halodoc, Orami) konsisten"
+Erlamycetin tetes telinga,Erla tetes telinga,obat,kloramfenikol,,tetes telinga,S02AA01,keras,H66.9 | H60.9,mata_telinga,sedang,Diasumsikan Erlamycetin ear drops; kekuatan tidak diverifikasi
+Nasal kanul,Nasal Canule,alkes,,,lainnya,,bukan obat,J45.9,layanan,sedang,
+Perban elastis,Elastic bandage,alkes,,,lainnya,,bukan obat,S93.4 | M79.1,luka_cedera,tinggi,
+Masker nebulizer,Masker Nebul,alkes,,,lainnya,,bukan obat,J45.9,layanan,tinggi,
+Hotin krim DCL,HOT in DCL,obat,diklofenak dietilamin,"11,6 mg/g (setara diklofenak natrium 10 mg/g)",krim,M02AA15,keras,S93.4 | M79.1,luka_cedera,sedang,"Web Medicastore: Hotin Krim DCL (Ultra Sakti) = diklofenak; berbeda dari Hot In biasa (mentol + metil salisilat). Asumsi ""DCL"" = varian diklofenak"
+Saline wound wash,Saline wound,bmhp,,,cairan,,bukan obat,T14.1,luka_cedera,rendah,"Diasumsikan NaCl 0,9% pencuci luka; tanpa diagnosa di data"
+Masker KN95,Masker KN95,bmhp,,,lainnya,,bukan obat,,lainnya,tinggi,
+Sanmaag sirup,Syrup Sanmaag,obat,aluminium hidroksida + magnesium hidroksida + simetikon (perkiraan),,sirup,A02AF02,bebas,K29.7 | K30,lambung,rendah,Komposisi tidak diverifikasi web; perkiraan antasida standar
+Plester kain,Plester kain,bmhp,,,lainnya,,bukan obat,T14.1,luka_cedera,tinggi,
+Actifed Hijau (batuk berdahak + pilek),ACTIFED ( HIJAU ) ------? PILEK DAN BATUK BERDAHAK,obat,triprolidin + pseudoefedrin + guaifenesin,,sirup,R05X,bebas terbatas,J06.9 | R05 | J00,ispa,rendah,"Komposisi dari ingatan, tidak diverifikasi web; kekuatan dikosongkan"
+Actifed Merah (batuk kering + pilek),ACTIFED ( MERAH ) -----? PILEK DAN BATUK KERING,obat,triprolidin + pseudoefedrin + dekstrometorfan,,sirup,R05X,bebas terbatas,J06.9 | R05 | J00,ispa,rendah,"Komposisi dari ingatan, tidak diverifikasi web; kekuatan dikosongkan"
+Asiklovir tablet,ACYCLOVIR TABLET,obat,asiklovir,,tablet,J05AB01,keras,B02.9 | B01.9,kulit,tinggi,Kekuatan tidak tertulis (200/400/800 mg)
+Alletrol (tetes mata),ALLETROL KECIL ( TETES MATA ),obat,deksametason natrium fosfat + neomisin sulfat + polimiksin B sulfat,"1 mg + 3,5 mg + 6.000 IU per mL",tetes mata,S01CA01,keras,H10.9 | H00.0,mata_telinga,sedang,"Web: Alletrol Compositum. Dibuat terpisah dari Cendo Xitrol (nama mentah Xitrol menyebut ""/ ALLETROL"": kemungkinan diganti-pakai)"
+Allopurinol 100 mg,ALLOPURINOL ( 100 MG ) -------? ( PENURUN ASAM URAT ),obat,allopurinol,100 mg,tablet,M04AA01,keras,M10.9 | E79.0,kronis,tinggi,
+Allopurinol 300 mg,ALLOPURINOL ( 300 MG ) -------? ( PENURUN ASAM URAT ),obat,allopurinol,300 mg,tablet,M04AA01,keras,M10.9 | E79.0,kronis,tinggi,
+Alpara,ALPARA,obat,parasetamol + fenilpropanolamin + klorfeniramin + dekstrometorfan,"500 mg + 12,5 mg + 2 mg + 15 mg",tablet,N02BE51,bebas terbatas,J00 | J06.9 | R05,ispa,sedang,"Web konsisten (Alodokter, Medicastore, K24). Dipakai juga untuk isi kotak P3K"
+Amlodipin 10 mg,AMLODIPINE ( 10 MG ),obat,amlodipin,10 mg,tablet,C08CA01,keras,I10,kronis,tinggi,
+Amlodipin 5 mg,AMLODIPINE ( 5 MG ),obat,amlodipin,5 mg,tablet,C08CA01,keras,I10,kronis,tinggi,
+Amoksisilin,AMOXCILLIN,obat,amoksisilin,,kapsul,J01CA04,keras,K04.7 | K05.2,gigi_mulut,tinggi,"Ejaan mentah ""AMOXCILLIN""; kekuatan tidak tertulis (umumnya 500 mg)"
+Antasida tablet (DOEN),ANTASIDA TABLET ( 1 ),obat,aluminium hidroksida + magnesium hidroksida,200 mg + 200 mg,tablet,A02AD01,bebas terbatas,K29.7 | K30 | K21.9,lambung,sedang,"Diasumsikan antasida DOEN standar; ""( 1 )"" tampak nomor urut"
+Bedak salisil,BEDAK SALYSIL ( KUNING ),obat,asam salisilat,,lainnya,D01AE12,bebas,L74.0 | L30.9,kulit,sedang,Bedak (talk) salisil; kadar tidak diketahui (umumnya 2%); bentuk = bedak
+Betametason salep,BETAMETASONE SALEP ( 1 ) ? EKSIM KERING ( RINGAN ),obat,betametason,,salep,D07AC01,keras,L30.9 | L20.9,kulit,sedang,"Kekuatan/garam tidak tertulis (valerat 0,1% umum)"
+Bioplacenton gel,BIOPLACENTON GEL,obat,ekstrak plasenta + neomisin sulfat,"10% + 0,5%",lainnya,D03AX,keras,T14.1 | L08.9,luka_cedera,sedang,Bentuk gel; ATC level 4 saja (tidak yakin kode)
+Bodrex (biasa),BODREX BIASA ( MENURUNKAN DEMAM + SAKIT GIGI + SAKIT KEPALA ),obat,parasetamol (+ kafein?),,tablet,N02BE01,bebas,R50.9 | R51 | K08.8,nyeri_demam,rendah,Komposisi Bodrex biasa berbeda antar sumber (ada yang asetosal); tidak pasti. Dipakai isi kotak P3K
+Bodrex Flu & Batuk (tidak berdahak),BODREX BIASA ( MEREDAKAN FLU + BATUK TIDAK BERDAHAK ),obat,parasetamol + fenilefrin + dekstrometorfan,500 mg + 10 mg + 12 mg,tablet,N02BE51,bebas terbatas,J00 | J06.9 | R05,ispa,rendah,"Nama mentah ""BODREX BIASA ( ...FLU + BATUK )"" diasumsikan varian Flu & Batuk PE; sumber web memberi beberapa varian"
+Bodrex Extra,BODREX EXTRA ( SAKIT KEPALA ),obat,parasetamol + ibuprofen + kafein (perkiraan),,tablet,N02BE51,bebas terbatas,R51 | G44.2,nyeri_demam,rendah,Satu sumber web saja; komposisi/kekuatan tidak pasti
+Sefiksim 100 mg,CEFIXIME ( 100 MG ) / NOVAMOX,obat,sefiksim,100 mg,kapsul,J01DD08,keras,J02.9 | J03.9,ispa,sedang,"AMBIGU: nama mentah ""CEFIXIME / NOVAMOX""; Novamox adalah amoksisilin. Diambil sefiksim 100 mg; bentuk kapsul/tablet tidak jelas"
+Cendo Xitrol (tetes mata),CENDO XITROL KECIL ( TETES MATA ) = SAKIT MATA / ALLETROL,obat,deksametason + neomisin + polimiksin B,,tetes mata,S01CA01,keras,H10.9 | H00.0,mata_telinga,sedang,Komposisi Xitrol dari ingatan (setara Alletrol); kekuatan tidak diverifikasi. Lihat catatan Alletrol
+Kloramfekort salep,CHLORAMFECORT SALEP,obat,kloramfenikol + hidrokortison asetat,,salep,D07CA01,keras,L30.9 | L08.9 | L02.9,kulit,rendah,Komposisi/kekuatan dari ingatan (Chloramfecort-H); tidak diverifikasi
+Counterpain salep,COUNTERPAINT SALEP,obat,metil salisilat + mentol + eugenol,,salep,M02AC,bebas,M79.1 | M54.5 | S93.4,nyeri_demam,sedang,"Ejaan mentah ""COUNTERPAINT"" = Counterpain; kekuatan tidak tertulis"
+Diapet,DIAPET,herbal,ekstrak daun jambu biji (Psidium guajava) + herbal lain,,kapsul,,herbal,A09 | K52.9,diare,sedang,Kapsul herbal antidiare; komposisi lengkap tidak diverifikasi. Banyak dipakai isi kotak P3K
+Easy Touch stik asam urat,EASY TOUCH ( STIK ASAM URAT  ),bmhp,,,lainnya,,bukan obat,Z13.8,layanan,tinggi,
+Easy Touch stik gula darah,EASY TOUCH ( STIK GULA DARAH ),bmhp,,,lainnya,,bukan obat,Z13.1,layanan,tinggi,
+Easy Touch stik kolesterol,EASY TOUCH ( STIK KOLESTEROL  ),bmhp,,,lainnya,,bukan obat,Z13.6,layanan,tinggi,
+Enervon-C,ENERVON.C,suplemen,vitamin C + vitamin B kompleks,,tablet,A11BA,bebas,R53 | E56.9,lainnya,sedang,"Kekuatan tidak tertulis; mentah ""ENERVON.C"""
+Eperison 50 mg,EPERISONE ( 50 MG ),obat,eperison,50 mg,tablet,M03BX09,keras,M62.8 | M54.2 | M79.1,nyeri_demam,tinggi,
+Erlamycetin tetes mata,ERLAMYCETIN KECIL ( TETES MATA ) = PERADANGAN MATA,obat,kloramfenikol,,tetes mata,S01AA01,keras,H10.9 | H00.0,mata_telinga,sedang,"Kekuatan tidak tertulis (umumnya 0,5%)"
+Ester-C,ESTER.C,suplemen,kalsium askorbat (vitamin C),,tablet,A11GA01,bebas,R53 | E56.9,lainnya,sedang,Kekuatan tidak tertulis; komposisi dari ingatan
+Etabion,ETABION,suplemen,besi(II) fumarat + asam askorbat + asam folat + sianokobalamin + mangan sulfat + tembaga sulfat,,kapsul,B03AE,bebas,D50.9 | I95.9,anemia_haid,sedang,"Dipakai petugas untuk ""darah rendah"" (tensi rendah), bukan anemia. Medicastore menulis fero glukonat; BPOM/Klikdokter fumarat"
+FG Troches,FG. TROCHES,obat,fradiomisin sulfat + gramisidin-S,"2,5 mg + 1 mg",lainnya,R02AB30,keras,J02.9 | K12.0 | R49.0,gigi_mulut,sedang,Tablet hisap (lozenge); bentuk dikodekan lainnya
+Flunarizin 5 mg,FLUNARIZINE ( VERTIGO ) ------> ( 5 mG ),obat,flunarizin,5 mg,tablet,N07CA03,keras,R42 | H81.9 | G43.9,lainnya,tinggi,
+Flutamol-P kapsul,FLUTAMOL KAPSUL,obat,parasetamol + fenilpropanolamin + klorfeniramin + dekstrometorfan,500 mg + 15 mg + 1 mg + 15 mg,kapsul,N02BE51,bebas terbatas,J00 | J06.9 | R05,ispa,rendah,Diasumsikan Flutamol-P kapsul; Flutamol kaplet biasa berbeda (guaifenesin). Kekuatan dari K24/Medicastore
+Gastrucid sirup,GASTRUCID SIRUP,obat,magnesium hidroksida + aluminium hidroksida + simetikon,325 mg + 325 mg + 50 mg per 5 mL,sirup,A02AF02,bebas,K29.7 | K30 | K21.9,lambung,sedang,Suspensi; kekuatan dari web
+Gentian violet 1%,GENTIAN VIOLET 1 % ( 10 ML )  ( SARIAWAN + RADANG ),obat,gentian violet,1%,cairan,D01AE02,bebas,K12.0 | B37.0,gigi_mulut,sedang,Larutan 10 mL; golongan perlu verifikasi apoteker
+Guaifenesin,GUAIFENESIN,obat,guaifenesin,,tablet,R05CA03,bebas terbatas,R05 | J20.9 | J06.9,ispa,tinggi,Kekuatan tidak tertulis (umumnya 100 mg)
+Sarung tangan (handscoon),HANDSCOON ( SARUNG TANGAN ),bmhp,,,lainnya,,bukan obat,,layanan,tinggi,
+Hansaplast rol sedang,HANSAPLAST ROOL SEDANG,bmhp,,,lainnya,,bukan obat,T14.1,luka_cedera,tinggi,
+Ibuprofen,IBUPROFEN,obat,ibuprofen,,tablet,M01AE01,keras,R50.9 | M79.1 | R51,nyeri_demam,tinggi,Kekuatan tidak tertulis (200/400 mg)
+Inamid,INAMID,obat,loperamid HCl,2 mg,tablet,A07DA03,keras,A09 | K52.9,diare,tinggi,"Web: Nufarindo; loperamid 2 mg. Dipisah dari Lopamid (merek lain, zat sama)"
+Insto (tetes mata),INSTO ( TETES MATA ) = IRITASI RINGAN/ MATA MERAH GATAL,obat,tetrahidrozolin HCl,,tetes mata,S01GA02,bebas terbatas,H10.9 | H53.1,mata_telinga,sedang,"Kekuatan tidak diverifikasi (umumnya 0,05%)"
+Kalpanax salep,KALPANAX SALEP,obat,asam salisilat + asam benzoat + sulfur presipitat + mentol + kamfer,,salep,D01AE,bebas,B35.9 | B35.3 | L30.9,kulit,sedang,"Web: salep bukan mikonazol (itu Kalpanax krim); Klikdokter kadar 6,5% + 6% + 6%, tidak dicek lain"
+Kassa gulung,KASSA GULUNG,bmhp,,,lainnya,,bukan obat,T14.1,luka_cedera,tinggi,
+Komix sirup biru (batuk berdahak),KOMIX SIRUP WARNA BIRU ( BATUK BERDAHAK ),obat,succus liquiritiae + guaifenesin + fenilefrin + klorfeniramin (perkiraan Komix OBH),,sirup,R05,bebas terbatas,R05 | J06.9,ispa,rendah,Varian Komix (OBH/Herbal) tidak jelas; komposisi tidak pasti
+Komix sirup hijau (batuk kering),KOMIX SIRUP WARNA HIJAU ( BATUK KERING ),obat,dekstrometorfan (perkiraan),,sirup,R05DA09,bebas terbatas,R05 | J06.9,ispa,rendah,Komposisi tidak ditemukan; perkiraan dari indikasi batuk kering
+Lopamid,LOPAMID ( 2 ),obat,loperamid HCl,2 mg,tablet,A07DA03,keras,A09 | K52.9,diare,tinggi,Web: Lopamid 2 mg
+Maltofer tablet kunyah,MALTOFER CHEWABLE TABLET ( RASA COKELAT ) / ETABION,obat,besi(III) polimaltosa kompleks,100 mg Fe,tablet,B03AB05,bebas terbatas,D50.9 | D64.9,anemia_haid,sedang,"Nama mentah ""MALTOFER / ETABION"" ambigu (dua produk); diambil Maltofer. Kekuatan dan golongan dari ingatan"
+Masker bedah karet (Onemed),MASKER BEDAH KARET ONEMED,bmhp,,,lainnya,,bukan obat,,lainnya,tinggi,
+Asam mefenamat,MEFENAMIC ACID,obat,asam mefenamat,,tablet,M01AG01,keras,R52 | K08.8 | M79.1,nyeri_demam,tinggi,Kekuatan tidak tertulis (250/500 mg)
+Mefinal 500 mg,MEFINAL 500 MG ( SAKIT GIGI ) / CARGESIC,obat,asam mefenamat,500 mg,kapsul,M01AG01,keras,K08.8 | R52,nyeri_demam,sedang,"Nama mentah ""MEFINAL / CARGESIC"": dua merek, keduanya diduga asam mefenamat 500 mg"
+Metformin 500 mg,METFORMIN ( 500 MG ) ------? ( PENURUN GULA DARAH ),obat,metformin,500 mg,tablet,A10BA02,keras,E11.9,kronis,tinggi,Dipakai petugas juga untuk kolesterol/gula tinggi tanpa diagnosis pasti
+Mikonazol,MICONAZOLE,obat,mikonazol nitrat,2%,krim,D01AC02,keras,B35.9 | B37.2 | B36.9,kulit,sedang,Kekuatan 2% diasumsikan; bentuk krim diasumsikan
+Microlax gel,MICROLAX GEL,obat,natrium sitrat + natrium lauril sulfoasetat + sorbitol,"450 mg + 45 mg + 3,125 g per 5 mL",lainnya,A06AG11,bebas terbatas,K59.0,lambung,sedang,Gel enema rektal; kekuatan dari ingatan
+Mixalgin,MIXALGIN ( 1 ) | MIXALGIN ( 2 ),obat,"metamizol + kafein (+ vitamin B1, B6, B12?)",,tablet,N02BB52,keras,R51 | R50.9 | M79.1,nyeri_demam,rendah,RAGU GABUNG (1)/(2): diasumsikan nomor urut. Web: KFA metamizol 500 + kafein 50; Medicastore menambah B1 50/B6 10/B12 10 mcg
+Mometason krim,"MOMETASONE FUROATE ( 0,01 % )  EKSIM KERING ( PARAH )",obat,mometason furoat,,krim,D07AC13,keras,L30.9 | L20.9,kulit,sedang,"Raw ""0,01 %"" kemungkinan salah ketik 0,1%; kekuatan dikosongkan"
+Neo Rheumacyl,NEO RHEUMACYL,obat,ibuprofen + parasetamol,200 mg + 350 mg,tablet,M01AE51,bebas terbatas,M79.1 | M25.5 | M54.5,nyeri_demam,sedang,Web: parasetamol 350 (sebagian listing 500). Ada varian Neuro (ibuprofen + vitamin B) yang tak jelas dipakai
+Neurobion biru,NEUROBION ( BIRU ),suplemen,tiamin + piridoksin + sianokobalamin,,tablet,A11DB,bebas terbatas,E53.8 | R53,lainnya,rendah,"Warna dan kekuatan tidak diverifikasi (Neurobion 5000 vs regular); dx petugas ""darah rendah"" dan ""epilepsi"" tidak cocok indikasi"
+Neurobion pink,NEUROBION ( PINK ),suplemen,tiamin + piridoksin + sianokobalamin,,tablet,A11DB,bebas terbatas,E53.8 | R53,lainnya,rendah,Warna dan kekuatan tidak diverifikasi
+Nilatika,NILATIKA ( 1 ),obat,metoklopramid HCl,10 mg,tablet,A03FA01,keras,R11 | K30,lambung,tinggi,Web: Nicholas Laboratories
+OBH Combi Plus,OBH COMBI PLUS,obat,succus liquiritiae + parasetamol + amonium klorida + pseudoefedrin + klorfeniramin,,sirup,R05CA,bebas terbatas,R05 | J06.9 | J00,ispa,rendah,Varian dewasa/anak dan rasa berbeda komposisi; varian tidak diketahui
+Parasetamol tablet,PARACETAMOL TABLET,obat,parasetamol,500 mg,tablet,N02BE01,bebas,R50.9 | R51,nyeri_demam,tinggi,500 mg diasumsikan (umum)
+Plantacid sirup,PLANTACID SIRUP,obat,aluminium hidroksida + magnesium hidroksida + simetikon (perkiraan),,sirup,A02AF02,bebas,K29.7 | K30,lambung,rendah,Komposisi tidak diverifikasi web
+Plantacid tablet forte,PLANTACID TABLET FORTE ( 2 ),obat,aluminium hidroksida + magnesium hidroksida + simetikon (perkiraan),,tablet,A02AF02,bebas,K29.7 | K30 | K21.9,lambung,rendah,"Komposisi tidak diverifikasi web; ""( 2 )"" tampak nomor urut"
+Primadex Forte,PRIMADEX FORTE,obat,sulfametoksazol + trimetoprim,800 mg + 160 mg,tablet,J01EE01,keras,A09 | A03.9 | K52.9,diare,sedang,Web (Halodoc): kotrimoksazol forte. Bukan antibiotik yang lazim untuk diare nonspesifik; catat untuk apoteker
+Promag,PROMAG,obat,hidrotalsit + magnesium hidroksida + simetikon,200 mg + 150 mg + 50 mg,tablet,A02AD04,bebas,K29.7 | K30 | K21.9,lambung,sedang,Dari ingatan; tidak dicek web
+Rivanol (etakridin laktat),RIVANOL BESAR ( 1 ) | RIVANOL KECIL ( 1 ) | RIVANOL SEDANG ( 2 ),obat,etakridin laktat,"0,1%",cairan,D08AA01,bebas,T14.1 | L08.9,luka_cedera,sedang,"RAGU GABUNG: ukuran besar/sedang/kecil digabung; golongan dan 0,1% dari ingatan"
+Rohto tetes mata,ROHTO ( TETES MATA ),obat,tetrahidrozolin HCl (varian reguler; varian lain berbeda),,tetes mata,S01GA02,bebas terbatas,H10.9 | H04.1 | H53.1,mata_telinga,rendah,"Varian tidak diketahui: reguler (tetrahidrozolin 0,05%), Cool (nafazolin), Dry Fresh (hipromelosa). Dx petugas termasuk mata kering"
+Siladex Antitusif,SILADEX ANTITUSIF,obat,dekstrometorfan HBr + klorfeniramin maleat,15 mg + 1 mg per 5 mL,sirup,R05DA09,bebas terbatas,R05 | J06.9,ispa,sedang,"Web (Alodokter, Halodoc)"
+Siladex Expectorant,SILADEX EXPECTORANT,obat,bromheksin HCl + guaifenesin,,sirup,R05CB02,bebas terbatas,R05 | J20.9 | J06.9,ispa,sedang,Web: guaifenesin 50 mg/5 mL; bromheksin 4 atau 10 mg (sumber beda) sehingga kekuatan dikosongkan
+Simvastatin 10 mg,SIMVASTATIN ( 10 MG ) ------? ( PENURUN KOLESTEROL ),obat,simvastatin,10 mg,tablet,C10AA01,keras,E78.5 | E78.0,kronis,tinggi,
+Vitacimin 500 mg,VITACIMIN ( 500 mg ),suplemen,asam askorbat,500 mg,tablet,A11GA01,bebas,E54 | R53,lainnya,sedang,Tablet hisap/kunyah; kekuatan sesuai nama mentah
