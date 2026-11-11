@@ -11,6 +11,7 @@ from sedia_worker.backtest import interval, pilih, uji_ulang
 from tools.synth.generate import GRUP, generate
 
 MINGGU_SIMULASI = 26
+Z_PILIHAN = (1.65, 2.05, 2.33)  # tingkat layanan 95%, 98%, 99%: harga ketersediaan dalam nilai stok
 
 
 def _persen(x: float) -> str:
@@ -52,7 +53,7 @@ def _faktor_sedia(synth, minggu):
             ramalan = model.ramal(pilihan.model, seri, synth.kalender, h=4, params=pilihan.params)
             _, atas, kasar = interval(pilihan, ramalan)
             rasio = None if kasar or ramalan.sum() == 0 else float((atas.sum() - ramalan.sum()) / ramalan.sum())
-            faktor[kunci][d] = (faktor_mod.hitung_faktor(nama, seri, ramalan, {})[0], rasio)
+            faktor[kunci][d] = (faktor_mod.hitung_faktor(nama, pilihan.model, seri, ramalan, {})[0], rasio)
     return faktor
 
 
@@ -98,7 +99,10 @@ def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus") -> None:
     synth = generate(seed, weeks, profil=profil)
     seri_semua = mingguan(synth.kunjungan, synth.kalender)
     baris_model, pilihan = _tabel_model(synth, seri_semua)
-    lama, sedia = simulasi.jalankan(synth, _faktor_sedia(synth, MINGGU_SIMULASI), MINGGU_SIMULASI)
+    faktor = _faktor_sedia(synth, MINGGU_SIMULASI)
+    hasil = [simulasi.jalankan(synth, faktor, MINGGU_SIMULASI, z) for z in Z_PILIHAN]
+    lama, sedia = hasil[0]
+    sedia_semua = [s for _, s in hasil]
     tgl = pd.to_datetime(synth.kunjungan["tanggal"])
     akhir = tgl.max().date()
 
@@ -129,10 +133,15 @@ def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus") -> None:
         "| Policy | Stock-out days | Unmet units | Expired Rp | Avg stock Rp | Orders |",
         "|---|---|---|---|---|---|",
         baris_kebijakan(lama),
-        baris_kebijakan(sedia),
+        *[baris_kebijakan(s) for s in sedia_semua],
         "",
         "Stock-out days dihitung per obat per hari. Model SEDIA untuk simulasi dipilih sekali per kelompok lewat uji ulang "
         "data sampai awal jendela simulasi; faktor dihitung ulang tiap tanggal pesan dari data sebelum tanggal itu.",
+        "",
+        f"Metode lama: pesan tiap awal bulan sebanyak pemakaian 30 hari terakhir. SEDIA: belanja rutin tiap "
+        f"{sedia.jarak_belanja} hari (EOQ multi-barang) sampai isi-sampai, ditambah usulan mendesak bila stok ≤ titik pesan "
+        f"(cadangan pengaman per tingkat layanan, kuantil Poisson untuk obat jarang). "
+        "Layanan lebih tinggi = hari kosong lebih sedikit, nilai stok lebih besar; ringkasan memakai layanan 95% (bawaan kelas E).",
         "",
         "## Minggu pencilan",
         "",

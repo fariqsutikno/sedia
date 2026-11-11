@@ -79,6 +79,7 @@ Per group, fit all eligible candidates; pick one per §14.5.
 |---|---|---|---|
 | (a) `snaive` | Seasonal naive: forecast = value 52 weeks earlier (scaled by `hari_buka` ratio) | ≥ 56 weeks of data | Also the "Cara lama" baseline on the accuracy card |
 | (b) `ma` | Moving average of the last 4 weeks (try 4, 6, 8; choose by backtest) | ≥ 8 weeks | Default fallback |
+| (b2) `hw` | Holt-Winters (triple exponential smoothing): additive, damped trend, additive seasonality (52 weeks) on `log1p`; closed weeks filled with 0 | ≥ 104 weeks | No calendar features: seasonality is assumed fixed each year. Kept as a candidate so the backtest shows whether calendar features (`glm`) earn their place |
 | (c) `glm` | Negative binomial regression (log link), offset log(`hari_buka`), features: Fourier, `musim_hujan`, `ev_*`, `lag_1`, `ma_4`, `tren` | ≥ 52 weeks | Use statsmodels; if the dispersion estimate fails, use Poisson |
 | (d) `gbq` | Gradient-boosted quantile model (LightGBM, objective `quantile`, α = 0.1 / 0.5 / 0.9), all features | ≥ 104 weeks **and** total weekly count mean ≥ 10 | Small data overfits easily; keep `num_leaves ≤ 15`, `min_data_in_leaf ≥ 10`, `n_estimators ≤ 300` with early stopping on the last 12 training weeks |
 
@@ -131,7 +132,7 @@ For the chosen model, collect backtest residuals `r = y − ŷ` per horizon h. L
 ```text
 f_next4   = Σ forecast(h=1..4) for the medicine's group
 base_12   = mean(jumlah over the last 12 non-NULL weeks) × 4
-faktor    = clamp(f_next4 / base_12, 0.5, 1.5)    # 1.0 if group = Lainnya or base_12 = 0
+faktor    = clamp(f_next4 / base_12, 0.5, 1.5)    # 1.0 if group = Lainnya, base_12 = 0, or chosen model = ma (its forecast is only a recent mean; multiplying it onto the 90-day mean counts the trend twice)
 alasan    = template by faktor:
   ≥ 1.10 → "Kasus {kelompok} diperkirakan naik {round((faktor−1)×100)}% ({penyebab})"
   ≤ 0.90 → "Kasus {kelompok} diperkirakan turun {round((1−faktor)×100)}% ({penyebab})"

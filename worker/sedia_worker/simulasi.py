@@ -1,10 +1,12 @@
-"""Simulasi kebijakan pesan bulanan: metode lama vs SEDIA (spec §14.5, data §7.3). Khusus data sintetis."""
+"""Simulasi kebijakan pesan: metode lama (bulanan) vs SEDIA (titik pesan + isi-sampai + jarak belanja hemat).
+Rantai hitung SEDIA: sedia-prototipe/docs/analisis-ux.md, Revisi 6. Khusus data sintetis."""
 import math
 from dataclasses import dataclass
 from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
+from scipy.stats import poisson
 
 from tools.synth.generate import Synth
 from tools.synth.resep import LEAD_HARI, OBAT, RESEP
@@ -13,10 +15,43 @@ HARI_ED_BARU = 365  # batch baru ED 12 bulan
 ISI_PEMASOK = 0.92  # [ASUMSI] Q52: rata-rata isi kiriman generator (0.88–0.96), sama untuk kedua kebijakan
 HARI_DASAR_LAMA = 30
 HARI_DASAR_SEDIA = 90
-HARI_PERIODE = 30
 KELIPATAN_KEMASAN = 10  # [ASUMSI] Q47
-CADANGAN_TANPA_BAND = 0.6
-HARI_CUKUP_TAMBAHAN = 3  # §7.3: HARUS bila hari_cukup < lama_kirim + 3
+Z_LAYANAN = 1.65  # tingkat layanan 95% (kelas E); data sintetis tidak punya kelas VEN
+RASIO_SIGMA_L = 0.5  # [ASUMSI] simpangan lama tunggu = 0,5 × L sampai ada ≥ 5 riwayat
+BATAS_POISSON = 10  # kebutuhan selama (T + L) di bawah ini: sebaran normal tidak berlaku
+BIAYA_SEKALI_BELANJA = 25_000  # [ASUMSI] Rp, transport + waktu
+BIAYA_SIMPAN_TAHUNAN = 0.20  # [ASUMSI] modal 10% + tempat 5% + susut 5%
+JARAK_BELANJA_MIN, JARAK_BELANJA_MAKS = 7, 60
+HARI_SETAHUN = 365
+
+
+def _layanan(z: float) -> float:
+    """z → peluang stok cukup selama menunggu barang (sebaran normal)."""
+    return 0.5 * math.erfc(-z / math.sqrt(2))
+
+
+def jarak_belanja_hemat(nilai_pemakaian_setahun: float, biaya_sekali_belanja: float = BIAYA_SEKALI_BELANJA,
+                        biaya_simpan: float = BIAYA_SIMPAN_TAHUNAN) -> int:
+    """EOQ multi-barang (Economic Order Interval): T* = √(2B / hV) tahun, dalam hari, dibatasi 7–60."""
+    if nilai_pemakaian_setahun <= 0:
+        return JARAK_BELANJA_MAKS
+    hari = math.sqrt(2 * biaya_sekali_belanja / (biaya_simpan * nilai_pemakaian_setahun)) * HARI_SETAHUN
+    return int(min(max(round(hari), JARAK_BELANJA_MIN), JARAK_BELANJA_MAKS))
+
+
+def titik_pesan_dan_isi(d: float, sd: float, lama: float, sd_lama: float, jarak: float, z: float = Z_LAYANAN,
+                        stok_minimum: float = 0) -> tuple[float, float]:
+    """(titik pesan, isi-sampai) per obat. Obat jarang (d×(T+L) < 10) memakai kuantil Poisson;
+    stok_minimum menjadi lantai titik pesan (obat vital yang hampir tak pernah dipakai)."""
+    if d * (jarak + lama) < BATAS_POISSON:
+        layanan = _layanan(z)
+        rop = float(poisson.ppf(layanan, d * lama)) if d > 0 else 0.0
+        isi = float(poisson.ppf(layanan, d * (jarak + lama))) if d > 0 else 0.0
+    else:
+        cadangan = z * math.sqrt(lama * sd ** 2 + d ** 2 * sd_lama ** 2)
+        rop, isi = d * lama + cadangan, d * (jarak + lama) + cadangan
+    rop = max(rop, stok_minimum)
+    return rop, max(isi, rop)
 
 
 @dataclass
@@ -29,6 +64,7 @@ class HasilKebijakan:
     jumlah_pesanan: int
     unit_terlayani: float = 0
     nilai_stok_awal: int = 0
+    jarak_belanja: int = 0  # hari antar belanja rutin
 
 
 def jendela(synth: Synth, minggu: int = 26) -> tuple[date, date]:
@@ -63,7 +99,7 @@ def _harian(synth: Synth, awal: date, akhir: date) -> tuple[dict[str, np.ndarray
     return diminta, dilayani
 
 
-def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
+def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor, tgl_belanja, jarak, z):
     harga, pemasok = OBAT[obat]
     lead = LEAD_HARI[pemasok]
     s = (mulai - awal).days
@@ -78,7 +114,7 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
     dilayani = A.copy()
     awal_nilai = kedaluwarsa = nilai_stok = pesanan = hari_kosong = 0
     tak_terlayani = terlayani = 0.0
-    faktor_kini, rasio_band = 1.0, None
+    faktor_kini = 1.0
     for i in range(len(hari)):
         dalam = i >= s
         t = hari[i]
@@ -89,20 +125,23 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
         if i == s:
             awal_nilai = sum(q for _, q in batches) * harga
         if t in faktor:
-            faktor_kini, rasio_band = faktor[t]
+            faktor_kini, _ = faktor[t]
         if dalam:
             lewat_bulan = t in tgl_pesan
             if kebijakan == "lama":
                 usulan = dilayani[max(0, i - HARI_DASAR_LAMA):i].sum() if lewat_bulan else 0
             else:
-                harian = D[max(0, i - HARI_DASAR_SEDIA):i].sum() / HARI_DASAR_SEDIA * faktor_kini
+                riwayat = D[max(0, i - HARI_DASAR_SEDIA):i]
+                harian = riwayat.mean() * faktor_kini
+                sd_harian = riwayat.std() * faktor_kini  # ponytail: simpangan 90 hari terakhir; rentang AI bila sudah per obat
+                # Yang sedang dibelikan sudah berupa jumlah yang benar-benar datang (x[2]); pesanan dibagi rata-rata
+                # pemenuhan pemasok supaya kekurangan kiriman tidak menjadi hari kosong (ketidakpastian pemasok)
                 stok = sum(q for _, q in batches) + sum(x[2] for x in tiba)
-                # Q51: pesanan mendesak bila garis akan HARUS (§7.3) dan tak ada kiriman di jalan
-                mendesak = not lewat_bulan and not tiba and harian > 0 and stok / harian < lead + HARI_CUKUP_TAMBAHAN
+                rop, isi = titik_pesan_dan_isi(harian, sd_harian, lead, lead * RASIO_SIGMA_L, jarak, z)
+                # Belanja rutin tiap `jarak` hari; di antaranya, usulan mendesak bila stok ≤ titik pesan
                 usulan = 0
-                if lewat_bulan or mendesak:
-                    cadangan = harian * lead * (CADANGAN_TANPA_BAND if rasio_band is None else rasio_band)
-                    mentah = max(0.0, harian * HARI_PERIODE + cadangan - stok)
+                if (t in tgl_belanja and stok < isi) or stok <= rop:
+                    mentah = max(0.0, isi - stok) / ISI_PEMASOK
                     usulan = min(math.ceil(mentah / KELIPATAN_KEMASAN) * KELIPATAN_KEMASAN,
                                  math.floor(harian * HARI_ED_BARU / KELIPATAN_KEMASAN) * KELIPATAN_KEMASAN)
             if usulan > 0:
@@ -124,7 +163,7 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor):
 
 
 def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, tuple[float, float | None]]],
-             minggu: int = 26) -> tuple[HasilKebijakan, HasilKebijakan]:
+             minggu: int = 26, z: float = Z_LAYANAN) -> tuple[HasilKebijakan, HasilKebijakan]:
     """(metode lama, SEDIA). faktor_per_minggu[kunci kelompok][tanggal pesan] = (faktor, rasio band atas atau None)."""
     mulai, akhir = jendela(synth, minggu)
     awal = pd.to_datetime(synth.pemakaian["tanggal"]).min().date()
@@ -132,14 +171,18 @@ def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, tuple[float, 
     D, A = _harian(synth, awal, akhir)
     tgl = set(tanggal_pesan(mulai, akhir))
     grup = kelompok_obat()
+    s = (mulai - awal).days
+    nilai_setahun = sum(D[o][max(0, s - HARI_SETAHUN):s].sum() * OBAT[o][0] for o in D) * HARI_SETAHUN / min(s, HARI_SETAHUN)
+    jarak = jarak_belanja_hemat(nilai_setahun)
+    tgl_belanja = {mulai + timedelta(days=k) for k in range(0, (akhir - mulai).days + 1, jarak)}
     hasil = []
-    for kebijakan, nama in (("lama", "Metode lama"), ("sedia", "SEDIA")):
+    for kebijakan, nama in (("lama", "Metode lama"), ("sedia", f"SEDIA (layanan {_layanan(z):.0%})")):
         jumlah = np.zeros(7)
         for obat in D:
             faktor = faktor_per_minggu.get(grup[obat], {}) if kebijakan == "sedia" else {}
-            jumlah += _putar(kebijakan, obat, synth, awal, mulai, hari, D[obat], A[obat], tgl, faktor)
+            jumlah += _putar(kebijakan, obat, synth, awal, mulai, hari, D[obat], A[obat], tgl, faktor, tgl_belanja, jarak, z)
         ked, nilai, pesan, kosong, tak, ter, nilai_awal = jumlah
         hasil.append(HasilKebijakan(nama, int(kosong), float(tak), int(ked), int(nilai / ((akhir - mulai).days + 1)),
-                                    int(pesan), float(ter), int(nilai_awal)))
+                                    int(pesan), float(ter), int(nilai_awal), jarak if kebijakan == "sedia" else HARI_DASAR_LAMA))
     return hasil[0], hasil[1]
 

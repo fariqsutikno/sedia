@@ -32,6 +32,30 @@ def test_simulasi_sama_awal(synth):
 
 def test_pesanan_mendesak_menambah_pesanan(synth, monkeypatch):
     dengan = simulasi.jalankan(synth, _faktor(synth))[1].jumlah_pesanan
-    monkeypatch.setattr(simulasi, "HARI_CUKUP_TAMBAHAN", -10**6)  # tak pernah mendesak
+    asli = simulasi.titik_pesan_dan_isi
+    monkeypatch.setattr(simulasi, "titik_pesan_dan_isi", lambda *a, **k: (-1.0, asli(*a, **k)[1]))  # tak pernah mendesak
     tanpa = simulasi.jalankan(synth, _faktor(synth))[1].jumlah_pesanan
     assert dengan >= tanpa
+
+
+def test_jarak_belanja_hemat():
+    # Contoh dokumen: B = Rp 25.000, h = 20%, V = Rp 24 jt/tahun → ±37 hari
+    assert simulasi.jarak_belanja_hemat(24_000_000) == 37
+    assert simulasi.jarak_belanja_hemat(10**12) == simulasi.JARAK_BELANJA_MIN
+    assert simulasi.jarak_belanja_hemat(0) == simulasi.JARAK_BELANJA_MAKS
+
+
+def test_titik_pesan_normal():
+    # Contoh Cara hitung: d 4, σd 2, L 3, σL 1, z 2,05, T 30 → cadangan 10,85; ROP 22,85; isi 142,85
+    rop, isi = simulasi.titik_pesan_dan_isi(4, 2, 3, 1, 30, z=2.05)
+    assert rop == pytest.approx(22.85, abs=0.01) and isi == pytest.approx(142.85, abs=0.01)
+
+
+def test_titik_pesan_obat_jarang_poisson():
+    rop, isi = simulasi.titik_pesan_dan_isi(0.1, 0.3, 3, 1.5, 30)  # 3,3 unit selama T+L
+    assert float(rop).is_integer() and float(isi).is_integer() and 0 < rop <= isi < 10
+
+
+def test_lantai_stok_minimum():
+    rop, isi = simulasi.titik_pesan_dan_isi(0, 0, 3, 1.5, 30, stok_minimum=2)
+    assert rop == 2 and isi >= 2

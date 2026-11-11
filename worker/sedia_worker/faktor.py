@@ -13,6 +13,9 @@ AMBANG_BERUBAH = 0.10
 HARI_PER_BULAN = 30.44
 BULAN_RATA_RATA, BULAN_PERKIRAAN = 3, 12  # cermin di web: page.tsx, baca.ts
 # Nilai ini juga enum DB tahap_perkiraan (web/src/db/schema); ubah keduanya bersama.
+# Model yang ramalannya hanya rata-rata pemakaian: faktornya = rata-rata pendek / rata-rata 12 minggu, dikalikan lagi
+# ke rata-rata 90 hari di rantai pesan → tren terhitung dua kali (analisis-ux.md Revisi 6, simulasi faktor AI).
+MODEL_TANPA_FAKTOR = ("ma",)
 TAHAP_STOK_MINIMUM = "Stok minimum"
 TAHAP_RATA_RATA = "Rata-rata pemakaian"
 TAHAP_PERKIRAAN = "Perkiraan SEDIA"
@@ -36,9 +39,11 @@ def _penyebab(kontribusi: dict[str, float], naik: bool) -> str:
     return f" ({LABEL_KEJADIAN[kode]})" if searah else ""
 
 
-def hitung_faktor(nama_kelompok: str, seri: pd.DataFrame, ramalan4: np.ndarray,
+def hitung_faktor(nama_kelompok: str, kode_model: str, seri: pd.DataFrame, ramalan4: np.ndarray,
                   kontribusi: dict[str, float]) -> tuple[float, str]:
     kelompok = re.sub(r"\s*\(.*\)", "", nama_kelompok).lower()
+    if kode_model in MODEL_TANPA_FAKTOR:
+        return 1.0, f"Kasus {kelompok} mengikuti rata-rata pemakaian"
     terakhir = seri["jumlah"].dropna().astype(float).tail(MINGGU_DASAR)
     if not terakhir.mean() >= MIN_RATA_MINGGUAN:  # juga menangkap NaN (seri kosong)
         return 1.0, f"Kasus {kelompok} terlalu sedikit untuk diperkirakan"

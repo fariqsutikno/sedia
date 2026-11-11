@@ -20,6 +20,7 @@ def test_kelayakan():
     assert not layak("snaive", _datar(55, 20)) and layak("snaive", _datar(56, 20))
     assert not layak("gbq", _datar(104, 9)) and layak("gbq", _datar(104, 10))
     assert layak("ma", _datar(8, 1)) and not layak("glm", _datar(51, 20))
+    assert not layak("hw", _datar(103, 20)) and layak("hw", _datar(104, 20))
 
 
 def test_snaive_skala_hari_buka():
@@ -59,6 +60,14 @@ def test_gbq_deterministik_dan_cepat():
     seri, kal = _seri()
     a = ramal("gbq", seri, kal, 4)
     assert np.array_equal(a, ramal("gbq", seri, kal, 4))
+
+
+def test_hw_mengikuti_musim():
+    seri, kal = _seri()
+    latih = seri[seri.minggu <= "2026-10-26"]
+    p = ramal("hw", latih, kal, 4)
+    dasar = seri[(seri.minggu >= "2026-08-01") & (seri.minggu <= "2026-10-31")].jumlah.astype(float).mean()
+    assert p.mean() / dasar >= 1.05  # ISPA naik menjelang musim hujan, dari pola tahun-tahun lalu
 
 
 def test_tidak_negatif():

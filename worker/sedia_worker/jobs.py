@@ -128,7 +128,8 @@ def _perkiraan(c: Connection, klinik_id: UUID, kelompok: list[Kelompok], seri_pe
             for h in range(1, HORIZON + 1)], ["klinik_id", "kelompok_id", "minggu"])
         simpan.hapus_perkiraan_usang(c, klinik_id, k.id, minggu_depan)
         if terdaftar:
-            nilai_faktor, alasan = faktor.hitung_faktor(k.nama, seri, ramalan, model.kontribusi_kejadian(model_terpilih.model, seri, kalender, HORIZON))
+            kontribusi = model.kontribusi_kejadian(model_terpilih.model, seri, kalender, HORIZON)
+            nilai_faktor, alasan = faktor.hitung_faktor(k.nama, model_terpilih.model, seri, ramalan, kontribusi)
             baris_faktor.append(_baris_faktor(klinik_id, k.id, nilai_faktor, alasan, tahap_klinik))
         else:
             alasan = PESAN_DATA_BARU if tahap_klinik != TAHAP_PERKIRAAN else PESAN_BELUM_UJI

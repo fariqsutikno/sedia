@@ -19,3 +19,18 @@ Cakupan [L] + [M] terdiri dari beberapa subsistem yang saling bergantung lewat a
 Aturan antar-rencana:
 - Setiap rencana diakhiri dengan menjalankan kriteria `08-acceptance.md` yang tercakup di dalamnya, lalu memberi tag rilis.
 - Pertanyaan baru dicatat di `docs/09-open-questions.md` mulai Q29.
+
+## Masukan diskusi perkiraan (2 Nov 2026)
+
+Supaya klinik bertahan selama masa tunggu 12 bulan sebelum Perkiraan SEDIA aktif:
+
+| Masukan | Masuk ke |
+|---|---|
+| Data pemakaian lahir dari kerja harian (resep, serahkan obat), bukan form laporan terpisah | Rencana 3 |
+| Klinik sudah dapat manfaat sebelum perkiraan aktif: stok minimum, obat hampir kedaluwarsa, ringkasan pemakaian | Rencana 1 (sudah), Rencana 5 (ringkasan) |
+| Progres terbuka di halaman Perkiraan, mis. "7 dari 12 bulan, perkiraan aktif sekitar Maret" | Rencana 2 (lanjutan) |
+| Minggu bolong terdeteksi dan diingatkan cepat, tidak diisi nol diam-diam | AI-1 + pemantauan §14.11 |
+| Kalender Hijriah diisi platform per tahun, `berulang` ditolak untuk Ramadan/Idul (Q53, Q54) | Rencana 8 (Pengaturan kalender) |
+| Pola antar klinik untuk cold start: riset dulu, butuh data beberapa klinik dan persetujuan (Q55) | Sebelum [P] |
+| Impor riwayat pemakaian lama untuk memangkas masa tunggu (Q56) | Rencana 8, pertimbangkan dimajukan |
+| Laporan model untuk transparansi dan lomba: asal data (sintetis vs klinik, rentang, persetujuan), cara latih dan uji (rolling-origin, WAPE, interval konformal), hasil per kelompok vs baseline, simulasi pesan, batasan dan risiko. Dibangun di atas `docs/backtest/backtest-report.md` yang sudah otomatis | Akhir Rencana 5, diperbarui dengan data pilot di Rencana 9 |

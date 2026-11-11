@@ -1,17 +1,19 @@
-"""Empat model kandidat AI-2 (spec §14.4). Semua ramalan titik, dipotong ≥ 0."""
+"""Lima model kandidat AI-2 (spec §14.4). Semua ramalan titik, dipotong ≥ 0."""
 import warnings
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 from sedia_worker.fitur import HARI_PER_MINGGU, JENIS_KEJADIAN, bangun
 
 KODE_KONTRIBUSI = ("musim_hujan", *JENIS_KEJADIAN)
 
-MODEL = ("snaive", "ma", "glm", "gbq")
-MIN_MINGGU = {"snaive": 56, "ma": 8, "glm": 52, "gbq": 104}
+# Urutan = dari yang paling sederhana; dipakai pilih() saat WAPE seri.
+MODEL = ("snaive", "ma", "hw", "glm", "gbq")
+MIN_MINGGU = {"snaive": 56, "ma": 8, "hw": 104, "glm": 52, "gbq": 104}  # hw: dua musim penuh
 MIN_RATA_GBQ = 10
 JENDELA_BAWAAN = 4
 MINGGU_SETAHUN = 52
@@ -98,6 +100,17 @@ def _glm(latih, kalender, h):
     return _rekursif(latih, kalender, h, prediksi)
 
 
+def _hw(latih, h):
+    """Holt-Winters (= triple exponential smoothing): aditif, tren teredam, di log1p karena hitungan bisa nol.
+    Minggu tutup diisi 0. Tidak memakai kalender: musimnya dianggap tetap tiap tahun."""
+    y = np.log1p(latih["jumlah"].astype("float64").fillna(0).to_numpy())
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        m = ExponentialSmoothing(y, trend="add", damped_trend=True, seasonal="add",
+                                 seasonal_periods=MINGGU_SETAHUN, initialization_method="estimated").fit()
+    return np.expm1(m.forecast(h))
+
+
 def _gbq(latih, kalender, h, rng_seed):
     f = bangun(latih, kalender)
     y = latih["jumlah"].astype("float64").to_numpy()
@@ -115,6 +128,8 @@ def ramal(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, h: int = 4, pa
         out = _snaive(latih, kalender, h)
     elif kode == "ma":
         out = np.full(h, _rata_terakhir(latih, (params or {}).get("jendela", JENDELA_BAWAAN)))
+    elif kode == "hw":
+        out = _hw(latih, h)
     elif kode == "glm":
         out = _glm(latih, kalender, h)
     elif kode == "gbq":
