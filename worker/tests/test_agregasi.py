@@ -1,6 +1,7 @@
 from datetime import date
 
 import pandas as pd
+from conftest import KELOMPOK
 
 from sedia_worker.agregasi import hari_buka, minggu_iso, mingguan, pemakaian_harian
 from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
@@ -15,6 +16,19 @@ def _kunjungan(tanggal, kode="J06.9"):
 
 def test_prefiks_rentang_dan_urutan():
     assert [cocokkan(k, ATURAN_BAWAAN) for k in ("J06.9", "R10.1", "R51", "Z00", "K52.9")] == ["ispa", "lambung", "nyeri", None, "diare"]
+
+
+def test_kelompok_baru_dan_batas_k():
+    contoh = {"J11.1": "ispa", "R53": "nyeri", "N94.6": "anemia_haid", "T14.1": "luka", "Z48.0": "luka",
+              "K02.9": "gigi", "E79.0": "kronis", "Z00.0": None, "K21.9": "lambung"}
+    assert {k: cocokkan(k, ATURAN_BAWAAN) for k in contoh} == contoh
+
+
+def test_prefiks_seed_setara_rentang():
+    # DB menyimpan awalan datar (seed web); hasilnya harus sama dengan rentang ATURAN_BAWAAN untuk semua kategori.
+    seed = dict(zip(ATURAN_BAWAAN, KELOMPOK.values()))
+    kode = [f"{h}{n:02d}.{d}" for h in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" for n in range(100) for d in (0, 9)]
+    assert [cocokkan(k, seed) for k in kode] == [cocokkan(k, ATURAN_BAWAAN) for k in kode]
 
 
 def test_minggu_senin_jakarta():

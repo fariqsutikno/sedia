@@ -47,13 +47,16 @@ export const USERS: Record<string, UserMock> = {
  laila:{nama:'Ns. Laila Rahmawati',paket:'Paket Perawat tunggal',menus:['hariini','pasien','periksa','stok','opname','usulan','perkiraan','cara']}
 };
 
-// KELOMPOK names from the mockup; ICD-10 prefixes from docs/06-ai-spec.md §14.2.
+// KELOMPOK names from the mockup; flat ICD-10 prefixes (startsWith) equal to ATURAN_BAWAAN ranges in worker/sedia_worker/kelompok.py. Order = priority.
 export const KELOMPOK: Record<string, { nama: string; prefixes: string[] }> = {
-  ispa: { nama: "Batuk pilek (ISPA)", prefixes: ["J00", "J01", "J02", "J03", "J04", "J05", "J06", "J20", "J21", "J22", "J30", "J45", "R05"] },
-  lambung: { nama: "Lambung", prefixes: ["K21", "K25", "K26", "K27", "K28", "K29", "K30", "K31", "R10.1", "R11"] },
-  diare: { nama: "Diare", prefixes: ["A00", "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "K52", "R19.7"] },
-  kulit: { nama: "Kulit", prefixes: ["B35", "B36", "B37", "B86", "L"] },
-  nyeri: { nama: "Nyeri & demam", prefixes: ["R50", "R51", "R52", "M54", "M79", "G43", "G44"] },
-  kronis: { nama: "Penyakit kronis", prefixes: ["E10", "E11", "E12", "E13", "E14", "I10", "I11", "I12", "I13", "I14", "I15", "E78"] },
+  ispa: { nama: "Batuk pilek (ISPA)", prefixes: ["J00", "J01", "J02", "J03", "J04", "J05", "J06", "J09", "J10", "J11", "J20", "J21", "J22", "J30", "J45", "R05"] },
+  lambung: { nama: "Lambung", prefixes: ["K21", "K25", "K26", "K27", "K28", "K29", "K30", "K31", "R10", "R11"] },
+  diare: { nama: "Diare", prefixes: ["A0", "K52", "R19.7"] },
+  kulit: { nama: "Kulit", prefixes: ["B00", "B01", "B02", "B35", "B36", "B37", "B85", "B86", "L"] },
+  nyeri: { nama: "Nyeri & demam", prefixes: ["R50", "R51", "R52", "R53", "R42", "M25", "M54", "M79", "G43", "G44"] },
+  anemia_haid: { nama: "Anemia & haid", prefixes: ["D5", "D60", "D61", "D62", "D63", "D64", "N91", "N92", "N93", "N94"] },
+  luka: { nama: "Luka & cedera", prefixes: ["S", "T0", "T10", "T11", "T12", "T13", "T14", "T30", "Z48"] },
+  gigi: { nama: "Gigi & mulut", prefixes: ["K0", "K10", "K11", "K12", "K13", "K14"] },
+  kronis: { nama: "Penyakit kronis", prefixes: ["E10", "E11", "E12", "E13", "E14", "E78", "E79", "I10", "I11", "I12", "I13", "I14", "I15", "Z76.0"] },
 };
 

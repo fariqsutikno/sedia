@@ -29,7 +29,8 @@ def _seri_semua(c: Connection, klinik_id: UUID, kelompok: list[Kelompok], kalend
     if kunjungan.empty or not kelompok:
         return {}
     mingguan = agregasi.mingguan(kunjungan, kalender, {str(k.id): k.prefiks for k in kelompok})
-    return {UUID(str(kid)): seri.reset_index(drop=True) for kid, seri in mingguan.groupby("kelompok", sort=False)}
+    # Kelompok tanpa satu pun kunjungan tidak punya apa-apa untuk diuji: dilewati (tahap stok minimum), bukan menggagalkan job.
+    return {UUID(str(kid)): seri.reset_index(drop=True) for kid, seri in mingguan.groupby("kelompok", sort=False) if seri["jumlah"].fillna(0).sum() > 0}
 
 
 def _baris_agregasi(klinik_id: UUID, kelompok_id: UUID, seri: pd.DataFrame) -> list[dict]:

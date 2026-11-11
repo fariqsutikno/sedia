@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 import pytest
+from conftest import KELOMPOK
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -92,7 +93,7 @@ def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
         c.execute(text("INSERT INTO pengguna (id, klinik_id, nama, username, password_hash, paket_id) VALUES (:u, :k, 'A', :n, 'x', :p)"),
                   {"u": orang, "k": contoh, "n": f"u{orang.hex[:8]}", "p": paket})
     jadwal_job.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
-    assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == 6
+    assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == len(KELOMPOK)
     assert _n(engine, "SELECT count(*) FROM notifikasi WHERE klinik_id = :k AND judul = :j", k=contoh, j=TIDAK_TERSEDIA + ".") == 1
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
 
@@ -106,7 +107,7 @@ def test_klinik_baru_tanpa_perkiraan(engine, klinik_id):
         jadwal_job.jalankan(engine, "agregasi", klinik_id, HARI)
         assert jadwal_job.jalankan(engine, "perkiraan", klinik_id, HARI) == 0
         assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=klinik_id) == 0
-        assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Stok minimum' AND faktor = 1", k=klinik_id) == 6
+        assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Stok minimum' AND faktor = 1", k=klinik_id) == len(KELOMPOK)
     finally:
         _bersihkan(engine, klinik_id)
 
