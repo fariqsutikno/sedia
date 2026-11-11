@@ -208,3 +208,5 @@ kotak p3k,,Bukan kunjungan: isi ulang P3K,data
 stok p3k,,Bukan kunjungan: isi ulang P3K,data
 minta masker,,Bukan kunjungan: perlengkapan kerja,data
 stok habis,,Bukan kunjungan: pengeluaran inventaris,data
+nyeri radang,J02.9,Faringitis akut,data
+radang,J02.9,Faringitis akut,data
