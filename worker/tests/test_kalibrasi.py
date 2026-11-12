@@ -1,0 +1,68 @@
+from datetime import date
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from tools.synth.generate import KOLOM
+from tools.synth.kalibrasi import kalibrasi
+
+MULAI = pd.Timestamp("2024-01-01")  # Senin
+N_MINGGU = 104
+BASE = {"J00": 40, "A09": 10}  # kunjungan per minggu yang ditanam: ispa, diare
+PENGALI_LIBUR = 0.25
+DISPERSI = 8
+MINGGU_WABAH, KALI_WABAH = 60, 6
+
+KALENDER = pd.DataFrame([
+    ("Libur A", "libur_akademik", date(2024, 3, 4), date(2024, 4, 14), False, False),
+    ("Libur B", "libur_akademik", date(2025, 3, 3), date(2025, 4, 13), False, False),
+    ("Ujian singkat", "ujian", date(2024, 9, 2), date(2024, 9, 6), False, False),  # 5 hari: terlalu sedikit untuk pengali sendiri
+], columns=KOLOM["kalender"])
+
+
+def _log(wabah: bool) -> tuple[pd.DataFrame, pd.DataFrame]:
+    rng = np.random.default_rng(7)
+    hari = pd.date_range(MULAI, periods=N_MINGGU * 7)
+    libur = np.zeros(len(hari), dtype=bool)
+    for baris in KALENDER[KALENDER.kode_jenis == "libur_akademik"].itertuples():
+        libur |= (hari >= pd.Timestamp(baris.mulai)) & (hari <= pd.Timestamp(baris.selesai))
+    tanggal, kode = [], []
+    for icd, base in BASE.items():
+        mingguan = np.repeat(rng.gamma(DISPERSI, 1 / DISPERSI, N_MINGGU), 7)  # campuran gamma-Poisson = NegBin per minggu
+        rata = base / 7 * np.where(libur, PENGALI_LIBUR, 1.0) * mingguan
+        if wabah and icd == "A09":
+            rata[MINGGU_WABAH * 7:(MINGGU_WABAH + 1) * 7] = base / 7 * KALI_WABAH
+        n = rng.poisson(rata)
+        tanggal += list(np.repeat(hari, n))
+        kode += [icd] * int(n.sum())
+    kunjungan = pd.DataFrame({"tanggal": tanggal, "kode_icd10": kode})
+    pemakaian = kunjungan.assign(obat="Obat X", jumlah=3)[["tanggal", "obat", "jumlah", "kode_icd10"]]
+    return kunjungan, pemakaian
+
+
+def test_menemukan_nilai_yang_ditanam():
+    hasil = kalibrasi(*_log(wabah=False), KALENDER)
+    ispa = hasil["kelompok"]["ispa"]
+    assert ispa["base_per_minggu"] == pytest.approx(BASE["J00"], rel=0.15)
+    # 12 minggu libur ≈ 120 kasus dengan dispersi k=8: galat baku pengali ≈ 0,035, jadi toleransi 2 galat baku
+    assert ispa["pengali"]["libur_akademik"] == pytest.approx(PENGALI_LIBUR, abs=0.07)
+    assert DISPERSI / 2 <= ispa["dispersi_k"] <= DISPERSI * 2
+    assert hasil["hari_buka_per_minggu"] == 7
+    assert hasil["diagnosa"]["ispa"] == [["J00", 1.0]]
+    assert hasil["resep"]["J00"] == [["Obat X", 1.0, 3.0]]
+    assert hasil["wabah"]["episode_per_tahun"] == 0 and hasil["wabah"]["kelompok"] == []
+    assert set(hasil["kelompok"]) == {"ispa", "diare"}  # kelompok tanpa kasus tidak masuk replika
+
+
+def test_kejadian_singkat_memakai_pengali_klinik():
+    pengali = {kunci: k["pengali"]["ujian"] for kunci, k in kalibrasi(*_log(wabah=False), KALENDER)["kelompok"].items()}
+    assert pengali["ispa"] == pengali["diare"]  # 5 hari < 30 kasus harapan: keduanya jatuh ke pengali seluruh klinik
+
+
+def test_minggu_wabah_tidak_menggeser_dasar():
+    tenang = kalibrasi(*_log(wabah=False), KALENDER)
+    ramai = kalibrasi(*_log(wabah=True), KALENDER)
+    assert ramai["kelompok"]["diare"]["base_per_minggu"] == pytest.approx(tenang["kelompok"]["diare"]["base_per_minggu"], rel=0.05)
+    assert ramai["wabah"]["kelompok"] == ["diare"] and ramai["wabah"]["lama_minggu"] == [1, 1]
+    assert ramai["wabah"]["faktor"][1] == pytest.approx(KALI_WABAH, rel=0.3)

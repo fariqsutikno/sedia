@@ -1,0 +1,1605 @@
+{
+ "hari_buka_per_minggu": 7,
+ "kelompok": {
+  "ispa": {
+   "base_per_minggu": 26.092,
+   "dispersi_k": 7.124,
+   "pengali": {
+    "ujian": 1.059,
+    "libur_akademik": 0.321,
+    "orientasi": 2.735,
+    "ramadan": 1.044,
+    "libur_nasional": 0.476,
+    "vaksinasi": 1.0,
+    "lokal": 1.242
+   }
+  },
+  "lambung": {
+   "base_per_minggu": 20.296,
+   "dispersi_k": 5.809,
+   "pengali": {
+    "ujian": 0.637,
+    "libur_akademik": 0.161,
+    "orientasi": 2.735,
+    "ramadan": 0.288,
+    "libur_nasional": 0.476,
+    "vaksinasi": 1.0,
+    "lokal": 1.507
+   }
+  },
+  "diare": {
+   "base_per_minggu": 7.815,
+   "dispersi_k": 28.0,
+   "pengali": {
+    "ujian": 0.854,
+    "libur_akademik": 0.126,
+    "orientasi": 2.735,
+    "ramadan": 0.568,
+    "libur_nasional": 0.476,
+    "vaksinasi": 1.0,
+    "lokal": 1.19
+   }
+  },
+  "kulit": {
+   "base_per_minggu": 5.529,
+   "dispersi_k": 36.653,
+   "pengali": {
+    "ujian": 0.854,
+    "libur_akademik": 0.28,
+    "orientasi": 2.735,
+    "ramadan": 0.653,
+    "libur_nasional": 0.476,
+    "vaksinasi": 1.0,
+    "lokal": 1.045
+   }
+  },
+  "nyeri": {
+   "base_per_minggu": 42.917,
+   "dispersi_k": 13.17,
+   "pengali": {
+    "ujian": 1.186,
+    "libur_akademik": 0.247,
+    "orientasi": 2.117,
+    "ramadan": 0.61,
+    "libur_nasional": 0.68,
+    "vaksinasi": 1.0,
+    "lokal": 0.923
+   }
+  },
+  "anemia_haid": {
+   "base_per_minggu": 11.815,
+   "dispersi_k": 61.329,
+   "pengali": {
+    "ujian": 0.889,
+    "libur_akademik": 0.179,
+    "orientasi": 2.735,
+    "ramadan": 0.685,
+    "libur_nasional": 0.476,
+    "vaksinasi": 1.0,
+    "lokal": 0.746
+   }
+  },
+  "luka": {
+   "base_per_minggu": 3.532,
+   "dispersi_k": 3.495,
+   "pengali": {
+    "ujian": 0.854,
+    "libur_akademik": 0.249,
+    "orientasi": 2.735,
+    "ramadan": 0.653,
+    "libur_nasional": 0.476,
+    "vaksinasi": 1.0,
+    "lokal": 1.19
+   }
+  },
+  "gigi": {
+   "base_per_minggu": 5.861,
+   "dispersi_k": 5.635,
+   "pengali": {
+    "ujian": 0.854,
+    "libur_akademik": 0.203,
+    "orientasi": 2.735,
+    "ramadan": 0.653,
+    "libur_nasional": 0.476,
+    "vaksinasi": 1.0,
+    "lokal": 0.945
+   }
+  }
+ },
+ "diagnosa": {
+  "ispa": [
+   [
+    "J11.1",
+    0.387
+   ],
+   [
+    "J00",
+    0.232
+   ],
+   [
+    "J02.9",
+    0.21
+   ],
+   [
+    "R05",
+    0.159
+   ],
+   [
+    "J45.9",
+    0.012
+   ]
+  ],
+  "lambung": [
+   [
+    "K29.7",
+    0.723
+   ],
+   [
+    "R11",
+    0.137
+   ],
+   [
+    "K21.9",
+    0.079
+   ],
+   [
+    "R10.4",
+    0.036
+   ],
+   [
+    "K30",
+    0.024
+   ]
+  ],
+  "diare": [
+   [
+    "A09",
+    1.0
+   ]
+  ],
+  "kulit": [
+   [
+    "L50.9",
+    0.373
+   ],
+   [
+    "L30.9",
+    0.373
+   ],
+   [
+    "B00.9",
+    0.083
+   ],
+   [
+    "L24.9",
+    0.078
+   ],
+   [
+    "L02.9",
+    0.039
+   ],
+   [
+    "L25.9",
+    0.034
+   ],
+   [
+    "B02.9",
+    0.02
+   ]
+  ],
+  "nyeri": [
+   [
+    "R53",
+    0.322
+   ],
+   [
+    "R51",
+    0.231
+   ],
+   [
+    "M79.1",
+    0.177
+   ],
+   [
+    "R50.9",
+    0.154
+   ],
+   [
+    "G43.9",
+    0.093
+   ],
+   [
+    "R42",
+    0.023
+   ]
+  ],
+  "anemia_haid": [
+   [
+    "D64.9",
+    0.52
+   ],
+   [
+    "N94.6",
+    0.48
+   ]
+  ],
+  "luka": [
+   [
+    "T14.1",
+    0.887
+   ],
+   [
+    "T14.3",
+    0.045
+   ],
+   [
+    "T14.0",
+    0.03
+   ],
+   [
+    "T30.0",
+    0.023
+   ],
+   [
+    "Z48.8",
+    0.015
+   ]
+  ],
+  "gigi": [
+   [
+    "K02.9",
+    0.663
+   ],
+   [
+    "K12.1",
+    0.161
+   ],
+   [
+    "K05.0",
+    0.111
+   ],
+   [
+    "K01.1",
+    0.065
+   ]
+  ]
+ },
+ "resep": {
+  "A09": [
+   [
+    "Lacto B",
+    0.788,
+    1.261
+   ],
+   [
+    "Molagit/Akita",
+    0.469,
+    3.588
+   ],
+   [
+    "Oralit",
+    0.327,
+    1.909
+   ],
+   [
+    "Domperidone",
+    0.203,
+    3.126
+   ],
+   [
+    "Gastrucid",
+    0.111,
+    3.013
+   ],
+   [
+    "Sanmol",
+    0.104,
+    3.096
+   ],
+   [
+    "Tolak angin",
+    0.036,
+    1.76
+   ]
+  ],
+  "B00.9": [
+   [
+    "Acyclovir salep",
+    0.882,
+    1.0
+   ],
+   [
+    "Caviplex",
+    0.059,
+    2.0
+   ],
+   [
+    "Sanmol",
+    0.059,
+    4.0
+   ]
+  ],
+  "B02.9": [
+   [
+    "Acyclovir salep",
+    1.0,
+    1.0
+   ],
+   [
+    "Sanmol",
+    0.25,
+    8.0
+   ]
+  ],
+  "D64.9": [
+   [
+    "Sangobion/Samcobin",
+    1.0,
+    2.87
+   ],
+   [
+    "Caviplex",
+    0.034,
+    2.857
+   ],
+   [
+    "Novastan",
+    0.029,
+    2.833
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.024,
+    2.8
+   ]
+  ],
+  "G43.9": [
+   [
+    "Farsifen /Salfenal",
+    0.683,
+    2.586
+   ],
+   [
+    "Farsifen Plus",
+    0.241,
+    2.714
+   ],
+   [
+    "Caviplex",
+    0.076,
+    2.0
+   ],
+   [
+    "Sanmol",
+    0.041,
+    2.333
+   ],
+   [
+    "Tolak angin",
+    0.034,
+    1.8
+   ],
+   [
+    "Salonpas Merah",
+    0.028,
+    2.5
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.028,
+    2.0
+   ],
+   [
+    "Gastrucid",
+    0.021,
+    3.333
+   ],
+   [
+    "Domperidone",
+    0.021,
+    2.0
+   ],
+   [
+    "Salonpas Hijau",
+    0.021,
+    2.333
+   ],
+   [
+    "Novastan",
+    0.021,
+    2.667
+   ],
+   [
+    "Methylprednisolone",
+    0.021,
+    4.0
+   ],
+   [
+    "Vitamin C",
+    0.021,
+    4.0
+   ]
+  ],
+  "J00": [
+   [
+    "Caviplex",
+    0.498,
+    2.145
+   ],
+   [
+    "Tera-F",
+    0.449,
+    3.964
+   ],
+   [
+    "Methylprednisolone",
+    0.39,
+    3.866
+   ],
+   [
+    "Demacoline",
+    0.305,
+    3.914
+   ],
+   [
+    "Cetirizine",
+    0.111,
+    3.647
+   ],
+   [
+    "Vitamin C",
+    0.098,
+    3.233
+   ],
+   [
+    "Alleron",
+    0.082,
+    3.68
+   ],
+   [
+    "Tolak angin",
+    0.046,
+    2.0
+   ],
+   [
+    "Ambroxol tablet",
+    0.043,
+    4.0
+   ],
+   [
+    "Sanmol",
+    0.03,
+    3.333
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.026,
+    2.5
+   ]
+  ],
+  "J02.9": [
+   [
+    "Methylprednisolone",
+    0.877,
+    3.719
+   ],
+   [
+    "Caviplex",
+    0.301,
+    2.108
+   ],
+   [
+    "Sanmol",
+    0.188,
+    2.981
+   ],
+   [
+    "Vitamin C",
+    0.101,
+    3.286
+   ],
+   [
+    "Cetirizine",
+    0.101,
+    3.607
+   ],
+   [
+    "Alleron",
+    0.072,
+    3.75
+   ],
+   [
+    "Ambroxol tablet",
+    0.051,
+    3.714
+   ],
+   [
+    "Tolak angin",
+    0.036,
+    1.4
+   ],
+   [
+    "Dexamethasone",
+    0.033,
+    3.556
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.022,
+    3.0
+   ],
+   [
+    "Tera-F",
+    0.022,
+    3.5
+   ]
+  ],
+  "J11.1": [
+   [
+    "Caviplex",
+    0.522,
+    2.188
+   ],
+   [
+    "Tera-F",
+    0.347,
+    3.842
+   ],
+   [
+    "Demacoline",
+    0.331,
+    3.598
+   ],
+   [
+    "Methylprednisolone",
+    0.167,
+    3.976
+   ],
+   [
+    "Cetirizine",
+    0.159,
+    3.975
+   ],
+   [
+    "Vitamin C",
+    0.106,
+    3.5
+   ],
+   [
+    "Alleron",
+    0.094,
+    3.75
+   ],
+   [
+    "Ambroxol tablet",
+    0.061,
+    4.323
+   ],
+   [
+    "Tolak angin",
+    0.061,
+    1.581
+   ],
+   [
+    "Sanmol",
+    0.037,
+    3.474
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.025,
+    2.462
+   ]
+  ],
+  "J45.9": [
+   [
+    "Teosal",
+    0.562,
+    2.0
+   ],
+   [
+    "Ventolin",
+    0.312,
+    1.2
+   ],
+   [
+    "Masker Nebul",
+    0.188,
+    1.0
+   ],
+   [
+    "Caviplex",
+    0.125,
+    2.0
+   ],
+   [
+    "Nasal Canule",
+    0.125,
+    1.0
+   ],
+   [
+    "Cetirizine",
+    0.125,
+    3.0
+   ],
+   [
+    "Ambroxol tablet",
+    0.062,
+    4.0
+   ],
+   [
+    "Dexamethasone",
+    0.062,
+    4.0
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.062,
+    2.0
+   ],
+   [
+    "Salonpas Hijau",
+    0.062,
+    4.0
+   ]
+  ],
+  "K01.1": [
+   [
+    "Novastan",
+    0.846,
+    2.909
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.154,
+    3.0
+   ],
+   [
+    "Caviplex",
+    0.077,
+    2.0
+   ],
+   [
+    "Dexamethasone",
+    0.077,
+    2.0
+   ],
+   [
+    "Demacoline",
+    0.077,
+    4.0
+   ],
+   [
+    "Methylprednisolone",
+    0.077,
+    4.0
+   ],
+   [
+    "Salonpas Hijau",
+    0.077,
+    2.0
+   ]
+  ],
+  "K02.9": [
+   [
+    "Novastan",
+    0.727,
+    3.292
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.152,
+    3.25
+   ],
+   [
+    "Salonpas Hijau",
+    0.091,
+    1.75
+   ],
+   [
+    "Sanmol",
+    0.076,
+    2.8
+   ],
+   [
+    "Salonpas Merah",
+    0.061,
+    2.25
+   ],
+   [
+    "Dexamethasone",
+    0.045,
+    3.333
+   ],
+   [
+    "Farsifen Plus",
+    0.023,
+    2.667
+   ]
+  ],
+  "K05.0": [
+   [
+    "Novastan",
+    0.545,
+    3.583
+   ],
+   [
+    "Dexamethasone",
+    0.318,
+    3.429
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.182,
+    2.0
+   ],
+   [
+    "Sanmol",
+    0.182,
+    3.5
+   ],
+   [
+    "Caviplex",
+    0.045,
+    4.0
+   ],
+   [
+    "Farsifen Plus",
+    0.045,
+    4.0
+   ],
+   [
+    "Salonpas Hijau",
+    0.045,
+    2.0
+   ],
+   [
+    "Tolak angin",
+    0.045,
+    2.0
+   ],
+   [
+    "Vitamin C",
+    0.045,
+    6.0
+   ]
+  ],
+  "K12.1": [
+   [
+    "Vitamin C",
+    0.719,
+    4.261
+   ],
+   [
+    "Caviplex",
+    0.25,
+    2.625
+   ],
+   [
+    "Sanmol",
+    0.062,
+    3.0
+   ],
+   [
+    "Dexamethasone",
+    0.031,
+    5.0
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.031,
+    2.0
+   ],
+   [
+    "Novastan",
+    0.031,
+    3.0
+   ]
+  ],
+  "K21.9": [
+   [
+    "Lansoprazole",
+    0.662,
+    2.306
+   ],
+   [
+    "Omeprazole",
+    0.243,
+    2.556
+   ],
+   [
+    "Gastrucid",
+    0.149,
+    3.091
+   ],
+   [
+    "Domperidone",
+    0.095,
+    2.857
+   ],
+   [
+    "Sanmol",
+    0.095,
+    2.714
+   ],
+   [
+    "Tolak angin",
+    0.041,
+    2.0
+   ],
+   [
+    "Farsifen Plus",
+    0.027,
+    2.0
+   ],
+   [
+    "Nasal Canule",
+    0.027,
+    1.0
+   ],
+   [
+    "Salonpas Merah",
+    0.027,
+    2.0
+   ]
+  ],
+  "K29.7": [
+   [
+    "Gastrucid",
+    0.72,
+    3.292
+   ],
+   [
+    "Omeprazole",
+    0.274,
+    2.21
+   ],
+   [
+    "Domperidone",
+    0.144,
+    3.051
+   ],
+   [
+    "Lansoprazole",
+    0.112,
+    2.382
+   ],
+   [
+    "Sanmol",
+    0.108,
+    2.685
+   ],
+   [
+    "Lacto B",
+    0.044,
+    1.267
+   ],
+   [
+    "Tolak angin",
+    0.037,
+    1.6
+   ],
+   [
+    "Molagit/Akita",
+    0.034,
+    3.478
+   ],
+   [
+    "Caviplex",
+    0.024,
+    2.125
+   ]
+  ],
+  "K30": [
+   [
+    "Omeprazole",
+    0.261,
+    2.333
+   ],
+   [
+    "Domperidone",
+    0.217,
+    3.6
+   ],
+   [
+    "Lansoprazole",
+    0.217,
+    2.6
+   ],
+   [
+    "Gastrucid",
+    0.174,
+    2.5
+   ],
+   [
+    "Sanmol",
+    0.13,
+    2.667
+   ],
+   [
+    "Tolak angin",
+    0.13,
+    2.0
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.087,
+    2.0
+   ],
+   [
+    "Lacto B",
+    0.087,
+    1.5
+   ],
+   [
+    "Spasminal",
+    0.087,
+    2.0
+   ]
+  ],
+  "L02.9": [
+   [
+    "Gentamicin salep",
+    0.75,
+    1.0
+   ],
+   [
+    "Cetirizine",
+    0.125,
+    4.0
+   ],
+   [
+    "Dexamethasone",
+    0.125,
+    4.0
+   ],
+   [
+    "Novastan",
+    0.125,
+    6.0
+   ],
+   [
+    "Sanmol",
+    0.125,
+    4.0
+   ],
+   [
+    "Tera-F",
+    0.125,
+    2.0
+   ]
+  ],
+  "L24.9": [
+   [
+    "Hydrocortisone",
+    1.0,
+    1.0
+   ],
+   [
+    "Cetirizine",
+    0.062,
+    4.0
+   ]
+  ],
+  "L25.9": [
+   [
+    "Hydrocortisone",
+    1.0,
+    1.0
+   ]
+  ],
+  "L30.9": [
+   [
+    "Hydrocortisone",
+    0.737,
+    1.0
+   ],
+   [
+    "Dexamethasone",
+    0.184,
+    3.857
+   ],
+   [
+    "Cetirizine",
+    0.145,
+    4.0
+   ],
+   [
+    "Caviplex",
+    0.053,
+    2.0
+   ],
+   [
+    "Gentamicin salep",
+    0.039,
+    1.0
+   ],
+   [
+    "Acyclovir salep",
+    0.026,
+    1.0
+   ]
+  ],
+  "L50.9": [
+   [
+    "Cetirizine",
+    0.803,
+    3.869
+   ],
+   [
+    "Dexamethasone",
+    0.105,
+    3.75
+   ],
+   [
+    "Alleron",
+    0.053,
+    3.25
+   ],
+   [
+    "Hydrocortisone",
+    0.053,
+    1.0
+   ],
+   [
+    "Caviplex",
+    0.039,
+    1.667
+   ],
+   [
+    "Methylprednisolone",
+    0.026,
+    4.0
+   ],
+   [
+    "Novastan",
+    0.026,
+    4.0
+   ],
+   [
+    "Tolak angin",
+    0.026,
+    1.0
+   ],
+   [
+    "Vitamin C",
+    0.026,
+    3.0
+   ]
+  ],
+  "M79.1": [
+   [
+    "Salonpas Hijau",
+    0.442,
+    2.033
+   ],
+   [
+    "Salonpas Merah",
+    0.37,
+    2.353
+   ],
+   [
+    "Caviplex",
+    0.101,
+    2.143
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.098,
+    3.185
+   ],
+   [
+    "Tolak angin",
+    0.054,
+    1.867
+   ],
+   [
+    "Novastan",
+    0.036,
+    4.2
+   ],
+   [
+    "Farsifen Plus",
+    0.029,
+    3.0
+   ],
+   [
+    "Sanmol",
+    0.029,
+    3.75
+   ]
+  ],
+  "N94.6": [
+   [
+    "Novastan",
+    0.642,
+    2.893
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.268,
+    2.549
+   ],
+   [
+    "Sanmol",
+    0.137,
+    2.654
+   ],
+   [
+    "Salonpas Merah",
+    0.053,
+    3.1
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.042,
+    2.5
+   ],
+   [
+    "Salonpas Hijau",
+    0.042,
+    3.0
+   ],
+   [
+    "Domperidone",
+    0.026,
+    3.2
+   ]
+  ],
+  "R05": [
+   [
+    "Ambroxol tablet",
+    0.552,
+    4.483
+   ],
+   [
+    "Alleron",
+    0.386,
+    4.346
+   ],
+   [
+    "Caviplex",
+    0.357,
+    2.2
+   ],
+   [
+    "Cetirizine",
+    0.281,
+    3.831
+   ],
+   [
+    "Methylprednisolone",
+    0.138,
+    3.862
+   ],
+   [
+    "Vitamin C",
+    0.067,
+    2.857
+   ],
+   [
+    "Tolak angin",
+    0.033,
+    1.857
+   ],
+   [
+    "Sanadryl Sirup DMP",
+    0.029,
+    1.0
+   ],
+   [
+    "Sanmol",
+    0.029,
+    3.333
+   ],
+   [
+    "Sanadryl Sirup Expectoran",
+    0.024,
+    1.0
+   ]
+  ],
+  "R10.4": [
+   [
+    "Spasminal",
+    0.382,
+    2.0
+   ],
+   [
+    "Sanmol",
+    0.382,
+    3.077
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.088,
+    2.0
+   ],
+   [
+    "Gastrucid",
+    0.088,
+    2.667
+   ],
+   [
+    "Lacto B",
+    0.088,
+    1.0
+   ],
+   [
+    "Novastan",
+    0.088,
+    4.0
+   ],
+   [
+    "Salonpas Hijau",
+    0.059,
+    1.5
+   ],
+   [
+    "Domperidone",
+    0.059,
+    3.0
+   ],
+   [
+    "Lansoprazole",
+    0.059,
+    2.0
+   ],
+   [
+    "Farsifen Plus",
+    0.029,
+    2.0
+   ],
+   [
+    "Minyak Kayu Putih",
+    0.029,
+    1.0
+   ],
+   [
+    "Omeprazole",
+    0.029,
+    2.0
+   ]
+  ],
+  "R11": [
+   [
+    "Domperidone",
+    0.884,
+    3.184
+   ],
+   [
+    "Sanmol",
+    0.186,
+    3.0
+   ],
+   [
+    "Tolak angin",
+    0.155,
+    1.8
+   ],
+   [
+    "Gastrucid",
+    0.085,
+    2.909
+   ],
+   [
+    "Lacto B",
+    0.085,
+    1.091
+   ],
+   [
+    "Oralit",
+    0.07,
+    1.667
+   ],
+   [
+    "Molagit/Akita",
+    0.054,
+    4.286
+   ],
+   [
+    "Omeprazole",
+    0.023,
+    2.667
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.023,
+    2.667
+   ],
+   [
+    "Vitamin C",
+    0.023,
+    4.0
+   ]
+  ],
+  "R42": [
+   [
+    "Histigo",
+    1.0,
+    3.667
+   ],
+   [
+    "Domperidone",
+    0.389,
+    3.571
+   ],
+   [
+    "Sanmol",
+    0.111,
+    3.5
+   ],
+   [
+    "Gastrucid",
+    0.083,
+    4.0
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.056,
+    2.0
+   ],
+   [
+    "Omeprazole",
+    0.056,
+    2.0
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.028,
+    2.0
+   ],
+   [
+    "Tolak angin",
+    0.028,
+    2.0
+   ]
+  ],
+  "R50.9": [
+   [
+    "Sanmol",
+    0.912,
+    3.388
+   ],
+   [
+    "Caviplex",
+    0.212,
+    2.157
+   ],
+   [
+    "Domperidone",
+    0.071,
+    3.412
+   ],
+   [
+    "Tolak angin",
+    0.046,
+    1.909
+   ],
+   [
+    "Vitamin C",
+    0.042,
+    3.4
+   ],
+   [
+    "Gastrucid",
+    0.037,
+    4.222
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.037,
+    2.222
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.029,
+    3.429
+   ],
+   [
+    "Methylprednisolone",
+    0.029,
+    3.429
+   ],
+   [
+    "Alleron",
+    0.025,
+    3.667
+   ],
+   [
+    "Lacto B",
+    0.025,
+    1.167
+   ],
+   [
+    "Cetirizine",
+    0.021,
+    3.6
+   ]
+  ],
+  "R51": [
+   [
+    "Sanmol",
+    0.49,
+    2.83
+   ],
+   [
+    "Farsifen /Salfenal",
+    0.198,
+    2.408
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.148,
+    2.491
+   ],
+   [
+    "Salonpas Hijau",
+    0.1,
+    1.806
+   ],
+   [
+    "Caviplex",
+    0.078,
+    2.143
+   ],
+   [
+    "Salonpas Merah",
+    0.067,
+    2.375
+   ],
+   [
+    "Farsifen Plus",
+    0.067,
+    2.5
+   ],
+   [
+    "Tolak angin",
+    0.067,
+    1.792
+   ],
+   [
+    "Novastan",
+    0.056,
+    2.75
+   ],
+   [
+    "Domperidone",
+    0.047,
+    2.941
+   ],
+   [
+    "Gastrucid",
+    0.042,
+    3.2
+   ]
+  ],
+  "R53": [
+   [
+    "Tolak angin",
+    0.597,
+    1.756
+   ],
+   [
+    "Caviplex",
+    0.307,
+    2.506
+   ],
+   [
+    "Sangobion/Samcobin",
+    0.118,
+    2.627
+   ],
+   [
+    "Vitamin C",
+    0.046,
+    4.087
+   ],
+   [
+    "Salonpas Merah",
+    0.026,
+    2.154
+   ]
+  ],
+  "T14.0": [
+   [
+    "Hansaplast",
+    0.5,
+    3.5
+   ],
+   [
+    "Novastan",
+    0.5,
+    2.0
+   ],
+   [
+    "Gentamicin salep",
+    0.25,
+    1.0
+   ]
+  ],
+  "T14.1": [
+   [
+    "Hansaplast",
+    0.771,
+    3.319
+   ],
+   [
+    "Gentamicin salep",
+    0.119,
+    1.0
+   ],
+   [
+    "Kassa box",
+    0.085,
+    1.1
+   ],
+   [
+    "Betadine",
+    0.042,
+    1.0
+   ],
+   [
+    "Caviplex",
+    0.025,
+    2.667
+   ]
+  ],
+  "T14.3": [
+   [
+    "Salonpas Merah",
+    0.333,
+    3.0
+   ],
+   [
+    "Salonpas Hijau",
+    0.333,
+    1.0
+   ],
+   [
+    "HOT in DCL",
+    0.167,
+    1.0
+   ],
+   [
+    "Elastic bandage",
+    0.167,
+    1.0
+   ]
+  ],
+  "T30.0": [
+   [
+    "Hydrocortisone",
+    0.667,
+    1.0
+   ],
+   [
+    "Gentamicin salep",
+    0.333,
+    1.0
+   ]
+  ],
+  "Z48.8": [
+   [
+    "Sanmol",
+    1.0,
+    4.0
+   ]
+  ]
+ },
+ "wabah": {
+  "episode_per_tahun": 9,
+  "lama_minggu": [
+   1,
+   10
+  ],
+  "faktor": [
+   1.733,
+   13.563
+  ],
+  "kelompok": [
+   "diare",
+   "ispa",
+   "lambung"
+  ]
+ }
+}
