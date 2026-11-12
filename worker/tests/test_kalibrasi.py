@@ -86,3 +86,12 @@ def test_wabah_tidak_mengecilkan_pengali_klinik():
     tenang = kalibrasi(*log_dengan_lonjakan_ispa(1), KALENDER)["kelompok"]["diare"]["pengali"]["ujian"]
     ramai = kalibrasi(*log_dengan_lonjakan_ispa(5), KALENDER)["kelompok"]["diare"]["pengali"]["ujian"]
     assert ramai == pytest.approx(tenang, rel=0.1)
+
+
+def test_sel_kecil_tidak_diterbitkan():
+    kunjungan, pemakaian = _log(wabah=False)
+    jarang = pd.DataFrame({"tanggal": pd.to_datetime(["2024-05-06", "2024-05-07", "2024-05-08"]), "kode_icd10": "J45.9"})  # 3 kunjungan asma
+    langka = kunjungan[kunjungan.kode_icd10 == "A09"].head(4).assign(obat="Obat Langka", jumlah=1)[["tanggal", "obat", "jumlah", "kode_icd10"]]
+    hasil = kalibrasi(pd.concat([kunjungan, jarang]), pd.concat([pemakaian, jarang.assign(obat="Obat X", jumlah=3), langka]), KALENDER)
+    assert "J45.9" not in [kode for kode, _ in hasil["diagnosa"]["ispa"]] and "J45.9" not in hasil["resep"]
+    assert "Obat Langka" not in [obat for obat, _, _ in hasil["resep"]["A09"]]

@@ -102,7 +102,8 @@ def test_kalender_kosong():
 
 
 def test_fitur_glm_pendek():
-    assert not [kolom for kolom in fitur_glm(47) if kolom.startswith("fourier_")]
+    assert not [kolom for kolom in fitur_glm(47) if kolom.startswith("fourier_") or kolom == "musim_hujan"]
+    assert "ev_libur_akademik" in fitur_glm(47) and "lag_1" in fitur_glm(47)
     assert fitur_glm(104) == FITUR_GLM
 
 

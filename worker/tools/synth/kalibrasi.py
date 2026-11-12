@@ -20,6 +20,10 @@ MIN_KASUS_KEJADIAN = 30
 DISPERSI_MIN, DISPERSI_MAKS = 2.0, 100.0  # batas dispersi NegBin: di bawah 2 terlalu liar untuk replika, di atas 100 sudah setara Poisson
 MIN_PANGSA_DIAGNOSA = 0.01
 MIN_PANGSA_RESEP = 0.02
+# Sel kecil tidak diterbitkan: di asrama tertutup, kode dengan segelintir kunjungan plus obatnya bisa menunjuk ke orang.
+MIN_KUNJUNGAN_KODE = 10
+MIN_BARIS_OBAT = 5
+DESIMAL_PANGSA = 2
 # Minggu lonjakan memenuhi ketiganya: lebih dari 3 × yang dijelaskan kalender dan 3 × tingkat masa kuliah (ekor sebaran
 # mingguan biasa dengan dispersi k ≈ 5 jarang melewati 3 ×), minimal 20 kasus, dan lebih dari 3 simpangan baku Poisson.
 KALI_WABAH = 3
@@ -55,8 +59,8 @@ def _minggu_biasa_utuh(per_hari: pd.Series, hari_dipakai: pd.Series) -> pd.Serie
             .agg(lambda pekan: pekan.sum() if pekan.notna().sum() == HARI_PER_MINGGU else np.nan).dropna())
 
 
-def _hari_wabah(per_hari: pd.Series, kejadian: pd.DataFrame, pengali_klinik: dict[str, tuple[float, int]]) -> pd.Series:
-    """Hari dalam minggu lonjakan: jauh di atas yang dijelaskan kalender.
+def _hari_wabah(per_hari: pd.Series, kejadian: pd.DataFrame, pengali_klinik: dict[str, tuple[float, int]]) -> tuple[pd.Series, pd.Series]:
+    """(hari dalam minggu lonjakan, harapan harian menurut kalender): lonjakan = jauh di atas yang dijelaskan kalender.
 
     Bendera outlier AI-1 tidak dipakai di sini: ia juga menyala pada minggu pertama setelah libur (median 26 minggu
     sebelumnya rendah) dan tidak melihat lonjakan yang bertepatan dengan kejadian kalender.
@@ -67,12 +71,13 @@ def _hari_wabah(per_hari: pd.Series, kejadian: pd.DataFrame, pengali_klinik: dic
     # median: tahan terhadap minggu lonjakan itu sendiri; tanpa minggu utuh, rata-rata hari biasa
     dasar_mingguan = utuh.median() if len(utuh) else per_hari[biasa].mean() * HARI_PER_MINGGU
     efek_kalender = np.prod([np.where(kejadian[kode], pengali, 1.0) for kode, (pengali, _) in pengali_klinik.items()], axis=0)
-    harapan = pd.Series(dasar_mingguan / HARI_PER_MINGGU * efek_kalender, index=per_hari.index).groupby(senin).sum()
+    harapan_harian = pd.Series(dasar_mingguan / HARI_PER_MINGGU * efek_kalender, index=per_hari.index)
+    harapan = harapan_harian.groupby(senin).sum()
     nyata = per_hari.groupby(senin).sum()
     # dibanding tingkat masa kuliah juga: minggu libur yang harapannya kecil tidak boleh tertandai hanya karena beberapa kasus
     di_atas_kalender = (nyata > KALI_WABAH * np.maximum(harapan, dasar_mingguan)) & (nyata - harapan > Z_WABAH * np.sqrt(harapan))
     lonjakan = di_atas_kalender & (nyata >= MIN_KASUS_WABAH)
-    return pd.Series(senin.isin(lonjakan[lonjakan].index), index=per_hari.index)
+    return pd.Series(senin.isin(lonjakan[lonjakan].index), index=per_hari.index), harapan_harian
 
 
 def _dispersi(per_minggu_biasa: pd.Series) -> float:
@@ -99,10 +104,13 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
     harian = {kunci: per_hari for kunci, per_hari in harian.items() if per_hari.mean() * HARI_PER_MINGGU >= MIN_RATA_DIRAMAL}
     seluruh_klinik = sum(harian.values())
     _, pengali_kasar = _pengali(seluruh_klinik, kejadian)
-    hari_wabah = {kunci: _hari_wabah(per_hari, kejadian, pengali_kasar) for kunci, per_hari in harian.items()}
-    # pengali seluruh klinik dihitung ulang tanpa hari wabah kelompok mana pun: lonjakan menaikkan "hari biasa" dan mengecilkan semua pengali
-    tanpa_wabah = ~pd.concat(hari_wabah, axis=1).any(axis=1)
-    _, pengali_klinik = _pengali(seluruh_klinik[tanpa_wabah], kejadian[tanpa_wabah])
+    wabah_dan_harapan = {kunci: _hari_wabah(per_hari, kejadian, pengali_kasar) for kunci, per_hari in harian.items()}
+    hari_wabah = {kunci: wabah for kunci, (wabah, _) in wabah_dan_harapan.items()}
+    # Pengali seluruh klinik dihitung ulang dengan lonjakan diratakan: pada hari wabah, hitungan kelompok itu diganti
+    # harapan kalendernya. Membuang harinya untuk semua kelompok akan ikut membuang kejadian yang bertepatan
+    # (awal kuliah September jatuh persis di wabah diare) dan pengalinya tinggal ditaksir dari sisa yang tak mewakili.
+    klinik_diratakan = sum(per_hari.where(~wabah_dan_harapan[kunci][0], wabah_dan_harapan[kunci][1]) for kunci, per_hari in harian.items())
+    _, pengali_klinik = _pengali(klinik_diratakan, kejadian)
     senin = hari - pd.to_timedelta(hari.day_of_week, unit="D")
 
     kelompok, diagnosa, episode = {}, {}, []
@@ -115,9 +123,9 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
             "pengali": {kode: _bulat(nilai if n_kasus >= MIN_KASUS_KEJADIAN else pengali_klinik[kode][0])
                         for kode, (nilai, n_kasus) in pengali_kelompok.items()},
         }
-        pangsa = kunjungan.loc[kunjungan.kelompok == kunci, "kode_icd10"].value_counts(normalize=True)
-        pangsa = pangsa[pangsa >= MIN_PANGSA_DIAGNOSA]
-        diagnosa[kunci] = [[kode, _bulat(p)] for kode, p in (pangsa / pangsa.sum()).items()]
+        n_per_kode = kunjungan.loc[kunjungan.kelompok == kunci, "kode_icd10"].value_counts()
+        pangsa = n_per_kode[(n_per_kode >= MIN_KUNJUNGAN_KODE) & (n_per_kode / n_per_kode.sum() >= MIN_PANGSA_DIAGNOSA)]
+        diagnosa[kunci] = [[kode, round(float(p), DESIMAL_PANGSA)] for kode, p in (pangsa / pangsa.sum()).items()]
         harapan = pd.Series(dasar_harian * np.prod([np.where(kejadian[kode], kelompok[kunci]["pengali"][kode], 1.0)
                                                     for kode in kejadian.columns], axis=0), index=hari)
         # faktor dihitung terhadap harapan kelompok itu sendiri (yang dipakai generator), jadi bisa di bawah ambang deteksi
@@ -134,8 +142,8 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
         # satu baris pemakaian ≈ satu obat pada satu kunjungan, jadi baris ÷ kunjungan ≈ pangsa kunjungan yang mendapat obat itu
         # (obat yang ditulis dua baris pada satu kunjungan terhitung dua kali; karena itu dipotong di 1)
         obat_kode["pangsa"] = (obat_kode["size"] / n_kunjungan[kode]).clip(upper=1)
-        obat_kode = obat_kode[obat_kode.pangsa >= MIN_PANGSA_RESEP].sort_values("pangsa", ascending=False)
-        resep[kode] = [[obat, _bulat(b.pangsa), _bulat(b["mean"])] for obat, b in obat_kode.iterrows()]
+        obat_kode = obat_kode[(obat_kode.pangsa >= MIN_PANGSA_RESEP) & (obat_kode["size"] >= MIN_BARIS_OBAT)].sort_values("pangsa", ascending=False)
+        resep[kode] = [[obat, round(float(b.pangsa), DESIMAL_PANGSA), round(float(b["mean"]), 1)] for obat, b in obat_kode.iterrows()]
 
     tahun_data = len(hari) / 365.25
     return {

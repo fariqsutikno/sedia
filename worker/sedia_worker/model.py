@@ -15,7 +15,10 @@ KODE_KONTRIBUSI = ("musim_hujan", *JENIS_KEJADIAN)
 MODEL = ("snaive", "ma", "hw", "glm", "gbq")
 # hw: dua musim penuh. glm: setengah tahun cukup karena pengaruh kalender dipelajari dari kejadiannya, bukan dari musim.
 MIN_MINGGU = {"snaive": 56, "ma": 8, "hw": 104, "glm": 26, "gbq": 104}
-MIN_MINGGU_FOURIER = 104  # satu tahun tidak bisa memisahkan musim dari libur; di data nyata 47 minggu Fourier membuat glm meledak
+# Musim tahunan (Fourier dan musim hujan) baru dipakai dari dua tahun data: satu tahun tidak bisa memisahkannya dari libur.
+# Di data nyata 47 minggu, Fourier membuat glm meledak dan musim hujan membalik arah faktor satu kelompok.
+MIN_MINGGU_MUSIM_TAHUNAN = 104
+FITUR_MUSIM_TAHUNAN = ("fourier_s1", "fourier_c1", "fourier_s2", "fourier_c2", "musim_hujan")
 KALI_BATAS_RAMALAN = 3  # ramalan dipotong pada 3 × minggu tertinggi di data latih
 MIN_RATA_GBQ = 10
 MIN_RATA_DIRAMAL = 2  # §14.6.3: di bawah 2 kunjungan/minggu kelompok tidak diramal; glm pun tak bisa dipasang pada deret nol
@@ -66,9 +69,9 @@ def _snaive(latih, kalender, h):
 
 
 def fitur_glm(n_minggu_ada: int) -> list[str]:
-    if n_minggu_ada >= MIN_MINGGU_FOURIER:
+    if n_minggu_ada >= MIN_MINGGU_MUSIM_TAHUNAN:
         return FITUR_GLM
-    return [kolom for kolom in FITUR_GLM if not kolom.startswith("fourier_")]
+    return [kolom for kolom in FITUR_GLM if kolom not in FITUR_MUSIM_TAHUNAN]
 
 
 def _matriks_glm(f: pd.DataFrame, kolom_fitur: list[str]) -> pd.DataFrame:
