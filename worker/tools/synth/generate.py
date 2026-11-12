@@ -101,18 +101,19 @@ def _wabah(rng, minggu: pd.DatetimeIndex) -> pd.DataFrame:
 
 
 def _wabah_stdi(rng, minggu: pd.DatetimeIndex) -> pd.DataFrame:
-    """Wabah = episode minggu berurutan dengan satu faktor; dipotong di batas data."""
+    """Wabah = episode nyata diambil utuh (kelompok + faktor tiap minggu); dipotong di batas data."""
     w = muat_kalibrasi_stdi()["wabah"]
+    episode = w["episode"]
     baris = []
     for tahun in sorted(set(minggu.year)):
         kandidat = np.flatnonzero(minggu.year == tahun)
-        for _ in range(w["episode_per_tahun"]):
-            kelompok = rng.choice(w["kelompok"])
+        for _ in range(round(len(episode) / w["tahun_data"])):
+            e = episode[rng.integers(len(episode))]
             awal = rng.choice(kandidat)
-            lama = rng.integers(w["lama_minggu"][0], w["lama_minggu"][1] + 1)
-            faktor = rng.uniform(*w["faktor"])
-            baris += [(minggu[i], kelompok, faktor) for i in range(awal, min(awal + lama, len(minggu)))]
-    return pd.DataFrame(baris, columns=["minggu", "kelompok", "faktor"])
+            baris += [(minggu[awal + i], e["kelompok"], f) for i, f in enumerate(e["faktor_mingguan"]) if awal + i < len(minggu)]
+    wabah = pd.DataFrame(baris, columns=["minggu", "kelompok", "faktor"])
+    # dua episode sekelompok yang tumpang tindih tidak dikalikan: ambil yang lebih besar
+    return wabah.groupby(["minggu", "kelompok"], as_index=False).faktor.max()
 
 
 def _rata_mingguan(profil, weeks, hari, kal) -> dict[str, tuple[np.ndarray, float]]:

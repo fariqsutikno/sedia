@@ -128,3 +128,22 @@ def test_stdi_semua_obat_kalibrasi_punya_harga():
     obat = {o for daftar in muat_kalibrasi_stdi()["resep"].values() for o, _, _ in daftar}
     assert obat <= set(OBAT_STDI)
     assert {o for daftar in resep_stdi().values() for _, _, ol in daftar for o, _ in ol} == obat
+
+
+def test_stdi_wabah_dari_episode_nyata():
+    s = generate(42, 156, profil="stdi")
+    nyata = {}
+    for e in muat_kalibrasi_stdi()["wabah"]["episode"]:
+        nyata.setdefault(e["kelompok"], set()).update(e["faktor_mingguan"])
+    assert not s.wabah.empty and not s.wabah.duplicated(["minggu", "kelompok"]).any()
+    assert all(r.faktor in nyata[r.kelompok] for r in s.wabah.itertuples())
+
+
+def test_stdi_realistis():
+    s = generate(42, 156, profil="stdi")
+    kel = muat_kalibrasi_stdi()["kelompok"]
+    for kunci, g in kel.items():
+        assert _mingguan(s, kunci).sum() / 156 <= 1.5 * g["base_per_minggu"], kunci
+    assert _mingguan(s).max() <= 6 * sum(g["base_per_minggu"] for g in kel.values())
+    p = s.pemakaian
+    assert p.tak_terlayani.sum() <= 0.25 * (p.jumlah + p.tak_terlayani).sum()
