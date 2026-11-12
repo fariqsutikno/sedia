@@ -8,5 +8,5 @@ Google Colab: isi `REPO_URL` di sel persiapan. Repositori belum publik, jadi sel
 
 Batasan:
 - Data nyata baru 47 minggu (agregat satu klinik, tanpa data pasien; perlu izin klinik sebelum dipublikasikan).
-- Data replika hanya ilustrasi: akurasi di replika bukan bukti kemampuan model.
+- Data replika hanya ilustrasi: akurasi di replika bukan bukti kemampuan model. Aturan model juga disetel pada 47 minggu yang sama dengan data uji, jadi akurasinya bukan uji pada data yang belum pernah dilihat.
 - Harga beli dan tanggal kedaluwarsa di replika buatan; angka rupiah adalah ilustrasi.
