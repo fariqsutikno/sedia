@@ -11,7 +11,7 @@ MULAI = pd.Timestamp("2024-01-01")  # Senin
 N_MINGGU = 104
 BASE = {"J00": 40, "A09": 10}  # kunjungan per minggu yang ditanam: ispa, diare
 PENGALI_LIBUR = 0.25
-DISPERSI = 8
+DISPERSI = 30  # cukup rapat supaya ekor sebarannya tidak melewati ambang lonjakan tanpa wabah yang ditanam
 MINGGU_WABAH, KALI_WABAH = 60, 6
 
 KALENDER = pd.DataFrame([
@@ -45,8 +45,8 @@ def test_menemukan_nilai_yang_ditanam():
     hasil = kalibrasi(*_log(wabah=False), KALENDER)
     ispa = hasil["kelompok"]["ispa"]
     assert ispa["base_per_minggu"] == pytest.approx(BASE["J00"], rel=0.15)
-    # 12 minggu libur ≈ 120 kasus dengan dispersi k=8: galat baku pengali ≈ 0,035, jadi toleransi 2 galat baku
-    assert ispa["pengali"]["libur_akademik"] == pytest.approx(PENGALI_LIBUR, abs=0.07)
+    # 12 minggu libur ≈ 120 kasus: galat baku pengali ≈ 0,025, jadi toleransi 2 galat baku
+    assert ispa["pengali"]["libur_akademik"] == pytest.approx(PENGALI_LIBUR, abs=0.05)
     assert DISPERSI / 2 <= ispa["dispersi_k"] <= DISPERSI * 2
     assert hasil["hari_buka_per_minggu"] == 7
     assert hasil["diagnosa"]["ispa"] == [["J00", 1.0]]
