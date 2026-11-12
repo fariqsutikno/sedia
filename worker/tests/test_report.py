@@ -2,7 +2,7 @@ import re
 from datetime import timedelta
 
 from sedia_worker.agregasi import mingguan
-from tools.backtest.report import _bagian_nyata, tulis
+from tools.backtest.report import BATAS_ATURAN_NYATA, CATATAN_NAIF, _bagian_nyata, tulis
 from tools.synth.generate import GRUP, generate
 from tools.synth.kalender_stdi import kalender_stdi
 from tools.synth.resep import NAMA_KELOMPOK_STDI
@@ -48,18 +48,17 @@ def test_report_stdi_dengan_data_nyata(tmp_path):
     assert "| Kelompok | Model terpilih | WAPE h1–4 | WAPE jumlah 4 minggu | Cakupan 80% | Naif (jumlah 4 minggu) | Rata-rata (jumlah 4 minggu) |" in bagian
     minggu = mingguan(k[["tanggal", "kode_icd10"]], kalender_stdi(k.tanggal.min().year, k.tanggal.max().year + 1)).minggu.drop_duplicates()
     assert f"{len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}." in bagian
+    assert baris.index(PERINGATAN + " Tabel ini dihitung dari data klinik nyata.") + 2 == baris.index(BATAS_ATURAN_NYATA.format(minggu=len(minggu)))
+    assert "bukan uji pada data yang belum pernah dilihat." in bagian and CATATAN_NAIF in bagian
+    assert "Di data replika (pola yang ditanam sendiri): " in teks.split("## Ringkasan\n\n")[1]
     assert "--profil stdi --log-nyata`" in teks and str(folder) not in teks
     for nama in NAMA_STDI:
         assert len([b for b in baris if b.startswith(f"| {nama} |")]) >= 2  # tabel replika + tabel nyata
     assert RAHASIA not in teks and not re.search(r"\bnan\b|\binf\b", teks, re.I)
 
 
-def test_report_stdi_tanpa_data_nyata(tmp_path):
-    out = tmp_path / "r.md"
-    tulis(seed=1, weeks=60, out=out, profil="stdi")
-    teks = out.read_text(encoding="utf-8")
-    assert "## Data nyata\n\nData nyata tidak tersedia pada saat laporan ini dibuat." in teks
-    assert PERINGATAN in teks
+def test_bagian_nyata_tanpa_log():
+    assert _bagian_nyata(None, NAMA_KELOMPOK_STDI)[:3] == ["## Data nyata", "", "Data nyata tidak tersedia pada saat laporan ini dibuat."]
 
 
 def test_data_nyata_terlalu_pendek_belum_cukup_data(tmp_path):

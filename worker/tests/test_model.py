@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from sedia_worker import model
 from sedia_worker.agregasi import mingguan
 from sedia_worker.model import FITUR_GLM, KALI_BATAS_RAMALAN, MODEL, fitur_glm, kontribusi_kejadian, layak, ramal
 from tools.synth.generate import generate
@@ -116,8 +117,12 @@ def test_ramalan_dibatasi():
         for n_latih in range(30, len(seri)):
             latih = seri.iloc[:n_latih]
             assert ramal("glm", latih, kal).max() <= KALI_BATAS_RAMALAN * latih.jumlah.max(), (kelompok, n_latih)
-    monkey = _datar(30, 5)
-    assert ramal("ma", monkey, kal.iloc[:0]).max() <= KALI_BATAS_RAMALAN * 5
+
+
+def test_ramalan_di_atas_batas_dipotong(monkeypatch):
+    latih = _datar(30, 5).assign(jumlah=lambda d: pd.array(range(1, 31), dtype="Int64"))
+    monkeypatch.setattr(model, "_rata_terakhir", lambda *_: 10 * 30)
+    assert ramal("ma", latih, kalender_stdi(2025, 2027).iloc[:0]).max() == KALI_BATAS_RAMALAN * 30
 
 
 def test_glm_data_latih_konstan():

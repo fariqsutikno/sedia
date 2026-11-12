@@ -16,6 +16,10 @@ MINGGU_SIMULASI = 26
 Z_PILIHAN = (1.65, 2.05, 2.33)  # tingkat layanan 95%, 98%, 99%: harga ketersediaan dalam nilai stok
 PERINGATAN_REPLIKA = "Akurasi di data replika bukan bukti kemampuan model; angka rupiah memakai harga buatan."
 PERINGATAN_NYATA = PERINGATAN_REPLIKA + " Tabel ini dihitung dari data klinik nyata."
+BATAS_ATURAN_NYATA = ("Aturan model (musim tahunan dimatikan, batas ramalan, minimum riwayat) disetel pada {minggu} minggu yang sama, "
+                      "jadi angka ini bukan uji pada data yang belum pernah dilihat.")
+CATATAN_NAIF = ("Naif (pakai minggu lalu) hanya pembanding, bukan kandidat model; "
+                "di beberapa kelompok ia lebih tepat daripada model terpilih.")
 BELUM_CUKUP = "belum cukup data"
 
 
@@ -133,10 +137,10 @@ def _bagian_nyata(log_nyata: Path | None, nama_grup: dict[str, str]) -> list[str
         baris.append(f"| {nama} | {terpilih.model} | {_persen(terpilih.wape)} | {_persen(terpilih.wape_4minggu)} | "
                      f"{_persen(terpilih.cakupan)} | {_persen(naif and naif.wape_4minggu)} | {_persen(rata and rata.wape_4minggu)} |")
     minggu = seri_semua.minggu.drop_duplicates()  # satu bingkai untuk jumlah dan rentang, supaya tak bisa berbeda
-    return ["## Data nyata", "", PERINGATAN_NYATA, "",
+    return ["## Data nyata", "", PERINGATAN_NYATA, "", BATAS_ATURAN_NYATA.format(minggu=len(minggu)), "",
             f"Data klinik nyata: {len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}.", "",
             "| Kelompok | Model terpilih | WAPE h1–4 | WAPE jumlah 4 minggu | Cakupan 80% | Naif (jumlah 4 minggu) | Rata-rata (jumlah 4 minggu) |",
-            "|---|---|---|---|---|---|---|", *baris, ""]
+            "|---|---|---|---|---|---|---|", *baris, "", CATATAN_NAIF, ""]
 
 
 def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus", log_nyata: Path | None = None) -> None:
@@ -195,7 +199,7 @@ def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus", log_nyata: P
         "",
         "## Ringkasan",
         "",
-        _ringkasan(lama, sedia, pilihan),
+        ("Di data replika (pola yang ditanam sendiri): " if profil == "stdi" else "") + _ringkasan(lama, sedia, pilihan),
         "",
         *_bagian_nyata(log_nyata, nama_grup),
         "---",

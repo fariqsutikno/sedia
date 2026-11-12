@@ -3,6 +3,7 @@ import sys
 from datetime import date
 
 import pandas as pd
+import pytest
 
 from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
 from tools.synth.generate import GRUP, generate
@@ -77,6 +78,11 @@ def test_csv_cli(tmp_path):
         assert list(pd.read_csv(tmp_path / f"{n}.csv").columns) == cols
 
 
+@pytest.fixture(scope="module")
+def stdi156():
+    return generate(42, 156, profil="stdi")
+
+
 def _mingguan(s, kelompok=None):
     k = s.kunjungan if kelompok is None else s.kunjungan[s.kunjungan.kelompok == kelompok]
     minggu = pd.to_datetime(k.tanggal).dt.to_period("W-SUN").dt.start_time
@@ -91,14 +97,14 @@ def _minggu_polos(s, mingguan):
     return mingguan[~mingguan.index.isin(kejadian)]
 
 
-def test_stdi_ispa_polos_dekat_base():
-    s = generate(42, 156, profil="stdi")
+def test_stdi_ispa_polos_dekat_base(stdi156):
+    s = stdi156
     base = muat_kalibrasi_stdi()["kelompok"]["ispa"]["base_per_minggu"]
     assert 0.8 * base <= _minggu_polos(s, _mingguan(s, "ispa")).mean() <= 1.2 * base
 
 
-def test_stdi_libur_semester_turun():
-    s = generate(42, 156, profil="stdi")
+def test_stdi_libur_semester_turun(stdi156):
+    s = stdi156
     total = _mingguan(s)
     wabah = set(pd.to_datetime(s.wabah.minggu))
     penuh = [
@@ -109,8 +115,8 @@ def test_stdi_libur_semester_turun():
     assert penuh and total[penuh].mean() < 0.4 * _minggu_polos(s, total).mean()
 
 
-def test_stdi_buka_tujuh_hari_dan_obat_dikenal():
-    s = generate(42, 156, profil="stdi")
+def test_stdi_buka_tujuh_hari_dan_obat_dikenal(stdi156):
+    s = stdi156
     assert set(pd.to_datetime(s.kunjungan.tanggal).dt.day_of_week) == set(range(7))
     assert set(s.pemakaian.obat) <= set(OBAT_STDI)
 
@@ -130,8 +136,8 @@ def test_stdi_semua_obat_kalibrasi_punya_harga():
     assert {o for daftar in resep_stdi().values() for _, _, ol in daftar for o, _ in ol} == obat
 
 
-def test_stdi_wabah_dari_episode_nyata():
-    s = generate(42, 156, profil="stdi")
+def test_stdi_wabah_dari_episode_nyata(stdi156):
+    s = stdi156
     nyata = {}
     for e in muat_kalibrasi_stdi()["wabah"]["episode"]:
         nyata.setdefault(e["kelompok"], set()).update(e["faktor_mingguan"])
@@ -139,8 +145,8 @@ def test_stdi_wabah_dari_episode_nyata():
     assert all(r.faktor in nyata[r.kelompok] for r in s.wabah.itertuples())
 
 
-def test_stdi_realistis():
-    s = generate(42, 156, profil="stdi")
+def test_stdi_realistis(stdi156):
+    s = stdi156
     kel = muat_kalibrasi_stdi()["kelompok"]
     for kunci, g in kel.items():
         assert _mingguan(s, kunci).sum() / 156 <= 1.5 * g["base_per_minggu"], kunci

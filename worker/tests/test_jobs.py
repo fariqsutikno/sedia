@@ -139,7 +139,7 @@ def test_perkiraan_minggu_lama_dibuang(engine, contoh):
 
 def _riwayat(engine, kid):
     with engine.connect() as c:
-        return c.execute(text("SELECT tanggal, sumber, teks_asli, penjamin FROM riwayat_kunjungan WHERE klinik_id = :k"),
+        return c.execute(text("SELECT tanggal, sumber, teks_asli, penjamin, kategori_pasien FROM riwayat_kunjungan WHERE klinik_id = :k"),
                          {"k": kid}).all()
 
 
@@ -158,15 +158,19 @@ def test_isi_contoh_dengan_log_nyata(engine, klinik_id, tmp_path):
     log = tmp_path / "log"
     log.mkdir()
     pd.DataFrame({"tanggal": ["2026-06-03", "2026-06-04", "2026-06-10"], "kode_icd10": ["J06.9", "K30", "R50.9"],
-                  "teks_asli": ["batuk", "maag", "demam"], "kategori_pasien": ["mahasiswa", "", "umum"]}).to_csv(log / "kunjungan.csv", index=False)
+                  "teks_asli": ["batuk", "maag", "demam"], "kategori_pasien": [" Mahasiswa ", "pegawai", "istri ustadz Fulan"]}).to_csv(
+        log / "kunjungan.csv", index=False)
     replika = generate(cli.SEED_CONTOH, 30, date(2026, 6, 1) - timedelta(weeks=30), "stdi").kunjungan
     try:
         cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi", log_nyata=log)
         baris = _riwayat(engine, klinik_id)
-        nyata = [b for b in baris if b.teks_asli]
+        nyata = [b for b in baris if b.penjamin is None]
         assert len(baris) == len(replika) + 3 and len(nyata) == 3
-        assert max(b.tanggal for b in baris if not b.teks_asli) < pertama == min(b.tanggal for b in nyata)
-        assert {b.sumber for b in baris} == {"contoh"} and all(b.penjamin is None for b in nyata)
+        assert max(b.tanggal for b in baris if b.penjamin is not None) < pertama == min(b.tanggal for b in nyata)
+        assert {b.sumber for b in baris} == {"contoh"}
+        assert all(b.teks_asli is None for b in nyata)
+        assert sorted(b.kategori_pasien for b in nyata) == ["lainnya", "mahasiswa", "pegawai"]
+        assert not any("ustadz" in str(v) or "Fulan" in str(v) for b in baris for v in b)
         assert _n(engine, "SELECT max(selesai) FROM kalender_kejadian WHERE klinik_id = :k", k=klinik_id).year >= 2027
     finally:
         _bersihkan(engine, klinik_id)
@@ -192,17 +196,19 @@ def test_isi_contoh_log_nyata_panjang_bawaan(engine, klinik_id, tmp_path, pertam
     try:
         cli.isi_contoh(engine, str(klinik_id), HARI, profil="stdi", log_nyata=_log_nyata(tmp_path, pertama))
         baris = _riwayat(engine, klinik_id)
-        assert max(b.tanggal for b in baris if not b.teks_asli) == date(2025, 12, 14)
-        assert [b.tanggal for b in baris if b.teks_asli] == [date.fromisoformat(pertama)]
+        assert max(b.tanggal for b in baris if b.penjamin is not None) == date(2025, 12, 14)
+        assert [b.tanggal for b in baris if b.penjamin is None] == [date.fromisoformat(pertama)]
     finally:
         _bersihkan(engine, klinik_id)
 
 
-def test_isi_contoh_kedua_kali(engine, klinik_id, tmp_path):
+def test_isi_contoh_kedua_kali(engine, klinik_id, tmp_path, capsys):
     try:
         cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")
         sebelum = len(_riwayat(engine, klinik_id))
-        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")  # tanpa log nyata: lewati diam-diam
+        capsys.readouterr()
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")  # tanpa log nyata: dilewati, tapi operator diberi tahu
+        assert "Riwayat klinik ini sudah terisi; data contoh tidak dimuat ulang." in capsys.readouterr().out
         assert len(_riwayat(engine, klinik_id)) == sebelum
         with pytest.raises(SystemExit, match="sudah terisi"):
             cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi", log_nyata=_log_nyata(tmp_path, "2026-06-03"))

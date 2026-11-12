@@ -17,6 +17,16 @@ SEED_CONTOH = 42
 MINGGU_CONTOH = 156  # 3 tahun: snaive layak diuji ulang, jadi kartu akurasi punya pembanding "Cara lama"
 
 
+# Kolom kategori di log klinik berupa teks bebas dan pernah memuat catatan pribadi; hanya himpunan tertutup ini yang boleh masuk database.
+KATEGORI_PASIEN_DIKENAL = ("mahasiswa", "pegawai")
+KATEGORI_PASIEN_LAIN = "lainnya"
+
+
+def kategori_tertutup(mentah: object) -> str:
+    nilai = str(mentah).strip().lower()
+    return nilai if nilai in KATEGORI_PASIEN_DIKENAL else KATEGORI_PASIEN_LAIN
+
+
 def _klinik_contoh(engine: Engine, klinik: str) -> UUID:
     if klinik == "auto":
         semua = simpan.semua_klinik(engine)
@@ -47,7 +57,8 @@ def isi_contoh(engine: Engine, klinik: str, run_date: date | None = None, minggu
         with engine.connect() as c:
             if simpan.ada_riwayat(c, "riwayat_kunjungan", klinik_id):
                 sys.exit("Riwayat klinik ini sudah terisi; kosongkan dulu sebelum memuat log nyata")
-        nyata = pd.read_csv(log_nyata / "kunjungan.csv", usecols=["tanggal", "kode_icd10", "teks_asli", "kategori_pasien"])
+        nyata = pd.read_csv(log_nyata / "kunjungan.csv", usecols=["tanggal", "kode_icd10", "kategori_pasien"])
+        nyata["kategori_pasien"] = nyata["kategori_pasien"].map(kategori_tertutup)  # teks diagnosis asli sengaja tidak dimuat
         pertama = pd.to_datetime(nyata["tanggal"]).min().date()
         mulai = mulai_replika(pertama, minggu)
     sintetis = generate(SEED_CONTOH, minggu, mulai, profil)
@@ -63,6 +74,8 @@ def isi_contoh(engine: Engine, klinik: str, run_date: date | None = None, minggu
                 ("riwayat_kunjungan", kunjungan, ["tanggal", "kode_icd10", "penjamin", "sumber", "teks_asli", "kategori_pasien"]),
                 ("kalender_kejadian", kalender, ["nama", "kode_jenis", "mulai", "selesai", "berulang", "tutup"])):
             if simpan.ada_riwayat(c, nama, klinik_id):
+                if nama == "riwayat_kunjungan":
+                    print("Riwayat klinik ini sudah terisi; data contoh tidak dimuat ulang.")
                 continue
             salinan = tabel_sintetis.reindex(columns=kolom)
             for kolom_tanggal in ("tanggal", "mulai", "selesai"):
