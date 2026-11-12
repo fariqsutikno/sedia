@@ -8,6 +8,7 @@ from sedia_worker import model
 
 N_ORIGIN = 26
 MIN_ORIGIN = 12
+MIN_LATIH_UJI = 26  # origin perlu setidaknya setengah tahun data latih; sama untuk semua model supaya WAPE-nya sebanding
 N_ORIGIN_KARTU = 12  # mirrors web baca.ts MINGGU_KARTU_AKURASI
 N_PEMANASAN = 12  # origin tak dinilai; residunya hanya mengisi kuantil konformal
 HORIZON = 4
@@ -32,6 +33,7 @@ class HasilModel:
     cakupan_h1_12: int = 0
     n_origin: int = 0
     residu: dict[int, list[float]] = field(default_factory=dict)
+    wape_4minggu: float = float("nan")  # galat jumlah 4 minggu ke depan: ukuran yang menentukan pesanan bulanan
 
 
 def _batas(residu: list[float], yhat: float) -> tuple[float, float]:
@@ -46,7 +48,13 @@ def _pinball(y: float, pred: float, q: float) -> float:
     return max(q * d, (q - 1) * d)
 
 
-def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilModel:
+def indeks_origin(seri: pd.DataFrame) -> np.ndarray:
+    """N_ORIGIN minggu terisi terakhir yang punya >= MIN_LATIH_UJI minggu sebelum dirinya."""
+    terisi = np.flatnonzero(seri["jumlah"].notna().to_numpy())
+    return terisi[terisi >= MIN_LATIH_UJI][-N_ORIGIN:]
+
+
+def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilModel | None:
     y = seri["jumlah"].astype("float64").to_numpy()
     residu = {h: [] for h in range(1, HORIZON + 1)}
     sasaran = {h: [] for h in range(1, HORIZON + 1)}  # indeks minggu target tiap residu
@@ -54,10 +62,15 @@ def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilMo
     kena = n = 0
     p10 = p90 = 0.0
     h1 = []  # (galat, y, kena) pada h=1 per origin
+    galat_4minggu = total_4minggu = 0.0
     for i in [*pemanasan, *indeks_origin]:
         skor = i >= indeks_origin[0]
         yhat = model.ramal(kode, seri.iloc[:i], kalender, h=HORIZON, params=params)
         sebelum = {h: [r for r, s in zip(residu[h], sasaran[h]) if s < i] for h in residu}  # target sudah lewat saat origin i
+        nyata = y[i:i + HORIZON]
+        if skor and len(nyata) == HORIZON and not np.isnan(nyata).any():
+            galat_4minggu += abs(nyata.sum() - yhat.sum())
+            total_4minggu += nyata.sum()
         for h in range(1, HORIZON + 1):
             j = i + h - 1
             if j >= len(y) or np.isnan(y[j]):
@@ -75,21 +88,25 @@ def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilMo
             p90 += _pinball(y[j], atas, KUANTIL_ATAS)
             if h == 1:
                 h1.append((e, y[j], ada))
+    if not total:  # semua minggu yang dinilai nol: WAPE tak terdefinisi, model tidak bisa dibandingkan
+        return None
     h1 = h1[-N_ORIGIN_KARTU:]
     sum_y1 = sum(b for _, b, _ in h1)
-    return HasilModel(kode, params, galat / total if total else float("nan"), kena / n, p10 / n, p90 / n,
+    return HasilModel(kode, params, galat / total, kena / n, p10 / n, p90 / n,
                       sum(a for a, _, _ in h1) / sum_y1 if sum_y1 else float("nan"),
-                      int(sum(k for _, _, k in h1)), len(indeks_origin), residu)
+                      int(sum(k for _, _, k in h1)), len(indeks_origin), residu,
+                      galat_4minggu / total_4minggu if total_4minggu else float("nan"))
 
 
 def uji_ulang(seri: pd.DataFrame, kalender: pd.DataFrame, kode: str) -> HasilModel | None:
-    ada = np.flatnonzero(seri["jumlah"].notna().to_numpy())[-N_ORIGIN:]
+    ada = indeks_origin(seri)
     if len(ada) < MIN_ORIGIN or not model.layak(kode, seri.iloc[:ada[0]]):
         return None
     awal = np.flatnonzero(seri["jumlah"].notna().to_numpy())
     pemanasan = [i for i in awal[awal < ada[0]][-N_PEMANASAN:] if i >= model.MIN_MINGGU[kode]]
     kandidat = [{"jendela": w} for w in JENDELA_MA] if kode == "ma" else [{}]
-    return min((_jalankan(seri, kalender, kode, p, ada, pemanasan) for p in kandidat), key=lambda r: r.wape)
+    teruji = [u for p in kandidat if (u := _jalankan(seri, kalender, kode, p, ada, pemanasan))]
+    return min(teruji, key=lambda r: r.wape, default=None)
 
 
 def pilih(hasil: list[HasilModel]) -> str:

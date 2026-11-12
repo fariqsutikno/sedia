@@ -13,8 +13,12 @@ KODE_KONTRIBUSI = ("musim_hujan", *JENIS_KEJADIAN)
 
 # Urutan = dari yang paling sederhana; dipakai pilih() saat WAPE seri.
 MODEL = ("snaive", "ma", "hw", "glm", "gbq")
-MIN_MINGGU = {"snaive": 56, "ma": 8, "hw": 104, "glm": 52, "gbq": 104}  # hw: dua musim penuh
+# hw: dua musim penuh. glm: setengah tahun cukup karena pengaruh kalender dipelajari dari kejadiannya, bukan dari musim.
+MIN_MINGGU = {"snaive": 56, "ma": 8, "hw": 104, "glm": 26, "gbq": 104}
+MIN_MINGGU_FOURIER = 104  # satu tahun tidak bisa memisahkan musim dari libur; di data nyata 47 minggu Fourier membuat glm meledak
+KALI_BATAS_RAMALAN = 3  # ramalan dipotong pada 3 × minggu tertinggi di data latih
 MIN_RATA_GBQ = 10
+MIN_RATA_DIRAMAL = 2  # §14.6.3: di bawah 2 kunjungan/minggu kelompok tidak diramal; glm pun tak bisa dipasang pada deret nol
 JENDELA_BAWAAN = 4
 MINGGU_SETAHUN = 52
 MINGGU_VALIDASI_GBQ = 12
@@ -29,6 +33,8 @@ PARAM_GBQ = dict(objective="quantile", alpha=0.5, num_leaves=15, min_data_in_lea
 def layak(kode: str, seri: pd.DataFrame) -> bool:
     ada = seri["jumlah"].dropna()
     if kode == "gbq" and ada.mean() < MIN_RATA_GBQ:
+        return False
+    if kode == "glm" and not ada.mean() >= MIN_RATA_DIRAMAL:  # juga menangkap NaN (deret kosong)
         return False
     return len(ada) >= MIN_MINGGU[kode]
 
@@ -59,8 +65,14 @@ def _snaive(latih, kalender, h):
     return nilai.fillna(ma).to_numpy()
 
 
-def _matriks_glm(f: pd.DataFrame) -> pd.DataFrame:
-    x = f[FITUR_GLM].copy()
+def fitur_glm(n_minggu_ada: int) -> list[str]:
+    if n_minggu_ada >= MIN_MINGGU_FOURIER:
+        return FITUR_GLM
+    return [kolom for kolom in FITUR_GLM if not kolom.startswith("fourier_")]
+
+
+def _matriks_glm(f: pd.DataFrame, kolom_fitur: list[str]) -> pd.DataFrame:
+    x = f[kolom_fitur].copy()
     x["ma_4"] = np.log1p(x["ma_4"])
     x["lag_1"] = np.log1p(x["lag_1"].fillna(f["ma_4"]))
     x["tren"] = x["tren"] / MINGGU_SETAHUN
@@ -70,8 +82,8 @@ def _matriks_glm(f: pd.DataFrame) -> pd.DataFrame:
 def _fit_glm(latih, kalender):
     """Kembalikan (koefisien per kolom, kolom terpakai). NegBin; Poisson bila gagal atau α tak hingga."""
     f = bangun(latih, kalender)
-    x = _matriks_glm(f)
     y = latih["jumlah"].astype("float64").to_numpy()
+    x = _matriks_glm(f, fitur_glm(int((~np.isnan(y)).sum())))
     sah = ~np.isnan(y) & x.notna().all(axis=1).to_numpy() & (f["hari_buka"] > 0).to_numpy()
     x, y, hb = x[sah], y[sah], f["hari_buka"].to_numpy()[sah]
     x = x.loc[:, x.nunique() > 1]  # kolom konstan (mis. kejadian tak pernah ada) membuat matriks singular
@@ -92,10 +104,11 @@ def _fit_glm(latih, kalender):
 
 def _glm(latih, kalender, h):
     b, kolom = _fit_glm(latih, kalender)
+    kolom_fitur = [k for k in kolom if k != "const"]
 
     def prediksi(baris):
         hb = baris["hari_buka"].iloc[0]
-        x = sm.add_constant(_matriks_glm(baris), has_constant="add")[kolom].to_numpy()[0]
+        x = sm.add_constant(_matriks_glm(baris, kolom_fitur), has_constant="add")[kolom].to_numpy()[0]
         return np.exp(x @ b.to_numpy() + np.log(hb)) if hb > 0 else 0.0
     return _rekursif(latih, kalender, h, prediksi)
 
@@ -136,7 +149,8 @@ def ramal(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, h: int = 4, pa
         out = _gbq(latih, kalender, h, rng_seed)
     else:
         raise ValueError(kode)
-    return np.clip(out, 0, None)
+    tertinggi = latih["jumlah"].astype("float64").max()
+    return np.clip(out, 0, None if np.isnan(tertinggi) else KALI_BATAS_RAMALAN * tertinggi)
 
 
 def _kolom_fitur_kejadian(kode: str) -> str:

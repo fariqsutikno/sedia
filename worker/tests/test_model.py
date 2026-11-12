@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 from sedia_worker.agregasi import mingguan
-from sedia_worker.model import MODEL, kontribusi_kejadian, layak, ramal
+from sedia_worker.model import FITUR_GLM, KALI_BATAS_RAMALAN, MODEL, fitur_glm, kontribusi_kejadian, layak, ramal
 from tools.synth.generate import generate
 
 
@@ -19,7 +19,8 @@ def _datar(n, nilai):
 def test_kelayakan():
     assert not layak("snaive", _datar(55, 20)) and layak("snaive", _datar(56, 20))
     assert not layak("gbq", _datar(104, 9)) and layak("gbq", _datar(104, 10))
-    assert layak("ma", _datar(8, 1)) and not layak("glm", _datar(51, 20))
+    assert layak("ma", _datar(8, 1)) and not layak("glm", _datar(25, 20)) and layak("glm", _datar(26, 20))
+    assert not layak("glm", _datar(60, 0)) and not layak("glm", _datar(60, 1)) and layak("glm", _datar(60, 2))
     assert not layak("hw", _datar(103, 20)) and layak("hw", _datar(104, 20))
 
 
@@ -94,3 +95,18 @@ def test_kalender_kosong():
     for kode in MODEL:
         assert np.isfinite(ramal(kode, seri, s.kalender, 4)).all()
     assert kontribusi_kejadian("glm", seri, s.kalender)["musim_hujan"] == 0
+
+
+def test_fitur_glm_pendek():
+    assert not [kolom for kolom in fitur_glm(47) if kolom.startswith("fourier_")]
+    assert fitur_glm(104) == FITUR_GLM
+
+
+def test_ramalan_dibatasi():
+    seri, kal = _seri()
+    for kode in MODEL:
+        assert ramal(kode, seri, kal).max() <= KALI_BATAS_RAMALAN * seri.jumlah.max(), kode
+    # glm pada riwayat pendek dengan lonjakan di ujung: tanpa batas, exp() bisa melambung
+    pendek = seri.tail(30).reset_index(drop=True)
+    pendek.loc[29, "jumlah"] = int(pendek.jumlah.max()) * 4
+    assert ramal("glm", pendek, kal).max() <= KALI_BATAS_RAMALAN * pendek.jumlah.max()

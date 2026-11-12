@@ -1,11 +1,19 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
 
 from sedia_worker import backtest, model
 from sedia_worker.agregasi import mingguan
-from sedia_worker.backtest import HasilModel, pilih, uji_ulang
+from sedia_worker.backtest import MIN_LATIH_UJI, HasilModel, indeks_origin, pilih, uji_ulang
 from tools.synth.generate import generate
+from tools.synth.kalender_stdi import kalender_stdi
+
+# Agregat mingguan klinik putri STDI (47 minggu nyata, tanpa data pasien).
+PUTRI = pd.read_csv(Path(__file__).parent / "data/putri_mingguan.csv", parse_dates=["minggu"])
+KALENDER_STDI = kalender_stdi(2025, 2027)
+LATIH = [10] * MIN_LATIH_UJI  # minggu latih sebelum origin pertama
 
 
 def _hm(kode, wape, cakupan=0.8):
@@ -24,7 +32,7 @@ def model_stub(monkeypatch):
 
 
 def test_wape_manual(model_stub):
-    seri = _seri([12] * 12 + [8] * 14)  # 26 minggu, ramalan 10
+    seri = _seri(LATIH + [12] * 12 + [8] * 14)  # 26 minggu dinilai, ramalan 10
     r = uji_ulang(seri, seri.iloc[:0], "glm")
     # tiap target kena di antara 12 minggu pertama (galat 2) dan 14 sisanya (galat 2) -> WAPE = 2 / rata y
     y = np.array([12] * 12 + [8] * 14)
@@ -37,7 +45,7 @@ def test_residu_tanpa_masa_depan(model_stub, monkeypatch):
     dilihat = []
     asli = backtest._batas
     monkeypatch.setattr(backtest, "_batas", lambda res, yhat: dilihat.append(list(res)) or asli(res, yhat))
-    seri = _seri([10 + (i % 5) for i in range(26)])
+    seri = _seri(LATIH + [10 + (i % 5) for i in range(26)])
     r = uji_ulang(seri, seri.iloc[:0], "glm")
     # residu origin j pada h baru dipakai di origin i bila minggu targetnya (j+h-1) < i
     panggilan = iter(dilihat)
@@ -45,6 +53,38 @@ def test_residu_tanpa_masa_depan(model_stub, monkeypatch):
         for h in range(1, 5):
             if i + h - 1 < 26:
                 assert next(panggilan) == r.residu[h][:max(i - h + 1, 0)], (i, h)
+
+
+def _putri(kelompok=None):
+    if kelompok is None:
+        return PUTRI.groupby("minggu", as_index=False).agg(jumlah=("jumlah", "sum"), hari_buka=("hari_buka", "first"))
+    return PUTRI[PUTRI.kelompok == kelompok].sort_values("minggu").reset_index(drop=True)
+
+
+def test_origin_riwayat_pendek():
+    assert list(indeks_origin(_seri([10] * 47))) == list(range(26, 47))
+    assert uji_ulang(_seri([10] * 20), KALENDER_STDI.iloc[:0], "ma") is None  # belum ada origin dengan 26 minggu latih
+    assert list(indeks_origin(_seri([10] * 156))) == list(range(130, 156))
+
+
+def test_semua_nol_tak_dinilai():
+    # kelompok yang tak punya kasus di minggu yang dinilai: WAPE tak terdefinisi, bukan galat
+    assert uji_ulang(_seri([5] * 30 + [0] * 30), KALENDER_STDI.iloc[:0], "ma") is None
+
+
+def test_glm_riwayat_pendek_tanpa_fourier():
+    seri = _putri()
+    origin = indeks_origin(seri)
+    glm = uji_ulang(seri, KALENDER_STDI, "glm")
+    naif = backtest._jalankan(seri, KALENDER_STDI, "ma", {"jendela": 1}, origin, [])
+    assert glm.wape_4minggu < 0.35
+    assert glm.wape_4minggu < naif.wape_4minggu
+    assert glm.n_origin == 21
+
+
+def test_kelompok_kecil_kalah_dari_ma():
+    seri = _putri("gigi")  # ±4 kasus per minggu: glm tidak boleh terpilih
+    assert pilih([u for kode in model.MODEL if (u := uji_ulang(seri, KALENDER_STDI, kode))]) == "ma"
 
 
 def test_pilih_aturan():
@@ -86,7 +126,9 @@ def test_tanpa_kejadian_menang_sederhana():
         pilihan = []
         for _, seri in m.groupby("kelompok"):
             seri = seri.sort_values("minggu").reset_index(drop=True)
-            pilihan.append(pilih([h for k in model.MODEL if (h := uji_ulang(seri, s.kalender, k))]))
+            teruji = [h for k in model.MODEL if (h := uji_ulang(seri, s.kalender, k))]
+            if teruji:  # kelompok tanpa kasus di data sintetis tidak punya apa-apa untuk dipilih
+                pilihan.append(pilih(teruji))
         n = sum(p in {"snaive", "ma"} for p in pilihan)
         assert n >= 4, (seed, pilihan)
         sederhana.append(n)
