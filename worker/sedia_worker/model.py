@@ -80,10 +80,11 @@ def _matriks_glm(f: pd.DataFrame, kolom_fitur: list[str]) -> pd.DataFrame:
 
 
 def _fit_glm(latih, kalender):
-    """Kembalikan (koefisien per kolom, kolom terpakai). NegBin; Poisson bila gagal atau α tak hingga."""
+    """Kembalikan (koefisien per kolom, kolom terpakai, fitur yang dibangun sebelum kolom konstan dibuang). NegBin; Poisson bila gagal atau α tak hingga."""
     f = bangun(latih, kalender)
     y = latih["jumlah"].astype("float64").to_numpy()
-    x = _matriks_glm(f, fitur_glm(int((~np.isnan(y)).sum())))
+    kolom_fitur = fitur_glm(int((~np.isnan(y)).sum()))
+    x = _matriks_glm(f, kolom_fitur)
     sah = ~np.isnan(y) & x.notna().all(axis=1).to_numpy() & (f["hari_buka"] > 0).to_numpy()
     x, y, hb = x[sah], y[sah], f["hari_buka"].to_numpy()[sah]
     x = x.loc[:, x.nunique() > 1]  # kolom konstan (mis. kejadian tak pernah ada) membuat matriks singular
@@ -96,15 +97,14 @@ def _fit_glm(latih, kalender):
             alfa = b.iloc[-1]
             if not (np.isfinite(b).all() and alfa > 0):
                 raise ValueError("dispersi tak sah")
-            return b.iloc[:-1], list(x.columns)
+            return b.iloc[:-1], list(x.columns), kolom_fitur
         except Exception:
             b = sm.GLM(y, x, family=sm.families.Poisson(), offset=offset).fit().params
-            return b, list(x.columns)
+            return b, list(x.columns), kolom_fitur
 
 
 def _glm(latih, kalender, h):
-    b, kolom = _fit_glm(latih, kalender)
-    kolom_fitur = [k for k in kolom if k != "const"]
+    b, kolom, kolom_fitur = _fit_glm(latih, kalender)
 
     def prediksi(baris):
         hb = baris["hari_buka"].iloc[0]
@@ -162,7 +162,7 @@ def kontribusi_kejadian(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, 
     f = bangun(latih, kalender, h)
     depan = f.iloc[-h:]
     if kode == "glm":
-        b, kolom = _fit_glm(latih, kalender)
+        b, kolom, _ = _fit_glm(latih, kalender)
         return {k: float(b[kol] * depan[kol].sum()) if (kol := _kolom_fitur_kejadian(k)) in kolom else 0.0 for k in KODE_KONTRIBUSI}
     y = latih["jumlah"].astype("float64").reset_index(drop=True)
     hasil = {}

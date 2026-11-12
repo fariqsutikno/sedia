@@ -1,9 +1,13 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import pytest
 
 from sedia_worker.agregasi import mingguan
 from sedia_worker.model import FITUR_GLM, KALI_BATAS_RAMALAN, MODEL, fitur_glm, kontribusi_kejadian, layak, ramal
 from tools.synth.generate import generate
+from tools.synth.kalender_stdi import kalender_stdi
 
 
 def _seri(minggu=156, profil="umum", kelompok="ispa", seed=42):
@@ -103,10 +107,18 @@ def test_fitur_glm_pendek():
 
 
 def test_ramalan_dibatasi():
-    seri, kal = _seri()
-    for kode in MODEL:
-        assert ramal(kode, seri, kal).max() <= KALI_BATAS_RAMALAN * seri.jumlah.max(), kode
-    # glm pada riwayat pendek dengan lonjakan di ujung: tanpa batas, exp() bisa melambung
-    pendek = seri.tail(30).reset_index(drop=True)
-    pendek.loc[29, "jumlah"] = int(pendek.jumlah.max()) * 4
-    assert ramal("glm", pendek, kal).max() <= KALI_BATAS_RAMALAN * pendek.jumlah.max()
+    # agregat nyata klinik putri: tanpa batas, glm pada kelompok kecil melambung 3,7–6 × nilai tertinggi yang pernah ada
+    putri = pd.read_csv(Path(__file__).parent / "data/putri_mingguan.csv", parse_dates=["minggu"])
+    kal = kalender_stdi(2025, 2027)
+    for kelompok in ("diare", "gigi"):
+        seri = putri[putri.kelompok == kelompok].sort_values("minggu").reset_index(drop=True)
+        for n_latih in range(30, len(seri)):
+            latih = seri.iloc[:n_latih]
+            assert ramal("glm", latih, kal).max() <= KALI_BATAS_RAMALAN * latih.jumlah.max(), (kelompok, n_latih)
+    monkey = _datar(30, 5)
+    assert ramal("ma", monkey, kal.iloc[:0]).max() <= KALI_BATAS_RAMALAN * 5
+
+
+def test_glm_data_latih_konstan():
+    # semua fitur lag konstan lalu dibuang saat fit; ramalan tetap harus jalan
+    assert ramal("glm", _datar(30, 5), kalender_stdi(2025, 2027).iloc[:0]) == pytest.approx([5, 5, 5, 5], rel=0.05)

@@ -49,9 +49,9 @@ def _pinball(y: float, pred: float, q: float) -> float:
 
 
 def indeks_origin(seri: pd.DataFrame) -> np.ndarray:
-    """N_ORIGIN minggu terisi terakhir yang punya >= MIN_LATIH_UJI minggu sebelum dirinya."""
+    """N_ORIGIN minggu terisi terakhir yang punya >= MIN_LATIH_UJI minggu terisi sebelum dirinya (minggu tutup tidak dihitung)."""
     terisi = np.flatnonzero(seri["jumlah"].notna().to_numpy())
-    return terisi[terisi >= MIN_LATIH_UJI][-N_ORIGIN:]
+    return terisi[MIN_LATIH_UJI:][-N_ORIGIN:]
 
 
 def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilModel | None:

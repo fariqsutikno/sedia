@@ -65,6 +65,8 @@ def test_origin_riwayat_pendek():
     assert list(indeks_origin(_seri([10] * 47))) == list(range(26, 47))
     assert uji_ulang(_seri([10] * 20), KALENDER_STDI.iloc[:0], "ma") is None  # belum ada origin dengan 26 minggu latih
     assert list(indeks_origin(_seri([10] * 156))) == list(range(130, 156))
+    berlubang = _seri([10] * 10 + [None] * 3 + [10] * 37)  # 3 minggu tutup: origin pertama mundur 3 posisi, bukan hilang
+    assert list(indeks_origin(berlubang)) == list(range(29, 50))
 
 
 def test_semua_nol_tak_dinilai():
