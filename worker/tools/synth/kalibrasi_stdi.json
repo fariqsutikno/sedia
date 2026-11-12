@@ -1587,19 +1587,35 @@
   ]
  },
  "wabah": {
-  "episode_per_tahun": 3,
-  "lama_minggu": [
-   1,
-   9
-  ],
-  "faktor": [
-   2.149,
-   11.854
-  ],
-  "kelompok": [
-   "diare",
-   "ispa",
-   "lambung"
+  "tahun_data": 0.901,
+  "episode": [
+   {
+    "kelompok": "ispa",
+    "faktor_mingguan": [
+     2.149
+    ]
+   },
+   {
+    "kelompok": "lambung",
+    "faktor_mingguan": [
+     3.229,
+     3.519
+    ]
+   },
+   {
+    "kelompok": "diare",
+    "faktor_mingguan": [
+     4.444,
+     6.454,
+     7.57,
+     3.131,
+     3.467,
+     11.854,
+     10.512,
+     3.131,
+     4.921
+    ]
+   }
   ]
  }
 }

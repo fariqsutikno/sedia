@@ -105,7 +105,7 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
     _, pengali_klinik = _pengali(seluruh_klinik[tanpa_wabah], kejadian[tanpa_wabah])
     senin = hari - pd.to_timedelta(hari.day_of_week, unit="D")
 
-    kelompok, diagnosa, episode = {}, {}, []  # episode: (kelompok, lama minggu, faktor terendah, faktor tertinggi)
+    kelompok, diagnosa, episode = {}, {}, []
     for kunci, per_hari in harian.items():
         wabah = hari_wabah[kunci]
         dasar_harian, pengali_kelompok = _pengali(per_hari[~wabah], kejadian[~wabah])
@@ -124,7 +124,8 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
         minggu_wabah = per_hari[wabah].groupby(senin[wabah]).sum() / harapan[wabah].groupby(senin[wabah]).sum()
         # minggu lonjakan yang berurutan adalah satu episode
         nomor_episode = (minggu_wabah.index.to_series().diff() != pd.Timedelta(days=HARI_PER_MINGGU)).cumsum()
-        episode += [(kunci, len(faktor), float(faktor.min()), float(faktor.max())) for _, faktor in minggu_wabah.groupby(nomor_episode.to_numpy())]
+        episode += [{"kelompok": kunci, "faktor_mingguan": [_bulat(f) for f in faktor]}
+                    for _, faktor in minggu_wabah.groupby(nomor_episode.to_numpy())]
 
     n_kunjungan = kunjungan.kode_icd10.value_counts()
     resep = {}
@@ -142,12 +143,9 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
         "kelompok": kelompok,
         "diagnosa": diagnosa,
         "resep": resep,
-        "wabah": {
-            "episode_per_tahun": round(len(episode) / tahun_data),
-            "lama_minggu": [min((lama for _, lama, _, _ in episode), default=0), max((lama for _, lama, _, _ in episode), default=0)],
-            "faktor": [_bulat(min((rendah for *_, rendah, _ in episode), default=1.0)), _bulat(max((tinggi for *_, tinggi in episode), default=1.0))],
-            "kelompok": sorted({kunci for kunci, *_ in episode}),
-        },
+        # Episode disimpan utuh (kelompok, lama, dan faktor tiap minggunya) supaya replika mengulang wabah yang benar-benar terjadi;
+        # ringkasan rentang akan memasangkan faktor terbesar dengan episode terpanjang di kelompok mana pun.
+        "wabah": {"tahun_data": _bulat(tahun_data), "episode": episode},
     }
 
 

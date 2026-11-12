@@ -51,7 +51,7 @@ def test_menemukan_nilai_yang_ditanam():
     assert hasil["hari_buka_per_minggu"] == 7
     assert hasil["diagnosa"]["ispa"] == [["J00", 1.0]]
     assert hasil["resep"]["J00"] == [["Obat X", 1.0, 3.0]]
-    assert hasil["wabah"]["episode_per_tahun"] == 0 and hasil["wabah"]["kelompok"] == []
+    assert hasil["wabah"] == {"tahun_data": pytest.approx(N_MINGGU * 7 / 365.25, abs=0.01), "episode": []}
     assert set(hasil["kelompok"]) == {"ispa", "diare"}  # kelompok tanpa kasus tidak masuk replika
 
 
@@ -65,14 +65,14 @@ def test_minggu_wabah_tidak_menggeser_dasar():
     tenang = kalibrasi(*_log(wabah=False), KALENDER)
     ramai = kalibrasi(*_log(wabah=True), KALENDER)
     assert ramai["kelompok"]["diare"]["base_per_minggu"] == pytest.approx(tenang["kelompok"]["diare"]["base_per_minggu"], rel=0.05)
-    assert ramai["wabah"]["kelompok"] == ["diare"] and ramai["wabah"]["lama_minggu"] == [1, 1]
-    assert ramai["wabah"]["faktor"][1] == pytest.approx(KALI_WABAH, rel=0.3)
+    (episode,) = ramai["wabah"]["episode"]
+    assert episode["kelompok"] == "diare" and episode["faktor_mingguan"] == [pytest.approx(KALI_WABAH, rel=0.3)]
 
 
 def test_minggu_ramai_biasa_bukan_wabah():
     # dispersi selebar data nyata (k ≈ 5), tanpa wabah yang ditanam: ekor sebaran sesekali melewati ambang (itu tidak bisa
     # dibedakan dari wabah satu minggu), tetapi tidak boleh terbaca sebagai wabah rutin: paling banyak separuh dari 6 klinik uji
-    episode = [kalibrasi(*_log(wabah=False, dispersi=5, seed=seed), KALENDER)["wabah"]["episode_per_tahun"] for seed in range(6)]
+    episode = [len(kalibrasi(*_log(wabah=False, dispersi=5, seed=seed), KALENDER)["wabah"]["episode"]) for seed in range(6)]
     assert max(episode) <= 1 and sum(episode) <= len(episode) // 2, episode
 
 
