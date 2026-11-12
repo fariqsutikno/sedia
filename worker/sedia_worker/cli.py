@@ -31,6 +31,12 @@ def _klinik_contoh(engine: Engine, klinik: str) -> UUID:
     return klinik_id
 
 
+def mulai_replika(pertama_nyata: date, minggu: int) -> date:
+    """Senin `minggu` minggu sebelum minggu kunjungan nyata pertama: replika berakhir Minggu sebelum minggu itu.
+    Minggu nyata pertama bisa parsial (log mulai di tengah minggu); replika tidak menutupinya."""
+    return pertama_nyata - timedelta(days=pertama_nyata.weekday()) - timedelta(weeks=minggu)
+
+
 def isi_contoh(engine: Engine, klinik: str, run_date: date | None = None, minggu: int = MINGGU_CONTOH,
                profil: str = "kampus", log_nyata: Path | None = None) -> None:
     """Riwayat replika; dengan log_nyata minggu replika berakhir tepat sebelum minggu kunjungan nyata pertama,
@@ -38,9 +44,12 @@ def isi_contoh(engine: Engine, klinik: str, run_date: date | None = None, minggu
     klinik_id = _klinik_contoh(engine, klinik)
     nyata, mulai = None, None
     if log_nyata:
+        with engine.connect() as c:
+            if simpan.ada_riwayat(c, "riwayat_kunjungan", klinik_id):
+                sys.exit("Riwayat klinik ini sudah terisi; kosongkan dulu sebelum memuat log nyata")
         nyata = pd.read_csv(log_nyata / "kunjungan.csv", usecols=["tanggal", "kode_icd10", "teks_asli", "kategori_pasien"])
         pertama = pd.to_datetime(nyata["tanggal"]).min().date()
-        mulai = pertama - timedelta(days=pertama.weekday()) - timedelta(weeks=minggu)
+        mulai = mulai_replika(pertama, minggu)
     sintetis = generate(SEED_CONTOH, minggu, mulai, profil)
     kunjungan = sintetis.kunjungan.assign(sumber="contoh")
     if nyata is not None:

@@ -132,9 +132,9 @@ def _bagian_nyata(log_nyata: Path | None, nama_grup: dict[str, str]) -> list[str
         rata = next((h for h in uji if h.model == "ma"), None)
         baris.append(f"| {nama} | {terpilih.model} | {_persen(terpilih.wape)} | {_persen(terpilih.wape_4minggu)} | "
                      f"{_persen(terpilih.cakupan)} | {_persen(naif and naif.wape_4minggu)} | {_persen(rata and rata.wape_4minggu)} |")
-    n_minggu = seri_semua[seri_semua.kelompok == next(iter(nama_grup))].shape[0]
+    minggu = seri_semua.minggu.drop_duplicates()  # satu bingkai untuk jumlah dan rentang, supaya tak bisa berbeda
     return ["## Data nyata", "", PERINGATAN_NYATA, "",
-            f"Data klinik nyata: {n_minggu} minggu, {tgl.min():%Y-%m-%d} sampai {tgl.max():%Y-%m-%d}.", "",
+            f"Data klinik nyata: {len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}.", "",
             "| Kelompok | Model terpilih | WAPE h1–4 | WAPE jumlah 4 minggu | Cakupan 80% | Naif (jumlah 4 minggu) | Rata-rata (jumlah 4 minggu) |",
             "|---|---|---|---|---|---|---|", *baris, ""]
 
@@ -199,7 +199,8 @@ def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus", log_nyata: P
         "",
         *_bagian_nyata(log_nyata, nama_grup),
         "---",
-        f"Dibuat oleh `tools/backtest/report.py --seed {seed} --weeks {weeks}` pada {akhir:%Y-%m-%d} (tanggal akhir data).",
+        f"Dibuat oleh `tools/backtest/report.py --seed {seed} --weeks {weeks} --profil {profil}"
+        f"{' --log-nyata' if log_nyata else ''}` pada {akhir:%Y-%m-%d} (tanggal akhir data).",
         "",
     ])
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -44,8 +44,8 @@ def test_libur_ramadan_tahun_turunan_mengikuti_ramadan():
 
 
 def test_tahun_tanpa_ramadan_gagal_dengan_tahun_yang_hilang():
-    with pytest.raises(KeyError, match="2022"):
-        kalender_stdi(2022, 2022)
+    with pytest.raises(ValueError, match=r"hanya tersedia untuk tahun 2022–2028; diminta 2021"):
+        kalender_stdi(2021, 2021)
 
 
 def test_tanpa_uts_dan_jenis_dikenal():

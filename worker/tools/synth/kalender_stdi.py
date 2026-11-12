@@ -39,6 +39,12 @@ KALENDER_TERBIT = {
 }
 
 
+def _ramadan(tahun: int) -> tuple[tuple[int, int], tuple[int, int]]:
+    if tahun not in RAMADAN:
+        raise ValueError(f"Kalender STDI hanya tersedia untuk tahun {min(RAMADAN)}–{max(RAMADAN)}; diminta {tahun}")
+    return RAMADAN[tahun]
+
+
 def _geser_tahun(tanggal: date, tahun: int) -> date:
     return tanggal.replace(year=tanggal.year + tahun)
 
@@ -54,7 +60,7 @@ def _tahun_akademik(tahun: int, tahun_akhir: int) -> dict:
     }
     # libur Ramadan jatuh di tahun kalender tahun+1; di luar jendela tidak perlu RAMADAN-nya
     if tahun + 1 <= tahun_akhir:
-        mulai = d(tahun + 1, *RAMADAN[tahun + 1][0]) + timedelta(days=LIBUR_RAMADAN_MULAI_SETELAH_AWAL_RAMADAN_HARI)
+        mulai = d(tahun + 1, *_ramadan(tahun + 1)[0]) + timedelta(days=LIBUR_RAMADAN_MULAI_SETELAH_AWAL_RAMADAN_HARI)
         baris[NAMA_LIBUR_RAMADAN] = (
             "libur_akademik", mulai, mulai + timedelta(days=LIBUR_RAMADAN_LAMA_HARI - 1))
     else:
@@ -69,7 +75,7 @@ def kalender_stdi(tahun_awal: int, tahun_akhir: int) -> pd.DataFrame:
                   for nama, (kode, mulai, selesai) in _tahun_akademik(tahun, tahun_akhir).items()]
         baris.append(("Musim hujan", "musim_hujan", d(tahun, 11, 1), d(tahun + 1, 3, 31), False, False))
     for tahun in range(tahun_awal, tahun_akhir + 1):
-        (bm, dm), (bs, ds) = RAMADAN[tahun]
+        (bm, dm), (bs, ds) = _ramadan(tahun)
         baris.append((f"Ramadan {tahun}", "ramadan", d(tahun, bm, dm), d(tahun, bs, ds), False, False))
     kal = pd.DataFrame(baris, columns=KOLOM["kalender"])
     dalam_jendela = (kal.selesai >= d(tahun_awal, 1, 1)) & (kal.mulai <= d(tahun_akhir, 12, 31))

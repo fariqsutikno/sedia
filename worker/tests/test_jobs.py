@@ -170,3 +170,42 @@ def test_isi_contoh_dengan_log_nyata(engine, klinik_id, tmp_path):
         assert _n(engine, "SELECT max(selesai) FROM kalender_kejadian WHERE klinik_id = :k", k=klinik_id).year >= 2027
     finally:
         _bersihkan(engine, klinik_id)
+
+
+def _log_nyata(tmp_path, pertama: str):
+    log = tmp_path / "log"
+    log.mkdir()
+    pd.DataFrame({"tanggal": [pertama], "kode_icd10": ["J06.9"], "teks_asli": ["batuk"], "kategori_pasien": ["mahasiswa"]}).to_csv(
+        log / "kunjungan.csv", index=False)
+    return log
+
+
+def test_mulai_replika_berakhir_minggu_sebelum_minggu_nyata():
+    for pertama in (date(2025, 12, 15), date(2025, 12, 21)):  # Senin dan Minggu di minggu yang sama
+        akhir = cli.mulai_replika(pertama, cli.MINGGU_CONTOH) + timedelta(weeks=cli.MINGGU_CONTOH, days=-1)
+        assert akhir == date(2025, 12, 14)
+
+
+@pytest.mark.lambat  # panjang bawaan 156 minggu: 5-7 menit per kasus; jalankan dengan -m lambat
+@pytest.mark.parametrize("pertama", ["2025-12-15", "2025-12-21"])
+def test_isi_contoh_log_nyata_panjang_bawaan(engine, klinik_id, tmp_path, pertama):
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, profil="stdi", log_nyata=_log_nyata(tmp_path, pertama))
+        baris = _riwayat(engine, klinik_id)
+        assert max(b.tanggal for b in baris if not b.teks_asli) == date(2025, 12, 14)
+        assert [b.tanggal for b in baris if b.teks_asli] == [date.fromisoformat(pertama)]
+    finally:
+        _bersihkan(engine, klinik_id)
+
+
+def test_isi_contoh_kedua_kali(engine, klinik_id, tmp_path):
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")
+        sebelum = len(_riwayat(engine, klinik_id))
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")  # tanpa log nyata: lewati diam-diam
+        assert len(_riwayat(engine, klinik_id)) == sebelum
+        with pytest.raises(SystemExit, match="sudah terisi"):
+            cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi", log_nyata=_log_nyata(tmp_path, "2026-06-03"))
+        assert len(_riwayat(engine, klinik_id)) == sebelum
+    finally:
+        _bersihkan(engine, klinik_id)

@@ -1,7 +1,11 @@
 import re
+from datetime import timedelta
 
-from tools.backtest.report import tulis
+from sedia_worker.agregasi import mingguan
+from tools.backtest.report import _bagian_nyata, tulis
 from tools.synth.generate import GRUP, generate
+from tools.synth.kalender_stdi import kalender_stdi
+from tools.synth.resep import NAMA_KELOMPOK_STDI
 
 HEADER_MODEL = "| Group | Model | WAPE h1–4 | Cakupan 80% | vs snaive | Chosen |"
 HEADER_POLICY = "| Policy | Stock-out days | Unmet units | Expired Rp | Avg stock Rp | Orders |"
@@ -42,7 +46,9 @@ def test_report_stdi_dengan_data_nyata(tmp_path):
     assert baris.count(PERINGATAN + " Tabel ini dihitung dari data klinik nyata.") == 1
     bagian = teks.split("## Data nyata\n")[1]
     assert "| Kelompok | Model terpilih | WAPE h1–4 | WAPE jumlah 4 minggu | Cakupan 80% | Naif (jumlah 4 minggu) | Rata-rata (jumlah 4 minggu) |" in bagian
-    assert f"{k.tanggal.min():%Y-%m-%d} sampai {k.tanggal.max():%Y-%m-%d}" in bagian
+    minggu = mingguan(k[["tanggal", "kode_icd10"]], kalender_stdi(k.tanggal.min().year, k.tanggal.max().year + 1)).minggu.drop_duplicates()
+    assert f"{len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}." in bagian
+    assert "--profil stdi --log-nyata`" in teks and str(folder) not in teks
     for nama in NAMA_STDI:
         assert len([b for b in baris if b.startswith(f"| {nama} |")]) >= 2  # tabel replika + tabel nyata
     assert RAHASIA not in teks and not re.search(r"\bnan\b|\binf\b", teks, re.I)
@@ -54,3 +60,10 @@ def test_report_stdi_tanpa_data_nyata(tmp_path):
     teks = out.read_text(encoding="utf-8")
     assert "## Data nyata\n\nData nyata tidak tersedia pada saat laporan ini dibuat." in teks
     assert PERINGATAN in teks
+
+
+def test_data_nyata_terlalu_pendek_belum_cukup_data(tmp_path):
+    folder, k = _folder_log_nyata(tmp_path)
+    k[k.tanggal < k.tanggal.min() + timedelta(weeks=10)].assign(teks_asli="x", kategori_pasien="").to_csv(folder / "kunjungan.csv", index=False)
+    baris = [b for b in _bagian_nyata(folder, NAMA_KELOMPOK_STDI) if b.startswith("| ") and "Kelompok" not in b]
+    assert len(baris) == len(NAMA_KELOMPOK_STDI) and all("| belum cukup data |" in b for b in baris)

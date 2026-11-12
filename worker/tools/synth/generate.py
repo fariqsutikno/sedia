@@ -38,7 +38,10 @@ GRUP = {
     "kronis": dict(nama="Penyakit kronis", base=15, musim=1.0, kejadian={}, k=30),
 }
 
-RAMADAN = {2023: ((3, 23), (4, 21)), 2024: ((3, 11), (4, 9)), 2025: ((3, 1), (3, 30)), 2026: ((2, 18), (3, 19)), 2027: ((2, 8), (3, 9))}
+RAMADAN = {
+    2022: ((4, 2), (5, 1)), 2023: ((3, 23), (4, 21)), 2024: ((3, 11), (4, 9)), 2025: ((3, 1), (3, 30)),
+    2026: ((2, 18), (3, 19)), 2027: ((2, 8), (3, 9)), 2028: ((1, 28), (2, 25)),
+}
 KOLOM = {
     "kunjungan": ["tanggal", "kode_icd10", "kelompok", "penjamin"],
     "pemakaian": ["tanggal", "obat", "jumlah", "tak_terlayani"],
