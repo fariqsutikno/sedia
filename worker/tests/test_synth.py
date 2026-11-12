@@ -6,6 +6,8 @@ import pandas as pd
 
 from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
 from tools.synth.generate import GRUP, generate
+from tools.synth.kalibrasi_stdi import muat_kalibrasi_stdi
+from tools.synth.resep import OBAT_STDI, resep_stdi
 
 HARI_INI = date(2026, 11, 2)
 
@@ -73,3 +75,56 @@ def test_csv_cli(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(f"{n}.csv" for n in kolom)
     for n, cols in kolom.items():
         assert list(pd.read_csv(tmp_path / f"{n}.csv").columns) == cols
+
+
+def _mingguan(s, kelompok=None):
+    k = s.kunjungan if kelompok is None else s.kunjungan[s.kunjungan.kelompok == kelompok]
+    minggu = pd.to_datetime(k.tanggal).dt.to_period("W-SUN").dt.start_time
+    return minggu.value_counts().sort_index()
+
+
+def _minggu_polos(s, mingguan):
+    """Minggu tanpa hari kejadian kalender dan tanpa baris wabah."""
+    kejadian = set(pd.to_datetime(s.wabah.minggu))
+    for r in s.kalender.itertuples():
+        kejadian |= {m.to_period("W-SUN").start_time for m in pd.date_range(r.mulai, r.selesai)}
+    return mingguan[~mingguan.index.isin(kejadian)]
+
+
+def test_stdi_ispa_polos_dekat_base():
+    s = generate(42, 156, profil="stdi")
+    base = muat_kalibrasi_stdi()["kelompok"]["ispa"]["base_per_minggu"]
+    assert 0.8 * base <= _minggu_polos(s, _mingguan(s, "ispa")).mean() <= 1.2 * base
+
+
+def test_stdi_libur_semester_turun():
+    s = generate(42, 156, profil="stdi")
+    total = _mingguan(s)
+    wabah = set(pd.to_datetime(s.wabah.minggu))
+    penuh = [
+        m for r in s.kalender[s.kalender.nama.str.startswith("Libur semester")].itertuples()
+        for m in pd.date_range(r.mulai, r.selesai, freq="W-MON")
+        if m + pd.Timedelta(days=6) <= pd.Timestamp(r.selesai) and m not in wabah and m in total.index
+    ]
+    assert penuh and total[penuh].mean() < 0.4 * _minggu_polos(s, total).mean()
+
+
+def test_stdi_buka_tujuh_hari_dan_obat_dikenal():
+    s = generate(42, 156, profil="stdi")
+    assert set(pd.to_datetime(s.kunjungan.tanggal).dt.day_of_week) == set(range(7))
+    assert set(s.pemakaian.obat) <= set(OBAT_STDI)
+
+
+def test_stdi_deterministik_dan_tanpa_kejadian():
+    a, b = generate(7, 52, profil="stdi"), generate(7, 52, profil="stdi")
+    for nama in ("kunjungan", "pemakaian", "kalender", "batch_awal", "pesanan", "wabah"):
+        pd.testing.assert_frame_equal(getattr(a, nama), getattr(b, nama))
+    assert not a.wabah.empty
+    kosong = generate(7, 52, profil="stdi", tanpa_kejadian=True)
+    assert kosong.kalender.empty and kosong.wabah.empty
+
+
+def test_stdi_semua_obat_kalibrasi_punya_harga():
+    obat = {o for daftar in muat_kalibrasi_stdi()["resep"].values() for o, _, _ in daftar}
+    assert obat <= set(OBAT_STDI)
+    assert {o for daftar in resep_stdi().values() for _, _, ol in daftar for o, _ in ol} == obat
