@@ -12,7 +12,7 @@ dependencies = [
 sedia-worker = "sedia_worker.cli:main"
 
 [dependency-groups]
-dev = ["pytest", "ruff", "openpyxl"]
+dev = ["pytest", "ruff", "openpyxl", "nbconvert", "ipykernel", "matplotlib"]
 
 [build-system]
 requires = ["hatchling"]
