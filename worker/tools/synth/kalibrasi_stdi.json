@@ -2,55 +2,55 @@
  "hari_buka_per_minggu": 7,
  "kelompok": {
   "ispa": {
-   "base_per_minggu": 26.092,
-   "dispersi_k": 7.124,
+   "base_per_minggu": 31.98,
+   "dispersi_k": 3.697,
    "pengali": {
-    "ujian": 1.059,
-    "libur_akademik": 0.321,
-    "orientasi": 2.735,
-    "ramadan": 1.044,
-    "libur_nasional": 0.476,
+    "ujian": 1.153,
+    "libur_akademik": 0.254,
+    "orientasi": 2.756,
+    "ramadan": 1.299,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
-    "lokal": 1.242
+    "lokal": 1.151
    }
   },
   "lambung": {
-   "base_per_minggu": 20.296,
-   "dispersi_k": 5.809,
+   "base_per_minggu": 24.152,
+   "dispersi_k": 4.014,
    "pengali": {
-    "ujian": 0.637,
-    "libur_akademik": 0.161,
-    "orientasi": 2.735,
-    "ramadan": 0.288,
-    "libur_nasional": 0.476,
+    "ujian": 0.535,
+    "libur_akademik": 0.136,
+    "orientasi": 2.756,
+    "ramadan": 0.707,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
-    "lokal": 1.507
+    "lokal": 1.49
    }
   },
   "diare": {
-   "base_per_minggu": 7.815,
-   "dispersi_k": 28.0,
+   "base_per_minggu": 8.942,
+   "dispersi_k": 3.674,
    "pengali": {
-    "ujian": 0.854,
-    "libur_akademik": 0.126,
-    "orientasi": 2.735,
-    "ramadan": 0.568,
-    "libur_nasional": 0.476,
+    "ujian": 1.002,
+    "libur_akademik": 0.223,
+    "orientasi": 2.756,
+    "ramadan": 0.707,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
-    "lokal": 1.19
+    "lokal": 1.057
    }
   },
   "kulit": {
    "base_per_minggu": 5.529,
    "dispersi_k": 36.653,
    "pengali": {
-    "ujian": 0.854,
-    "libur_akademik": 0.28,
-    "orientasi": 2.735,
-    "ramadan": 0.653,
-    "libur_nasional": 0.476,
+    "ujian": 1.002,
+    "libur_akademik": 0.223,
+    "orientasi": 2.756,
+    "ramadan": 0.707,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
-    "lokal": 1.045
+    "lokal": 1.057
    }
   },
   "nyeri": {
@@ -59,9 +59,9 @@
    "pengali": {
     "ujian": 1.186,
     "libur_akademik": 0.247,
-    "orientasi": 2.117,
+    "orientasi": 2.756,
     "ramadan": 0.61,
-    "libur_nasional": 0.68,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
     "lokal": 0.923
    }
@@ -71,10 +71,10 @@
    "dispersi_k": 61.329,
    "pengali": {
     "ujian": 0.889,
-    "libur_akademik": 0.179,
-    "orientasi": 2.735,
-    "ramadan": 0.685,
-    "libur_nasional": 0.476,
+    "libur_akademik": 0.223,
+    "orientasi": 2.756,
+    "ramadan": 0.707,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
     "lokal": 0.746
    }
@@ -83,24 +83,24 @@
    "base_per_minggu": 3.532,
    "dispersi_k": 3.495,
    "pengali": {
-    "ujian": 0.854,
-    "libur_akademik": 0.249,
-    "orientasi": 2.735,
-    "ramadan": 0.653,
-    "libur_nasional": 0.476,
+    "ujian": 1.002,
+    "libur_akademik": 0.223,
+    "orientasi": 2.756,
+    "ramadan": 0.707,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
-    "lokal": 1.19
+    "lokal": 1.057
    }
   },
   "gigi": {
    "base_per_minggu": 5.861,
    "dispersi_k": 5.635,
    "pengali": {
-    "ujian": 0.854,
-    "libur_akademik": 0.203,
-    "orientasi": 2.735,
-    "ramadan": 0.653,
-    "libur_nasional": 0.476,
+    "ujian": 1.002,
+    "libur_akademik": 0.223,
+    "orientasi": 2.756,
+    "ramadan": 0.707,
+    "libur_nasional": 0.558,
     "vaksinasi": 1.0,
     "lokal": 0.945
    }
@@ -1587,14 +1587,14 @@
   ]
  },
  "wabah": {
-  "episode_per_tahun": 9,
+  "episode_per_tahun": 3,
   "lama_minggu": [
    1,
-   10
+   9
   ],
   "faktor": [
-   1.733,
-   13.563
+   2.149,
+   11.854
   ],
   "kelompok": [
    "diare",

@@ -11,7 +11,7 @@ MULAI = pd.Timestamp("2024-01-01")  # Senin
 N_MINGGU = 104
 BASE = {"J00": 40, "A09": 10}  # kunjungan per minggu yang ditanam: ispa, diare
 PENGALI_LIBUR = 0.25
-DISPERSI = 30  # cukup rapat supaya ekor sebarannya tidak melewati ambang lonjakan tanpa wabah yang ditanam
+DISPERSI = 30
 MINGGU_WABAH, KALI_WABAH = 60, 6
 
 KALENDER = pd.DataFrame([
@@ -21,15 +21,15 @@ KALENDER = pd.DataFrame([
 ], columns=KOLOM["kalender"])
 
 
-def _log(wabah: bool) -> tuple[pd.DataFrame, pd.DataFrame]:
-    rng = np.random.default_rng(7)
+def _log(wabah: bool, dispersi: float = DISPERSI, seed: int = 7) -> tuple[pd.DataFrame, pd.DataFrame]:
+    rng = np.random.default_rng(seed)
     hari = pd.date_range(MULAI, periods=N_MINGGU * 7)
     libur = np.zeros(len(hari), dtype=bool)
     for baris in KALENDER[KALENDER.kode_jenis == "libur_akademik"].itertuples():
         libur |= (hari >= pd.Timestamp(baris.mulai)) & (hari <= pd.Timestamp(baris.selesai))
     tanggal, kode = [], []
     for icd, base in BASE.items():
-        mingguan = np.repeat(rng.gamma(DISPERSI, 1 / DISPERSI, N_MINGGU), 7)  # campuran gamma-Poisson = NegBin per minggu
+        mingguan = np.repeat(rng.gamma(dispersi, 1 / dispersi, N_MINGGU), 7)  # campuran gamma-Poisson = NegBin per minggu
         rata = base / 7 * np.where(libur, PENGALI_LIBUR, 1.0) * mingguan
         if wabah and icd == "A09":
             rata[MINGGU_WABAH * 7:(MINGGU_WABAH + 1) * 7] = base / 7 * KALI_WABAH
@@ -57,7 +57,8 @@ def test_menemukan_nilai_yang_ditanam():
 
 def test_kejadian_singkat_memakai_pengali_klinik():
     pengali = {kunci: k["pengali"]["ujian"] for kunci, k in kalibrasi(*_log(wabah=False), KALENDER)["kelompok"].items()}
-    assert pengali["ispa"] == pengali["diare"]  # 5 hari < 30 kasus harapan: keduanya jatuh ke pengali seluruh klinik
+    assert pengali["ispa"] == pengali["diare"]  # < 30 kasus pada 5 hari ujian: keduanya jatuh ke pengali seluruh klinik
+    assert 0.5 < pengali["ispa"] < 2 and pengali["ispa"] != 1.0  # benar-benar hasil estimasi, bukan kolom yang terbuang
 
 
 def test_minggu_wabah_tidak_menggeser_dasar():
@@ -66,3 +67,22 @@ def test_minggu_wabah_tidak_menggeser_dasar():
     assert ramai["kelompok"]["diare"]["base_per_minggu"] == pytest.approx(tenang["kelompok"]["diare"]["base_per_minggu"], rel=0.05)
     assert ramai["wabah"]["kelompok"] == ["diare"] and ramai["wabah"]["lama_minggu"] == [1, 1]
     assert ramai["wabah"]["faktor"][1] == pytest.approx(KALI_WABAH, rel=0.3)
+
+
+def test_minggu_ramai_biasa_bukan_wabah():
+    # dispersi selebar data nyata (k ≈ 5), tanpa wabah yang ditanam: ekor sebaran sesekali melewati ambang (itu tidak bisa
+    # dibedakan dari wabah satu minggu), tetapi tidak boleh terbaca sebagai wabah rutin: paling banyak separuh dari 6 klinik uji
+    episode = [kalibrasi(*_log(wabah=False, dispersi=5, seed=seed), KALENDER)["wabah"]["episode_per_tahun"] for seed in range(6)]
+    assert max(episode) <= 1 and sum(episode) <= len(episode) // 2, episode
+
+
+def test_wabah_tidak_mengecilkan_pengali_klinik():
+    # kelompok kecil memakai pengali seluruh klinik; lonjakan ispa di minggu biasa tidak boleh menggesernya
+    def log_dengan_lonjakan_ispa(kali):
+        kunjungan, pemakaian = _log(wabah=False)
+        ispa = kunjungan[(kunjungan.kode_icd10 == "J00") & kunjungan.tanggal.between("2024-06-03", "2024-08-11")]
+        tambahan = pd.concat([ispa] * (kali - 1)) if kali > 1 else ispa.iloc[:0]
+        return pd.concat([kunjungan, tambahan]), pd.concat([pemakaian, tambahan.assign(obat="Obat X", jumlah=3)])
+    tenang = kalibrasi(*log_dengan_lonjakan_ispa(1), KALENDER)["kelompok"]["diare"]["pengali"]["ujian"]
+    ramai = kalibrasi(*log_dengan_lonjakan_ispa(5), KALENDER)["kelompok"]["diare"]["pengali"]["ujian"]
+    assert ramai == pytest.approx(tenang, rel=0.1)

@@ -15,14 +15,16 @@ from sedia_worker.kelompok import ATURAN_BAWAAN, cocokkan
 from sedia_worker.model import MIN_RATA_DIRAMAL
 from tools.synth.kalender_stdi import kalender_stdi
 
-# Pengali per kelompok hanya dipercaya bila hari kejadiannya setara >= 30 kasus pada tingkat biasa; kalau tidak, pakai pengali seluruh klinik.
-MIN_KASUS_HARAPAN = 30
-DISPERSI_MIN, DISPERSI_MAKS = 2.0, 100.0
+# Pengali per kelompok hanya dipercaya bila kelompok itu punya >= 30 kasus pada hari kejadiannya; kalau tidak, pakai pengali seluruh klinik.
+MIN_KASUS_KEJADIAN = 30
+DISPERSI_MIN, DISPERSI_MAKS = 2.0, 100.0  # batas dispersi NegBin: di bawah 2 terlalu liar untuk replika, di atas 100 sudah setara Poisson
 MIN_PANGSA_DIAGNOSA = 0.01
 MIN_PANGSA_RESEP = 0.02
-KALI_WABAH = 2.5  # minggu lonjakan: lebih dari 2,5 × yang dijelaskan kalender dan 2,5 × tingkat masa kuliah ...
-MIN_KASUS_WABAH = 20  # ... dan minimal 20 kasus seminggu: lonjakan kelompok kecil tak bisa dibedakan dari kebetulan
-Z_WABAH = 3  # ... dan selisihnya lebih dari 3 simpangan baku Poisson, supaya kelompok kecil tidak ikut tertandai
+# Minggu lonjakan memenuhi ketiganya: lebih dari 3 × yang dijelaskan kalender dan 3 × tingkat masa kuliah (ekor sebaran
+# mingguan biasa dengan dispersi k ≈ 5 jarang melewati 3 ×), minimal 20 kasus, dan lebih dari 3 simpangan baku Poisson.
+KALI_WABAH = 3
+MIN_KASUS_WABAH = 20
+Z_WABAH = 3
 DESIMAL = 3
 
 
@@ -35,7 +37,7 @@ def _kejadian_per_hari(hari: pd.DatetimeIndex, kalender: pd.DataFrame) -> pd.Dat
 
 
 def _pengali(per_hari: pd.Series, kejadian: pd.DataFrame) -> tuple[float, dict[str, tuple[float, int]]]:
-    """(rata-rata hari biasa, kode -> (pengali, jumlah hari kejadian)) dari regresi Poisson log-linear.
+    """(rata-rata hari biasa, kode -> (pengali, jumlah kasus pada hari kejadian itu)) dari regresi Poisson log-linear.
 
     Diestimasi bersama karena kejadian bisa tumpang tindih (Ramadan dengan awal kuliah, PKKMB dengan libur):
     rasio rata-rata per kejadian akan menghitung hari yang sama dua kali.
@@ -43,7 +45,14 @@ def _pengali(per_hari: pd.Series, kejadian: pd.DataFrame) -> tuple[float, dict[s
     x = kejadian.loc[:, kejadian.nunique() > 1].astype(float)
     koefisien = sm.GLM(per_hari.to_numpy(), sm.add_constant(x, has_constant="add"), family=sm.families.Poisson()).fit().params
     return float(np.exp(koefisien["const"])), {
-        kode: (float(np.exp(koefisien[kode])) if kode in x else 1.0, int(kejadian[kode].sum())) for kode in kejadian.columns}
+        kode: (float(np.exp(koefisien[kode])) if kode in x else 1.0, int(per_hari[kejadian[kode]].sum())) for kode in kejadian.columns}
+
+
+def _minggu_biasa_utuh(per_hari: pd.Series, hari_dipakai: pd.Series) -> pd.Series:
+    """Jumlah per minggu (Senin) untuk minggu yang ketujuh harinya dipakai; minggu sebagian akan menurunkan angkanya."""
+    senin = per_hari.index - pd.to_timedelta(per_hari.index.day_of_week, unit="D")
+    return (per_hari.where(hari_dipakai).groupby(senin)
+            .agg(lambda pekan: pekan.sum() if pekan.notna().sum() == HARI_PER_MINGGU else np.nan).dropna())
 
 
 def _hari_wabah(per_hari: pd.Series, kejadian: pd.DataFrame, pengali_klinik: dict[str, tuple[float, int]]) -> pd.Series:
@@ -54,7 +63,9 @@ def _hari_wabah(per_hari: pd.Series, kejadian: pd.DataFrame, pengali_klinik: dic
     """
     senin = per_hari.index - pd.to_timedelta(per_hari.index.day_of_week, unit="D")
     biasa = ~kejadian.any(axis=1)
-    dasar_mingguan = per_hari[biasa].groupby(senin[biasa]).sum().median()  # median: tahan terhadap minggu lonjakan itu sendiri
+    utuh = _minggu_biasa_utuh(per_hari, biasa)
+    # median: tahan terhadap minggu lonjakan itu sendiri; tanpa minggu utuh, rata-rata hari biasa
+    dasar_mingguan = utuh.median() if len(utuh) else per_hari[biasa].mean() * HARI_PER_MINGGU
     efek_kalender = np.prod([np.where(kejadian[kode], pengali, 1.0) for kode, (pengali, _) in pengali_klinik.items()], axis=0)
     harapan = pd.Series(dasar_mingguan / HARI_PER_MINGGU * efek_kalender, index=per_hari.index).groupby(senin).sum()
     nyata = per_hari.groupby(senin).sum()
@@ -84,28 +95,32 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
     kejadian = _kejadian_per_hari(hari, kalender)
     hari_biasa = ~kejadian.any(axis=1)
     harian = {kunci: kunjungan[kunjungan.kelompok == kunci].groupby("tanggal").size().reindex(hari, fill_value=0) for kunci in ATURAN_BAWAAN}
-    _, pengali_klinik = _pengali(sum(harian.values()), kejadian)
+    # kelompok yang terlalu jarang untuk diramal (§14.6.3) tidak masuk replika
+    harian = {kunci: per_hari for kunci, per_hari in harian.items() if per_hari.mean() * HARI_PER_MINGGU >= MIN_RATA_DIRAMAL}
+    seluruh_klinik = sum(harian.values())
+    _, pengali_kasar = _pengali(seluruh_klinik, kejadian)
+    hari_wabah = {kunci: _hari_wabah(per_hari, kejadian, pengali_kasar) for kunci, per_hari in harian.items()}
+    # pengali seluruh klinik dihitung ulang tanpa hari wabah kelompok mana pun: lonjakan menaikkan "hari biasa" dan mengecilkan semua pengali
+    tanpa_wabah = ~pd.concat(hari_wabah, axis=1).any(axis=1)
+    _, pengali_klinik = _pengali(seluruh_klinik[tanpa_wabah], kejadian[tanpa_wabah])
+    senin = hari - pd.to_timedelta(hari.day_of_week, unit="D")
 
     kelompok, diagnosa, episode = {}, {}, []  # episode: (kelompok, lama minggu, faktor terendah, faktor tertinggi)
     for kunci, per_hari in harian.items():
-        if per_hari.mean() * HARI_PER_MINGGU < MIN_RATA_DIRAMAL:
-            continue  # kelompok yang terlalu jarang untuk diramal (§14.6.3) tidak masuk replika
-        wabah = _hari_wabah(per_hari, kejadian, pengali_klinik)
+        wabah = hari_wabah[kunci]
         dasar_harian, pengali_kelompok = _pengali(per_hari[~wabah], kejadian[~wabah])
-        senin = hari - pd.to_timedelta(hari.day_of_week, unit="D")
-        minggu_biasa = (per_hari.where(hari_biasa & ~wabah).groupby(senin)
-                        .agg(lambda pekan: pekan.sum() if pekan.notna().sum() == HARI_PER_MINGGU else np.nan).dropna())
         kelompok[kunci] = {
             "base_per_minggu": _bulat(dasar_harian * HARI_PER_MINGGU),
-            "dispersi_k": _bulat(_dispersi(minggu_biasa)),
-            "pengali": {kode: _bulat(nilai if n_hari * dasar_harian >= MIN_KASUS_HARAPAN else pengali_klinik[kode][0])
-                        for kode, (nilai, n_hari) in pengali_kelompok.items()},
+            "dispersi_k": _bulat(_dispersi(_minggu_biasa_utuh(per_hari, hari_biasa & ~wabah))),
+            "pengali": {kode: _bulat(nilai if n_kasus >= MIN_KASUS_KEJADIAN else pengali_klinik[kode][0])
+                        for kode, (nilai, n_kasus) in pengali_kelompok.items()},
         }
         pangsa = kunjungan.loc[kunjungan.kelompok == kunci, "kode_icd10"].value_counts(normalize=True)
         pangsa = pangsa[pangsa >= MIN_PANGSA_DIAGNOSA]
         diagnosa[kunci] = [[kode, _bulat(p)] for kode, p in (pangsa / pangsa.sum()).items()]
         harapan = pd.Series(dasar_harian * np.prod([np.where(kejadian[kode], kelompok[kunci]["pengali"][kode], 1.0)
                                                     for kode in kejadian.columns], axis=0), index=hari)
+        # faktor dihitung terhadap harapan kelompok itu sendiri (yang dipakai generator), jadi bisa di bawah ambang deteksi
         minggu_wabah = per_hari[wabah].groupby(senin[wabah]).sum() / harapan[wabah].groupby(senin[wabah]).sum()
         # minggu lonjakan yang berurutan adalah satu episode
         nomor_episode = (minggu_wabah.index.to_series().diff() != pd.Timedelta(days=HARI_PER_MINGGU)).cumsum()
@@ -115,7 +130,8 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
     resep = {}
     for kode in sorted({kode for daftar in diagnosa.values() for kode, _ in daftar}):
         obat_kode = pemakaian[pemakaian.kode_icd10 == kode].groupby("obat").jumlah.agg(["size", "mean"])
-        # satu baris pemakaian = satu obat pada satu kunjungan, jadi baris ÷ kunjungan = pangsa kunjungan yang mendapat obat itu
+        # satu baris pemakaian ≈ satu obat pada satu kunjungan, jadi baris ÷ kunjungan ≈ pangsa kunjungan yang mendapat obat itu
+        # (obat yang ditulis dua baris pada satu kunjungan terhitung dua kali; karena itu dipotong di 1)
         obat_kode["pangsa"] = (obat_kode["size"] / n_kunjungan[kode]).clip(upper=1)
         obat_kode = obat_kode[obat_kode.pangsa >= MIN_PANGSA_RESEP].sort_values("pangsa", ascending=False)
         resep[kode] = [[obat, _bulat(b.pangsa), _bulat(b["mean"])] for obat, b in obat_kode.iterrows()]
