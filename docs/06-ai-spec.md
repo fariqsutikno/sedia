@@ -17,6 +17,7 @@
 
 | ID | Component | Type | Runs | Output table | Screens | Tag |
 |---|---|---|---|---|---|---|
+| AI-0 | Diagnosis text → ICD-10 | Dictionary + fuzzy match; an LLM only suggests codes for the unmapped queue | at import | `riwayat_kunjungan.kode_icd10` (`teks_asli` is kept); dictionary table `diagnosa_sinonim` | Import (review screen later) | [L] dictionary, review UI later |
 | AI-1 | Weekly aggregation | ETL | nightly 01.00 | `agg_kunjungan_mingguan`, `agg_pemakaian_harian` | (input to all) | [L] |
 | AI-2 | Disease-group forecast | Statistical/ML | nightly 01.30; retrain + backtest weekly (Sunday 02.00) | `perkiraan`, `backtest`, `model_registry` | Perkiraan kebutuhan | [L] |
 | AI-3 | Usulan builder | Deterministic (uses AI-2 factor) | nightly 03.00 + on demand | `usulan_pesanan`, `usulan_detail` | Usulan, Persetujuan, Hari ini | [L] |
@@ -34,13 +35,18 @@ Job order and dependencies: AI-1 → AI-2 → AI-3 → AI-4 → AI-8 → AI-6. E
 
 | Group (UI) | ICD-10 prefixes (main diagnosis) |
 |---|---|
-| Batuk pilek (ISPA) | J00–J06, J20–J22, J30, J45 (acute exacerbation coded as visit), R05 |
-| Lambung | K21, K25–K31, R10.1, R11 |
+| Batuk pilek (ISPA) | J00–J06, J09–J11, J20–J22, J30, J45, R05 |
+| Lambung | K21, K25–K31, R10, R11 |
 | Diare | A00–A09, K52, R19.7 |
-| Kulit | B35–B37, B86, L00–L99 |
-| Nyeri & demam | R50–R52, M54, M79, G43–G44, R51 |
-| Penyakit kronis | E10–E14, I10–I15, E78 |
+| Kulit | B00–B02, B35–B37, B85–B86, L00–L99 |
+| Nyeri & demam | R50–R53, R42, M25, M54, M79, G43–G44 |
+| Anemia & haid | D50–D64, N91–N94 |
+| Luka & cedera | S00–S99, T00–T14, T30, Z48 |
+| Gigi & mulut | K00–K14 |
+| Penyakit kronis | E10–E14, E78, E79, I10–I15, Z76.0 |
 | Lainnya | everything else (not forecast; factor = 1) |
+
+The rule lives in three places that a test keeps equal: worker `kelompok.py`, the web seed, and the worker test fixture (Q57).
 
 Precedence: the first matching prefix in table order wins; diagnoses are matched on the main diagnosis only.
 
@@ -53,7 +59,15 @@ Precedence: the first matching prefix in table order wins; diagnoses are matched
 
 **Daily medicine demand** (`agg_pemakaian_harian`): one row per `(obat_id, tanggal)` with `keluar_pelayanan`, `tak_terlayani`, `keluar_sebagai_pengganti`, `pengganti_untuk_ini`, and `kebutuhan_nyata` per §7.3.
 
-**Imported history.** "Impor data Excel lama" accepts visits (date, diagnosis code or text, payer) and medicine usage (date, medicine, quantity). Text diagnoses are mapped with the same matcher as the diagnosis search (§14.6.3). Unmapped rows are reported and never guessed. Imported rows carry `sumber = impor` and count towards the data-age stage.
+**Imported history.** "Impor data Excel lama" accepts visits (date, diagnosis code or text, payer) and medicine usage (date, medicine, quantity). Text diagnoses are mapped by AI-0 (below). Unmapped rows are reported and never guessed. Imported rows carry `sumber = impor` and count towards the data-age stage.
+
+**Text diagnoses (AI-0).** The dictionary is `worker/sedia_worker/data/kamus_diagnosa.csv` (about 210 keys, Q58). The text is first normalised: lower case, tidy spaces and dots, drop a leading `obs`, `observasi`, `susp` or `post`, and keep only the part before a comma, `+`, `/` or `(`. Matching stops at the first step that succeeds:
+1. Exact: the normalised text is a dictionary key.
+2. Contained: a dictionary key appears as whole words in the text. The key that starts earliest wins; on a tie the longest key wins.
+3. Fuzzy: the closest key with similarity ≥ 0.8, only for texts of 5 or more characters.
+4. Otherwise the row is unmapped. It is reported and never guessed.
+
+A key can mean "not a visit" (for example a stock movement). Such rows are counted as non-clinical movements and are not visits. The dictionary measures coverage only; no clinician has checked the mappings (Q58).
 
 ### 14.3 Features for AI-2
 
@@ -260,6 +274,16 @@ Script `tools/synth/generate.py --seed 42 --weeks 156 --out data/synth/` produce
 - **Stock simulation:** initial batches; monthly orders by the "old method"; lead times per supplier (3/5/7 days, 88–96% fill); ED 9–24 months; record stock-outs as `tak_terlayani`.
 - Output files: `kunjungan.csv` (tanggal, kode_icd10, kelompok, penjamin), `pemakaian.csv` (tanggal, obat, jumlah, tak_terlayani), `kalender.csv`, `batch_awal.csv`, `pesanan.csv`.
 - The generator is also the seed source for the demo (the mockup's 14 months of history).
+
+#### Profile `stdi`
+Used only in Mode data contoh. It is calibrated from the aggregates of one real clinic by `tools/synth/kalibrasi.py`, and the result is stored in `tools/synth/kalibrasi_stdi.json`:
+- Calendar multipliers come from one joint Poisson fit. A group with fewer than 30 observed cases on an event uses the clinic-wide multiplier.
+- Outbreaks are real episodes from the data, kept whole and resampled.
+- The academic calendar is the real one from `tools/synth/kalender_stdi.py`.
+- The clinic is open 7 days a week.
+- Purchase prices, suppliers and expiry dates are invented (Q61).
+- There is no yearly trend and no rainy-season multiplier (Q60).
+- The calibration holds aggregates of one clinic; see Q62 before sharing.
 
 ### 14.10 Model registry, versioning, and failure handling
 - `model_registry`: klinik_id, kelompok_id, model_kode, params (JSON), trained_at, data_from, data_to, data_hash, metrics (JSON), artifact_uri (for `gbq`), dipilih, versi.

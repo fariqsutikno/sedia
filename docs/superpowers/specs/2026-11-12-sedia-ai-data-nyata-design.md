@@ -7,7 +7,7 @@ Melengkapi `docs/06-ai-spec.md` (§14). Dokumen ini untuk dua pembaca: tim yang 
 **Status angka.** Semua angka di sini berasal dari skrip analisis sementara, belum dari pipeline worker. Notebook juri (§10) akan menjadi tempat angka-angka ini dihitung ulang secara terbuka.
 
 File pendamping:
-- `docs/data/kamus-diagnosa.csv` — kamus teks → ICD-10 (207 kunci).
+- `worker/sedia_worker/data/kamus_diagnosa.csv` — kamus teks → ICD-10 (±210 kunci).
 - `docs/data/profil-obat.csv` — profil obat (zat aktif, ATC, golongan, indikasi); disusun agen terpisah, perlu tinjauan apoteker.
 
 ---
@@ -170,8 +170,8 @@ Berhenti di langkah pertama yang berhasil:
 
 1. **Normalisasi.** Huruf kecil, rapikan spasi dan titik, buang awalan `obs`/`observasi`/`susp`/`post`, ambil bagian sebelum koma, `+`, `/`, atau kurung sebagai diagnosa utama.
 2. **Persis.** Cari di `diagnosa_sinonim`.
-3. **Memuat.** Untuk kalimat keluhan: cari kunci kamus sebagai kata utuh di dalam teks, kunci terpanjang dulu ("minta obat darah tinggi" menang atas "darah tinggi").
-4. **Fuzzy.** `difflib.get_close_matches` (pustaka standar), ambang 0,8, untuk salah ketik.
+3. **Memuat.** Untuk kalimat keluhan: cari kunci kamus sebagai kata utuh di dalam teks. Kunci yang muncul paling awal menang, karena keluhan pertama adalah keluhan utama; bila posisinya sama, kunci terpanjang menang.
+4. **Fuzzy.** `difflib.get_close_matches` (pustaka standar), ambang 0,8, untuk salah ketik. Hanya untuk teks minimal 5 huruf; teks lebih pendek terlalu mudah "mirip" kunci lain.
 5. **Antrean.** Sisanya masuk "belum terpetakan". LLM mengusulkan kode; manusia mengonfirmasi; hasilnya masuk kamus.
 
 ### 6.2 Hasil uji kamus 207 kunci
@@ -217,12 +217,12 @@ Cara: profil baru di `tools/synth/generate.py`, dikalibrasi dari data nyata.
 | Bagian | Sumber |
 |---|---|
 | Kalender | Pola akademik STDI digeser ke tahun sebelumnya; Ramadan dihitung per tahun |
-| Pengali per periode | Tabel §5.2 (klinik putri) |
+| Pengali per periode | Tabel §5.2 (klinik putri); semua pengali dihitung dari satu regresi bersama |
 | Base per kelompok, bauran diagnosa | Frekuensi nyata masa kuliah |
 | Obat dan resep per diagnosa | 53 obat klinik putri dan pasangan diagnosa–obat nyata |
 | Hari buka | 7 hari |
 | Harga beli, tanggal kedaluwarsa, pemasok | **Buatan** (tidak ada di data); harga dari kisaran harga eceran, ED 9–24 bulan |
-| Lonjakan | 1–2 kejadian acak per tahun, seukuran lonjakan diare nyata |
+| Lonjakan | episode lonjakan yang benar-benar terjadi di data, diulang utuh |
 
 Susunan: ±2 tahun replika sebelum Des 2025, disambung 47 minggu data nyata klinik putri.
 
@@ -257,7 +257,7 @@ pertanyaan ─► perute ─┬─ soal angka/laporan ─► AI-7 (template + qu
                                jawaban + kutipan sumber · "tidak ada di dokumen" bila kosong
 ```
 
-- **Korpus:** bantuan SEDIA, SOP klinik, `profil-obat.csv`, `kamus-diagnosa.csv`, pedoman yang diunggah klinik. Dikurasi; bukan internet.
+- **Korpus:** bantuan SEDIA, SOP klinik, `profil-obat.csv`, `worker/sedia_worker/data/kamus_diagnosa.csv`, pedoman yang diunggah klinik. Dikurasi; bukan internet.
 - **Pencarian:** pencarian teks Postgres (`tsvector` + `pg_trgm`), diperluas dengan sinonim dari kamus diagnosa. Tanpa layanan baru.
 - **Penjaga:** setiap jawaban menyebut sumber; tanpa potongan yang cocok, jawabannya "tidak ditemukan di dokumen"; data pasien tidak masuk prompt; ada eval set tanya-jawab.
 - **Kapan naik ke embedding:** hanya jika eval menunjukkan pencarian teks sering gagal menemukan dokumen yang benar. Saat itu tambah `pgvector` di Postgres yang sama.
@@ -310,3 +310,5 @@ Isi berurutan: (1) data mentah agregat, (2) efek kalender tabel §5.2, (3) pemet
 - Harga resmi DeepSeek dan GLM.
 - Apakah "awal kuliah" perlu `kode_jenis` sendiri atau cukup `lokal`.
 - Ketepatan pemetaan (bukan hanya cakupan) belum diukur.
+- Rentang 80% terlalu sempit di riwayat pendek: pada 47 minggu nyata, `glm` yang terpilih mencakup 22–29% kejadian (target 70–90%) (Q64).
+- Simulasi replika: kebijakan SEDIA mengalami stok kosong lebih banyak dari cara lama (13 hari-obat lawan 0), dan penyebabnya kebijakan, bukan perkiraan (Q65).
