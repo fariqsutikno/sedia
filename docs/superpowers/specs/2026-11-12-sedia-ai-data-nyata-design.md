@@ -152,17 +152,21 @@ Di luar kalender ada lonjakan diare September–Oktober 2026 di klinik putri (da
 
 Galat cara sederhana untuk jumlah 4 minggu ke depan di klinik putri (WAPE, 29 titik uji): naif 41%, rata-rata 4–12 minggu 48–52%.
 
+Angka "3 minggu awal kuliah" 1,22 sudah memuat lonjakan diare September. Dengan lonjakan diratakan, pengali seluruh klinik yang dipakai replika sekitar 1,04 (ISPA saja 1,15, Lambung 1,49).
+
 ### 5.3 Penyesuaian
 
 1. Kalender akademik masuk `kalender_kejadian`: libur → `libur_akademik`, PKKMB → `orientasi`, UAS dan pekan tenang → `ujian`, Ramadan → `ramadan`. UTS tidak dimasukkan (jadwalnya tergantung dosen, dan datanya menunjukkan tidak ada efek).
 2. Tanggal Ramadan per tahun diambil dari tabel `RAMADAN` yang sudah ada di generator (ditambah 2027); libur Ramadan kampus sendiri sudah tertulis di kalender akademik. Pustaka kalender Hijriah baru diperlukan saat platform mengisi kalender semua klinik (Q53). Selisih ±1 hari dengan penetapan pemerintah tidak berarti pada data mingguan.
-3. Hasil uji dengan kode worker di data klinik putri (18 titik uji, galat jumlah 4 minggu): `glm` dengan Fourier 683%, `glm` tanpa Fourier 26%, naif 45%, rata-rata 4 minggu 54%. Kelompok kecil (gigi, ±4 per minggu) tetap lebih baik dengan rata-rata.
-3. Fitur Fourier dimatikan sampai ada 104 minggu data nyata.
-4. Uji riwayat pendek: latih minimum 16 minggu, dan galat jumlah 4 minggu ikut dilaporkan.
-5. Lonjakan seperti diare ditangani deteksi (bendera outlier §14.2 → peringatan dan usulan mendesak).
-6. Klinik putra terlalu kecil untuk diramal per kelompok (±29 kunjungan per minggu dibagi 8 kelompok). Aturan §14.6.3 (rata-rata < 2 per minggu → faktor 1) menanganinya otomatis.
+3. Hasil uji dengan kode worker di data klinik putri (18 titik uji, galat jumlah 4 minggu): `glm` dengan Fourier 683%, `glm` tanpa Fourier 26%, naif 45%, rata-rata 4 minggu 54%. Kelompok kecil (gigi, ±4 per minggu) tetap lebih baik dengan rata-rata. Dengan aturan akhir di data nyata (galat jumlah 4 minggu): `glm` total 27% (naif 45%, rata-rata 54%), ISPA 39%, Lambung 42%, Kulit 56%, Nyeri & demam 27%; model terpilih `glm` untuk empat kelompok itu dan rata-rata untuk Diare, Anemia & haid, Luka & cedera, Gigi & mulut. Rentang 80% `glm` hanya mencakup 17–31%.
+4. Fitur Fourier dan `musim_hujan` dimatikan bersama sampai ada 104 minggu data nyata: musim tahunan tidak bisa dipisahkan dari hari libur dalam satu tahun, dan di klinik nyata fitur `musim_hujan` membalik faktor satu kelompok.
+5. Uji riwayat pendek: latih minimum 26 minggu, dan galat jumlah 4 minggu ikut dilaporkan.
+6. Lonjakan seperti diare ditangani deteksi (bendera outlier §14.2). Tanda itu akan menjadi peringatan dan usulan mendesak pada rencana berikutnya; saat ini baru disimpan sebagai tanda.
+7. Klinik putra terlalu kecil untuk diramal per kelompok (±29 kunjungan per minggu dibagi 8 kelompok). Aturan §14.6.3 (rata-rata < 2 per minggu → faktor 1) menanganinya otomatis.
 
 ## 6. AI-0: pemetaan diagnosa ke ICD-10
+
+Kode diagnosa dengan kurang dari 10 kunjungan dan obat dengan kurang dari 5 pengeluaran tidak ikut ditulis ke berkas kalibrasi. Teks diagnosa mentah tidak dimuat ke database mana pun (ditemukan memuat nama petugas pada log satu klinik); kategori pasien dipetakan ke himpunan tertutup mahasiswa, pegawai, lainnya (Q66).
 
 ### 6.1 Cara kerja
 
@@ -217,12 +221,14 @@ Cara: profil baru di `tools/synth/generate.py`, dikalibrasi dari data nyata.
 | Bagian | Sumber |
 |---|---|
 | Kalender | Pola akademik STDI digeser ke tahun sebelumnya; Ramadan dihitung per tahun |
-| Pengali per periode | Tabel §5.2 (klinik putri); semua pengali dihitung dari satu regresi bersama |
+| Pengali per periode | Dari satu regresi bersama per kelompok (`kalibrasi_stdi.json`), bukan langsung dari tabel §5.2 |
 | Base per kelompok, bauran diagnosa | Frekuensi nyata masa kuliah |
 | Obat dan resep per diagnosa | 53 obat klinik putri dan pasangan diagnosa–obat nyata |
 | Hari buka | 7 hari |
 | Harga beli, tanggal kedaluwarsa, pemasok | **Buatan** (tidak ada di data); harga dari kisaran harga eceran, ED 9–24 bulan |
 | Lonjakan | episode lonjakan yang benar-benar terjadi di data, diulang utuh |
+
+Libur Ramadan di replika lebih ramai daripada yang nyata (regresi bersama tidak punya suku interaksi): sekitar 0,16 × normal lawan 0,04 yang teramati. Detektor lonjakan juga bisa menandai minggu ramai biasa bila sebaran jumlah mingguan lebar, jadi "3 episode per tahun" adalah bacaan batas atas.
 
 Susunan: ±2 tahun replika sebelum Des 2025, disambung 47 minggu data nyata klinik putri.
 
@@ -311,4 +317,5 @@ Isi berurutan: (1) data mentah agregat, (2) efek kalender tabel §5.2, (3) pemet
 - Apakah "awal kuliah" perlu `kode_jenis` sendiri atau cukup `lokal`.
 - Ketepatan pemetaan (bukan hanya cakupan) belum diukur.
 - Rentang 80% terlalu sempit di riwayat pendek: pada 47 minggu nyata, `glm` yang terpilih mencakup 22–29% kejadian (target 70–90%) (Q64).
+- Apakah kolom audit perlu menyimpan teks diagnosa mentah, atau cukup kunci kamus yang cocok (Q66).
 - Simulasi replika: kebijakan SEDIA mengalami stok kosong lebih banyak dari cara lama (13 hari-obat lawan 0), dan penyebabnya kebijakan, bukan perkiraan (Q65).
