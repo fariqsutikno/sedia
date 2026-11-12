@@ -135,3 +135,38 @@ def test_perkiraan_minggu_lama_dibuang(engine, contoh):
     jadwal_job.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
     assert _n(engine, "SELECT count(*) FROM (SELECT 1 FROM perkiraan WHERE klinik_id = :k GROUP BY kelompok_id, h HAVING count(*) > 1) x", k=contoh) == 0
+
+
+def _riwayat(engine, kid):
+    with engine.connect() as c:
+        return c.execute(text("SELECT tanggal, sumber, teks_asli, penjamin FROM riwayat_kunjungan WHERE klinik_id = :k"),
+                         {"k": kid}).all()
+
+
+def test_isi_contoh_tanpa_log_nyata(engine, klinik_id):
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")
+        baris = _riwayat(engine, klinik_id)
+        assert baris and max(b.tanggal for b in baris) < HARI
+        assert {b.sumber for b in baris} == {"contoh"}
+    finally:
+        _bersihkan(engine, klinik_id)
+
+
+def test_isi_contoh_dengan_log_nyata(engine, klinik_id, tmp_path):
+    pertama = date(2026, 6, 3)  # Rabu; replika harus berakhir Minggu 31 Mei
+    log = tmp_path / "log"
+    log.mkdir()
+    pd.DataFrame({"tanggal": ["2026-06-03", "2026-06-04", "2026-06-10"], "kode_icd10": ["J06.9", "K30", "R50.9"],
+                  "teks_asli": ["batuk", "maag", "demam"], "kategori_pasien": ["mahasiswa", "", "umum"]}).to_csv(log / "kunjungan.csv", index=False)
+    replika = generate(cli.SEED_CONTOH, 30, date(2026, 6, 1) - timedelta(weeks=30), "stdi").kunjungan
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi", log_nyata=log)
+        baris = _riwayat(engine, klinik_id)
+        nyata = [b for b in baris if b.teks_asli]
+        assert len(baris) == len(replika) + 3 and len(nyata) == 3
+        assert max(b.tanggal for b in baris if not b.teks_asli) < pertama == min(b.tanggal for b in nyata)
+        assert {b.sumber for b in baris} == {"contoh"} and all(b.penjamin is None for b in nyata)
+        assert _n(engine, "SELECT max(selesai) FROM kalender_kejadian WHERE klinik_id = :k", k=klinik_id).year >= 2027
+    finally:
+        _bersihkan(engine, klinik_id)

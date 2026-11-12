@@ -76,10 +76,10 @@ def tanggal_pesan(mulai: date, akhir: date) -> list[date]:
     return [d.date() for d in pd.date_range(mulai, akhir) if d.day == 1]
 
 
-def kelompok_obat() -> dict[str, str]:
+def kelompok_obat(resep=RESEP) -> dict[str, str]:
     """Tiap obat ke kelompok dengan kebutuhan terbesar di template resep (bobot × jumlah)."""
     beban: dict[str, dict[str, float]] = {}
-    for kunci, daftar in RESEP.items():
+    for kunci, daftar in resep.items():
         for _, bobot, obat_list in daftar:
             for obat, jumlah in obat_list:
                 beban.setdefault(obat, {}).setdefault(kunci, 0.0)
@@ -99,8 +99,8 @@ def _harian(synth: Synth, awal: date, akhir: date) -> tuple[dict[str, np.ndarray
     return diminta, dilayani
 
 
-def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor, tgl_belanja, jarak, z):
-    harga, pemasok = OBAT[obat]
+def _putar(kebijakan, obat_tabel, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor, tgl_belanja, jarak, z):
+    harga, pemasok = obat_tabel[obat]
     lead = LEAD_HARI[pemasok]
     s = (mulai - awal).days
     ba = synth.batch_awal[synth.batch_awal.obat == obat]
@@ -163,16 +163,18 @@ def _putar(kebijakan, obat, synth, awal, mulai, hari, D, A, tgl_pesan, faktor, t
 
 
 def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, tuple[float, float | None]]],
-             minggu: int = 26, z: float = Z_LAYANAN) -> tuple[HasilKebijakan, HasilKebijakan]:
-    """(metode lama, SEDIA). faktor_per_minggu[kunci kelompok][tanggal pesan] = (faktor, rasio band atas atau None)."""
+             minggu: int = 26, z: float = Z_LAYANAN, obat_tabel: dict[str, tuple[int, str]] = OBAT,
+             resep=RESEP) -> tuple[HasilKebijakan, HasilKebijakan]:
+    """(metode lama, SEDIA). faktor_per_minggu[kunci kelompok][tanggal pesan] = (faktor, rasio band atas atau None).
+    obat_tabel dan resep: tabel profil data (bawaan: profil lama)."""
     mulai, akhir = jendela(synth, minggu)
     awal = pd.to_datetime(synth.pemakaian["tanggal"]).min().date()
     hari = [awal + timedelta(days=i) for i in range((akhir - awal).days + 1)]
     D, A = _harian(synth, awal, akhir)
     tgl = set(tanggal_pesan(mulai, akhir))
-    grup = kelompok_obat()
+    grup = kelompok_obat(resep)
     s = (mulai - awal).days
-    nilai_setahun = sum(D[o][max(0, s - HARI_SETAHUN):s].sum() * OBAT[o][0] for o in D) * HARI_SETAHUN / min(s, HARI_SETAHUN)
+    nilai_setahun = sum(D[o][max(0, s - HARI_SETAHUN):s].sum() * obat_tabel[o][0] for o in D) * HARI_SETAHUN / min(s, HARI_SETAHUN)
     jarak = jarak_belanja_hemat(nilai_setahun)
     tgl_belanja = {mulai + timedelta(days=k) for k in range(0, (akhir - mulai).days + 1, jarak)}
     hasil = []
@@ -180,7 +182,7 @@ def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, tuple[float, 
         jumlah = np.zeros(7)
         for obat in D:
             faktor = faktor_per_minggu.get(grup[obat], {}) if kebijakan == "sedia" else {}
-            jumlah += _putar(kebijakan, obat, synth, awal, mulai, hari, D[obat], A[obat], tgl, faktor, tgl_belanja, jarak, z)
+            jumlah += _putar(kebijakan, obat_tabel, obat, synth, awal, mulai, hari, D[obat], A[obat], tgl, faktor, tgl_belanja, jarak, z)
         ked, nilai, pesan, kosong, tak, ter, nilai_awal = jumlah
         hasil.append(HasilKebijakan(nama, int(kosong), float(tak), int(ked), int(nilai / ((akhir - mulai).days + 1)),
                                     int(pesan), float(ter), int(nilai_awal), jarak if kebijakan == "sedia" else HARI_DASAR_LAMA))

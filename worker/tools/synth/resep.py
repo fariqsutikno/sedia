@@ -80,6 +80,12 @@ OBAT_STDI: dict[str, tuple[int, str]] = {
     "Vitamin C": (250, "anugrah"),
 }
 
+# Nama tampilan kelompok profil stdi; sumber produk: KELOMPOK di web/src/db/seed/data.ts (worker tidak punya salinan di luar tes)
+NAMA_KELOMPOK_STDI = {
+    "ispa": "Batuk pilek (ISPA)", "lambung": "Lambung", "diare": "Diare", "kulit": "Kulit", "nyeri": "Nyeri & demam",
+    "anemia_haid": "Anemia & haid", "luka": "Luka & cedera", "gigi": "Gigi & mulut",
+}
+
 
 def resep_stdi() -> dict[str, list[tuple[str, float, list[tuple[str, float]]]]]:
     """Bentuk RESEP dari kalibrasi: jumlah = peluang diberikan × rata-rata satuan."""
