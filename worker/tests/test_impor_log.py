@@ -68,6 +68,7 @@ def test_tanpa_nama(log):
 
 def test_hanya_baris_pengeluaran_bertanggal(log):
     assert log.ringkasan["baris"] == 7  # stok masuk dan baris tanpa tanggal dilewati
+    assert log.ringkasan["dilewati"] == 1  # "bukan tanggal"; stok masuk tidak dihitung
     assert set(log.pemakaian.columns) == {"tanggal", "obat", "jumlah", "kode_icd10"}
 
 
@@ -75,3 +76,65 @@ def test_ringkasan_berjumlah_baris(log):
     r = log.ringkasan
     assert r["persis"] + r["memuat"] + r["fuzzy"] + r["kosong"] + r["belum"] + r["bukan_kunjungan"] == r["baris"]
     assert (r["kunjungan"], r["belum"], r["bukan_kunjungan"], r["kosong"]) == (2, 2, 1, 1)
+
+
+def _buat(tmp_path, *baris, nama_lembar="Lap Keluar masuk Obat"):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = nama_lembar
+    ws.append(HEADER)
+    ws.append([])
+    for b in baris:
+        ws.append(b)
+    path = tmp_path / "kecil.xlsx"
+    wb.save(path)
+    return path
+
+
+def test_tanggal_teks_bulan_hari_tahun(tmp_path):
+    log = baca_log(_buat(tmp_path, ["1/17/2026", "Pegawai", "Fajar Contoh", 1, "CTM", None, 2, 9, "flu"]), kamus_bawaan())
+    assert log.kunjungan.iloc[0].tanggal == date(2026, 1, 17)
+    assert log.ringkasan["dilewati"] == 0
+
+
+def test_baris_tak_terbaca_dihitung_dilewati(tmp_path):
+    log = baca_log(
+        _buat(
+            tmp_path,
+            [H1, "Mahasiswa", "Ani Contoh", 1, "CTM", None, "-", 9, "flu"],
+            ["17-01-2026", "Mahasiswa", "Ani Contoh", 1, "CTM", None, 1, 9, "flu"],
+            [H1, "Mahasiswa", "Ani Contoh", 1, "CTM", None, 0, 9, "flu"],
+            [H1, "Mahasiswa", "Ani Contoh", 1, "CTM", None, -2, 9, "flu"],
+            [H1, "Mahasiswa", "Ani Contoh", 1, "CTM", None, "inf", 9, "flu"],
+            [H1, "Inventory", None, None, "CTM", 50, None, 9, None],
+            [None] * 9,
+            [H1, "Mahasiswa", "Ani Contoh", 1, "CTM", None, 1, 9, "flu"],
+        ),
+        kamus_bawaan(),
+    )
+    r = log.ringkasan
+    assert (r["baris"], r["dilewati"]) == (1, 5)
+    assert r["persis"] + r["memuat"] + r["fuzzy"] + r["kosong"] + r["belum"] + r["bukan_kunjungan"] == r["baris"]
+
+
+def test_lembar_dicari_tanpa_peduli_huruf_besar(tmp_path):
+    log = baca_log(_buat(tmp_path, [H1, "Mahasiswa", "Ani Contoh", 1, "CTM", None, 1, 9, "flu"], nama_lembar="LAPORAN PENGELUARAN"), kamus_bawaan())
+    assert log.ringkasan["baris"] == 1
+
+
+def test_lembar_tidak_ada(tmp_path):
+    with pytest.raises(ValueError, match="Lembar pengeluaran obat tidak ditemukan"):
+        baca_log(_buat(tmp_path, nama_lembar="Sheet1"), kamus_bawaan())
+
+
+def test_spasi_dan_huruf_pada_nama_tidak_memecah_kunjungan(tmp_path):
+    log = baca_log(
+        _buat(
+            tmp_path,
+            [H1, "Mahasiswa", "Ani  Contoh ", 1, "CTM", None, 1, 9, "flu"],
+            [H1, "Mahasiswa", "ani contoh", 1, "Antasida", None, 1, 9, "flu"],
+        ),
+        kamus_bawaan(),
+    )
+    assert len(log.kunjungan) == 1
+    assert log.ringkasan["baris"] == 2
