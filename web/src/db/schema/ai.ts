@@ -21,7 +21,7 @@ export const riwayatKunjungan = pgTable("riwayat_kunjungan", {
   kodeIcd10: text("kode_icd10").notNull(),
   penjamin: text("penjamin"),
   sumber: sumberRiwayat("sumber").notNull(),
-  tekstAsli: text("teks_asli"),
+  teksAsli: text("teks_asli"),
   kategoriPasien: text("kategori_pasien"),
 });
 
