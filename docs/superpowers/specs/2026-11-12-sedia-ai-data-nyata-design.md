@@ -158,7 +158,7 @@ Angka "3 minggu awal kuliah" 1,22 sudah memuat lonjakan diare September. Dengan 
 
 1. Kalender akademik masuk `kalender_kejadian`: libur → `libur_akademik`, PKKMB → `orientasi`, UAS dan pekan tenang → `ujian`, Ramadan → `ramadan`. UTS tidak dimasukkan (jadwalnya tergantung dosen, dan datanya menunjukkan tidak ada efek).
 2. Tanggal Ramadan per tahun diambil dari tabel `RAMADAN` yang sudah ada di generator (ditambah 2027); libur Ramadan kampus sendiri sudah tertulis di kalender akademik. Pustaka kalender Hijriah baru diperlukan saat platform mengisi kalender semua klinik (Q53). Selisih ±1 hari dengan penetapan pemerintah tidak berarti pada data mingguan.
-3. Hasil uji dengan kode worker di data klinik putri (18 titik uji, galat jumlah 4 minggu): `glm` dengan Fourier 683%, `glm` tanpa Fourier 26%, naif 45%, rata-rata 4 minggu 54%. Kelompok kecil (gigi, ±4 per minggu) tetap lebih baik dengan rata-rata. Dengan aturan akhir di data nyata (galat jumlah 4 minggu): `glm` total 27% (naif 45%, rata-rata 54%), ISPA 39%, Lambung 42%, Kulit 56%, Nyeri & demam 27%; model terpilih `glm` untuk empat kelompok itu dan rata-rata untuk Diare, Anemia & haid, Luka & cedera, Gigi & mulut. Rentang 80% `glm` hanya mencakup 17–31%.
+3. Hasil uji dengan kode worker di data klinik putri (18 titik uji, galat jumlah 4 minggu): `glm` dengan Fourier 683%, `glm` tanpa Fourier 26%, naif 45%, rata-rata 4 minggu 54%. Kelompok kecil (gigi, ±4 per minggu) tetap lebih baik dengan rata-rata. Dengan aturan akhir di data nyata (galat jumlah 4 minggu): `glm` total 27% (naif 45%, rata-rata 54%), ISPA 39%, Lambung 42%, Kulit 56%, Nyeri & demam 27%; model terpilih `glm` untuk empat kelompok itu dan rata-rata untuk Diare, Anemia & haid, Luka & cedera, Gigi & mulut. Rentang 80% `glm` hanya mencakup 26–31%.
 4. Fitur Fourier dan `musim_hujan` dimatikan bersama sampai ada 104 minggu data nyata: musim tahunan tidak bisa dipisahkan dari hari libur dalam satu tahun, dan di klinik nyata fitur `musim_hujan` membalik faktor satu kelompok.
 5. Uji riwayat pendek: latih minimum 26 minggu, dan galat jumlah 4 minggu ikut dilaporkan.
 6. Lonjakan seperti diare ditangani deteksi (bendera outlier §14.2). Tanda itu akan menjadi peringatan dan usulan mendesak pada rencana berikutnya; saat ini baru disimpan sebagai tanda.
@@ -316,6 +316,6 @@ Isi berurutan: (1) data mentah agregat, (2) efek kalender tabel §5.2, (3) pemet
 - Harga resmi DeepSeek dan GLM.
 - Apakah "awal kuliah" perlu `kode_jenis` sendiri atau cukup `lokal`.
 - Ketepatan pemetaan (bukan hanya cakupan) belum diukur.
-- Rentang 80% terlalu sempit di riwayat pendek: pada 47 minggu nyata, `glm` yang terpilih mencakup 22–29% kejadian (target 70–90%) (Q64).
+- Rentang 80% terlalu sempit di riwayat pendek: pada 47 minggu nyata, `glm` yang terpilih mencakup 26–31% kejadian (target 70–90%) (Q64).
 - Apakah kolom audit perlu menyimpan teks diagnosa mentah, atau cukup kunci kamus yang cocok (Q66).
-- Simulasi replika: kebijakan SEDIA mengalami stok kosong lebih banyak dari cara lama (13 hari-obat lawan 0), dan penyebabnya kebijakan, bukan perkiraan (Q65).
+- Simulasi replika: kebijakan SEDIA pada layanan 95% mengalami stok kosong lebih banyak dari cara lama (20 hari-obat dan 193 unit lawan 2 dan 17). Uji kontrol dengan semua faktor 1 (tanpa perkiraan, kebijakan sama) memberi 35 hari dan 278 unit, jadi perkiraan menurunkan stok kosong dan sisa selisih ke cara lama berasal dari stok yang sekitar sepertiga lebih tipis (Q65).
