@@ -238,6 +238,9 @@ Aturan pemakaian:
 - Laporan backtest menampilkan dua angka terpisah: di replika dan di 47 minggu nyata.
 - Rupiah kedaluwarsa dan nilai stok dari simulasi adalah angka ilustrasi karena harganya buatan.
 - Akurasi di replika bukan bukti kemampuan model: model hanya menemukan kembali pola yang ditanam. Yang bisa diklaim: sistem jalan ujung ke ujung, dan pola kalender itu nyata.
+- Di klinik demo, replika dikalibrasi dari minggu-minggu nyata yang disambungkan sesudahnya (wabah diare ikut terulang di riwayatnya), jadi akurasi yang tampil di sana bukan uji pada data yang belum pernah dilihat.
+- Aturan model untuk riwayat pendek (musim tahunan dimatikan, batas ramalan 3 ×, minimum 26 minggu) disetel pada 47 minggu nyata yang sama dengan yang dipakai mengujinya. Angka 27% karena itu adalah hasil pada data yang sudah dilihat; uji yang sesungguhnya baru ada saat minggu-minggu berikutnya masuk.
+- Sisa yang diketahui di kalibrasi: bila lonjakan satu kelompok menutupi seluruh masa sebuah kejadian pendek, pengali seluruh klinik untuk kejadian itu masih ikut terangkat, karena harapan pengganti dihitung dari taksiran putaran pertama. Arah biasnya hanya ke atas. Perbaikan yang tepat adalah satu regresi gabungan lintas kelompok dengan intersep per kelompok, yang hanya membuang baris kelompok yang sedang wabah (Q67).
 
 ## 8. LLM (AI-0, AI-7, AI-8, AI-9)
 

@@ -15,7 +15,7 @@ Ditulis 13 Nov 2026 dari pengalaman mengolah dua log pengeluaran obat klinik STD
 | Tanggal diketik sebagai teks ("1/17/2026") | Dibaca (format bulan/hari/tahun); yang lain dihitung sebagai "dilewati" |
 | Diagnosa kosong | Kunjungan tidak masuk kelompok penyakit mana pun |
 
-Yang keluar dari impor hanya: tanggal, kode ICD-10, kategori pasien, nama obat, jumlah. Itu cukup untuk perkiraan, karena model bekerja dari jumlah kasus per kelompok per minggu, bukan dari identitas orang.
+Yang dipakai model dari impor hanya: tanggal, kode ICD-10, nama obat, jumlah. Itu cukup untuk perkiraan, karena model bekerja dari jumlah kasus per kelompok per minggu, bukan dari identitas orang. Berkas keluaran impor di komputer lokal (folder yang di-gitignore) juga memuat teks diagnosa asli, isi kolom keterangan apa adanya, dan daftar teks yang belum terpetakan, untuk ditinjau manusia. Ketiganya tidak dimuat ke database dan tidak masuk repo.
 
 ## Apa yang belum ditangani
 
