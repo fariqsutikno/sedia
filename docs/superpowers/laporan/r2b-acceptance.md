@@ -20,6 +20,8 @@ Keadaan tes:
 
 ## Hasil utama
 
+Angka impor (dijalankan pengendali pada kedua log, commit `2ed5294`): klinik putri 9.548 baris pengeluaran menjadi 5.727 kunjungan, 2 baris dilewati; klinik putra 1.944 baris menjadi 910 kunjungan, 0 dilewati. Sebelum pembaca impor mengenali tanggal yang diketik sebagai teks, 110 baris putri dan 78 baris putra (188 baris) tidak terbaca.
+
 Data klinik nyata, 47 minggu (2025-12-15 sampai 2026-11-02), dari `docs/backtest/backtest-report.md`:
 
 | Kelompok | Model terpilih | WAPE h1–4 | WAPE jumlah 4 minggu | Cakupan 80% | Naif (jumlah 4 minggu) | Rata-rata (jumlah 4 minggu) |
