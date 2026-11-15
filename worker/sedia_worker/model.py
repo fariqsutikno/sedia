@@ -106,6 +106,22 @@ def _fit_glm(latih, kalender):
             return b, list(x.columns), kolom_fitur
 
 
+def cocok_dalam_sampel(kode: str, latih: pd.DataFrame, kalender: pd.DataFrame, params: dict | None = None) -> np.ndarray:
+    """Ramalan satu langkah di dalam data latih memakai parameter yang dipasang pada seluruh data latih (galat latih).
+    NaN di baris yang tak bisa dinilai. Hanya glm dan ma: dua model yang layak pada riwayat < 1 tahun."""
+    if kode == "ma":
+        jendela = (params or {}).get("jendela", JENDELA_BAWAAN)
+        return latih["jumlah"].astype("float64").rolling(jendela).mean().shift(1).to_numpy()
+    if kode != "glm":
+        raise ValueError(kode)
+    b, kolom, kolom_fitur = _fit_glm(latih, kalender)
+    f = bangun(latih, kalender)
+    x = sm.add_constant(_matriks_glm(f, kolom_fitur), has_constant="add")[kolom].to_numpy()
+    hb = f["hari_buka"].to_numpy().astype("float64")
+    with np.errstate(divide="ignore"):
+        return np.where(hb > 0, np.exp(x @ b.to_numpy() + np.log(hb)), 0.0)
+
+
 def _glm(latih, kalender, h):
     b, kolom, kolom_fitur = _fit_glm(latih, kalender)
 

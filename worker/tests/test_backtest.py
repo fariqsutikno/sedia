@@ -91,8 +91,8 @@ def test_kelompok_kecil_kalah_dari_ma():
 
 
 def test_pilih_aturan():
-    # 1. kecuali cakupan, pemenang WAPE murah di luar [0.7, 0.9] dibuang
-    assert pilih([_hm("snaive", 10), _hm("ma", 12), _hm("glm", 5, cakupan=0.5)]) == "snaive"
+    # 1. cakupan tidak ikut memilih (ISPA nyata: saringan cakupan membuang glm 67% dan memilih ma dengan WAPE 4 minggu 66% lawan 39%)
+    assert pilih([_hm("snaive", 10), _hm("ma", 12), _hm("glm", 5, cakupan=0.5)]) == "glm"
     # 3. menang < 10% atas snaive -> ma
     assert pilih([_hm("snaive", 10), _hm("ma", 11), _hm("glm", 9.5)]) == "ma"
     assert pilih([_hm("snaive", 10), _hm("ma", 11), _hm("glm", 8)]) == "glm"
@@ -103,8 +103,6 @@ def test_pilih_aturan():
     assert pilih([_hm("snaive", 10), _hm("ma", 5.05), _hm("glm", 5)]) == "ma"
     # Q49: baseline = min(snaive, ma); glm 12% lebih baik dari snaive tapi hanya 5% dari ma -> ma
     assert pilih([_hm("snaive", 10), _hm("ma", 9.3), _hm("glm", 8.8)]) == "ma"
-    # Q45: tak ada yang cakupannya sah -> semua tetap
-    assert pilih([_hm("snaive", 10, 0.3), _hm("ma", 8, 0.3)]) == "ma"
     with pytest.raises(ValueError):
         pilih([])
 
@@ -141,3 +139,33 @@ def test_tanpa_kejadian_menang_sederhana():
         assert n >= 4, (seed, pilihan)
         sederhana.append(n)
     assert sum(sederhana) >= 0.8 * 30, sederhana
+
+
+def _putri_per_kelompok():
+    return [_putri(k) for k in PUTRI.kelompok.unique()]
+
+
+def test_tertahan_tak_bocor_ke_pengembangan():
+    # mengubah minggu tertahan tidak boleh mengubah satu angka pun di pengembangan: pilihan, jendela MA, residu, pita
+    from tools.backtest.evaluasi import akhir_pengembangan
+    seri = _putri("ispa")
+    akhir = akhir_pengembangan(seri)
+    rusak = seri.copy()
+    rusak.loc[akhir:, "jumlah"] = rusak.loc[akhir:, "jumlah"] * 5
+    for kode in ("ma", "glm"):
+        a, b = uji_ulang(seri, KALENDER_STDI, kode, akhir), uji_ulang(rusak, KALENDER_STDI, kode, akhir)
+        assert a.ramalan_dinilai == b.ramalan_dinilai and a.params == b.params
+        assert max(i + h - 1 for i, h, *_ in a.ramalan_dinilai) < akhir
+
+
+def test_cakupan_tertahan_data_nyata():
+    # Q64: pita 80% di 8 minggu tertahan (tak pernah dipakai memilih atau menyetel) harus menutup 70-90% semua kelompok
+    from tools.backtest.evaluasi import cakupan, evaluasi_kelompok
+    semua = [r for seri in _putri_per_kelompok() for r in evaluasi_kelompok(seri, KALENDER_STDI).tertahan.ramalan_dinilai]
+    assert backtest.CAKUPAN_MIN <= cakupan(semua) <= backtest.CAKUPAN_MAKS
+
+
+def test_uji_dm():
+    from tools.backtest.evaluasi import uji_dm
+    assert uji_dm(np.array([-1.0, -1.1, -0.9, -1.0, -1.2, -0.8])) < 0.001
+    assert uji_dm(np.array([1.0, -1.0, 1.0, -1.0])) == pytest.approx(1.0)

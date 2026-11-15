@@ -2,12 +2,14 @@
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from sedia_worker import faktor as faktor_mod
 from sedia_worker import model, simulasi
 from sedia_worker.agregasi import mingguan
-from sedia_worker.backtest import _jalankan, indeks_origin, interval, pilih, uji_ulang
+from sedia_worker.backtest import interval, pilih, uji_ulang
+from tools.backtest import evaluasi
 from tools.synth.generate import GRUP, generate
 from tools.synth.kalender_stdi import kalender_stdi
 from tools.synth.resep import NAMA_KELOMPOK_STDI, OBAT, OBAT_STDI, RESEP, resep_stdi
@@ -16,10 +18,15 @@ MINGGU_SIMULASI = 26
 Z_PILIHAN = (1.65, 2.05, 2.33)  # tingkat layanan 95%, 98%, 99%: harga ketersediaan dalam nilai stok
 PERINGATAN_REPLIKA = "Akurasi di data replika bukan bukti kemampuan model; angka rupiah memakai harga buatan."
 PERINGATAN_NYATA = PERINGATAN_REPLIKA + " Tabel ini dihitung dari data klinik nyata."
-BATAS_ATURAN_NYATA = ("Aturan model (musim tahunan dimatikan, batas ramalan, minimum riwayat) disetel pada {minggu} minggu yang sama, "
-                      "jadi angka ini bukan uji pada data yang belum pernah dilihat.")
+BATAS_ATURAN_NYATA = ("Pemilihan model, jendela MA dan pita 80% hanya memakai {pengembangan} minggu pengembangan; {tertahan} minggu terakhir "
+                      "tertahan dan dinilai sekali. Batas: aturan struktural lama (musim tahunan dimatikan, batas ramalan, minimum riwayat) "
+                      "disetel sebelum ada pemisahan ini, pada seluruh {minggu} minggu.")
 CATATAN_NAIF = ("Naif (pakai minggu lalu) hanya pembanding, bukan kandidat model; "
-                "di beberapa kelompok ia lebih tepat daripada model terpilih.")
+                "di beberapa kelompok ia lebih tepat daripada model terpilih. Musim lalu (snaive) butuh 56 minggu: belum bisa.")
+CATATAN_METRIK = ("Skor interval = skor Winkler pita 80% (lebar + 10 × jarak keluar pita) dibagi rata-rata kunjungan; lebih kecil lebih baik, "
+                  "pita yang sekadar lebar tidak dihadiahi. DM = uji Diebold–Mariano dengan koreksi Harvey–Leybourne–Newbold, galat h=1 "
+                  "di minggu tertahan, lawan baseline terbaik di minggu pengembangan; gabungan = galat dibagi rata-rata kelompok, "
+                  "korelasi antarkelompok di minggu yang sama diabaikan.")
 BELUM_CUKUP = "belum cukup data"
 
 
@@ -111,12 +118,6 @@ def _ringkasan(lama, sedia, pilihan) -> str:
             + "Rinciannya: " + "; ".join(metrik) + f". Jumlah pesanan {sedia.jumlah_pesanan} (SEDIA) lawan {lama.jumlah_pesanan} (lama).")
 
 
-def _naif(seri, kalender):
-    """Hasil 'minggu lalu terulang' (ma jendela 1) pada origin yang sama; None bila belum cukup minggu."""
-    asal = indeks_origin(seri)
-    return _jalankan(seri, kalender, "ma", {"jendela": 1}, asal, []) if len(asal) else None
-
-
 def _bagian_nyata(log_nyata: Path | None, nama_grup: dict[str, str]) -> list[str]:
     if log_nyata is None:
         return ["## Data nyata", "", "Data nyata tidak tersedia pada saat laporan ini dibuat.", ""]
@@ -124,23 +125,49 @@ def _bagian_nyata(log_nyata: Path | None, nama_grup: dict[str, str]) -> list[str
     tgl = pd.to_datetime(kunjungan["tanggal"])
     kalender = kalender_stdi(tgl.min().year, tgl.max().year + 1)  # +1: kejadian di depan origin terakhir
     seri_semua = mingguan(kunjungan, kalender)
-    baris = []
+    akurasi, pita, latih, uji = [], [], [], []
+    tertahan_semua, selisih_gabungan = [], []
     for kunci, nama in nama_grup.items():
         seri = seri_semua[seri_semua.kelompok == kunci].reset_index(drop=True)
-        uji = _uji_semua(seri, kalender)
-        if not uji:
-            baris.append(f"| {nama} | {BELUM_CUKUP} | — | — | — | — | — |")
+        e = evaluasi.evaluasi_kelompok(seri, kalender) if len(seri) > evaluasi.MINGGU_TERTAHAN else None
+        if e is None:
+            akurasi.append(f"| {nama} | {BELUM_CUKUP} | — | — | — | — | — |")
             continue
-        terpilih = next(h for h in uji if h.model == pilih(uji))
-        naif = _naif(seri, kalender)
-        rata = next((h for h in uji if h.model == "ma"), None)
-        baris.append(f"| {nama} | {terpilih.model} | {_persen(terpilih.wape)} | {_persen(terpilih.wape_4minggu)} | "
-                     f"{_persen(terpilih.cakupan)} | {_persen(naif and naif.wape_4minggu)} | {_persen(rata and rata.wape_4minggu)} |")
+        p, t = e.pengembangan, e.tertahan
+        akurasi.append(f"| {nama} | {e.terpilih} | {_persen(p.wape)} | {_persen(t.wape)} | {_persen(t.wape_4minggu)} | "
+                       f"{_persen(e.naif_tertahan.wape_4minggu)} | {e.baseline} {_persen(e.baseline_tertahan.wape_4minggu)} |")
+        pita.append(f"| {nama} | {_persen(p.cakupan)} | {p.skor_interval:.2f} | {_persen(t.cakupan)} | {t.skor_interval:.2f} |")
+        latih.append(f"| {nama} | {e.terpilih} | {_persen(e.wape_latih)} | {_persen(evaluasi.wape(p.ramalan_dinilai, 1))} | "
+                     f"{_persen(evaluasi.wape(t.ramalan_dinilai, 1))} |")
+        uji.append(f"| {nama} | {e.baseline} | {'—' if e.p_dm != e.p_dm else f'{e.p_dm:.2f}'} |")
+        tertahan_semua += t.ramalan_dinilai
+        rata = seri["jumlah"].iloc[:evaluasi.akhir_pengembangan(seri)].mean()
+        selisih_gabungan += list(evaluasi.selisih_h1(t, e.baseline_tertahan) / rata)
     minggu = seri_semua.minggu.drop_duplicates()  # satu bingkai untuk jumlah dan rentang, supaya tak bisa berbeda
-    return ["## Data nyata", "", PERINGATAN_NYATA, "", BATAS_ATURAN_NYATA.format(minggu=len(minggu)), "",
-            f"Data klinik nyata: {len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}.", "",
-            "| Kelompok | Model terpilih | WAPE h1–4 | WAPE jumlah 4 minggu | Cakupan 80% | Naif (jumlah 4 minggu) | Rata-rata (jumlah 4 minggu) |",
-            "|---|---|---|---|---|---|---|", *baris, "", CATATAN_NAIF, ""]
+    n_kembang = len(minggu) - evaluasi.MINGGU_TERTAHAN
+    selisih = np.array(selisih_gabungan)
+    p_gabungan = evaluasi.uji_dm(selisih)
+    return ["## Data nyata", "", PERINGATAN_NYATA, "",
+            BATAS_ATURAN_NYATA.format(pengembangan=n_kembang, tertahan=evaluasi.MINGGU_TERTAHAN, minggu=len(minggu)), "",
+            f"Data klinik nyata: {len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}; "
+            f"tertahan mulai {minggu.iloc[n_kembang]:%Y-%m-%d}.", "",
+            "### Ketepatan titik", "",
+            "| Kelompok | Model terpilih | WAPE h1–4 pengembangan | WAPE h1–4 tertahan | WAPE jumlah 4 minggu tertahan "
+            "| Naif (jumlah 4 minggu) | Baseline terbaik (jumlah 4 minggu) |",
+            "|---|---|---|---|---|---|---|", *akurasi, "", CATATAN_NAIF, "",
+            "### Pita 80%", "",
+            "| Kelompok | Cakupan pengembangan | Skor interval pengembangan | Cakupan tertahan | Skor interval tertahan |",
+            "|---|---|---|---|---|", *pita, "",
+            f"Cakupan tertahan semua kelompok: {_persen(evaluasi.cakupan(tertahan_semua))} dari {len(tertahan_semua)} ramalan (sasaran 70–90%).", "",
+            "### Latih lawan validasi (h=1)", "",
+            "| Kelompok | Model | WAPE latih (dalam sampel) | WAPE validasi (rolling pengembangan) | WAPE tertahan |",
+            "|---|---|---|---|---|", *latih, "",
+            "### Uji Diebold–Mariano (minggu tertahan)", "",
+            "| Kelompok | Baseline | p |", "|---|---|---|", *uji,
+            f"| Gabungan | — | {'—' if p_gabungan != p_gabungan else f'{p_gabungan:.2f}'} |", "",
+            *([f"Rata-rata selisih galat gabungan {selisih.mean():+.3f} × rata-rata kelompok (negatif = SEDIA lebih tepat), n = {len(selisih)}.", ""]
+              if len(selisih) else []),
+            CATATAN_METRIK, ""]
 
 
 def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus", log_nyata: Path | None = None) -> None:

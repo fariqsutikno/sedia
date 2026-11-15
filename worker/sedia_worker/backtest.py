@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
+from scipy.stats import poisson
 
 from sedia_worker import model
 
@@ -16,6 +17,7 @@ KUANTIL_BAWAH, KUANTIL_ATAS = 0.1, 0.9
 MIN_RESIDU = 12
 LEBAR_KASAR = 0.5  # [ASUMSI] Q43/Q64: ±15% menutup ~30% minggu nyata (WAPE glm 0.3-0.6); ±50% sebanding galat itu
 CAKUPAN_MIN, CAKUPAN_MAKS = 0.70, 0.90
+ALFA_PITA = KUANTIL_BAWAH + (1 - KUANTIL_ATAS)  # 0.2: pita 80%, untuk skor interval Winkler
 GAIN_MIN_ATAS_BASELINE = 0.10
 TOLERANSI_SERI = 0.02
 JENDELA_MA = (4, 6, 8)
@@ -34,14 +36,24 @@ class HasilModel:
     n_origin: int = 0
     residu: dict[int, list[float]] = field(default_factory=dict)
     wape_4minggu: float = float("nan")  # galat jumlah 4 minggu ke depan: ukuran yang menentukan pesanan bulanan
+    skor_interval: float = float("nan")  # skor Winkler rata-rata / rata-rata y: lebar + denda keluar pita, pita lebar tidak dihadiahi
+    ramalan_dinilai: list[tuple[int, int, float, float, float, float]] = field(default_factory=list)  # (origin, h, y, ŷ, bawah, atas)
 
 
 def _batas(residu: list[float], yhat: float) -> tuple[float, float]:
     if len(residu) < MIN_RESIDU:
-        return yhat * (1 - LEBAR_KASAR), yhat * (1 + LEBAR_KASAR)
-    koreksi = (len(residu) + 1) / len(residu)  # koreksi sampel kecil konformal split: kuantil n residu terlalu sempit
-    bawah, atas = np.quantile(residu, [max(1 - (1 - KUANTIL_BAWAH) * koreksi, 0), min(KUANTIL_ATAS * koreksi, 1)])
-    return max(yhat * (1 + bawah), 0.0), max(yhat * (1 + atas), 0.0)
+        bawah, atas = yhat * (1 - LEBAR_KASAR), yhat * (1 + LEBAR_KASAR)
+    else:
+        koreksi = (len(residu) + 1) / len(residu)  # koreksi sampel kecil konformal split: kuantil n residu terlalu sempit
+        q_bawah, q_atas = np.quantile(residu, [max(1 - (1 - KUANTIL_BAWAH) * koreksi, 0), min(KUANTIL_ATAS * koreksi, 1)])
+        bawah, atas = yhat * (1 + q_bawah), yhat * (1 + q_atas)
+    # Q64: hitungan kunjungan tak bisa lebih rapat dari Poisson; 10-20 residu per kelompok kecil meremehkan ekor itu
+    return max(min(bawah, poisson.ppf(KUANTIL_BAWAH, yhat)), 0.0), max(atas, poisson.ppf(KUANTIL_ATAS, yhat))
+
+
+def skor_winkler(y: float, bawah: float, atas: float) -> float:
+    """Skor interval (Gneiting & Raftery 2007): lebar pita + 2/α × jarak keluar pita. Lebih kecil lebih baik."""
+    return (atas - bawah) + 2 / ALFA_PITA * (max(bawah - y, 0) + max(y - atas, 0))
 
 
 def _residu_relatif(y: float, yhat: float) -> float:
@@ -54,21 +66,23 @@ def _pinball(y: float, pred: float, q: float) -> float:
     return max(q * d, (q - 1) * d)
 
 
-def indeks_origin(seri: pd.DataFrame) -> np.ndarray:
-    """N_ORIGIN minggu terisi terakhir yang punya >= MIN_LATIH_UJI minggu terisi sebelum dirinya (minggu tutup tidak dihitung)."""
-    terisi = np.flatnonzero(seri["jumlah"].notna().to_numpy())
+def indeks_origin(seri: pd.DataFrame, akhir: int | None = None) -> np.ndarray:
+    """N_ORIGIN minggu terisi terakhir sebelum `akhir` yang punya >= MIN_LATIH_UJI minggu terisi sebelum dirinya (minggu tutup tidak dihitung)."""
+    terisi = np.flatnonzero(seri["jumlah"].notna().to_numpy()[:akhir])
     return terisi[MIN_LATIH_UJI:][-N_ORIGIN:]
 
 
-def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilModel | None:
-    y = seri["jumlah"].astype("float64").to_numpy()
+def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan, akhir: int | None = None) -> HasilModel | None:
+    """Minggu indeks >= akhir tak pernah jadi target: tetap tersimpan untuk uji tertahan, tidak ikut menilai."""
+    y = seri["jumlah"].astype("float64").to_numpy()[:akhir]
     residu = {h: [] for h in range(1, HORIZON + 1)}
     sasaran = {h: [] for h in range(1, HORIZON + 1)}  # indeks minggu target tiap residu
     galat = total = 0.0
     kena = n = 0
     p10 = p90 = 0.0
     h1 = []  # (galat, y, kena) pada h=1 per origin
-    galat_4minggu = total_4minggu = 0.0
+    galat_4minggu = total_4minggu = winkler = 0.0
+    dinilai = []
     for i in [*pemanasan, *indeks_origin]:
         skor = i >= indeks_origin[0]
         yhat = model.ramal(kode, seri.iloc[:i], kalender, h=HORIZON, params=params)
@@ -93,6 +107,8 @@ def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilMo
             kena, n = kena + ada, n + 1
             p10 += _pinball(y[j], bawah, KUANTIL_BAWAH)
             p90 += _pinball(y[j], atas, KUANTIL_ATAS)
+            winkler += skor_winkler(y[j], bawah, atas)
+            dinilai.append((i, h, float(y[j]), float(yhat[h - 1]), float(bawah), float(atas)))
             if h == 1:
                 h1.append((e, y[j], ada))
     if not total:  # semua minggu yang dinilai nol: WAPE tak terdefinisi, model tidak bisa dibandingkan
@@ -102,17 +118,18 @@ def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilMo
     return HasilModel(kode, params, galat / total, kena / n, p10 / n, p90 / n,
                       sum(a for a, _, _ in h1) / sum_y1 if sum_y1 else float("nan"),
                       int(sum(k for _, _, k in h1)), len(indeks_origin), residu,
-                      galat_4minggu / total_4minggu if total_4minggu else float("nan"))
+                      galat_4minggu / total_4minggu if total_4minggu else float("nan"), winkler / total, dinilai)
 
 
-def uji_ulang(seri: pd.DataFrame, kalender: pd.DataFrame, kode: str) -> HasilModel | None:
-    ada = indeks_origin(seri)
+def uji_ulang(seri: pd.DataFrame, kalender: pd.DataFrame, kode: str, akhir: int | None = None) -> HasilModel | None:
+    """Uji ulang rolling-origin; jendela MA (kompleksitas) dipilih pada minggu yang sama. `akhir` menyisihkan minggu tertahan."""
+    ada = indeks_origin(seri, akhir)
     if len(ada) < MIN_ORIGIN or not model.layak(kode, seri.iloc[:ada[0]]):
         return None
     awal = np.flatnonzero(seri["jumlah"].notna().to_numpy())
     pemanasan = [i for i in awal[awal < ada[0]][-N_PEMANASAN:] if i >= model.MIN_MINGGU[kode]]
     kandidat = [{"jendela": w} for w in JENDELA_MA] if kode == "ma" else [{}]
-    teruji = [u for p in kandidat if (u := _jalankan(seri, kalender, kode, p, ada, pemanasan))]
+    teruji = [u for p in kandidat if (u := _jalankan(seri, kalender, kode, p, ada, pemanasan, akhir))]
     return min(teruji, key=lambda r: r.wape, default=None)
 
 
@@ -120,9 +137,10 @@ def pilih(hasil: list[HasilModel]) -> str:
     if not hasil:
         raise ValueError("tidak ada model yang layak")
     urut = {k: i for i, k in enumerate(model.MODEL)}
-    aktif = [r for r in hasil if CAKUPAN_MIN <= r.cakupan <= CAKUPAN_MAKS] or hasil  # [ASUMSI] Q45
-    terbaik = min(r.wape for r in aktif)
-    menang = min((r for r in aktif if r.wape <= terbaik * (1 + TOLERANSI_SERI)), key=lambda r: urut[r.model])
+    # Hanya galat titik: cakupan milik pita (dikalibrasi terpisah), dan saringan cakupan 70-90% pada ~80 target membuat
+    # pilihan melompat bila satu minggu pindah sisi batas (ISPA nyata: cakupan glm 67% -> glm dibuang, ma terpilih, WAPE 4 minggu 39%->66%).
+    terbaik = min(r.wape for r in hasil)
+    menang = min((r for r in hasil if r.wape <= terbaik * (1 + TOLERANSI_SERI)), key=lambda r: urut[r.model])
     wape = {r.model: r.wape for r in hasil}
     baseline = min((w for k, w in wape.items() if k in ("snaive", "ma")), default=None)  # [ASUMSI] Q49
     if menang.model in ("snaive", "ma") or baseline is None:
