@@ -8,7 +8,7 @@ import pandas as pd
 from sqlalchemy import func
 from sqlalchemy.engine import Connection, Engine
 
-from sedia_worker import agregasi, backtest, config, faktor, model, simpan
+from sedia_worker import agregasi, backtest, config, faktor, model, simpan, tampilan
 from sedia_worker.backtest import HasilModel
 from sedia_worker.faktor import TAHAP_PERKIRAAN, TAHAP_RATA_RATA, TAHAP_STOK_MINIMUM
 from sedia_worker.simpan import Kelompok, upsert
@@ -81,9 +81,11 @@ def job_uji_ulang(engine: Engine, klinik_id: UUID, run_date: date) -> int:
             n_baris += upsert(c, "backtest", _baris_backtest(klinik_id, k.id, run_date, f"{dari} s/d {sampai}", uji_per_model, terpilih),
                               ["klinik_id", "kelompok_id", "model", "run_date"])
             menang = next(u for u in uji_per_model if u.model == terpilih)
+            dasar = next((u for u in uji_per_model if u.model == "ma"), None)
+            mode = tampilan.mode_perkiraan(terpilih, len(seri), menang.wape, dasar.wape if dasar else None)
             simpan.ganti_model_terpilih(c, klinik_id, k.id, dict(
                 model_kode=terpilih, params=menang.params, data_from=dari, data_to=sampai, data_hash=_hash_seri(seri),
-                metrics=dict(wape=menang.wape, cakupan=menang.cakupan, residu={str(h): v for h, v in menang.residu.items()})))
+                metrics=dict(wape=menang.wape, cakupan=menang.cakupan, mode=mode, residu={str(h): v for h, v in menang.residu.items()})))
             n_baris += 1
     return n_baris
 
