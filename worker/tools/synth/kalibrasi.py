@@ -52,6 +52,21 @@ def _pengali(per_hari: pd.Series, kejadian: pd.DataFrame) -> tuple[float, dict[s
         kode: (float(np.exp(koefisien[kode])) if kode in x else 1.0, int(per_hari[kejadian[kode]].sum())) for kode in kejadian.columns}
 
 
+def _pengali_klinik(harian: dict[str, pd.Series], hari_wabah: dict[str, pd.Series], kejadian: pd.DataFrame) -> dict[str, float]:
+    """Pengali seluruh klinik: satu regresi Poisson atas semua kelompok dengan intersep per kelompok, tanpa baris hari wabah.
+
+    Yang dibuang hanya baris kelompok yang sedang lonjakan. Meratakan lonjakan dengan harapan dari penaksiran pertama
+    membuat pengali kejadian pendek yang tertutup lonjakan satu kelompok tetap tertarik naik.
+    """
+    baris = [(per_hari[~hari_wabah[kunci]], kejadian[~hari_wabah[kunci]].assign(**{f"kelompok_{k}": float(k == kunci) for k in harian}))
+             for kunci, per_hari in harian.items()]
+    y = pd.concat([n for n, _ in baris])
+    x = pd.concat([ada for _, ada in baris]).astype(float)
+    x = x.loc[:, x.nunique() > 1]
+    koefisien = sm.GLM(y.to_numpy(), x, family=sm.families.Poisson()).fit().params
+    return {kode: float(np.exp(koefisien[kode])) if kode in x else 1.0 for kode in kejadian.columns}
+
+
 def _minggu_biasa_utuh(per_hari: pd.Series, hari_dipakai: pd.Series) -> pd.Series:
     """Jumlah per minggu (Senin) untuk minggu yang ketujuh harinya dipakai; minggu sebagian akan menurunkan angkanya."""
     senin = per_hari.index - pd.to_timedelta(per_hari.index.day_of_week, unit="D")
@@ -106,11 +121,7 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
     _, pengali_kasar = _pengali(seluruh_klinik, kejadian)
     wabah_dan_harapan = {kunci: _hari_wabah(per_hari, kejadian, pengali_kasar) for kunci, per_hari in harian.items()}
     hari_wabah = {kunci: wabah for kunci, (wabah, _) in wabah_dan_harapan.items()}
-    # Pengali seluruh klinik dihitung ulang dengan lonjakan diratakan: pada hari wabah, hitungan kelompok itu diganti
-    # harapan kalendernya. Membuang harinya untuk semua kelompok akan ikut membuang kejadian yang bertepatan
-    # (awal kuliah September jatuh persis di wabah diare) dan pengalinya tinggal ditaksir dari sisa yang tak mewakili.
-    klinik_diratakan = sum(per_hari.where(~wabah_dan_harapan[kunci][0], wabah_dan_harapan[kunci][1]) for kunci, per_hari in harian.items())
-    _, pengali_klinik = _pengali(klinik_diratakan, kejadian)
+    pengali_klinik = _pengali_klinik(harian, hari_wabah, kejadian)
     senin = hari - pd.to_timedelta(hari.day_of_week, unit="D")
 
     kelompok, diagnosa, episode = {}, {}, []
@@ -120,7 +131,7 @@ def kalibrasi(kunjungan: pd.DataFrame, pemakaian: pd.DataFrame, kalender: pd.Dat
         kelompok[kunci] = {
             "base_per_minggu": _bulat(dasar_harian * HARI_PER_MINGGU),
             "dispersi_k": _bulat(_dispersi(_minggu_biasa_utuh(per_hari, hari_biasa & ~wabah))),
-            "pengali": {kode: _bulat(nilai if n_kasus >= MIN_KASUS_KEJADIAN else pengali_klinik[kode][0])
+            "pengali": {kode: _bulat(nilai if n_kasus >= MIN_KASUS_KEJADIAN else pengali_klinik[kode])
                         for kode, (nilai, n_kasus) in pengali_kelompok.items()},
         }
         n_per_kode = kunjungan.loc[kunjungan.kelompok == kunci, "kode_icd10"].value_counts()

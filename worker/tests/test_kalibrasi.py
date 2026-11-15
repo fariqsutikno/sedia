@@ -13,6 +13,7 @@ BASE = {"J00": 40, "A09": 10}  # kunjungan per minggu yang ditanam: ispa, diare
 PENGALI_LIBUR = 0.25
 DISPERSI = 30
 MINGGU_WABAH, KALI_WABAH = 60, 6
+KALI_LONJAKAN_UJIAN = 30  # lonjakan diare yang menutup seluruh pekan ujian
 
 KALENDER = pd.DataFrame([
     ("Libur A", "libur_akademik", date(2024, 3, 4), date(2024, 4, 14), False, False),
@@ -95,3 +96,24 @@ def test_sel_kecil_tidak_diterbitkan():
     hasil = kalibrasi(pd.concat([kunjungan, jarang]), pd.concat([pemakaian, jarang.assign(obat="Obat X", jumlah=3), langka]), KALENDER)
     assert "J45.9" not in [kode for kode, _ in hasil["diagnosa"]["ispa"]] and "J45.9" not in hasil["resep"]
     assert "Obat Langka" not in [obat for obat, _, _ in hasil["resep"]["A09"]]
+
+
+def test_lonjakan_satu_kelompok_tidak_menaikkan_pengali_klinik():
+    # probe reviewer (Q67): ujian 0,86 ditanam di semua kelompok; lonjakan diare menutupi seluruh 5 hari ujian
+    rng = np.random.default_rng(3)
+    hari = pd.date_range(MULAI, periods=N_MINGGU * 7)
+    ujian = (hari >= "2024-09-02") & (hari <= "2024-09-06")
+    libur = ((hari >= "2024-03-04") & (hari <= "2024-04-14")) | ((hari >= "2025-03-03") & (hari <= "2025-04-13"))
+    pengali_ujian = 0.86
+    tanggal, kode = [], []
+    for icd, base in BASE.items():
+        rata = base / 7 * np.where(libur, PENGALI_LIBUR, 1.0) * np.where(ujian, pengali_ujian, 1.0)
+        if icd == "A09":
+            rata = np.where((hari >= "2024-09-02") & (hari <= "2024-09-08"), base / 7 * KALI_LONJAKAN_UJIAN, rata)
+        n = rng.poisson(rata * np.repeat(rng.gamma(DISPERSI, 1 / DISPERSI, N_MINGGU), 7))
+        tanggal += list(np.repeat(hari, n))
+        kode += [icd] * int(n.sum())
+    kunjungan = pd.DataFrame({"tanggal": tanggal, "kode_icd10": kode})
+    pemakaian = kunjungan.assign(obat="Obat X", jumlah=3)[["tanggal", "obat", "jumlah", "kode_icd10"]]
+    pengali = kalibrasi(kunjungan, pemakaian, KALENDER)["kelompok"]["diare"]["pengali"]["ujian"]
+    assert pengali == pytest.approx(pengali_ujian, abs=0.2)  # sebelum perbaikan: 2,0
