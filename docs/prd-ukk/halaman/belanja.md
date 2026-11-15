@@ -593,7 +593,7 @@ Rumus lengkap ditulis di `docs/prd-ukk/02-rumus.md`. Gambaran di sini hanya pena
 | Mockup (diganti) | Versi lengkap (`analisis-ux.md` "Audit rumus" dan 6.3) |
 |---|---|
 | `batasAjukan = hariCukup − lamaTunggu − 3` dan kelompok `mendesak` bila 0 | **Titik pesan (ROP)** `d×L + cadangan_pengaman`; **HARUS** bila `stok_tersedia ≤ titik_pesan`; juga dipakai label "Hampir habis" di Stok |
-| Penyangga tetap `CADANGAN_HARI = 3` | `cadangan_pengaman = z × √(L·σd² + d²·σL²)`; z dari VEN (V 2,05 · E 1,65 · N 1,04); obat jarang (`d(T+L) < 10`): kuantil Poisson; kelas V: lantai `stok_minimum` |
+| Penyangga tetap `CADANGAN_HARI = 3` | `cadangan_pengaman = z × √((L+R)·σd² + d²·σL²)`, R = 1 hari; z dari VEN (V 2,33 · E 2,05 · N 1,65); obat jarang (`d(T+L) < 10`): kuantil Poisson; kelas V: lantai `stok_minimum` |
 | `saranQty = pemakaian × 35 − stok` | `isi_sampai = d×(T*+L) + cadangan`; `jumlah = max(0, isi_sampai − stok_tersedia)` → batas ED → kemasan → minimal beli |
 | `JARAK_BELANJA_HARI = 32` tetap | `T* = √(2 × B_jalan ÷ (h × V))`, dibatasi 7–60 hari (EOI) |
 | `HARI_SETUJU_BELANJA = 3` + `hariKirim` tetap | `L, σL` dari riwayat Ajukan → Diterima (awal 3 hari, σL awal 0,5 × L; dipakai riwayat bila ≥ 5 usulan) |

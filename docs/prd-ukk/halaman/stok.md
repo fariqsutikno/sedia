@@ -338,7 +338,7 @@ Konstanta (`stok.html:145-147`):
 Rumus berlaku (dari `analisis-ux.md` "Audit rumus" bagian 1–5, butir 7 keputusan pemilik; satu sumber dengan Belanja dan Perkiraan):
 - `stok_tersedia` = `stok` di atas (batch aktif).
 - `titik_pesan = d × L + cadangan_pengaman`; `cadangan_pengaman = z × √(L × σd² + d² × σL²)`.
-- `d` = kebutuhan harian (tahap data: < 3 bulan → stok minimum dari Pengaturan obat; 3–12 bulan → kebutuhan nyata 90 hari terakhir; ≥ 12 bulan → × faktor kelompok perkiraan). `σd` simpangan baku kebutuhan harian. `L` lama kirim pemasok utama (hari). `σL` = 0,3 × L bila belum ada riwayat. `z` dari kelas VEN: V 2,05; E 1,65; N 1,04.
+- `d` = kebutuhan harian (tahap data: < 3 bulan → stok minimum dari Pengaturan obat; 3–12 bulan → maks(rata-rata 90 dan 28 hari); ≥ 12 bulan → × faktor kelompok perkiraan). `σd` simpangan baku kebutuhan harian (maks 90 dan 28 hari). `L` lama kirim pemasok utama (hari), ditambah 1 hari jeda cek stok (L + R). `σL` = 0,3 × L bila belum ada riwayat. `z` dari kelas VEN: V 2,33; E 2,05; N 1,65.
 - Obat jarang (`d × (T + L) < 10`): `titik_pesan = kuantil Poisson(d × L, tingkat layanan)`. Kelas V: `titik_pesan = maks(rumus, stok_minimum)`.
 - Nilai-nilai ini dihitung oleh worker/server, bukan di halaman. Halaman hanya menerima `titik_pesan` per obat. Rinciannya milik PRD Belanja obat dan Perkiraan.
 

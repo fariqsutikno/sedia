@@ -119,7 +119,7 @@ L   = rata-rata (tanggal Diterima − tanggal Diajukan) untuk tempat beli itu, h
 ### 3.3 Cadangan dan titik pesan
 
 ```text
-z per VEN: V 2,05 (98%) · E 1,65 (95%) · N 1,04 (85%)    ; VEN diisi perawat per obat (Pengaturan)
+z per VEN: V 2,33 (99%) · E 2,05 (98%) · N 1,65 (95%)    ; VEN diisi perawat per obat (Pengaturan); dasar: simulasi 15 Nov, 95% masih 5 hari kosong, 99% 1 hari
 R                 = HARI_CEK_STOK (1)                     ; stok dicek sekali sehari → yang dilindungi L + R, bukan L
 cadangan_pengaman = z × √( (L+R) × σd² + d² × σL² )
 titik_pesan       = d × (L+R) + cadangan_pengaman         → "Pesan lagi saat sisa ≤ {titik_pesan}"
