@@ -5,7 +5,7 @@ import math
 CARA_LAYAR = {"snaive": "Cara lama", "ma": "Rata-rata", "hw": "Pola musiman", "glm": "Ikut kalender", "gbq": "Belajar banyak faktor"}
 # naive = ma jendela 1 (model.MODEL), jadi ikut "Rata-rata". Hanya dua cara ini yang disebut Dasar.
 MODEL_DASAR = ("snaive", "ma")
-# Delapan kelompok diramal; layar hanya menampilkan lima. [ASUMSI] kelompok lain tidak muncul di layar (Q68).
+# Delapan kelompok diramal; layar hanya menampilkan lima. Kelompok lain tidak muncul di layar (Q68, diputuskan Fariq).
 KELOMPOK_LAYAR = {"Batuk pilek (ISPA)": "Batuk pilek", "Nyeri & demam": "Demam & nyeri", "Lambung": "Maag",
                   "Diare": "Diare", "Kulit": "Gatal kulit"}
 MODE_DASAR, MODE_AI = "Dasar", "AI"
