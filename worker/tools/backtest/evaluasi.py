@@ -7,26 +7,28 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-from scipy.stats import t as dist_t
 
 from sedia_worker import model
-from sedia_worker.backtest import HasilModel, _jalankan, indeks_origin, pilih, uji_ulang
+from sedia_worker.backtest import P_DM_MAKS, HasilModel, _jalankan, indeks_origin, pilih, selisih_h1, uji_dm, uji_ulang
 
 MINGGU_TERTAHAN = 8  # 47 minggu nyata: 8 tertahan menyisakan 13 origin pengembangan (>= MIN_ORIGIN 12) setelah 26 minggu latih
-MIN_SELISIH_DM = 2  # ragam butuh dua selisih
-BASELINE = ("naif", "snaive", "ma")
 
 
 @dataclass
 class EvaluasiKelompok:
-    terpilih: str
+    terpilih: str  # label: naif, ma(w), glm, ...
+    alasan: str
     pengembangan: HasilModel  # model terpilih, rolling-origin di minggu pengembangan
     tertahan: HasilModel  # model terpilih, minggu tertahan
-    baseline: str  # baseline terbaik di minggu pengembangan
-    baseline_tertahan: HasilModel
     naif_tertahan: HasilModel
     wape_latih: float  # satu langkah, parameter dipasang pada seluruh minggu pengembangan
-    p_dm: float  # SEDIA lawan baseline terbaik, galat h=1 di minggu tertahan
+    p_dm: float  # SEDIA lawan naif, galat h=1 di minggu tertahan, dua sisi
+
+
+def label(hasil: HasilModel) -> str:
+    if hasil.model != "ma":
+        return hasil.model
+    return "naif" if hasil.params["jendela"] == 1 else f"ma({hasil.params['jendela']})"
 
 
 def akhir_pengembangan(seri: pd.DataFrame) -> int:
@@ -37,26 +39,6 @@ def wape(ramalan_dinilai, h: int | None = None) -> float:
     pasangan = [(y, yhat) for _, hh, y, yhat, _, _ in ramalan_dinilai if h is None or hh == h]
     total = sum(y for y, _ in pasangan)
     return sum(abs(y - yhat) for y, yhat in pasangan) / total if total else float("nan")
-
-
-def galat_h1(hasil: HasilModel) -> dict[int, float]:
-    return {i: abs(y - yhat) for i, h, y, yhat, _, _ in hasil.ramalan_dinilai if h == 1}
-
-
-def uji_dm(selisih: np.ndarray) -> float:
-    """Diebold-Mariano dengan koreksi sampel kecil Harvey-Leybourne-Newbold, horizon 1 (tanpa autokovarians), dua sisi.
-    selisih = galat SEDIA - galat baseline; p kecil + rata-rata negatif = SEDIA lebih tepat."""
-    n = len(selisih)
-    ragam = np.mean((selisih - selisih.mean()) ** 2)
-    if n < MIN_SELISIH_DM or ragam == 0:
-        return float("nan")
-    statistik = selisih.mean() / np.sqrt(ragam / n) * np.sqrt((n - 1) / n)
-    return float(2 * dist_t.sf(abs(statistik), n - 1))
-
-
-def selisih_h1(a: HasilModel, b: HasilModel) -> np.ndarray:
-    ga, gb = galat_h1(a), galat_h1(b)
-    return np.array([ga[i] - gb[i] for i in sorted(ga.keys() & gb.keys())])
 
 
 def _wape_latih(kode: str, params: dict, latih: pd.DataFrame, kalender: pd.DataFrame, origin: np.ndarray) -> float:
@@ -73,6 +55,18 @@ def _tertahan(seri, kalender, hasil: HasilModel, akhir: int) -> HasilModel:
     return _jalankan(seri, kalender, hasil.model, hasil.params, terisi[terisi >= akhir], pemanasan)
 
 
+def _alasan(terpilih: HasilModel, pengembangan: dict[str, HasilModel], naif: HasilModel) -> str:
+    def p_lawan_naif(h):
+        return uji_dm(selisih_h1(h, naif), satu_sisi=True)
+    if terpilih.model != "ma" or terpilih.params["jendela"] != 1:
+        return f"mengalahkan anak tangga di bawahnya, DM p<{P_DM_MAKS:.2f} (lawan naif p={p_lawan_naif(terpilih):.2f})"
+    rumit = [h for h in pengembangan.values() if h is not terpilih]
+    if not rumit:
+        return "satu-satunya model layak"
+    terbaik = min(rumit, key=lambda h: h.wape)
+    return f"tak ada yang lebih rumit bermakna lebih tepat (terbaik {label(terbaik)}: DM p={p_lawan_naif(terbaik):.2f})"
+
+
 def evaluasi_kelompok(seri: pd.DataFrame, kalender: pd.DataFrame) -> EvaluasiKelompok | None:
     akhir = akhir_pengembangan(seri)
     origin = indeks_origin(seri, akhir)
@@ -80,15 +74,13 @@ def evaluasi_kelompok(seri: pd.DataFrame, kalender: pd.DataFrame) -> EvaluasiKel
     if not pengembangan:
         return None
     terpilih = pengembangan[pilih(list(pengembangan.values()))]
-    calon_baseline = {k: v for k, v in pengembangan.items() if k in BASELINE}
-    calon_baseline["naif"] = _jalankan(seri, kalender, "ma", {"jendela": 1}, origin, [], akhir)
-    kode_baseline, baseline = min(calon_baseline.items(), key=lambda kv: kv[1].wape)
-    naif_tertahan = _jalankan(seri, kalender, "ma", {"jendela": 1}, np.arange(akhir, len(seri)), [], None)
-    baseline_tertahan = naif_tertahan if kode_baseline == "naif" else _tertahan(seri, kalender, baseline, akhir)
+    naif = _jalankan(seri, kalender, "ma", {"jendela": 1}, origin, [], akhir)
+    terisi = np.flatnonzero(seri["jumlah"].notna().to_numpy())
+    naif_tertahan = _jalankan(seri, kalender, "ma", {"jendela": 1}, terisi[terisi >= akhir], [], None)
     tertahan = _tertahan(seri, kalender, terpilih, akhir)
-    return EvaluasiKelompok(terpilih.model, terpilih, tertahan, kode_baseline, baseline_tertahan, naif_tertahan,
+    return EvaluasiKelompok(label(terpilih), _alasan(terpilih, pengembangan, naif), terpilih, tertahan, naif_tertahan,
                             _wape_latih(terpilih.model, terpilih.params, seri.iloc[:akhir], kalender, origin),
-                            uji_dm(selisih_h1(tertahan, baseline_tertahan)))
+                            uji_dm(selisih_h1(tertahan, naif_tertahan)))
 
 
 def cakupan(ramalan_dinilai) -> float:

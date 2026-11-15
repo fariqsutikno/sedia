@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 from scipy.stats import poisson
+from scipy.stats import t as dist_t
 
 from sedia_worker import model
 
@@ -18,9 +19,11 @@ MIN_RESIDU = 12
 LEBAR_KASAR = 0.5  # [ASUMSI] Q43/Q64: ±15% menutup ~30% minggu nyata (WAPE glm 0.3-0.6); ±50% sebanding galat itu
 CAKUPAN_MIN, CAKUPAN_MAKS = 0.70, 0.90
 ALFA_PITA = KUANTIL_BAWAH + (1 - KUANTIL_ATAS)  # 0.2: pita 80%, untuk skor interval Winkler
-GAIN_MIN_ATAS_BASELINE = 0.10
-TOLERANSI_SERI = 0.02
-JENDELA_MA = (4, 6, 8)
+# Model sederhana menang kecuali yang lebih rumit lebih tepat secara bermakna: DM satu sisi p < 0.10. Bukan 0.05 karena
+# 13-21 origin memberi daya uji kecil; bukan selisih WAPE karena selisih 10% pada 13 origin masih sering hanya noise (Q50).
+P_DM_MAKS = 0.10
+MIN_SELISIH_DM = 2  # ragam butuh dua selisih
+JENDELA_MA = (1, 4, 6, 8)  # jendela 1 = naif (minggu lalu terulang): anak tangga paling sederhana
 
 
 @dataclass
@@ -130,24 +133,51 @@ def uji_ulang(seri: pd.DataFrame, kalender: pd.DataFrame, kode: str, akhir: int 
     pemanasan = [i for i in awal[awal < ada[0]][-N_PEMANASAN:] if i >= model.MIN_MINGGU[kode]]
     kandidat = [{"jendela": w} for w in JENDELA_MA] if kode == "ma" else [{}]
     teruji = [u for p in kandidat if (u := _jalankan(seri, kalender, kode, p, ada, pemanasan, akhir))]
-    return min(teruji, key=lambda r: r.wape, default=None)
+    return _tangga_sederhana(teruji) if teruji else None
+
+
+def galat_h1(hasil: HasilModel) -> dict[int, float]:
+    return {i: abs(y - yhat) for i, h, y, yhat, _, _ in hasil.ramalan_dinilai if h == 1}
+
+
+def selisih_h1(a: HasilModel, b: HasilModel) -> np.ndarray:
+    """Galat h=1 a - b pada origin yang sama (h=1 saja: tanpa tumpang-tindih horizon, tanpa autokorelasi buatan)."""
+    ga, gb = galat_h1(a), galat_h1(b)
+    return np.array([ga[i] - gb[i] for i in sorted(ga.keys() & gb.keys())])
+
+
+def uji_dm(selisih: np.ndarray, satu_sisi: bool = False) -> float:
+    """Diebold-Mariano dengan koreksi sampel kecil Harvey-Leybourne-Newbold, horizon 1, sebaran t n-1.
+    selisih = galat model - galat pembanding. Satu sisi: H1 model lebih tepat (rata-rata selisih < 0)."""
+    n = len(selisih)
+    ragam = np.mean((selisih - selisih.mean()) ** 2) if n else 0.0
+    if n < MIN_SELISIH_DM or ragam == 0:
+        return float("nan")
+    statistik = selisih.mean() / np.sqrt(ragam / n) * np.sqrt((n - 1) / n)
+    return float(dist_t.cdf(statistik, n - 1)) if satu_sisi else float(2 * dist_t.sf(abs(statistik), n - 1))
+
+
+def lebih_tepat_bermakna(rumit: HasilModel, sederhana: HasilModel) -> bool:
+    p = uji_dm(selisih_h1(rumit, sederhana), satu_sisi=True)
+    return p == p and p < P_DM_MAKS
+
+
+def _tangga_sederhana(urut_sederhana: list[HasilModel]) -> HasilModel:
+    """Naik satu anak tangga kerumitan hanya bila anak tangga itu mengalahkan pilihan sejauh ini secara bermakna."""
+    terpilih = urut_sederhana[0]
+    for calon in urut_sederhana[1:]:
+        if lebih_tepat_bermakna(calon, terpilih):
+            terpilih = calon
+    return terpilih
 
 
 def pilih(hasil: list[HasilModel]) -> str:
+    """Model paling sederhana yang memadai (urutan model.MODEL; naif ada di dalam ma jendela 1). Hanya galat titik:
+    cakupan milik pita, dan saringan cakupan 70-90% membuat pilihan melompat bila satu minggu pindah sisi batas (Q45, Q64)."""
     if not hasil:
         raise ValueError("tidak ada model yang layak")
     urut = {k: i for i, k in enumerate(model.MODEL)}
-    # Hanya galat titik: cakupan milik pita (dikalibrasi terpisah), dan saringan cakupan 70-90% pada ~80 target membuat
-    # pilihan melompat bila satu minggu pindah sisi batas (ISPA nyata: cakupan glm 67% -> glm dibuang, ma terpilih, WAPE 4 minggu 39%->66%).
-    terbaik = min(r.wape for r in hasil)
-    menang = min((r for r in hasil if r.wape <= terbaik * (1 + TOLERANSI_SERI)), key=lambda r: urut[r.model])
-    wape = {r.model: r.wape for r in hasil}
-    baseline = min((w for k, w in wape.items() if k in ("snaive", "ma")), default=None)  # [ASUMSI] Q49
-    if menang.model in ("snaive", "ma") or baseline is None:
-        return menang.model
-    if menang.wape > baseline * (1 - GAIN_MIN_ATAS_BASELINE):
-        return "ma" if "ma" in wape else menang.model
-    return menang.model
+    return _tangga_sederhana(sorted(hasil, key=lambda r: urut[r.model])).model
 
 
 def interval(hasil: HasilModel, yhat: np.ndarray) -> tuple[np.ndarray, np.ndarray, bool]:

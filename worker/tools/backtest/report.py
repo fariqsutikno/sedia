@@ -21,11 +21,13 @@ PERINGATAN_NYATA = PERINGATAN_REPLIKA + " Tabel ini dihitung dari data klinik ny
 BATAS_ATURAN_NYATA = ("Pemilihan model, jendela MA dan pita 80% hanya memakai {pengembangan} minggu pengembangan; {tertahan} minggu terakhir "
                       "tertahan dan dinilai sekali. Batas: aturan struktural lama (musim tahunan dimatikan, batas ramalan, minimum riwayat) "
                       "disetel sebelum ada pemisahan ini, pada seluruh {minggu} minggu.")
-CATATAN_NAIF = ("Naif (pakai minggu lalu) hanya pembanding, bukan kandidat model; "
-                "di beberapa kelompok ia lebih tepat daripada model terpilih. Musim lalu (snaive) butuh 56 minggu: belum bisa.")
+CATATAN_NAIF = "Naif = minggu lalu terulang (ma jendela 1), anak tangga pertama. Musim lalu (snaive) butuh 56 minggu: belum bisa."
+ATURAN_PILIH = ("Aturan: model paling sederhana menang (naif, musim lalu, rata-rata bergerak, lalu model kalender). Anak tangga "
+                "berikutnya hanya dipakai bila galat h=1-nya di minggu pengembangan lebih kecil secara bermakna: Diebold–Mariano "
+                "satu sisi dengan koreksi Harvey–Leybourne–Newbold, p < 0,10.")
 CATATAN_METRIK = ("Skor interval = skor Winkler pita 80% (lebar + 10 × jarak keluar pita) dibagi rata-rata kunjungan; lebih kecil lebih baik, "
-                  "pita yang sekadar lebar tidak dihadiahi. DM = uji Diebold–Mariano dengan koreksi Harvey–Leybourne–Newbold, galat h=1 "
-                  "di minggu tertahan, lawan baseline terbaik di minggu pengembangan; gabungan = galat dibagi rata-rata kelompok, "
+                  "pita yang sekadar lebar tidak dihadiahi. DM p di tabel ketepatan = dua sisi, galat h=1 "
+                  "di minggu tertahan lawan naif; gabungan = galat dibagi rata-rata kelompok, "
                   "korelasi antarkelompok di minggu yang sama diabaikan.")
 BELUM_CUKUP = "belum cukup data"
 
@@ -118,6 +120,10 @@ def _ringkasan(lama, sedia, pilihan) -> str:
             + "Rinciannya: " + "; ".join(metrik) + f". Jumlah pesanan {sedia.jumlah_pesanan} (SEDIA) lawan {lama.jumlah_pesanan} (lama).")
 
 
+def _p(x: float) -> str:
+    return "—" if x != x else f"{x:.2f}"
+
+
 def _bagian_nyata(log_nyata: Path | None, nama_grup: dict[str, str]) -> list[str]:
     if log_nyata is None:
         return ["## Data nyata", "", "Data nyata tidak tersedia pada saat laporan ini dibuat.", ""]
@@ -125,48 +131,49 @@ def _bagian_nyata(log_nyata: Path | None, nama_grup: dict[str, str]) -> list[str
     tgl = pd.to_datetime(kunjungan["tanggal"])
     kalender = kalender_stdi(tgl.min().year, tgl.max().year + 1)  # +1: kejadian di depan origin terakhir
     seri_semua = mingguan(kunjungan, kalender)
-    akurasi, pita, latih, uji = [], [], [], []
-    tertahan_semua, selisih_gabungan = [], []
+    pilihan, akurasi, pita, latih = [], [], [], []
+    tertahan_semua, pengembangan_semua, selisih_gabungan = [], [], []
     for kunci, nama in nama_grup.items():
         seri = seri_semua[seri_semua.kelompok == kunci].reset_index(drop=True)
         e = evaluasi.evaluasi_kelompok(seri, kalender) if len(seri) > evaluasi.MINGGU_TERTAHAN else None
         if e is None:
-            akurasi.append(f"| {nama} | {BELUM_CUKUP} | — | — | — | — | — |")
+            pilihan.append(f"| {nama} | {BELUM_CUKUP} | — |")
             continue
-        p, t = e.pengembangan, e.tertahan
-        akurasi.append(f"| {nama} | {e.terpilih} | {_persen(p.wape)} | {_persen(t.wape)} | {_persen(t.wape_4minggu)} | "
-                       f"{_persen(e.naif_tertahan.wape_4minggu)} | {e.baseline} {_persen(e.baseline_tertahan.wape_4minggu)} |")
+        p, t, n = e.pengembangan, e.tertahan, e.naif_tertahan
+        pilihan.append(f"| {nama} | {e.terpilih} | {e.alasan} |")
+        akurasi.append(f"| {nama} | {e.terpilih} | {_persen(p.wape)} | {_persen(t.wape)} | {_persen(n.wape)} | "
+                       f"{_persen(t.wape_4minggu)} | {_persen(n.wape_4minggu)} | {_p(e.p_dm)} |")
         pita.append(f"| {nama} | {_persen(p.cakupan)} | {p.skor_interval:.2f} | {_persen(t.cakupan)} | {t.skor_interval:.2f} |")
-        latih.append(f"| {nama} | {e.terpilih} | {_persen(e.wape_latih)} | {_persen(evaluasi.wape(p.ramalan_dinilai, 1))} | "
-                     f"{_persen(evaluasi.wape(t.ramalan_dinilai, 1))} |")
-        uji.append(f"| {nama} | {e.baseline} | {'—' if e.p_dm != e.p_dm else f'{e.p_dm:.2f}'} |")
+        validasi = evaluasi.wape(p.ramalan_dinilai, 1)
+        latih.append(f"| {nama} | {e.terpilih} | {_persen(e.wape_latih)} | {_persen(validasi)} | "
+                     f"{(validasi - e.wape_latih) * 100:+.0f} poin | {_persen(evaluasi.wape(t.ramalan_dinilai, 1))} |")
         tertahan_semua += t.ramalan_dinilai
+        pengembangan_semua += p.ramalan_dinilai
         rata = seri["jumlah"].iloc[:evaluasi.akhir_pengembangan(seri)].mean()
-        selisih_gabungan += list(evaluasi.selisih_h1(t, e.baseline_tertahan) / rata)
+        selisih_gabungan += list(evaluasi.selisih_h1(t, n) / rata)
     minggu = seri_semua.minggu.drop_duplicates()  # satu bingkai untuk jumlah dan rentang, supaya tak bisa berbeda
     n_kembang = len(minggu) - evaluasi.MINGGU_TERTAHAN
     selisih = np.array(selisih_gabungan)
-    p_gabungan = evaluasi.uji_dm(selisih)
     return ["## Data nyata", "", PERINGATAN_NYATA, "",
             BATAS_ATURAN_NYATA.format(pengembangan=n_kembang, tertahan=evaluasi.MINGGU_TERTAHAN, minggu=len(minggu)), "",
             f"Data klinik nyata: {len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}; "
-            f"tertahan mulai {minggu.iloc[n_kembang]:%Y-%m-%d}.", "",
-            "### Ketepatan titik", "",
-            "| Kelompok | Model terpilih | WAPE h1–4 pengembangan | WAPE h1–4 tertahan | WAPE jumlah 4 minggu tertahan "
-            "| Naif (jumlah 4 minggu) | Baseline terbaik (jumlah 4 minggu) |",
-            "|---|---|---|---|---|---|---|", *akurasi, "", CATATAN_NAIF, "",
+            f"tertahan mulai {minggu.iloc[min(n_kembang, len(minggu) - 1)]:%Y-%m-%d}.", "",
+            "### Model terpilih", "", ATURAN_PILIH, "",
+            "| Kelompok | Model terpilih | Mengapa |", "|---|---|---|", *pilihan, "",
+            "### Ketepatan titik lawan naif", "",
+            "| Kelompok | Model | WAPE h1–4 pengembangan | WAPE h1–4 tertahan | Naif h1–4 tertahan | WAPE jumlah 4 minggu tertahan "
+            "| Naif jumlah 4 minggu | DM p (tertahan, lawan naif) |",
+            "|---|---|---|---|---|---|---|---|", *akurasi,
+            *([f"| Gabungan | — | — | — | — | — | — | {_p(evaluasi.uji_dm(selisih))} |"] if len(selisih) else []), "",
+            CATATAN_NAIF, "",
             "### Pita 80%", "",
             "| Kelompok | Cakupan pengembangan | Skor interval pengembangan | Cakupan tertahan | Skor interval tertahan |",
             "|---|---|---|---|---|", *pita, "",
-            f"Cakupan tertahan semua kelompok: {_persen(evaluasi.cakupan(tertahan_semua))} dari {len(tertahan_semua)} ramalan (sasaran 70–90%).", "",
+            f"Cakupan semua kelompok: pengembangan {_persen(evaluasi.cakupan(pengembangan_semua))} dari {len(pengembangan_semua)}, "
+            f"tertahan {_persen(evaluasi.cakupan(tertahan_semua))} dari {len(tertahan_semua)} ramalan (sasaran 70–90%).", "",
             "### Latih lawan validasi (h=1)", "",
-            "| Kelompok | Model | WAPE latih (dalam sampel) | WAPE validasi (rolling pengembangan) | WAPE tertahan |",
-            "|---|---|---|---|---|", *latih, "",
-            "### Uji Diebold–Mariano (minggu tertahan)", "",
-            "| Kelompok | Baseline | p |", "|---|---|---|", *uji,
-            f"| Gabungan | — | {'—' if p_gabungan != p_gabungan else f'{p_gabungan:.2f}'} |", "",
-            *([f"Rata-rata selisih galat gabungan {selisih.mean():+.3f} × rata-rata kelompok (negatif = SEDIA lebih tepat), n = {len(selisih)}.", ""]
-              if len(selisih) else []),
+            "| Kelompok | Model | WAPE latih (dalam sampel) | WAPE validasi (rolling pengembangan) | Selisih | WAPE tertahan |",
+            "|---|---|---|---|---|---|", *latih, "",
             CATATAN_METRIK, ""]
 
 

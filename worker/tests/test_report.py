@@ -46,8 +46,8 @@ def test_report_stdi_dengan_data_nyata(tmp_path):
     assert baris.count(PERINGATAN) == 1  # bagian replika
     assert baris.count(PERINGATAN + " Tabel ini dihitung dari data klinik nyata.") == 1
     bagian = teks.split("## Data nyata\n")[1]
-    assert "| Kelompok | Model terpilih | WAPE h1–4 pengembangan | WAPE h1–4 tertahan |" in bagian
-    for judul in ("### Pita 80%", "### Latih lawan validasi (h=1)", "### Uji Diebold–Mariano (minggu tertahan)", "Cakupan tertahan semua kelompok:"):
+    for judul in ("| Kelompok | Model terpilih | Mengapa |", "| Kelompok | Model | WAPE h1–4 pengembangan | WAPE h1–4 tertahan | Naif h1–4 tertahan |",
+                  "### Pita 80%", "### Latih lawan validasi (h=1)", "Cakupan semua kelompok:"):
         assert judul in bagian
     minggu = mingguan(k[["tanggal", "kode_icd10"]], kalender_stdi(k.tanggal.min().year, k.tanggal.max().year + 1)).minggu.drop_duplicates()
     assert f"{len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d};" in bagian
