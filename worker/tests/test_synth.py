@@ -1,6 +1,7 @@
 import subprocess
 import sys
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -148,8 +149,12 @@ def test_stdi_wabah_dari_episode_nyata(stdi156):
 def test_stdi_realistis(stdi156):
     s = stdi156
     kel = muat_kalibrasi_stdi()["kelompok"]
-    for kunci, g in kel.items():
-        assert _mingguan(s, kunci).sum() / 156 <= 1.5 * g["base_per_minggu"], kunci
+    # Banding dengan rata-rata nyata, bukan base: base = intersep GLM gabungan pada minggu tanpa kejadian (Q67), dan kelompok
+    # berwabah/berpengali orientasi besar (diare: orientasi ×2,7) memang rata-ratanya jauh di atas base. Batas lama 1,5 × base
+    # gagal untuk diare (1,63 × base) padahal replika = 0,97 × rata-rata 47 minggu nyata.
+    nyata = pd.read_csv(Path(__file__).parent / "data/putri_mingguan.csv").groupby("kelompok").jumlah.mean()
+    for kunci in kel:
+        assert 0.8 <= _mingguan(s, kunci).sum() / 156 / nyata[kunci] <= 1.25, kunci
     assert _mingguan(s).max() <= 6 * sum(g["base_per_minggu"] for g in kel.values())
     p = s.pemakaian
     assert p.tak_terlayani.sum() <= 0.25 * (p.jumlah + p.tak_terlayani).sum()
