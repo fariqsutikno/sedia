@@ -15,6 +15,8 @@ HARI_ED_BARU = 365  # batch baru ED 12 bulan
 ISI_PEMASOK = 0.92  # [ASUMSI] Q52: rata-rata isi kiriman generator (0.88–0.96), sama untuk kedua kebijakan
 HARI_DASAR_LAMA = 30
 HARI_DASAR_SEDIA = 90
+HARI_DASAR_SEDIA_BARU = 28  # jendela pendek: mengejar kenaikan pemakaian yang tertinggal di rata-rata 90 hari
+HARI_CEK_STOK = 1  # stok dicek sekali sehari: perlindungan titik pesan = lama tunggu + jeda cek (L + R)
 KELIPATAN_KEMASAN = 10  # [ASUMSI] Q47
 Z_LAYANAN = 1.65  # tingkat layanan 95% (kelas E); data sintetis tidak punya kelas VEN
 RASIO_SIGMA_L = 0.5  # [ASUMSI] simpangan lama tunggu = 0,5 × L sampai ada ≥ 5 riwayat
@@ -132,12 +134,14 @@ def _putar(kebijakan, obat_tabel, obat, synth, awal, mulai, hari, D, A, tgl_pesa
                 usulan = dilayani[max(0, i - HARI_DASAR_LAMA):i].sum() if lewat_bulan else 0
             else:
                 riwayat = D[max(0, i - HARI_DASAR_SEDIA):i]
-                harian = riwayat.mean() * faktor_kini
-                sd_harian = riwayat.std() * faktor_kini  # ponytail: simpangan 90 hari terakhir; rentang AI bila sudah per obat
+                baru = D[max(0, i - HARI_DASAR_SEDIA_BARU):i]
+                # Ambil yang lebih besar dari 90 dan 28 hari: saat pemakaian naik, rata-rata panjang tertinggal
+                harian = max(riwayat.mean(), baru.mean()) * faktor_kini
+                sd_harian = max(riwayat.std(), baru.std()) * faktor_kini
                 # Yang sedang dibelikan sudah berupa jumlah yang benar-benar datang (x[2]); pesanan dibagi rata-rata
                 # pemenuhan pemasok supaya kekurangan kiriman tidak menjadi hari kosong (ketidakpastian pemasok)
                 stok = sum(q for _, q in batches) + sum(x[2] for x in tiba)
-                rop, isi = titik_pesan_dan_isi(harian, sd_harian, lead, lead * RASIO_SIGMA_L, jarak, z)
+                rop, isi = titik_pesan_dan_isi(harian, sd_harian, lead + HARI_CEK_STOK, lead * RASIO_SIGMA_L, jarak, z)
                 # Belanja rutin tiap `jarak` hari; di antaranya, usulan mendesak bila stok ≤ titik pesan
                 usulan = 0
                 if (t in tgl_belanja and stok < isi) or stok <= rop:

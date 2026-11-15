@@ -52,9 +52,9 @@ Akurasi di data replika bukan bukti kemampuan model; angka rupiah memakai harga 
 | Policy | Stock-out days | Unmet units | Expired Rp | Avg stock Rp | Orders |
 |---|---|---|---|---|---|
 | Metode lama | 2 | 17 | Rp 199.500 | Rp 5.766.390 | 196 |
-| SEDIA (layanan 95%) | 20 | 193 | Rp 199.500 | Rp 3.856.878 | 104 |
-| SEDIA (layanan 98%) | 10 | 100 | Rp 199.500 | Rp 3.916.392 | 108 |
-| SEDIA (layanan 99%) | 8 | 90 | Rp 199.500 | Rp 3.988.552 | 105 |
+| SEDIA (layanan 95%) | 5 | 50 | Rp 199.500 | Rp 4.821.825 | 104 |
+| SEDIA (layanan 98%) | 4 | 17 | Rp 199.500 | Rp 4.979.140 | 106 |
+| SEDIA (layanan 99%) | 1 | 2 | Rp 199.500 | Rp 5.055.586 | 106 |
 
 Stock-out days dihitung per obat per hari. Model SEDIA untuk simulasi dipilih sekali per kelompok lewat uji ulang data sampai awal jendela simulasi; faktor dihitung ulang tiap tanggal pesan dari data sebelum tanggal itu.
 
@@ -73,7 +73,7 @@ Metode lama: pesan tiap awal bulan sebanyak pemakaian 30 hari terakhir. SEDIA: b
 
 ## Ringkasan
 
-Di data replika (pola yang ditanam sendiri): Dari 7 kelompok yang modelnya bukan snaive, 6 lebih tepat dari cara lama (perkiraan musim lalu). Pada simulasi 26 minggu terakhir, SEDIA lebih baik pada 1 dari 4 ukuran. Rinciannya: hari kosong: 20 untuk SEDIA lawan 2 metode lama (lebih buruk); unit tak terlayani: 193 untuk SEDIA lawan 17 metode lama (lebih buruk); obat kedaluwarsa: Rp 199.500 untuk SEDIA lawan Rp 199.500 metode lama (sama); rata-rata nilai stok: Rp 3.856.878 untuk SEDIA lawan Rp 5.766.390 metode lama (lebih baik). Jumlah pesanan 104 (SEDIA) lawan 196 (lama).
+Di data replika (pola yang ditanam sendiri): Dari 7 kelompok yang modelnya bukan snaive, 6 lebih tepat dari cara lama (perkiraan musim lalu). Pada simulasi 26 minggu terakhir, SEDIA lebih baik pada 1 dari 4 ukuran. Rinciannya: hari kosong: 5 untuk SEDIA lawan 2 metode lama (lebih buruk); unit tak terlayani: 50 untuk SEDIA lawan 17 metode lama (lebih buruk); obat kedaluwarsa: Rp 199.500 untuk SEDIA lawan Rp 199.500 metode lama (sama); rata-rata nilai stok: Rp 4.821.825 untuk SEDIA lawan Rp 5.766.390 metode lama (lebih baik). Jumlah pesanan 104 (SEDIA) lawan 196 (lama).
 
 ## Data nyata
 

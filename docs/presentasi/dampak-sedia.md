@@ -14,9 +14,9 @@ Ukuran ketepatan yang dipakai adalah WAPE: rata-rata meleset, dalam persen dari 
 |---|---|---|---|---|
 | **Data nyata.** Diagnosa bisa dihitung per penyakit | Teks bebas: 166 ejaan di satu klinik, 473 di klinik lain; tidak bisa dihitung per penyakit | Kamus ±210 kunci mengelompokkan 96,8% baris di satu klinik dan 95,9% di klinik lain, tanpa LLM (cakupan, belum ketepatan) | SEDIA | `docs/superpowers/specs/2026-11-12-sedia-ai-data-nyata-design.md` (§5, §6); `docs/09-open-questions.md` (Q58) |
 | **Data nyata.** Meleset perkiraan total kunjungan 4 minggu ke depan (21 titik uji) | "Pakai minggu lalu" 45%; rata-rata 4 minggu 54% | Model kalender SEDIA 27% | SEDIA | `docs/superpowers/specs/2026-11-12-sedia-ai-data-nyata-design.md` (§5.3) |
-| **Replika.** Stok kosong (obat × hari) dan unit tak terlayani | Cara lama: 2 hari, 17 unit | Layanan 95%: 20 hari, 193 unit. Layanan 99%: 8 hari, 90 unit | **Cara lama** | `docs/backtest/backtest-report.md` |
-| **Replika.** Rata-rata nilai stok, jumlah pesanan, obat kedaluwarsa (harga buatan) | Rp 5.766.390; 196 pesanan; Rp 199.500 | Layanan 95%: Rp 3.856.878; 104 pesanan; Rp 199.500. Layanan 99%: Rp 3.988.552; 105 pesanan | SEDIA untuk nilai stok dan jumlah pesanan; kedaluwarsa sama | `docs/backtest/backtest-report.md` |
-| **Replika.** Aturan pesan SEDIA yang sama, perkiraan dimatikan lawan dinyalakan | Semua faktor = 1: 35 hari kosong, 278 unit | Dengan perkiraan: 20 hari kosong, 193 unit | SEDIA | `docs/09-open-questions.md` (Q65, uji kontrol); `docs/backtest/backtest-report.md` |
+| **Replika.** Stok kosong (obat × hari) dan unit tak terlayani | Cara lama: 2 hari, 17 unit | Layanan 95%: 5 hari, 50 unit. Layanan 99%: 1 hari, 2 unit | SEDIA di layanan 99%; cara lama di layanan 95% | `docs/backtest/backtest-report.md` |
+| **Replika.** Rata-rata nilai stok, jumlah pesanan, obat kedaluwarsa (harga buatan) | Rp 5.766.390; 196 pesanan; Rp 199.500 | Layanan 95%: Rp 4.821.825; 104 pesanan; Rp 199.500. Layanan 99%: Rp 5.055.586; 106 pesanan | SEDIA untuk nilai stok dan jumlah pesanan; kedaluwarsa sama | `docs/backtest/backtest-report.md` |
+| **Replika.** Aturan pesan SEDIA yang sama, perkiraan dimatikan lawan dinyalakan | Semua faktor = 1: 8 hari kosong, 47 unit | Dengan perkiraan: 5 hari kosong, 50 unit | SEDIA | `docs/09-open-questions.md` (Q65, uji kontrol); `docs/backtest/backtest-report.md` |
 
 "Cara lama" di simulasi adalah aturan yang kami tetapkan (tiap awal bulan pesan sebanyak pemakaian 30 hari terakhir), bukan kebiasaan klinik yang diukur.
 
@@ -44,8 +44,8 @@ Yang juga bisa disebut: sistem tidak memaksakan model. Tiap minggu ia menguji li
 
 ## Pertanyaan juri yang mungkin muncul
 
-**"Di simulasi Anda sendiri, kenapa SEDIA lebih sering kehabisan stok daripada cara lama?"**
-Karena aturan pesan SEDIA menyimpan sekitar sepertiga lebih sedikit stok, dan sebagian besar kekosongan jatuh pada wabah diare sembilan minggu di replika dan awal masa kuliah. Perkiraannya sendiri justru membantu (35 ke 20 hari kosong dengan aturan yang sama), dan bila layanan dinaikkan ke 99% hari kosong turun ke 8 dengan nilai stok masih Rp 3.988.552 lawan Rp 5.766.390; tingkat layanan mana yang tepat masih keputusan terbuka.
+**"Di simulasi Anda sendiri, apakah SEDIA lebih sering kehabisan stok daripada cara lama?"**
+Di layanan 99% tidak: 1 hari kosong dan 2 unit tak terlayani, lawan 2 hari dan 17 unit pada cara lama, dengan nilai stok Rp 5.055.586 lawan Rp 5.766.390 (12% lebih kecil) dan pesanan 106 lawan 196. Versi awal aturan pesan masih kalah (20 hari kosong) karena dua hal yang sudah diperbaiki 15 Nov: pemakaian harian dari rata-rata 90 hari tertinggal saat pemakaian naik (kini diambil yang lebih besar dari rata-rata 90 dan 28 hari), dan titik pesan tidak menghitung jeda cek stok harian (kini lama tunggu + 1 hari). Di layanan 95% SEDIA masih 5 hari kosong, jadi obat vital sebaiknya memakai layanan 99%.
 
 **"Kenapa hanya 47 minggu?"**
 Itu seluruh log pengeluaran obat dari klinik ini yang kami terima, dan kami tidak mencampur data buatan ke angka nyata. Karena itu aplikasi sendiri baru memakai model setelah 12 bulan data, dan sampai saat itu ia jujur menampilkan rata-rata pemakaian.

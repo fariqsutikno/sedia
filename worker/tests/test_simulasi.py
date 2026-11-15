@@ -59,3 +59,13 @@ def test_titik_pesan_obat_jarang_poisson():
 def test_lantai_stok_minimum():
     rop, isi = simulasi.titik_pesan_dan_isi(0, 0, 3, 1.5, 30, stok_minimum=2)
     assert rop == 2 and isi >= 2
+
+
+def test_sedia_99_tidak_lebih_sering_kosong_dari_cara_lama_dan_stok_lebih_kecil():
+    from tools.backtest.report import _tabel_profil
+    from tools.synth.generate import generate
+    synth = generate(42, 156, profil="stdi")
+    _, obat_tabel, resep = _tabel_profil("stdi")
+    lama, sedia = simulasi.jalankan(synth, {}, 26, 2.33, obat_tabel, resep)
+    assert sedia.hari_kosong <= lama.hari_kosong
+    assert sedia.rata_nilai_stok < lama.rata_nilai_stok

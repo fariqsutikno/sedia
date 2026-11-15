@@ -97,9 +97,10 @@ kebutuhan_nyata_harian = keluar untuk pelayanan + tak terlayani (Beri sebagian) 
                          + pengganti untuk obat ini            (kolom sudah ada: agg_pemakaian_harian)
 tahap data (label "Dasar hitung"):
   < 3 bulan  : tidak dihitung → pakai stok_minimum
-  3–12 bulan : d = rata-rata kebutuhan_nyata_harian 90 hari terakhir
-  ≥ 12 bulan : d = rata-rata 90 hari × faktor_kelompok(periode ke depan)          ← AI
-σd   = < 12 bulan : simpangan baku kebutuhan harian 90 hari
+  3–12 bulan : d = maks(rata-rata 90 hari, rata-rata 28 hari) kebutuhan_nyata_harian
+  ≥ 12 bulan : d = maks(rata-rata 90 hari, rata-rata 28 hari) × faktor_kelompok(periode ke depan)   ← AI
+  (28 hari: rata-rata 90 hari tertinggal saat pemakaian naik; simulasi 15 Nov — tanpa ini 19 hari kosong, dengan ini 1–2)
+σd   = < 12 bulan : maks(simpangan baku 90 hari, simpangan baku 28 hari)
        ≥ 12 bulan : (batas_atas − batas_bawah rentang 80%) ÷ 2,56, diskalakan ke obat
 ```
 
@@ -119,8 +120,9 @@ L   = rata-rata (tanggal Diterima − tanggal Diajukan) untuk tempat beli itu, h
 
 ```text
 z per VEN: V 2,05 (98%) · E 1,65 (95%) · N 1,04 (85%)    ; VEN diisi perawat per obat (Pengaturan)
-cadangan_pengaman = z × √( L × σd² + d² × σL² )
-titik_pesan       = d × L + cadangan_pengaman             → "Pesan lagi saat sisa ≤ {titik_pesan}"
+R                 = HARI_CEK_STOK (1)                     ; stok dicek sekali sehari → yang dilindungi L + R, bukan L
+cadangan_pengaman = z × √( (L+R) × σd² + d² × σL² )
+titik_pesan       = d × (L+R) + cadangan_pengaman         → "Pesan lagi saat sisa ≤ {titik_pesan}"
 ```
 
 ### 3.4 Jumlah pesan
