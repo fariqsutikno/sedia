@@ -110,11 +110,13 @@ Point forecast = mean (a, b, c) or median (d). Horizon: 1–4 weeks ahead. Negat
   - Pinball loss at 0.1/0.9 (diagnostic only).
   - WAPE of the 4-week sum per origin (reported beside the weekly WAPE; it is the error that decides a monthly order; not used for selection).
 - **Selection rule:**
-  1. Keep models with `cakupan` in [0.70, 0.90] (after calibration, §14.6.1).
-  2. Pick the lowest WAPE.
-  3. If the winner does not beat `snaive` by ≥ 10% relative WAPE, use `ma` instead (simpler wins when the gain is small).
-  4. If `snaive` is ineligible (< 56 weeks), compare against `ma` only.
-  5. Ties within 2% → the simpler model (order a < b < c < d).
+  (Revised 15 Nov 2026, "simplest model wins"; replaces the old coverage filter and ≥10% rule. Code: `backtest.pilih`, `P_DM_MAKS`.)
+  1. Coverage does not filter models; it describes the band, not the model (§14.6.1 calibrates the band separately).
+  2. Candidates are climbed in order of complexity: naive (`ma` window 1) → `snaive` (if ≥ 56 weeks) → `ma` 4/6/8 → `hw` → `glm` → `gbq`.
+  3. Move up one step only if that step beats the current pick on development-period h=1 errors by a one-sided Diebold–Mariano test with small-sample correction, p < 0.10.
+  4. Selection uses only weeks before the held-out cutoff (last 8 weeks). The held-out weeks are scored once, never used for selection or tuning; a leakage test guards this.
+  5. Mode for the screen: `ma`/`snaive` = "Dasar", `hw`/`glm`/`gbq` = "✦ AI" (`tampilan.mode_perkiraan`, stored in `model_registry.metrics.mode`; Q68).
+- **Reported beside WAPE:** held-out WAPE vs naive, Diebold–Mariano p, Winkler interval score, train-vs-validation gap (overfit check). See `docs/backtest/backtest-report.md`.
 - Store every result in `backtest` and the chosen model in `model_registry` with `dipilih = true`.
 
 **Screen card "Seberapa tepat perkiraan sebelumnya?"** uses the last 12 origins at h = 1: Meleset rata-rata = WAPE of the chosen model; Cara lama = WAPE of `snaive` (or "belum cukup data" if < 56 weeks); Kejadian di dalam rentang = covered weeks / 12.

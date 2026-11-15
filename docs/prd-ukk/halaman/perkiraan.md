@@ -493,3 +493,11 @@ Worker memilih model paling sederhana yang menang: model AI (`glm` dll) dipakai 
 - Lencana kecil di samping angka perkiraan: `Dasar` (abu-abu) atau `✦ AI` (hijau).
 - Ikon ⓘ **diklik** (bukan hover; harus jalan di sentuh dan keyboard) membuka popover 2–3 baris. Dasar: "Data baru {n} minggu. Untuk kelompok ini, perkiraan AI belum terbukti lebih tepat daripada rata-rata, jadi SEDIA memakai rata-rata dulu. AI aktif otomatis begitu terbukti lebih tepat." AI: "Terbukti lebih tepat dari cara dasar (galat {a}% vs {b}%)."
 - Galat, nilai p, dan model per kelompok hanya di tab "Seberapa tepat".
+
+### Pembaruan 15 Nov untuk daftar "belum jelas" di atas
+
+- **Butir 3 (musim hujan):** riset cuaca tidak menemukan bukti di 47 minggu. Worker tetap mematikan fitur; layar menampilkan faktor ini dengan label "belum terbukti".
+- **Butir 5 (rentang):** pakai rentang 80% worker. Hasil 15 Nov: 93% di 8 minggu tertahan, 75,5% uji bergulir (Q64).
+- **Butir 6 (pilihan cara):** diganti aturan "model paling sederhana menang" (06-ai-spec §14.5). Holt-Winters ada di worker. Nama cara layar dipetakan di `worker/sedia_worker/tampilan.py`.
+- **Butir 7 (kelompok):** 5 kelompok layar dipetakan dari kelompok worker di `tampilan.py`; tiga kelompok lain tidak tampil [ASUMSI, Q68].
+- **Butir 10 (simulasi):** angka baru di `docs/backtest/backtest-report.md` dan Q65; teks layar memakai angka itu, bukan angka prototipe.
