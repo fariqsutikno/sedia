@@ -1,0 +1,13 @@
+kode,nama,awalan_icd10,diramal,catatan
+gigi_mulut,Gigi & mulut,K00-K14 | S02.5 | S03.2 | A69.0 | B37.0 | F45.8 | R19.6,ya,"Kelompok baru §6.3 plus kode gigi di luar bab K (trauma gigi, bruksisme, halitosis, sariawan jamur). Dipakai juga untuk klinik dokter gigi."
+ispa,Batuk pilek (ISPA),J00-J06 | J09-J11 | J20-J22 | J30 | J45 | R05,ya,§6.3; influenza J09–J11 ikut.
+lambung,Lambung,K21 | K25-K31 | R10 | R11,ya,§6.3.
+diare,Diare,A00-A09 | K52 | R19.7,ya,§6.3.
+kulit,Kulit,B00-B02 | B35-B37 | B85-B86 | L00-L99,ya,"§6.3; kutil (B07) dan penyakit menular ruam (B05, B26) sengaja tidak masuk, usul tinjau."
+nyeri_demam,Nyeri & demam,R50-R53 | R42 | M25 | M54 | M79 | G43-G44,ya,§6.3.
+anemia_haid,Anemia & haid,D50-D64 | N91-N94,ya,§6.3; penggerak tablet tambah darah.
+luka_cedera,Luka & cedera,S00-T14 | T30 | Z48,ya,"§6.3; penggerak plester, kassa, antiseptik."
+kronis,Penyakit kronis,E10-E14 | E78 | E79 | I10-I15 | Z76.0,tidak,§6.3 (tidak disebut diramal). Dipakai sebagai kelompok profil obat.
+mata_telinga,Mata & telinga,H00-H95 | T15,tidak,Tidak ada di §6.3 tetapi sudah dipakai profil-obat.csv. Tidak diramal (jumlah kecil).
+layanan,Layanan & skrining,Z00-Z13 | Z20-Z29 | Z71,tidak,"§6.3; faktor 1, tidak diramal."
+lainnya,Lainnya,(selain di atas),tidak,§6.3; tidak diramal.

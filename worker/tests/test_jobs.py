@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 import pytest
+from conftest import KELOMPOK
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -92,7 +93,7 @@ def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
         c.execute(text("INSERT INTO pengguna (id, klinik_id, nama, username, password_hash, paket_id) VALUES (:u, :k, 'A', :n, 'x', :p)"),
                   {"u": orang, "k": contoh, "n": f"u{orang.hex[:8]}", "p": paket})
     jadwal_job.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
-    assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == 6
+    assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == len(KELOMPOK)
     assert _n(engine, "SELECT count(*) FROM notifikasi WHERE klinik_id = :k AND judul = :j", k=contoh, j=TIDAK_TERSEDIA + ".") == 1
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
 
@@ -106,7 +107,7 @@ def test_klinik_baru_tanpa_perkiraan(engine, klinik_id):
         jadwal_job.jalankan(engine, "agregasi", klinik_id, HARI)
         assert jadwal_job.jalankan(engine, "perkiraan", klinik_id, HARI) == 0
         assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=klinik_id) == 0
-        assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Stok minimum' AND faktor = 1", k=klinik_id) == 6
+        assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Stok minimum' AND faktor = 1", k=klinik_id) == len(KELOMPOK)
     finally:
         _bersihkan(engine, klinik_id)
 
@@ -134,3 +135,83 @@ def test_perkiraan_minggu_lama_dibuang(engine, contoh):
     jadwal_job.jalankan(engine, "perkiraan", contoh, HARI + timedelta(days=1))
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
     assert _n(engine, "SELECT count(*) FROM (SELECT 1 FROM perkiraan WHERE klinik_id = :k GROUP BY kelompok_id, h HAVING count(*) > 1) x", k=contoh) == 0
+
+
+def _riwayat(engine, kid):
+    with engine.connect() as c:
+        return c.execute(text("SELECT tanggal, sumber, teks_asli, penjamin, kategori_pasien FROM riwayat_kunjungan WHERE klinik_id = :k"),
+                         {"k": kid}).all()
+
+
+def test_isi_contoh_tanpa_log_nyata(engine, klinik_id):
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")
+        baris = _riwayat(engine, klinik_id)
+        assert baris and max(b.tanggal for b in baris) < HARI
+        assert {b.sumber for b in baris} == {"contoh"}
+    finally:
+        _bersihkan(engine, klinik_id)
+
+
+def test_isi_contoh_dengan_log_nyata(engine, klinik_id, tmp_path):
+    pertama = date(2026, 6, 3)  # Rabu; replika harus berakhir Minggu 31 Mei
+    log = tmp_path / "log"
+    log.mkdir()
+    pd.DataFrame({"tanggal": ["2026-06-03", "2026-06-04", "2026-06-10"], "kode_icd10": ["J06.9", "K30", "R50.9"],
+                  "teks_asli": ["batuk", "maag", "demam"], "kategori_pasien": [" Mahasiswa ", "pegawai", "istri ustadz Fulan"]}).to_csv(
+        log / "kunjungan.csv", index=False)
+    replika = generate(cli.SEED_CONTOH, 30, date(2026, 6, 1) - timedelta(weeks=30), "stdi").kunjungan
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi", log_nyata=log)
+        baris = _riwayat(engine, klinik_id)
+        nyata = [b for b in baris if b.penjamin is None]
+        assert len(baris) == len(replika) + 3 and len(nyata) == 3
+        assert max(b.tanggal for b in baris if b.penjamin is not None) < pertama == min(b.tanggal for b in nyata)
+        assert {b.sumber for b in baris} == {"contoh"}
+        assert all(b.teks_asli is None for b in nyata)
+        assert sorted(b.kategori_pasien for b in nyata) == ["lainnya", "mahasiswa", "pegawai"]
+        assert not any("ustadz" in str(v) or "Fulan" in str(v) for b in baris for v in b)
+        assert _n(engine, "SELECT max(selesai) FROM kalender_kejadian WHERE klinik_id = :k", k=klinik_id).year >= 2027
+    finally:
+        _bersihkan(engine, klinik_id)
+
+
+def _log_nyata(tmp_path, pertama: str):
+    log = tmp_path / "log"
+    log.mkdir()
+    pd.DataFrame({"tanggal": [pertama], "kode_icd10": ["J06.9"], "teks_asli": ["batuk"], "kategori_pasien": ["mahasiswa"]}).to_csv(
+        log / "kunjungan.csv", index=False)
+    return log
+
+
+def test_mulai_replika_berakhir_minggu_sebelum_minggu_nyata():
+    for pertama in (date(2025, 12, 15), date(2025, 12, 21)):  # Senin dan Minggu di minggu yang sama
+        akhir = cli.mulai_replika(pertama, cli.MINGGU_CONTOH) + timedelta(weeks=cli.MINGGU_CONTOH, days=-1)
+        assert akhir == date(2025, 12, 14)
+
+
+@pytest.mark.lambat  # panjang bawaan 156 minggu: 5-7 menit per kasus; jalankan dengan -m lambat
+@pytest.mark.parametrize("pertama", ["2025-12-15", "2025-12-21"])
+def test_isi_contoh_log_nyata_panjang_bawaan(engine, klinik_id, tmp_path, pertama):
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, profil="stdi", log_nyata=_log_nyata(tmp_path, pertama))
+        baris = _riwayat(engine, klinik_id)
+        assert max(b.tanggal for b in baris if b.penjamin is not None) == date(2025, 12, 14)
+        assert [b.tanggal for b in baris if b.penjamin is None] == [date.fromisoformat(pertama)]
+    finally:
+        _bersihkan(engine, klinik_id)
+
+
+def test_isi_contoh_kedua_kali(engine, klinik_id, tmp_path, capsys):
+    try:
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")
+        sebelum = len(_riwayat(engine, klinik_id))
+        capsys.readouterr()
+        cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi")  # tanpa log nyata: dilewati, tapi operator diberi tahu
+        assert "Riwayat klinik ini sudah terisi; data contoh tidak dimuat ulang." in capsys.readouterr().out
+        assert len(_riwayat(engine, klinik_id)) == sebelum
+        with pytest.raises(SystemExit, match="sudah terisi"):
+            cli.isi_contoh(engine, str(klinik_id), HARI, minggu=30, profil="stdi", log_nyata=_log_nyata(tmp_path, "2026-06-03"))
+        assert len(_riwayat(engine, klinik_id)) == sebelum
+    finally:
+        _bersihkan(engine, klinik_id)

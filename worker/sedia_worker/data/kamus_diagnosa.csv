@@ -1,0 +1,211 @@
+kunci,icd10,nama,asal
+common cold,J00,Nasofaringitis akut (pilek),data
+pilek,J00,Nasofaringitis akut (pilek),data
+influenza,J11.1,Influenza,data
+flu,J11.1,Influenza,umum
+faringitis,J02.9,Faringitis akut,data
+radang tenggorokan,J02.9,Faringitis akut,data
+nyeri telan,J02.9,Faringitis akut,data
+tonsilitis,J03.9,Tonsilitis akut,data
+amandel,J03.9,Tonsilitis akut,umum
+suara serak,J04.0,Laringitis akut,data
+sinusitis,J01.9,Sinusitis akut,data
+ispa,J06.9,Infeksi saluran napas atas akut,umum
+bronkitis,J20.9,Bronkitis akut,umum
+cough,R05,Batuk,data
+batuk,R05,Batuk,data
+asma,J45.9,Asma,data
+asthma,J45.9,Asma,data
+sesak napas,R06.0,Dispnea,umum
+rhinitis,J30.4,Rinitis alergi,data
+alergi bersin,J30.4,Rinitis alergi,data
+mimisan,R04.0,Epistaksis,umum
+tbc,A16.9,Tuberkulosis saluran napas (suspek),umum
+diare,A09,Diare dan gastroenteritis,data
+gea,A09,Diare dan gastroenteritis,data
+gastroenteritis,A09,Diare dan gastroenteritis,data
+mencret,A09,Diare dan gastroenteritis,umum
+keracunan makanan,A05.9,Keracunan makanan bakterial,data
+tifoid,A01.0,Demam tifoid,umum
+tipes,A01.0,Demam tifoid,umum
+gastritis,K29.7,Gastritis,data
+maag,K29.7,Gastritis,data
+nyeri lambung,K29.7,Gastritis,data
+tukak lambung,K25.9,Ulkus lambung,data
+gerd,K21.9,Refluks gastroesofagus,data
+asam lambung,K21.9,Refluks gastroesofagus,data
+dyspepsia,K30,Dispepsia,data
+dispepsia,K30,Dispepsia,data
+kembung,K30,Dispepsia,data
+vomiting,R11,Mual dan muntah,data
+muntah,R11,Mual dan muntah,data
+mual,R11,Mual dan muntah,data
+nausea,R11,Mual dan muntah,data
+abdominal pain,R10.4,Nyeri perut,data
+nyeri perut,R10.4,Nyeri perut,data
+perut melilit,R10.4,Nyeri perut,data
+kolik abdomen,R10.4,Nyeri perut,data
+konstipasi,K59.0,Konstipasi,data
+sembelit,K59.0,Konstipasi,data
+susah bab,K59.0,Konstipasi,data
+hemoroid,K64.9,Hemoroid,data
+wasir,K64.9,Hemoroid,data
+nafsu makan menurun,R63.0,Anoreksia (nafsu makan turun),data
+stomatitis,K12.1,Stomatitis,data
+sariawan,K12.0,Sariawan (afta),data
+caries teeth,K02.9,Karies gigi,data
+karies,K02.9,Karies gigi,umum
+gigi berlubang,K02.9,Karies gigi,data
+sakit gigi,K08.8,Sakit gigi,data
+gingivitis,K05.0,Gingivitis akut,data
+gusi bengkak,K05.0,Gingivitis akut,data
+impaksi gigi,K01.1,Gigi impaksi,data
+wisdom teeth,K01.1,Gigi impaksi,data
+parotitis,B26.9,Gondongan (mumps),data
+mumps,B26.9,Gondongan (mumps),data
+gondongan,B26.9,Gondongan (mumps),umum
+dermatitis,L30.9,Dermatitis,data
+dermatitis kontak,L25.9,Dermatitis kontak,data
+dermatitis venenata,L24.9,Dermatitis kontak iritan,data
+tomcat,L24.9,Dermatitis kontak iritan,data
+dermatitis atopik,L20.9,Dermatitis atopik,data
+eksim,L30.9,Dermatitis,data
+eksim dishidrotik,L30.1,Dishidrosis,data
+urtikaria,L50.9,Urtikaria,data
+biduran,L50.9,Urtikaria,data
+alergi,T78.4,Alergi,data
+skabies,B86,Skabies,umum
+kudis,B86,Skabies,umum
+tinea,B35.9,Dermatofitosis,umum
+kurap,B35.9,Dermatofitosis,umum
+infeksi jamur,B35.9,Dermatofitosis,data
+kutu air,B35.3,Tinea pedis,data
+panu,B36.0,Pitiriasis versikolor,umum
+candidiasis,B37.9,Kandidiasis,data
+kutu rambut,B85.0,Pedikulosis kapitis,umum
+impetigo,L01.0,Impetigo,umum
+furunkel,L02.9,Abses kulit dan furunkel,data
+bisul,L02.9,Abses kulit dan furunkel,data
+abses,L02.9,Abses kulit dan furunkel,data
+biang keringat,L74.3,Miliaria,data
+jerawat,L70.0,Akne vulgaris,umum
+cantengan,L60.0,Kuku tumbuh ke dalam,data
+kutil,B07,Kutil virus,umum
+herpes zoster,B02.9,Herpes zoster,data
+cacar api,B02.9,Herpes zoster,data
+cacar ular,B02.9,Herpes zoster,data
+herpes,B00.9,Infeksi herpes,data
+varicella,B01.9,Cacar air,data
+cacar air,B01.9,Cacar air,data
+campak,B05.9,Campak,umum
+gigitan serangga,T14.0,Cedera superfisial,data
+cephalgia,R51,Sakit kepala,data
+sakit kepala,R51,Sakit kepala,data
+pusing,R51,Sakit kepala,data
+migrain,G43.9,Migrain,data
+vertigo,R42,Pusing berputar,data
+myalgia,M79.1,Mialgia,data
+nyeri otot,M79.1,Mialgia,data
+pegal,M79.1,Mialgia,data
+spasme otot,R25.2,Kram dan spasme,data
+kram,R25.2,Kram dan spasme,data
+back pain,M54.5,Nyeri punggung bawah,data
+lbp,M54.5,Nyeri punggung bawah,data
+nyeri punggung,M54.5,Nyeri punggung bawah,data
+sakit pinggang,M54.5,Nyeri punggung bawah,data
+leher tegang,M54.2,Nyeri leher,data
+nyeri leher,M54.2,Nyeri leher,data
+hnp,M51.2,Hernia diskus intervertebralis,data
+nyeri sendi,M25.5,Nyeri sendi,data
+observasi febris,R50.9,Demam,data
+febris,R50.9,Demam,data
+demam,R50.9,Demam,data
+meriang,R50.9,Demam,data
+malaise,R53,Lemas dan lesu,data
+kurang fit,R53,Lemas dan lesu,data
+kurang enak badan,R53,Lemas dan lesu,data
+masuk angin,R53,Lemas dan lesu,data
+demam berdarah,A91,Demam berdarah dengue,umum
+dbd,A91,Demam berdarah dengue,umum
+hepatitis a,B15.9,Hepatitis A,umum
+konjungtivitis,H10.9,Konjungtivitis,data
+mata merah,H10.9,Konjungtivitis,data
+sakit mata,H10.9,Konjungtivitis,data
+hordeolum,H00.0,Hordeolum (bintitan),data
+bintitan,H00.0,Hordeolum (bintitan),data
+mata kering,H04.1,Mata kering,data
+mata lelah,H53.1,Astenopia,data
+benda asing di mata,T15.9,Benda asing di mata luar,data
+otitis,H66.9,Otitis media,data
+oma,H66.9,Otitis media,data
+otitis eksterna,H60.9,Otitis eksterna,umum
+serumen,H61.2,Serumen,umum
+tinnitus,H93.1,Tinitus,data
+dismenorea,N94.6,Nyeri haid,data
+nyeri haid,N94.6,Nyeri haid,umum
+pms,N94.3,Sindrom pramenstruasi,data
+haid tidak teratur,N92.6,Haid tidak teratur,umum
+amenore,N91.2,Amenore,umum
+keputihan,N89.8,Keputihan,umum
+cystitis,N30.9,Sistitis,data
+infeksi saluran kemih,N39.0,Infeksi saluran kemih,data
+anyang-anyangan,N39.0,Infeksi saluran kemih,umum
+anemia,D64.9,Anemia,data
+kurang darah,D64.9,Anemia,umum
+anemia defisiensi besi,D50.9,Anemia defisiensi besi,umum
+hipotensi,I95.9,Hipotensi,data
+darah rendah,I95.9,Hipotensi,data
+hipertensi,I10,Hipertensi,data
+darah tinggi,I10,Hipertensi,data
+gula darah tinggi,E11.9,Diabetes melitus tipe 2,data
+diabetes,E11.9,Diabetes melitus tipe 2,umum
+kolesterol,E78.0,Hiperkolesterolemia,data
+hipercholesterol,E78.0,Hiperkolesterolemia,data
+asam urat,E79.0,Hiperurisemia,data
+vulnus,T14.1,Luka terbuka,data
+luka,T14.1,Luka terbuka,data
+luka robek,T14.1,Luka terbuka,data
+tertusuk paku,T14.1,Luka terbuka,data
+abrasio,T14.0,Cedera superfisial (lecet),data
+lecet,T14.0,Cedera superfisial (lecet),umum
+hematom,T14.0,Cedera superfisial (memar),data
+memar,T14.0,Cedera superfisial (memar),umum
+combustio,T30.0,Luka bakar,data
+luka bakar,T30.0,Luka bakar,umum
+sprain,T14.3,Keseleo,data
+keseleo,T14.3,Keseleo,data
+ankle sprain,S93.4,Keseleo pergelangan kaki,data
+fraktur,T14.2,Patah tulang,umum
+insomnia,G47.0,Insomnia,data
+cemas,F41.9,Gangguan cemas,umum
+gerd anxiety,F41.9,Gangguan cemas,data
+stres,F43.9,Reaksi terhadap stres,umum
+epilepsi,G40.9,Epilepsi,data
+kejang,R56.8,Kejang,data
+pingsan,R55,Sinkop,umum
+bells palsy,G51.0,Bell's palsy,data
+kesemutan,R20.2,Parestesia,data
+anosmia,R43.0,Anosmia,data
+chest pain,R07.4,Nyeri dada,data
+nyeri dada,R07.4,Nyeri dada,data
+mcu,Z00.0,Pemeriksaan kesehatan umum,data
+tes gcu,Z13.8,Skrining gula darah-kolesterol-asam urat,data
+pemeriksaan gula darah,Z13.1,Skrining diabetes,data
+cek tensi,Z01.3,Pemeriksaan tekanan darah,umum
+surat sehat,Z02.7,Penerbitan surat keterangan sehat,umum
+minta vitamin,Z29.8,Tindakan profilaksis lain,data
+minta obat untuk safar,Z29.8,Tindakan profilaksis lain,data
+minta obat darah tinggi,Z76.0,Pengulangan resep,data
+minta obat,Z76.0,Pengulangan resep,data
+kontrol,Z09.9,Pemeriksaan lanjutan,umum
+rawat luka,Z48.0,Perawatan balutan luka,data
+membersihkan luka,Z48.0,Perawatan balutan luka,data
+post odontektomi,Z48.8,Perawatan lanjutan pascabedah,data
+konseling,Z71.9,Konseling,umum
+imunisasi,Z26.9,Imunisasi,umum
+kontak penyakit menular,Z20.9,Kontak dengan penyakit menular,umum
+kotak p3k,,Bukan kunjungan: isi ulang P3K,data
+stok p3k,,Bukan kunjungan: isi ulang P3K,data
+minta masker,,Bukan kunjungan: perlengkapan kerja,data
+stok habis,,Bukan kunjungan: pengeluaran inventaris,data
+nyeri radang,J02.9,Faringitis akut,data

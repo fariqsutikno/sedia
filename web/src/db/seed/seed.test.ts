@@ -6,6 +6,7 @@ import { DATABASE_URL_TEST } from "../env";
 import type { Tx } from "../index";
 import { klinik } from "../schema/klinik";
 import { bacaStokObat } from "../../server/stok/baca";
+import { KELOMPOK } from "./data";
 import { seed } from "./index";
 
 const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
@@ -22,6 +23,14 @@ async function dalamTx(fn: (tx: Tx) => Promise<void>) {
 }
 const hitung = async (tx: Tx, t: string, k: string) =>
   Number((await tx.execute(sql.raw(`select count(*) c from ${t} where klinik_id = '${k}'`)))[0].c);
+
+describe("KELOMPOK awalan", () => {
+  it("mengklasifikasi kode contoh sama seperti rentang worker", () => {
+    const kelompokDari = (kode: string) => Object.entries(KELOMPOK).find(([, g]) => g.prefixes.some((p) => kode.startsWith(p)))?.[0] ?? null;
+    const contoh = { "J11.1": "ispa", R53: "nyeri", "N94.6": "anemia_haid", "T14.1": "luka", "Z48.0": "luka", "K02.9": "gigi", "E79.0": "kronis", "Z00.0": null, "K21.9": "lambung" };
+    expect(Object.fromEntries(Object.keys(contoh).map((k) => [k, kelompokDari(k)]))).toEqual(contoh);
+  });
+});
 
 describe("seed Mode data contoh", () => {
   it("memuat fixture mockup", () => dalamTx(async (tx) => {

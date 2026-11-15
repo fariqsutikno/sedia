@@ -12,6 +12,7 @@ export const kodeKejadian = pgEnum("kode_kejadian", [
 // Worker faktor.TAHAP_* mirror these values.
 export const tahapPerkiraan = pgEnum("tahap_perkiraan", ["Stok minimum", "Rata-rata pemakaian", "Perkiraan SEDIA"]);
 export const sumberRiwayat = pgEnum("sumber_riwayat", ["impor", "contoh"]);
+export const statusSinonim = pgEnum("status_sinonim", ["bawaan", "dikonfirmasi", "usulan"]);
 
 // [ASUMSI] Q41: visit history until `kunjungan` exists (Rencana 3).
 export const riwayatKunjungan = pgTable("riwayat_kunjungan", {
@@ -20,7 +21,17 @@ export const riwayatKunjungan = pgTable("riwayat_kunjungan", {
   kodeIcd10: text("kode_icd10").notNull(),
   penjamin: text("penjamin"),
   sumber: sumberRiwayat("sumber").notNull(),
+  teksAsli: text("teks_asli"),
+  kategoriPasien: text("kategori_pasien"),
 });
+
+// Diagnosis text (normalised key) -> ICD-10 code; kodeIcd10 null = not a visit.
+export const diagnosaSinonim = pgTable("diagnosa_sinonim", {
+  ...kolomJejak(),
+  kunci: text("kunci").notNull(),
+  kodeIcd10: text("kode_icd10"),
+  status: statusSinonim("status").notNull(),
+}, (t) => [unique("diagnosa_sinonim_uniq").on(t.klinikId, t.kunci)]);
 
 export const kalenderKejadian = pgTable("kalender_kejadian", {
   ...kolomJejak(),

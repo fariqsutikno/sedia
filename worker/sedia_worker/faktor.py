@@ -3,11 +3,12 @@ import re
 import numpy as np
 import pandas as pd
 
+from sedia_worker.model import MIN_RATA_DIRAMAL
+
 LABEL_KEJADIAN = {"musim_hujan": "musim hujan", "ujian": "ujian", "libur_akademik": "libur akademik",
                   "orientasi": "orientasi", "ramadan": "Ramadan", "libur_nasional": "libur nasional",
                   "vaksinasi": "vaksinasi", "lokal": "kejadian lokal"}
 MINGGU_DASAR = 12
-MIN_RATA_MINGGUAN = 2
 FAKTOR_MIN, FAKTOR_MAKS = 0.5, 1.5
 AMBANG_BERUBAH = 0.10
 HARI_PER_BULAN = 30.44
@@ -45,7 +46,7 @@ def hitung_faktor(nama_kelompok: str, kode_model: str, seri: pd.DataFrame, ramal
     if kode_model in MODEL_TANPA_FAKTOR:
         return 1.0, f"Kasus {kelompok} mengikuti rata-rata pemakaian"
     terakhir = seri["jumlah"].dropna().astype(float).tail(MINGGU_DASAR)
-    if not terakhir.mean() >= MIN_RATA_MINGGUAN:  # juga menangkap NaN (seri kosong)
+    if not terakhir.mean() >= MIN_RATA_DIRAMAL:  # juga menangkap NaN (seri kosong)
         return 1.0, f"Kasus {kelompok} terlalu sedikit untuk diperkirakan"
     dasar = terakhir.mean() * 4
     faktor = float(np.clip(np.sum(ramalan4) / dasar, FAKTOR_MIN, FAKTOR_MAKS))

@@ -16,9 +16,16 @@ describe("skema inti", () => {
       "batch", "catatan_aktivitas", "katalog_pemasok", "kelompok_penyakit", "klinik",
       "mutasi_stok", "nomor_dokumen", "notifikasi", "obat", "paket", "pemasok", "pengguna", "percobaan_masuk", "sesi",
       "riwayat_kunjungan", "kalender_kejadian", "agg_kunjungan_mingguan", "agg_pemakaian_harian",
-      "perkiraan", "backtest", "model_registry", "faktor_kelompok", "job_run",
+      "perkiraan", "backtest", "model_registry", "faktor_kelompok", "job_run", "diagnosa_sinonim",
     ].sort());
     for (const [t, cols] of per) for (const c of JEJAK) expect(cols.has(c), `${t}.${c}`).toBe(true);
+  });
+
+  it("diagnosa_sinonim_unik_dan_kolom_kunjungan_teks", async () => {
+    const [u] = await sql`select 1 from pg_constraint where conname = 'diagnosa_sinonim_uniq' and contype = 'u'`;
+    expect(u).toBeDefined();
+    const kolom = await sql`select column_name, is_nullable from information_schema.columns where table_name='riwayat_kunjungan' and column_name in ('teks_asli','kategori_pasien')`;
+    expect(kolom.map((c) => [c.column_name, c.is_nullable]).sort()).toEqual([["kategori_pasien", "YES"], ["teks_asli", "YES"]]);
   });
 
   it("uang_bigint_jumlah_numeric", async () => {

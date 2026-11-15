@@ -1,9 +1,14 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import pytest
 
+from sedia_worker import model
 from sedia_worker.agregasi import mingguan
-from sedia_worker.model import MODEL, kontribusi_kejadian, layak, ramal
+from sedia_worker.model import FITUR_GLM, KALI_BATAS_RAMALAN, MODEL, fitur_glm, kontribusi_kejadian, layak, ramal
 from tools.synth.generate import generate
+from tools.synth.kalender_stdi import kalender_stdi
 
 
 def _seri(minggu=156, profil="umum", kelompok="ispa", seed=42):
@@ -19,7 +24,8 @@ def _datar(n, nilai):
 def test_kelayakan():
     assert not layak("snaive", _datar(55, 20)) and layak("snaive", _datar(56, 20))
     assert not layak("gbq", _datar(104, 9)) and layak("gbq", _datar(104, 10))
-    assert layak("ma", _datar(8, 1)) and not layak("glm", _datar(51, 20))
+    assert layak("ma", _datar(8, 1)) and not layak("glm", _datar(25, 20)) and layak("glm", _datar(26, 20))
+    assert not layak("glm", _datar(60, 0)) and not layak("glm", _datar(60, 1)) and layak("glm", _datar(60, 2))
     assert not layak("hw", _datar(103, 20)) and layak("hw", _datar(104, 20))
 
 
@@ -94,3 +100,31 @@ def test_kalender_kosong():
     for kode in MODEL:
         assert np.isfinite(ramal(kode, seri, s.kalender, 4)).all()
     assert kontribusi_kejadian("glm", seri, s.kalender)["musim_hujan"] == 0
+
+
+def test_fitur_glm_pendek():
+    assert not [kolom for kolom in fitur_glm(47) if kolom.startswith("fourier_") or kolom == "musim_hujan"]
+    assert "ev_libur_akademik" in fitur_glm(47) and "lag_1" in fitur_glm(47)
+    assert fitur_glm(104) == FITUR_GLM
+
+
+def test_ramalan_dibatasi():
+    # agregat nyata klinik putri: tanpa batas, glm pada kelompok kecil melambung 3,7–6 × nilai tertinggi yang pernah ada
+    putri = pd.read_csv(Path(__file__).parent / "data/putri_mingguan.csv", parse_dates=["minggu"])
+    kal = kalender_stdi(2025, 2027)
+    for kelompok in ("diare", "gigi"):
+        seri = putri[putri.kelompok == kelompok].sort_values("minggu").reset_index(drop=True)
+        for n_latih in range(30, len(seri)):
+            latih = seri.iloc[:n_latih]
+            assert ramal("glm", latih, kal).max() <= KALI_BATAS_RAMALAN * latih.jumlah.max(), (kelompok, n_latih)
+
+
+def test_ramalan_di_atas_batas_dipotong(monkeypatch):
+    latih = _datar(30, 5).assign(jumlah=lambda d: pd.array(range(1, 31), dtype="Int64"))
+    monkeypatch.setattr(model, "_rata_terakhir", lambda *_: 10 * 30)
+    assert ramal("ma", latih, kalender_stdi(2025, 2027).iloc[:0]).max() == KALI_BATAS_RAMALAN * 30
+
+
+def test_glm_data_latih_konstan():
+    # semua fitur lag konstan lalu dibuang saat fit; ramalan tetap harus jalan
+    assert ramal("glm", _datar(30, 5), kalender_stdi(2025, 2027).iloc[:0]) == pytest.approx([5, 5, 5, 5], rel=0.05)

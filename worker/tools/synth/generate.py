@@ -8,7 +8,8 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 
-from tools.synth.resep import LEAD_HARI, OBAT, RESEP
+from tools.synth.kalibrasi_stdi import muat_kalibrasi_stdi
+from tools.synth.resep import LEAD_HARI, OBAT, OBAT_STDI, RESEP
 
 HARI_INI = date(2026, 11, 2)
 TREN_PER_TAHUN = 1.03
@@ -24,6 +25,7 @@ HARI_BUKA_PER_MINGGU = 6  # Senin–Sabtu
 PESAN_FAKTOR = 1.15  # [ASUMSI] synthetic only; metode lama: pesan sebesar pemakaian 30 hari terakhir + cadangan kecil
 # [ASUMSI] synthetic only: bauran penjamin
 PENJAMIN = {"kampus": (0.60, 0.30, 0.10), "umum": (0.30, 0.55, 0.15)}
+PENJAMIN["stdi"] = PENJAMIN["kampus"]
 NAMA_PENJAMIN = ("umum", "bpjs", "asuransi")
 
 # Tabel §14.9 disalin apa adanya. musim = pengali Nov–Mar, kejadian = pengali per kode_jenis kalender.
@@ -36,7 +38,10 @@ GRUP = {
     "kronis": dict(nama="Penyakit kronis", base=15, musim=1.0, kejadian={}, k=30),
 }
 
-RAMADAN = {2023: ((3, 23), (4, 21)), 2024: ((3, 11), (4, 9)), 2025: ((3, 1), (3, 30)), 2026: ((2, 18), (3, 19))}
+RAMADAN = {
+    2022: ((4, 2), (5, 1)), 2023: ((3, 23), (4, 21)), 2024: ((3, 11), (4, 9)), 2025: ((3, 1), (3, 30)),
+    2026: ((2, 18), (3, 19)), 2027: ((2, 8), (3, 9)), 2028: ((1, 28), (2, 25)),
+}
 KOLOM = {
     "kunjungan": ["tanggal", "kode_icd10", "kelompok", "penjamin"],
     "pemakaian": ["tanggal", "obat", "jumlah", "tak_terlayani"],
@@ -98,22 +103,62 @@ def _wabah(rng, minggu: pd.DatetimeIndex) -> pd.DataFrame:
     return pd.DataFrame(baris, columns=["minggu", "kelompok", "faktor"])
 
 
-def _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah):
-    hari = pd.date_range(mulai, periods=weeks * 7)
-    minggu = hari[::7]
+def _wabah_stdi(rng, minggu: pd.DatetimeIndex) -> pd.DataFrame:
+    """Wabah = episode nyata diambil utuh (kelompok + faktor tiap minggu); dipotong di batas data."""
+    w = muat_kalibrasi_stdi()["wabah"]
+    episode = w["episode"]
+    baris = []
+    for tahun in sorted(set(minggu.year)):
+        kandidat = np.flatnonzero(minggu.year == tahun)
+        for _ in range(round(len(episode) / w["tahun_data"])):
+            e = episode[rng.integers(len(episode))]
+            awal = rng.choice(kandidat)
+            baris += [(minggu[awal + i], e["kelompok"], f) for i, f in enumerate(e["faktor_mingguan"]) if awal + i < len(minggu)]
+    wabah = pd.DataFrame(baris, columns=["minggu", "kelompok", "faktor"])
+    # dua episode sekelompok yang tumpang tindih tidak dikalikan: ambil yang lebih besar
+    return wabah.groupby(["minggu", "kelompok"], as_index=False).faktor.max()
+
+
+def _rata_mingguan(profil, weeks, hari, kal) -> dict[str, tuple[np.ndarray, float]]:
+    """kelompok -> (rata kunjungan per minggu sebelum wabah, dispersi k)."""
+    if profil == "stdi":
+        # pengali hasil fit log-linear bersama, jadi dikalikan saat kejadian bertumpuk
+        rata = {}
+        for kunci, g in muat_kalibrasi_stdi()["kelompok"].items():
+            mu = np.full(weeks, g["base_per_minggu"])
+            for jenis, pengali in g["pengali"].items():
+                mu = mu * _faktor_mingguan(_hari_dalam(hari, kal, jenis), pengali)
+            rata[kunci] = (mu, g["dispersi_k"])
+        return rata
     tren = TREN_PER_TAHUN ** (np.arange(weeks) / 52)
     libur = _faktor_mingguan(_hari_dalam(hari, kal, "libur_akademik"), LIBUR_FAKTOR[profil])
     hujan = _hari_dalam(hari, kal, "musim_hujan")
-    baris = []
+    rata = {}
     for kunci, g in GRUP.items():
         mu = g["base"] * _faktor_mingguan(hujan, g["musim"]) * tren * libur
         for jenis, pengali in g["kejadian"].items():
             mu = mu * _faktor_mingguan(_hari_dalam(hari, kal, jenis), pengali)
+        rata[kunci] = (mu, g["k"])
+    return rata
+
+
+def _diagnosa(profil) -> dict[str, tuple[list[str], np.ndarray]]:
+    """kelompok -> (kode ICD-10, bobot)."""
+    if profil == "stdi":
+        return {kunci: ([k for k, _ in d], np.array([b for _, b in d])) for kunci, d in muat_kalibrasi_stdi()["diagnosa"].items()}
+    return {kunci: ([k for k, _, _ in d], np.array([b for _, b, _ in d])) for kunci, d in RESEP.items()}
+
+
+def _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah):
+    hari = pd.date_range(mulai, periods=weeks * 7)
+    minggu = hari[::7]
+    diagnosa = _diagnosa(profil)
+    baris = []
+    for kunci, (mu, k) in _rata_mingguan(profil, weeks, hari, kal).items():
         for r in wabah[wabah.kelompok == kunci].itertuples():
             mu[minggu.get_loc(r.minggu)] *= r.faktor
-        y = rng.negative_binomial(g["k"], g["k"] / (g["k"] + mu))
-        kode = [k for k, _, _ in RESEP[kunci]]
-        bobot = np.array([b for _, b, _ in RESEP[kunci]])
+        y = rng.negative_binomial(k, k / (k + mu))
+        kode, bobot = diagnosa[kunci]
         for w in range(weeks):
             hari_buka = np.flatnonzero(buka[w * 7:(w + 1) * 7])
             if y[w] == 0 or len(hari_buka) == 0:
@@ -131,22 +176,30 @@ def _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah):
     return k[KOLOM["kunjungan"]]
 
 
-def _permintaan(rng, kunjungan) -> pd.DataFrame:
+def _resep_per_kode(profil) -> dict[str, list[tuple[str, float, float]]]:
+    """kode ICD-10 -> [(obat, peluang diberikan, satuan)]; template lama selalu diberikan."""
+    if profil == "stdi":
+        return {kode: [tuple(o) for o in obat] for kode, obat in muat_kalibrasi_stdi()["resep"].items()}
+    return {kode: [(obat, 1.0, jumlah) for obat, jumlah in daftar] for d in RESEP.values() for kode, _, daftar in d}
+
+
+def _permintaan(rng, kunjungan, profil) -> pd.DataFrame:
     """Kebutuhan obat per tanggal dari template resep; noise ±30% per kunjungan."""
     bagian = []
-    for daftar in RESEP.values():
-        for kode, _, obat_list in daftar:
+    for kode, obat_list in _resep_per_kode(profil).items():
+        for obat, peluang, jumlah in obat_list:
             tanggal = kunjungan.tanggal[kunjungan.kode_icd10 == kode]
-            for obat, jumlah in obat_list:
-                qty = np.maximum(1, np.round(jumlah * rng.uniform(*NOISE_RESEP, size=len(tanggal))))
-                bagian.append(pd.DataFrame({"tanggal": tanggal.values, "obat": obat, "jumlah": qty}))
+            if peluang < 1:
+                tanggal = tanggal[rng.random(len(tanggal)) < peluang]
+            qty = np.maximum(1, np.round(jumlah * rng.uniform(*NOISE_RESEP, size=len(tanggal))))
+            bagian.append(pd.DataFrame({"tanggal": tanggal.values, "obat": obat, "jumlah": qty}))
     return pd.concat(bagian).groupby(["obat", "tanggal"], as_index=False).jumlah.sum()
 
 
-def _stok(rng, mulai, weeks, permintaan, buka_hari):
+def _stok(rng, mulai, weeks, permintaan, buka_hari, obat_tabel):
     hari = [mulai + timedelta(days=i) for i in range(weeks * 7)]
     pakai, batch_awal, pesanan = [], [], []
-    for obat, (harga_beli, pemasok) in OBAT.items():
+    for obat, (harga_beli, pemasok) in obat_tabel.items():
         diminta = np.zeros(len(hari))
         p = permintaan[permintaan.obat == obat]
         diminta[[(t - mulai).days for t in p.tanggal]] = p.jumlah.values
@@ -192,22 +245,29 @@ def _stok(rng, mulai, weeks, permintaan, buka_hari):
 
 def generate(
     seed: int, weeks: int, mulai: date | None = None,
-    profil: Literal["kampus", "umum"] = "kampus", tanpa_kejadian: bool = False,
+    profil: Literal["kampus", "umum", "stdi"] = "kampus", tanpa_kejadian: bool = False,
 ) -> Synth:
     if mulai is None:
         senin_ini = HARI_INI - timedelta(days=HARI_INI.weekday())
         mulai = senin_ini - timedelta(weeks=weeks)
     rng = np.random.default_rng(seed)
-    kal = _kalender(mulai.year, (mulai + timedelta(weeks=weeks)).year)
+    tahun_akhir = (mulai + timedelta(weeks=weeks)).year
+    if profil == "stdi":
+        from tools.synth.kalender_stdi import kalender_stdi  # impor di sini: kalender_stdi mengimpor modul ini
+        kal = kalender_stdi(mulai.year, tahun_akhir)
+    else:
+        kal = _kalender(mulai.year, tahun_akhir)
     kal = kal[(kal.selesai >= mulai) & (kal.mulai <= mulai + timedelta(weeks=weeks))].reset_index(drop=True)
     hari = pd.date_range(mulai, periods=weeks * 7)
-    wabah = _wabah(rng, hari[::7])
+    wabah = _wabah_stdi(rng, hari[::7]) if profil == "stdi" else _wabah(rng, hari[::7])
     if tanpa_kejadian:
         kal, wabah = kal.iloc[0:0], wabah.iloc[0:0]
     tutup = _hari_dalam(hari, kal[kal.tutup], "libur_nasional")
-    buka = (hari.day_of_week < HARI_BUKA_PER_MINGGU) & ~tutup  # Senin–Sabtu
+    hari_buka = muat_kalibrasi_stdi()["hari_buka_per_minggu"] if profil == "stdi" else HARI_BUKA_PER_MINGGU
+    buka = (hari.day_of_week < hari_buka) & ~tutup  # 6 = Senin–Sabtu
     kunjungan = _kunjungan(rng, mulai, weeks, profil, kal, buka, wabah)
-    pemakaian, batch_awal, pesanan = _stok(rng, mulai, weeks, _permintaan(rng, kunjungan), buka)
+    obat_tabel = OBAT_STDI if profil == "stdi" else OBAT
+    pemakaian, batch_awal, pesanan = _stok(rng, mulai, weeks, _permintaan(rng, kunjungan, profil), buka, obat_tabel)
     return Synth(kunjungan, pemakaian, kal[KOLOM["kalender"]], batch_awal, pesanan, wabah)
 
 
@@ -216,7 +276,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--weeks", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--profil", choices=["kampus", "umum"], default="kampus")
+    p.add_argument("--profil", choices=["kampus", "umum", "stdi"], default="kampus")
     p.add_argument("--tanpa-kejadian", action="store_true")
     a = p.parse_args()
     s = generate(a.seed, a.weeks, profil=a.profil, tanpa_kejadian=a.tanpa_kejadian)

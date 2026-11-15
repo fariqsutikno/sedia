@@ -2,31 +2,56 @@
 import argparse
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from sedia_worker import faktor as faktor_mod
 from sedia_worker import model, simulasi
 from sedia_worker.agregasi import mingguan
 from sedia_worker.backtest import interval, pilih, uji_ulang
+from tools.backtest import evaluasi
 from tools.synth.generate import GRUP, generate
+from tools.synth.kalender_stdi import kalender_stdi
+from tools.synth.resep import NAMA_KELOMPOK_STDI, OBAT, OBAT_STDI, RESEP, resep_stdi
 
 MINGGU_SIMULASI = 26
 Z_PILIHAN = (1.65, 2.05, 2.33)  # tingkat layanan 95%, 98%, 99%: harga ketersediaan dalam nilai stok
+PERINGATAN_REPLIKA = "Akurasi di data replika bukan bukti kemampuan model; angka rupiah memakai harga buatan."
+PERINGATAN_NYATA = PERINGATAN_REPLIKA + " Tabel ini dihitung dari data klinik nyata."
+BATAS_ATURAN_NYATA = ("Pemilihan model, jendela MA dan pita 80% hanya memakai {pengembangan} minggu pengembangan; {tertahan} minggu terakhir "
+                      "tertahan dan dinilai sekali. Batas: aturan struktural lama (musim tahunan dimatikan, batas ramalan, minimum riwayat) "
+                      "disetel sebelum ada pemisahan ini, pada seluruh {minggu} minggu.")
+CATATAN_NAIF = "Naif = minggu lalu terulang (ma jendela 1), anak tangga pertama. Musim lalu (snaive) butuh 56 minggu: belum bisa."
+ATURAN_PILIH = ("Aturan: model paling sederhana menang (naif, musim lalu, rata-rata bergerak, lalu model kalender). Anak tangga "
+                "berikutnya hanya dipakai bila galat h=1-nya di minggu pengembangan lebih kecil secara bermakna: Diebold–Mariano "
+                "satu sisi dengan koreksi Harvey–Leybourne–Newbold, p < 0,10.")
+CATATAN_METRIK = ("Skor interval = skor Winkler pita 80% (lebar + 10 × jarak keluar pita) dibagi rata-rata kunjungan; lebih kecil lebih baik, "
+                  "pita yang sekadar lebar tidak dihadiahi. DM p di tabel ketepatan = dua sisi, galat h=1 "
+                  "di minggu tertahan lawan naif; gabungan = galat dibagi rata-rata kelompok, "
+                  "korelasi antarkelompok di minggu yang sama diabaikan.")
+BELUM_CUKUP = "belum cukup data"
 
 
-def _persen(x: float) -> str:
-    return f"{x * 100:.0f}%"
+def _persen(x: float | None) -> str:
+    return "—" if x is None or x != x else f"{x * 100:.0f}%"
 
 
 def _rupiah(x: int) -> str:
     return "Rp " + f"{x:,}".replace(",", ".")
 
 
+def _tabel_profil(profil: str):
+    """(kunci kelompok -> nama tampilan, tabel obat, template resep) milik profil data."""
+    if profil == "stdi":
+        return NAMA_KELOMPOK_STDI, OBAT_STDI, resep_stdi()
+    return {k: g["nama"] for k, g in GRUP.items()}, OBAT, RESEP
+
+
 def _uji_semua(seri, kalender):
     return [h for h in (uji_ulang(seri, kalender, k) for k in model.MODEL) if h]
 
 
-def _faktor_sedia(synth, minggu):
+def _faktor_sedia(synth, minggu, nama_grup):
     """Faktor tiap kelompok pada tiap tanggal pesan, hanya dari data sebelum tanggal itu.
     Model dipilih sekali per kelompok lewat uji ulang data sampai awal jendela simulasi (bukan tiap bulan: hemat waktu)."""
     mulai, akhir = simulasi.jendela(synth, minggu)
@@ -37,12 +62,12 @@ def _faktor_sedia(synth, minggu):
 
     awal = seri_sebelum(mulai)
     hasil = {}
-    for kunci, nama in ((k, v["nama"]) for k, v in GRUP.items()):
+    for kunci, nama in nama_grup.items():
         seri = awal[awal.kelompok == kunci].reset_index(drop=True)
         uji = _uji_semua(seri, synth.kalender)
         pilihan = next(h for h in uji if h.model == pilih(uji)) if uji else None
         hasil[kunci] = (nama, pilihan)
-    faktor = {k: {} for k in GRUP}
+    faktor = {k: {} for k in nama_grup}
     for d in simulasi.tanggal_pesan(mulai, akhir):
         sebelum = seri_sebelum(d)
         for kunci, (nama, pilihan) in hasil.items():
@@ -57,18 +82,18 @@ def _faktor_sedia(synth, minggu):
     return faktor
 
 
-def _tabel_model(synth, seri_semua):
+def _tabel_model(synth, seri_semua, nama_grup):
     baris, tulisan_ringkas = [], []
-    for kunci, g in GRUP.items():
+    for kunci, nama in nama_grup.items():
         seri = seri_semua[seri_semua.kelompok == kunci].reset_index(drop=True)
         uji = _uji_semua(seri, synth.kalender)
         pilihan = pilih(uji)
         wape_snaive = next((h.wape for h in uji if h.model == "snaive"), None)
         for h in uji:
             vs = "—" if wape_snaive is None else f"{(h.wape / wape_snaive - 1) * 100:+.0f}%"
-            baris.append(f"| {g['nama']} | {h.model} | {_persen(h.wape)} | {_persen(h.cakupan)} | {vs} | "
+            baris.append(f"| {nama} | {h.model} | {_persen(h.wape)} | {_persen(h.cakupan)} | {vs} | "
                          f"{'✓' if h.model == pilihan else ''} |")
-        tulisan_ringkas.append((g["nama"], pilihan, next(h for h in uji if h.model == pilihan).wape, wape_snaive))
+        tulisan_ringkas.append((nama, pilihan, next(h for h in uji if h.model == pilihan).wape, wape_snaive))
     return baris, tulisan_ringkas
 
 
@@ -95,21 +120,79 @@ def _ringkasan(lama, sedia, pilihan) -> str:
             + "Rinciannya: " + "; ".join(metrik) + f". Jumlah pesanan {sedia.jumlah_pesanan} (SEDIA) lawan {lama.jumlah_pesanan} (lama).")
 
 
-def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus") -> None:
+def _p(x: float) -> str:
+    return "—" if x != x else f"{x:.2f}"
+
+
+def _bagian_nyata(log_nyata: Path | None, nama_grup: dict[str, str]) -> list[str]:
+    if log_nyata is None:
+        return ["## Data nyata", "", "Data nyata tidak tersedia pada saat laporan ini dibuat.", ""]
+    kunjungan = pd.read_csv(log_nyata / "kunjungan.csv", usecols=["tanggal", "kode_icd10"])  # teks_asli sengaja tidak dibaca
+    tgl = pd.to_datetime(kunjungan["tanggal"])
+    kalender = kalender_stdi(tgl.min().year, tgl.max().year + 1)  # +1: kejadian di depan origin terakhir
+    seri_semua = mingguan(kunjungan, kalender)
+    pilihan, akurasi, pita, latih = [], [], [], []
+    tertahan_semua, pengembangan_semua, selisih_gabungan = [], [], []
+    for kunci, nama in nama_grup.items():
+        seri = seri_semua[seri_semua.kelompok == kunci].reset_index(drop=True)
+        e = evaluasi.evaluasi_kelompok(seri, kalender) if len(seri) > evaluasi.MINGGU_TERTAHAN else None
+        if e is None:
+            pilihan.append(f"| {nama} | {BELUM_CUKUP} | — |")
+            continue
+        p, t, n = e.pengembangan, e.tertahan, e.naif_tertahan
+        pilihan.append(f"| {nama} | {e.terpilih} | {e.alasan} |")
+        akurasi.append(f"| {nama} | {e.terpilih} | {_persen(p.wape)} | {_persen(t.wape)} | {_persen(n.wape)} | "
+                       f"{_persen(t.wape_4minggu)} | {_persen(n.wape_4minggu)} | {_p(e.p_dm)} |")
+        pita.append(f"| {nama} | {_persen(p.cakupan)} | {p.skor_interval:.2f} | {_persen(t.cakupan)} | {t.skor_interval:.2f} |")
+        validasi = evaluasi.wape(p.ramalan_dinilai, 1)
+        latih.append(f"| {nama} | {e.terpilih} | {_persen(e.wape_latih)} | {_persen(validasi)} | "
+                     f"{(validasi - e.wape_latih) * 100:+.0f} poin | {_persen(evaluasi.wape(t.ramalan_dinilai, 1))} |")
+        tertahan_semua += t.ramalan_dinilai
+        pengembangan_semua += p.ramalan_dinilai
+        rata = seri["jumlah"].iloc[:evaluasi.akhir_pengembangan(seri)].mean()
+        selisih_gabungan += list(evaluasi.selisih_h1(t, n) / rata)
+    minggu = seri_semua.minggu.drop_duplicates()  # satu bingkai untuk jumlah dan rentang, supaya tak bisa berbeda
+    n_kembang = len(minggu) - evaluasi.MINGGU_TERTAHAN
+    selisih = np.array(selisih_gabungan)
+    return ["## Data nyata", "", PERINGATAN_NYATA, "",
+            BATAS_ATURAN_NYATA.format(pengembangan=n_kembang, tertahan=evaluasi.MINGGU_TERTAHAN, minggu=len(minggu)), "",
+            f"Data klinik nyata: {len(minggu)} minggu, {minggu.min():%Y-%m-%d} sampai {minggu.max():%Y-%m-%d}; "
+            f"tertahan mulai {minggu.iloc[min(n_kembang, len(minggu) - 1)]:%Y-%m-%d}.", "",
+            "### Model terpilih", "", ATURAN_PILIH, "",
+            "| Kelompok | Model terpilih | Mengapa |", "|---|---|---|", *pilihan, "",
+            "### Ketepatan titik lawan naif", "",
+            "| Kelompok | Model | WAPE h1–4 pengembangan | WAPE h1–4 tertahan | Naif h1–4 tertahan | WAPE jumlah 4 minggu tertahan "
+            "| Naif jumlah 4 minggu | DM p (tertahan, lawan naif) |",
+            "|---|---|---|---|---|---|---|---|", *akurasi,
+            *([f"| Gabungan | — | — | — | — | — | — | {_p(evaluasi.uji_dm(selisih))} |"] if len(selisih) else []), "",
+            CATATAN_NAIF, "",
+            "### Pita 80%", "",
+            "| Kelompok | Cakupan pengembangan | Skor interval pengembangan | Cakupan tertahan | Skor interval tertahan |",
+            "|---|---|---|---|---|", *pita, "",
+            f"Cakupan semua kelompok: pengembangan {_persen(evaluasi.cakupan(pengembangan_semua))} dari {len(pengembangan_semua)}, "
+            f"tertahan {_persen(evaluasi.cakupan(tertahan_semua))} dari {len(tertahan_semua)} ramalan (sasaran 70–90%).", "",
+            "### Latih lawan validasi (h=1)", "",
+            "| Kelompok | Model | WAPE latih (dalam sampel) | WAPE validasi (rolling pengembangan) | Selisih | WAPE tertahan |",
+            "|---|---|---|---|---|---|", *latih, "",
+            CATATAN_METRIK, ""]
+
+
+def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus", log_nyata: Path | None = None) -> None:
+    nama_grup, obat_tabel, resep = _tabel_profil(profil)
     synth = generate(seed, weeks, profil=profil)
     seri_semua = mingguan(synth.kunjungan, synth.kalender)
-    baris_model, pilihan = _tabel_model(synth, seri_semua)
-    faktor = _faktor_sedia(synth, MINGGU_SIMULASI)
-    hasil = [simulasi.jalankan(synth, faktor, MINGGU_SIMULASI, z) for z in Z_PILIHAN]
+    baris_model, pilihan = _tabel_model(synth, seri_semua, nama_grup)
+    faktor = _faktor_sedia(synth, MINGGU_SIMULASI, nama_grup)
+    hasil = [simulasi.jalankan(synth, faktor, MINGGU_SIMULASI, z, obat_tabel, resep) for z in Z_PILIHAN]
     lama, sedia = hasil[0]
     sedia_semua = [s for _, s in hasil]
     tgl = pd.to_datetime(synth.kunjungan["tanggal"])
     akhir = tgl.max().date()
 
     outlier = []
-    for kunci, g in GRUP.items():
+    for kunci, nama in nama_grup.items():
         m = seri_semua[(seri_semua.kelompok == kunci) & seri_semua.outlier].minggu
-        outlier.append(f"- {g['nama']}: " + (", ".join(f"{x:%Y-%m-%d}" for x in m) if len(m) else "tidak ada"))
+        outlier.append(f"- {nama}: " + (", ".join(f"{x:%Y-%m-%d}" for x in m) if len(m) else "tidak ada"))
 
     def baris_kebijakan(h):
         return (f"| {h.nama} | {h.hari_kosong} | {h.unit_tak_terlayani:,.0f} | {_rupiah(h.nilai_kedaluwarsa)} | "
@@ -122,6 +205,7 @@ def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus") -> None:
         "",
         "## Ketepatan model per kelompok",
         "",
+        *([PERINGATAN_REPLIKA, ""] if profil == "stdi" else []),
         "| Group | Model | WAPE h1–4 | Cakupan 80% | vs snaive | Chosen |",
         "|---|---|---|---|---|---|",
         *baris_model,
@@ -149,10 +233,12 @@ def tulis(seed: int, weeks: int, out: Path, profil: str = "kampus") -> None:
         "",
         "## Ringkasan",
         "",
-        _ringkasan(lama, sedia, pilihan),
+        ("Di data replika (pola yang ditanam sendiri): " if profil == "stdi" else "") + _ringkasan(lama, sedia, pilihan),
         "",
+        *_bagian_nyata(log_nyata, nama_grup),
         "---",
-        f"Dibuat oleh `tools/backtest/report.py --seed {seed} --weeks {weeks}` pada {akhir:%Y-%m-%d} (tanggal akhir data).",
+        f"Dibuat oleh `tools/backtest/report.py --seed {seed} --weeks {weeks} --profil {profil}"
+        f"{' --log-nyata' if log_nyata else ''}` pada {akhir:%Y-%m-%d} (tanggal akhir data).",
         "",
     ])
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -164,9 +250,10 @@ def main() -> None:
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--weeks", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
-    p.add_argument("--profil", choices=["kampus", "umum"], default="kampus")
+    p.add_argument("--profil", choices=["kampus", "umum", "stdi"], default="kampus")
+    p.add_argument("--log-nyata", type=Path, help="folder keluaran tools/impor/log_pengeluaran.py")
     a = p.parse_args()
-    tulis(a.seed, a.weeks, a.out, a.profil)
+    tulis(a.seed, a.weeks, a.out, a.profil, a.log_nyata)
 
 
 if __name__ == "__main__":

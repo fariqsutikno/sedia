@@ -1,0 +1,547 @@
+kode_icd10,id_obat,nama_obat_generik,jumlah,satuan,aturan_pakai,golongan,pilihan,boleh_diberi_perawat,catatan
+A01.0,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Selalu rujuk dan cek lab; tanpa antibiotik di UKK
+A01.0,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,Selalu rujuk dan cek lab; tanpa antibiotik di UKK
+A03.9,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,Rujuk: tinja berdarah dan demam; antibiotik oleh dokter
+A03.9,zinc-20-tablet,Zink 20 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,Rujuk: tinja berdarah dan demam; antibiotik oleh dokter
+A04.9,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,Antibiotik oleh dokter
+A04.9,zinc-20-tablet,Zink 20 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,Antibiotik oleh dokter
+A05.9,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,
+A05.9,zinc-20-tablet,Zink 20 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+A06.0,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+A06.0,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,
+A06.9,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+A06.9,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,
+A08.4,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,
+A08.4,zinc-20-tablet,Zink 20 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+A08.4,lacto-b-sachet,Probiotik,10,sachet,1×1 sesudah makan,bebas,alternatif,ya,
+A09,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,dari prototipe; jangan loperamid bila tinja berdarah/demam
+A09,zinc-20-tablet,Zink 20 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,dari prototipe; jangan loperamid bila tinja berdarah/demam
+A09,attapulgit-pektin-tablet,Attapulgit + pektin 600 mg + 50 mg,12,tablet,2 tablet tiap BAB cair,bebas,alternatif,ya,dari prototipe; jangan loperamid bila tinja berdarah/demam
+A09,lacto-b-sachet,Probiotik,10,sachet,1×1 sesudah makan,bebas,alternatif,ya,dari prototipe; jangan loperamid bila tinja berdarah/demam
+A56.0,doksisiklin-100-kapsul,Doksisiklin 100 mg,14,kapsul,"2×1 sesudah makan, jangan berbaring 30 menit",keras,utama,tidak,Privasi pasien; Obat keras: perlu dokter
+A69.0,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
+A69.0,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,
+A90,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Jangan ibuprofen atau aspirin; rujuk
+A90,oralit-sachet,Garam rehidrasi oral,10,sachet,1 gelas tiap BAB cair,bebas,utama,ya,Jangan ibuprofen atau aspirin; rujuk
+A91,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Jangan ibuprofen atau aspirin; selalu rujuk
+A91,oralit-sachet,Garam rehidrasi oral,10,sachet,1 gelas tiap BAB cair,bebas,utama,ya,Jangan ibuprofen atau aspirin; selalu rujuk
+B00.1,asiklovir-salep-5,Asiklovir 5%,1,tube,Oles 5×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B00.9,asiklovir-salep-5,Asiklovir 5%,1,tube,Oles 5×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B01.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+B01.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
+B01.9,asiklovir-400-tablet,Asiklovir 400 mg,21,tablet,3×1,keras,alternatif,tidak,Obat keras: perlu dokter
+B02.9,asiklovir-400-tablet,Asiklovir 400 mg,21,tablet,3×1,keras,utama,tidak,Dokter menentukan dosis; mulai dalam 72 jam; Obat keras: perlu dokter
+B02.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Dokter menentukan dosis; mulai dalam 72 jam
+B02.9,asiklovir-salep-5,Asiklovir 5%,1,tube,Oles 5×sehari,keras,alternatif,tidak,Dokter menentukan dosis; mulai dalam 72 jam; Obat keras: perlu dokter
+B05.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Isolasi; lapor
+B05.9,vitamin-c-50-tablet,Asam askorbat 50 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,Isolasi; lapor
+B08.4,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+B08.4,benzidamin-kumur-015,"Benzidamin kumur 0,15% 0,15%",1,ml,Kumur 3×sehari,bebas_terbatas,alternatif,ya,
+B26.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Isolasi; lapor bila kluster
+B30.9,air-mata-buatan,"Air mata buatan 0,3%",1,botol,1–2 tetes bila perlu,bebas,utama,ya,Virus: tanpa antibiotik
+B35.2,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B35.2,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B35.3,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B35.3,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B35.3,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
+B35.4,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B35.4,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B35.4,ketokonazol-krim-2,Ketokonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+B35.4,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
+B35.6,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B35.6,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B35.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B35.9,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B35.9,ketokonazol-krim-2,Ketokonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+B36.0,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B36.0,ketokonazol-krim-2,Ketokonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+B36.0,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
+B37.0,nistatin-oral-drops,Nistatin 100.000 IU/mL,1,ml,4×1 mL sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
+B37.0,gentian-violet-1,Gentian violet 1%,1,botol,Oles 2×sehari,bebas,alternatif,ya,
+B37.0,flukonazol-150-kapsul,Flukonazol 150 mg,1,kapsul,1 kapsul sekali,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+B37.2,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B37.2,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B37.3,flukonazol-150-kapsul,Flukonazol 150 mg,1,kapsul,1 kapsul sekali,keras,utama,tidak,Obat keras: perlu dokter
+B37.3,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B37.9,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
+B37.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
+B76.9,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama makan",keras,utama,tidak,Obat keras: perlu dokter
+B77.9,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama makan",keras,utama,tidak,Obat keras: perlu dokter
+B77.9,mebendazol-500-tablet,Mebendazol 500 mg,1,tablet,1 tablet sekali,keras,alternatif,tidak,Obat keras: perlu dokter
+B80,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama makan",keras,utama,tidak,Obati serumah/sekamar; Obat keras: perlu dokter
+B80,mebendazol-500-tablet,Mebendazol 500 mg,1,tablet,1 tablet sekali,keras,alternatif,tidak,Obati serumah/sekamar; Obat keras: perlu dokter
+B82.0,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama makan",keras,utama,tidak,Obat keras: perlu dokter
+B82.0,mebendazol-500-tablet,Mebendazol 500 mg,1,tablet,1 tablet sekali,keras,alternatif,tidak,Obat keras: perlu dokter
+B85.0,permetrin-losion-1,Permetrin losion 1%,1,botol,"Oles 1 kali, ulang 7–9 hari",keras,utama,tidak,Obati teman sekamar; ulang 1 minggu; golongan perlu dicek produk; Obat keras: perlu dokter
+B86,permetrin-krim-5,Permetrin 5%,1,tube,"Oles 1 kali, ulang 7 hari kemudian",keras,utama,tidak,dari prototipe; obati teman sekamar bersamaan; Obat keras: perlu dokter
+B86,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,dari prototipe; obati teman sekamar bersamaan; Obat keras: perlu dokter
+D50.9,ttd-fe-60-asam-folat,"Tablet tambah darah (TTD) 60 mg Fe + 0,4 mg",30,tablet,1×1 sesudah makan,bebas,utama,ya,
+D50.9,sulfas-ferosus-300-tablet,Sulfas ferosus 300 mg,30,tablet,1×1 sesudah makan,bebas,alternatif,ya,
+D50.9,sangobion-kapsul,Besi kombinasi,30,kapsul,1×1 sesudah makan,bebas,alternatif,ya,
+D50.9,maltofer-100-tablet-kunyah,Besi(III) polimaltosa 100 mg Fe,30,tablet,1×1 bersama makan,bebas_terbatas,alternatif,ya,
+D50.9,etabion-kapsul,Besi kombinasi,30,kapsul,1×1 sesudah makan,bebas,alternatif,ya,
+D52.9,asam-folat-400-tablet,Asam folat 400 mcg,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+D64.9,ttd-fe-60-asam-folat,"Tablet tambah darah (TTD) 60 mg Fe + 0,4 mg",30,tablet,1×1 sesudah makan,bebas,utama,ya,
+D64.9,sulfas-ferosus-300-tablet,Sulfas ferosus 300 mg,30,tablet,1×1 sesudah makan,bebas,alternatif,ya,
+D64.9,sangobion-kapsul,Besi kombinasi,30,kapsul,1×1 sesudah makan,bebas,alternatif,ya,
+D64.9,maltofer-100-tablet-kunyah,Besi(III) polimaltosa 100 mg Fe,30,tablet,1×1 bersama makan,bebas_terbatas,alternatif,ya,
+D64.9,etabion-kapsul,Besi kombinasi,30,kapsul,1×1 sesudah makan,bebas,alternatif,ya,
+E11.64,dekstrosa-40-injeksi,Dekstrosa 40% injeksi 40% 25 mL,1,vial,"25 mL sekali, cek gula darah ulang",keras,utama,tidak,Pasien sadar: beri air gula dulu; Obat keras: perlu dokter
+E11.9,metformin-500-tablet,Metformin 500 mg,60,tablet,2×1 sesudah makan,keras,utama,tidak,Pengulangan resep saja; Obat keras: perlu dokter
+E11.9,glimepirid-2-tablet,Glimepirid 2 mg,30,tablet,1×1 bersama sarapan,keras,alternatif,tidak,Pengulangan resep saja; Obat keras: perlu dokter
+E11.9,glibenklamid-5-tablet,Glibenklamid 5 mg,30,tablet,1×1 bersama sarapan,keras,alternatif,tidak,Pengulangan resep saja; Obat keras: perlu dokter
+E11.9,gliklazid-80-tablet,Gliklazid 80 mg,30,tablet,1×1 bersama sarapan,keras,alternatif,tidak,Pengulangan resep saja; Obat keras: perlu dokter
+E16.2,dekstrosa-40-injeksi,Dekstrosa 40% injeksi 40% 25 mL,1,vial,"25 mL sekali, cek gula darah ulang",keras,utama,tidak,Pasien sadar: beri air gula dulu; Obat keras: perlu dokter
+E53.9,vitamin-b-kompleks-tablet,Vitamin B kompleks,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+E55.9,vitamin-d3-1000-tablet,Vitamin D3 1.000 IU,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+E56.9,vitamin-c-50-tablet,Asam askorbat 50 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+E56.9,vitamin-b-kompleks-tablet,Vitamin B kompleks,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+E60,zinc-20-tablet,Zink 20 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+E78.0,simvastatin-10-tablet,Simvastatin 10 mg,30,tablet,1×1 malam,keras,utama,tidak,Pengulangan resep saja; Obat keras: perlu dokter
+E78.0,atorvastatin-20-tablet,Atorvastatin 20 mg,30,tablet,1×1 malam,keras,alternatif,tidak,Pengulangan resep saja; Obat keras: perlu dokter
+E78.2,atorvastatin-20-tablet,Atorvastatin 20 mg,30,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+E78.2,simvastatin-10-tablet,Simvastatin 10 mg,30,tablet,1×1 malam,keras,alternatif,tidak,Obat keras: perlu dokter
+E78.5,simvastatin-10-tablet,Simvastatin 10 mg,30,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+E78.5,atorvastatin-20-tablet,Atorvastatin 20 mg,30,tablet,1×1 malam,keras,alternatif,tidak,Obat keras: perlu dokter
+E79.0,allopurinol-100-tablet,Allopurinol 100 mg,30,tablet,1×1 sesudah makan,keras,utama,tidak,Pengulangan resep saja; bukan untuk serangan akut; Obat keras: perlu dokter
+E83.5,kalsium-laktat-500-tablet,Kalsium laktat 500 mg,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+E86,oralit-sachet,Garam rehidrasi oral,10,sachet,1 gelas tiap BAB cair,bebas,utama,ya,Infus oleh dokter atau di rujukan
+E86,ringer-laktat-infus,Ringer laktat infus 500 mL,1,kolf,Sesuai instruksi dokter,keras,alternatif,tidak,Infus oleh dokter atau di rujukan; Obat keras: perlu dokter
+G43.9,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,utama,tidak,"Flunarizin untuk pencegahan, bukan serangan; Obat keras: perlu dokter"
+G43.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,"Flunarizin untuk pencegahan, bukan serangan"
+G43.9,flunarizin-5-tablet,Flunarizin 5 mg,10,tablet,1×1 malam,keras,alternatif,tidak,"Flunarizin untuk pencegahan, bukan serangan; Obat keras: perlu dokter"
+G44.2,parasetamol-500-tablet,Parasetamol 500 mg,6,tablet,3×1 sesudah makan,bebas,utama,ya,
+G44.2,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+G56.0,neurobion-biru-tablet,Vitamin B1 + B6 + B12,14,tablet,1×1 sesudah makan,bebas_terbatas,utama,ya,
+G62.9,neurobion-biru-tablet,Vitamin B1 + B6 + B12,14,tablet,1×1 sesudah makan,bebas_terbatas,utama,ya,
+H00.0,kloramfenikol-salep-mata,Kloramfenikol 1%,1,tube,Oles 3×sehari,keras,utama,tidak,Obat keras: perlu dokter
+H00.0,kloramfenikol-tetes-mata,"Kloramfenikol 0,5%",1,botol,1–2 tetes 4×/hari,keras,alternatif,tidak,Obat keras: perlu dokter
+H04.1,air-mata-buatan,"Air mata buatan 0,3%",1,botol,1–2 tetes bila perlu,bebas,utama,ya,
+H04.1,rohto-tetes-mata,Tetrahidrozolin,1,botol,1–2 tetes 3×/hari,bebas_terbatas,alternatif,ya,
+H10.0,kloramfenikol-tetes-mata,"Kloramfenikol 0,5%",1,botol,1–2 tetes 4×/hari,keras,utama,tidak,Obat keras: perlu dokter
+H10.0,gentamisin-tetes-mata-03,"Gentamisin tetes mata 0,3%",1,botol,1–2 tetes 4×/hari,keras,alternatif,tidak,Obat keras: perlu dokter
+H10.1,air-mata-buatan,"Air mata buatan 0,3%",1,botol,1–2 tetes bila perlu,bebas,utama,ya,
+H10.1,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,alternatif,tidak,Obat keras: perlu dokter
+H10.9,kloramfenikol-tetes-mata,"Kloramfenikol 0,5%",1,botol,1–2 tetes 4×/hari,keras,utama,tidak,Prototipe: tanpa obat non-keras; air mata buatan untuk iritasi; Obat keras: perlu dokter
+H10.9,erlamycetin-tetes-mata,"Kloramfenikol 0,5%",1,botol,1–2 tetes 4×/hari,keras,alternatif,tidak,Prototipe: tanpa obat non-keras; air mata buatan untuk iritasi; Obat keras: perlu dokter
+H10.9,gentamisin-tetes-mata-03,"Gentamisin tetes mata 0,3%",1,botol,1–2 tetes 4×/hari,keras,alternatif,tidak,Prototipe: tanpa obat non-keras; air mata buatan untuk iritasi; Obat keras: perlu dokter
+H10.9,air-mata-buatan,"Air mata buatan 0,3%",1,botol,1–2 tetes bila perlu,bebas,alternatif,ya,Prototipe: tanpa obat non-keras; air mata buatan untuk iritasi
+H53.1,air-mata-buatan,"Air mata buatan 0,3%",1,botol,1–2 tetes bila perlu,bebas,utama,ya,
+H60.9,erlamycetin-tetes-telinga,Kloramfenikol 1%,1,botol,2–3 tetes 3×/hari,keras,utama,tidak,Obat keras: perlu dokter
+H60.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+H61.2,karbogliserin-tetes-telinga,Karbogliserin,1,botol,3–5 tetes 2×/hari,bebas_terbatas,utama,ya,
+H66.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Antibiotik bila demam atau nyeri berat
+H66.9,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Antibiotik bila demam atau nyeri berat; Obat keras: perlu dokter
+H81.9,histigo-6-tablet,Betahistin mesilat 6 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+H81.9,flunarizin-5-tablet,Flunarizin 5 mg,10,tablet,1×1 malam,keras,alternatif,tidak,Obat keras: perlu dokter
+H81.9,dimenhidrinat-50-tablet,Dimenhidrinat 50 mg,6,tablet,1×1 sebelum berangkat,bebas_terbatas,alternatif,ya,
+H92.0,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+I10,amlodipin-5-tablet,Amlodipin 5 mg,30,tablet,1×1 pagi,keras,utama,tidak,Pilihan obat ditentukan dokter; UKK hanya pengulangan resep; Obat keras: perlu dokter
+I10,captopril-25-tablet,Kaptopril 25 mg,90,tablet,3×1 sebelum makan,keras,alternatif,tidak,Pilihan obat ditentukan dokter; UKK hanya pengulangan resep; Obat keras: perlu dokter
+I10,lisinopril-10-tablet,Lisinopril 10 mg,30,tablet,1×1 pagi,keras,alternatif,tidak,Pilihan obat ditentukan dokter; UKK hanya pengulangan resep; Obat keras: perlu dokter
+I10,kandesartan-8-tablet,Kandesartan 8 mg,30,tablet,1×1 pagi,keras,alternatif,tidak,Pilihan obat ditentukan dokter; UKK hanya pengulangan resep; Obat keras: perlu dokter
+I10,hidroklorotiazid-25-tablet,Hidroklorotiazid 25 mg,30,tablet,1×1 pagi,keras,alternatif,tidak,Pilihan obat ditentukan dokter; UKK hanya pengulangan resep; Obat keras: perlu dokter
+I10,bisoprolol-5-tablet,Bisoprolol 5 mg,30,tablet,1×1 pagi,keras,alternatif,tidak,Pilihan obat ditentukan dokter; UKK hanya pengulangan resep; Obat keras: perlu dokter
+J00,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+J00,klorfeniramin-4-tablet,Klorfeniramin maleat 4 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,utama,ya,
+J00,natrium-klorida-nasal,"Natrium klorida 0,9% tetes hidung 0,9%",1,botol,2–3 tetes 3×/hari,bebas,utama,ya,
+J00,tera-f-tablet,Parasetamol kombinasi flu 650 mg + 50 mg + 15 mg + 2 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,
+J01.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Antibiotik hanya bila gejala >10 hari atau memburuk
+J01.9,natrium-klorida-nasal,"Natrium klorida 0,9% tetes hidung 0,9%",1,botol,2–3 tetes 3×/hari,bebas,utama,ya,Antibiotik hanya bila gejala >10 hari atau memburuk
+J01.9,oksimetazolin-spray-005,"Oksimetazolin semprot hidung 0,05%",1,botol,2 semprot 2×/hari,bebas_terbatas,alternatif,ya,Antibiotik hanya bila gejala >10 hari atau memburuk
+J01.9,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,alternatif,tidak,Antibiotik hanya bila gejala >10 hari atau memburuk; Obat keras: perlu dokter
+J02.0,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Azitromisin untuk alergi penisilin; Obat keras: perlu dokter
+J02.0,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Azitromisin untuk alergi penisilin
+J02.0,fenoksimetilpenisilin-500-tablet,Fenoksimetilpenisilin (penisilin V) 500 mg,21,tablet,3×1 sebelum makan,keras,alternatif,tidak,Azitromisin untuk alergi penisilin; Obat keras: perlu dokter
+J02.0,azitromisin-500-tablet,Azitromisin 500 mg,3,tablet,1×1 sebelum makan,keras,alternatif,tidak,Azitromisin untuk alergi penisilin; Obat keras: perlu dokter
+J02.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,dari prototipe
+J02.9,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+J02.9,fg-troches-tablet-hisap,"Fradiomisin + gramisidin 2,5 mg + 1 mg",10,tablet,Isap 3–4×/hari,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+J03.0,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+J03.0,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+J03.0,fenoksimetilpenisilin-500-tablet,Fenoksimetilpenisilin (penisilin V) 500 mg,21,tablet,3×1 sebelum makan,keras,alternatif,tidak,Obat keras: perlu dokter
+J03.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+J03.9,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+J03.9,fenoksimetilpenisilin-500-tablet,Fenoksimetilpenisilin (penisilin V) 500 mg,21,tablet,3×1 sebelum makan,keras,alternatif,tidak,Obat keras: perlu dokter
+J04.0,parasetamol-500-tablet,Parasetamol 500 mg,6,tablet,3×1 sesudah makan,bebas,utama,ya,Istirahatkan suara
+J06.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,dari prototipe
+J06.9,ambroksol-30-tablet,Ambroksol 30 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,dari prototipe; Obat keras: perlu dokter
+J06.9,tera-f-tablet,Parasetamol kombinasi flu 650 mg + 50 mg + 15 mg + 2 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,dari prototipe
+J06.9,bromheksin-8-tablet,Bromheksin 8 mg,15,tablet,3×1 sesudah makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+J10.1,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+J10.1,vitamin-c-50-tablet,Asam askorbat 50 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+J11.1,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+J11.1,vitamin-c-50-tablet,Asam askorbat 50 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+J11.1,tera-f-tablet,Parasetamol kombinasi flu 650 mg + 50 mg + 15 mg + 2 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,
+J20.9,ambroksol-30-tablet,Ambroksol 30 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+J20.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+J20.9,bromheksin-8-tablet,Bromheksin 8 mg,15,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+J20.9,asetilsistein-200-kapsul,Asetilsistein 200 mg,15,kapsul,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+J30.4,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+J30.4,natrium-klorida-nasal,"Natrium klorida 0,9% tetes hidung 0,9%",1,botol,2–3 tetes 3×/hari,bebas,utama,ya,
+J30.4,loratadin-10-tablet,Loratadin 10 mg,5,tablet,1×1 pagi,bebas_terbatas,alternatif,ya,
+J30.4,klorfeniramin-4-tablet,Klorfeniramin maleat 4 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,
+J44.9,ventolin-inhaler,Salbutamol 100 mcg per semprot,1,inhaler,1–2 semprot bila sesak,keras,utama,tidak,Obat keras: perlu dokter
+J44.9,teosal-tablet,Salbutamol + teofilin 1 mg + 150 mg,10,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+J45.9,ventolin-inhaler,Salbutamol 100 mcg per semprot,1,inhaler,1–2 semprot bila sesak,keras,utama,tidak,Serangan sedang-berat: rujuk; Obat keras: perlu dokter
+J45.9,salbutamol-4-tablet,Salbutamol 4 mg,10,tablet,3×1 sesudah makan,keras,alternatif,tidak,Serangan sedang-berat: rujuk; Obat keras: perlu dokter
+J45.9,salbutamol-nebul-2-5,"Salbutamol nebul 2,5 mg per 2,5 mL",3,ampul,1 nebul bila sesak,keras,alternatif,tidak,Serangan sedang-berat: rujuk; Obat keras: perlu dokter
+J45.9,prednison-5-tablet,Prednison 5 mg,15,tablet,3×1 sesudah makan,keras,alternatif,tidak,Serangan sedang-berat: rujuk; Obat keras: perlu dokter
+K01.1,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,utama,tidak,Antibiotik bila ada perikoronitis; Obat keras: perlu dokter gigi
+K01.1,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Antibiotik bila ada perikoronitis
+K01.1,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,alternatif,tidak,Antibiotik bila ada perikoronitis; Obat keras: perlu dokter gigi
+K02.0,fluoride-varnish-naf-5,Fluor varnish NaF 5% 5%,1,dosis,1 kali per kunjungan,bebas,utama,ya,Tindakan dokter gigi
+K02.1,parasetamol-500-tablet,Parasetamol 500 mg,6,tablet,3×1 sesudah makan,bebas,utama,ya,
+K02.1,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K02.5,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+K02.5,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K02.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Sementara sebelum ke dokter gigi
+K02.9,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Sementara sebelum ke dokter gigi; Obat keras: perlu dokter gigi
+K03.6,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,Sesudah scaling
+K03.8,fluoride-varnish-naf-5,Fluor varnish NaF 5% 5%,1,dosis,1 kali per kunjungan,bebas,utama,ya,
+K04.0,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
+K04.0,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+K04.0,asam-mefenamat-500-tablet,Asam mefenamat 500 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K04.1,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Antibiotik bila ada tanda infeksi
+K04.1,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,alternatif,tidak,Antibiotik bila ada tanda infeksi; Obat keras: perlu dokter gigi
+K04.4,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+K04.4,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
+K04.4,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K04.5,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+K04.5,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K04.6,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K04.6,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K04.6,ibuprofen-400-tablet,Ibuprofen 400 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K04.6,klindamisin-300-kapsul,Klindamisin 300 mg,15,kapsul,3×1 dengan segelas air,keras,alternatif,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K04.7,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K04.7,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K04.7,ibuprofen-400-tablet,Ibuprofen 400 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K04.7,klindamisin-300-kapsul,Klindamisin 300 mg,15,kapsul,3×1 dengan segelas air,keras,alternatif,tidak,Klindamisin untuk alergi penisilin; Obat keras: perlu dokter gigi
+K05.0,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,
+K05.0,povidon-iodin-kumur-1,Povidon iodium kumur 1% 1%,1,ml,Kumur 3×sehari,bebas_terbatas,alternatif,ya,
+K05.0,benzidamin-kumur-015,"Benzidamin kumur 0,15% 0,15%",1,ml,Kumur 3×sehari,bebas_terbatas,alternatif,ya,
+K05.1,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,
+K05.1,povidon-iodin-kumur-1,Povidon iodium kumur 1% 1%,1,ml,Kumur 3×sehari,bebas_terbatas,alternatif,ya,
+K05.2,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
+K05.2,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
+K05.2,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,
+K05.2,klindamisin-300-kapsul,Klindamisin 300 mg,15,kapsul,3×1 dengan segelas air,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K05.3,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,
+K07.6,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
+K08.8,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+K08.8,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K08.8,asam-mefenamat-500-tablet,Asam mefenamat 500 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K10.2,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Rujuk; Obat keras: perlu dokter gigi
+K10.2,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Rujuk; Obat keras: perlu dokter gigi
+K10.3,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Bahan pasta dipasang dokter gigi
+K10.3,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,Bahan pasta dipasang dokter gigi
+K10.3,alvogyl-pasta-dry-socket,Pasta alveolar (dry socket),1,pot,Ganti tiap 1–2 hari,bukan_obat,utama,tidak,Bahan pasta dipasang dokter gigi
+K12.0,gentian-violet-1,Gentian violet 1%,1,botol,Oles 2×sehari,bebas,utama,ya,
+K12.0,vitamin-c-50-tablet,Asam askorbat 50 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+K12.0,kolin-salisilat-gel,"Kolin salisilat gel oral 8,7% + 0,01%",1,tube,Oles 3×sehari,bebas,alternatif,ya,
+K12.0,triamsinolon-oral-paste-01,"Triamsinolon asetonid pasta oral 0,1%",1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter gigi
+K12.1,kolin-salisilat-gel,"Kolin salisilat gel oral 8,7% + 0,01%",1,tube,Oles 3×sehari,bebas,utama,ya,
+K12.1,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,
+K12.1,benzidamin-kumur-015,"Benzidamin kumur 0,15% 0,15%",1,ml,Kumur 3×sehari,bebas_terbatas,alternatif,ya,
+K12.2,amoksisilin-500-kapsul,Amoksisilin 500 mg,15,kapsul,3×1 sebelum atau sesudah makan,keras,utama,tidak,Rujuk segera bila bengkak ke leher; Obat keras: perlu dokter gigi
+K12.2,metronidazol-500-tablet,Metronidazol 500 mg,15,tablet,3×1 sesudah makan,keras,utama,tidak,Rujuk segera bila bengkak ke leher; Obat keras: perlu dokter gigi
+K12.3,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,
+K12.3,kolin-salisilat-gel,"Kolin salisilat gel oral 8,7% + 0,01%",1,tube,Oles 3×sehari,bebas,utama,ya,
+K21.9,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,
+K21.9,omeprazol-20-kapsul,Omeprazol 20 mg,14,kapsul,1×1 sebelum makan pagi,keras,utama,tidak,Obat keras: perlu dokter
+K21.9,lansoprazol-30-kapsul,Lansoprazol 30 mg,14,kapsul,1×1 sebelum makan pagi,keras,alternatif,tidak,Obat keras: perlu dokter
+K21.9,pantoprazol-40-tablet,Pantoprazol 40 mg,14,tablet,1×1 sebelum makan pagi,keras,alternatif,tidak,Obat keras: perlu dokter
+K21.9,famotidin-20-tablet,Famotidin 20 mg,14,tablet,2×1 sebelum makan,keras,alternatif,tidak,Obat keras: perlu dokter
+K25.9,omeprazol-20-kapsul,Omeprazol 20 mg,28,kapsul,1×1 sebelum makan pagi,keras,utama,tidak,Rujuk bila tanda bahaya; Obat keras: perlu dokter
+K25.9,sukralfat-sirup,Sukralfat 500 mg per 5 mL,1,ml,3×1 sebelum makan,keras,utama,tidak,Rujuk bila tanda bahaya; Obat keras: perlu dokter
+K26.9,omeprazol-20-kapsul,Omeprazol 20 mg,28,kapsul,1×1 sebelum makan pagi,keras,utama,tidak,Obat keras: perlu dokter
+K26.9,sukralfat-sirup,Sukralfat 500 mg per 5 mL,1,ml,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
+K29.1,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,
+K29.1,omeprazol-20-kapsul,Omeprazol 20 mg,7,kapsul,1×1 sebelum makan pagi,keras,alternatif,tidak,Obat keras: perlu dokter
+K29.3,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,
+K29.3,omeprazol-20-kapsul,Omeprazol 20 mg,14,kapsul,1×1 sebelum makan pagi,keras,alternatif,tidak,Obat keras: perlu dokter
+K29.7,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,
+K29.7,omeprazol-20-kapsul,Omeprazol 20 mg,7,kapsul,1×1 sebelum makan pagi,keras,utama,tidak,Obat keras: perlu dokter
+K29.7,promag-tablet,Hidrotalsit + magnesium hidroksida + simetikon 200 mg + 150 mg + 50 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas,alternatif,ya,
+K29.7,famotidin-20-tablet,Famotidin 20 mg,14,tablet,2×1 sebelum makan,keras,alternatif,tidak,Obat keras: perlu dokter
+K29.7,sukralfat-sirup,Sukralfat 500 mg per 5 mL,1,ml,3×1 sebelum makan,keras,alternatif,tidak,Obat keras: perlu dokter
+K30,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,dari prototipe
+K30,simetikon-80-tablet-kunyah,Simetikon 80 mg,10,tablet,3×1 sesudah makan,bebas,alternatif,ya,dari prototipe
+K30,omeprazol-20-kapsul,Omeprazol 20 mg,7,kapsul,1×1 sebelum makan pagi,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+K30,domperidon-10-tablet,Domperidon 10 mg,6,tablet,3×1 sebelum makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+K31.9,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,
+K52.9,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,
+K52.9,lacto-b-sachet,Probiotik,10,sachet,1×1 sesudah makan,bebas,alternatif,ya,
+K58.9,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
+K58.9,simetikon-80-tablet-kunyah,Simetikon 80 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+K59.0,dulcolax-5-tablet,Bisakodil 5 mg,3,tablet,1×1 malam,bebas_terbatas,utama,ya,
+K59.0,laktulosa-sirup,Laktulosa 667 mg/mL,1,ml,1×15 mL pagi,bebas,alternatif,ya,
+K59.0,microlax-gel,"Enema mini 450 mg + 45 mg + 3,125 g per 5 mL",1,tube,1 tube bila perlu,bebas_terbatas,alternatif,ya,
+K59.1,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
+K59.1,simetikon-80-tablet-kunyah,Simetikon 80 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+K64.9,laktulosa-sirup,Laktulosa 667 mg/mL,1,ml,1×15 mL pagi,bebas,utama,ya,Cegah mengejan
+L01.0,mupirosin-salep-2,Mupirosin 2%,1,tube,Oles 3×sehari,keras,utama,tidak,Obat keras: perlu dokter
+L01.0,asam-fusidat-krim-2,Asam fusidat 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+L01.0,gentamisin-salep-01,"Gentamisin 0,1%",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+L02.9,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,Abses besar: rujuk untuk insisi
+L02.9,klindamisin-300-kapsul,Klindamisin 300 mg,15,kapsul,3×1 dengan segelas air,keras,alternatif,tidak,Abses besar: rujuk untuk insisi; Obat keras: perlu dokter
+L03.1,sefadroksil-500-kapsul,Sefadroksil 500 mg,14,kapsul,2×1 sebelum atau sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+L03.1,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+L03.1,klindamisin-300-kapsul,Klindamisin 300 mg,15,kapsul,3×1 dengan segelas air,keras,alternatif,tidak,Obat keras: perlu dokter
+L03.9,sefadroksil-500-kapsul,Sefadroksil 500 mg,14,kapsul,2×1 sebelum atau sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+L03.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+L03.9,klindamisin-300-kapsul,Klindamisin 300 mg,15,kapsul,3×1 dengan segelas air,keras,alternatif,tidak,Obat keras: perlu dokter
+L03.9,amoksisilin-klavulanat-500-tablet,Amoksisilin + asam klavulanat 500 mg + 125 mg,15,tablet,3×1 bersama makan,keras,alternatif,tidak,Obat keras: perlu dokter
+L08.0,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,
+L08.0,mupirosin-salep-2,Mupirosin 2%,1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+L08.0,gentamisin-salep-01,"Gentamisin 0,1%",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+L08.9,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,
+L08.9,mupirosin-salep-2,Mupirosin 2%,1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+L08.9,gentamisin-salep-01,"Gentamisin 0,1%",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+L20.9,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+L20.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+L20.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,alternatif,ya,
+L21.9,ketokonazol-krim-2,Ketokonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+L23.9,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+L23.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+L24.9,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+L24.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+L25.9,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+L25.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+L29.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
+L29.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+L30.1,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+L30.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,dari prototipe; Obat keras: perlu dokter
+L30.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,dari prototipe
+L30.9,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+L30.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,alternatif,ya,dari prototipe
+L50.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+L50.9,loratadin-10-tablet,Loratadin 10 mg,5,tablet,1×1 pagi,bebas_terbatas,alternatif,ya,
+L50.9,klorfeniramin-4-tablet,Klorfeniramin maleat 4 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,
+L55.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
+L60.0,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,
+L70.0,benzoil-peroksida-gel-25,"Benzoil peroksida gel 2,5%",1,tube,Oles 1×sehari malam hari,keras,utama,tidak,Golongan perlu dicek produk; Obat keras: perlu dokter
+L70.0,klindamisin-gel-1,Klindamisin gel 1%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Golongan perlu dicek produk; Obat keras: perlu dokter
+L74.3,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
+L74.3,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
+L85.3,vaselin-album,Vaselin putih,1,pot,Oles 2×sehari,bebas,utama,ya,
+L98.4,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,Pasien diabetes: rujuk
+L98.4,kasa-steril,Kasa steril,5,pcs,,bukan_obat,utama,ya,Pasien diabetes: rujuk
+M10.9,kolkisin-05-tablet,"Kolkisin 0,5 mg",6,tablet,3×1 sesudah makan,keras,utama,tidak,Obat penurun asam urat jangan dimulai saat serangan; Obat keras: perlu dokter
+M10.9,naproksen-500-tablet,Naproksen 500 mg,10,tablet,2×1 sesudah makan,keras,alternatif,tidak,Obat penurun asam urat jangan dimulai saat serangan; Obat keras: perlu dokter
+M10.9,piroksikam-20-kapsul,Piroksikam 20 mg,7,kapsul,1×1 sesudah makan,keras,alternatif,tidak,Obat penurun asam urat jangan dimulai saat serangan; Obat keras: perlu dokter
+M10.9,diklofenak-natrium-50-tablet,Diklofenak natrium 50 mg,10,tablet,2×1 sesudah makan,keras,alternatif,tidak,Obat penurun asam urat jangan dimulai saat serangan; Obat keras: perlu dokter
+M17.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M17.9,meloksikam-15-tablet,Meloksikam 15 mg,7,tablet,1×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M17.9,diklofenak-gel-1,"Diklofenak dietilamin 11,6 mg/g",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M19.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M19.9,meloksikam-15-tablet,Meloksikam 15 mg,7,tablet,1×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M19.9,diklofenak-gel-1,"Diklofenak dietilamin 11,6 mg/g",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M25.5,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M25.5,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M25.5,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M51.2,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M51.2,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M51.2,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.1,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M54.1,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.2,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M54.2,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+M54.2,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.2,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.3,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M54.3,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.3,diklofenak-natrium-50-tablet,Diklofenak natrium 50 mg,10,tablet,2×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.5,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M54.5,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+M54.5,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.5,diklofenak-natrium-50-tablet,Diklofenak natrium 50 mg,10,tablet,2×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.5,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M54.5,salonpas-hijau-koyo,Koyo metil salisilat + mentol,5,lembar,"Tempel 1–2×/hari, maks 8 jam sekali tempel",bebas,alternatif,ya,
+M54.6,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M54.6,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+M54.6,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M62.6,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M62.6,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M62.6,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M62.8,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+M79.1,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M79.1,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M79.1,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M79.1,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M79.1,salonpas-hijau-koyo,Koyo metil salisilat + mentol,5,lembar,"Tempel 1–2×/hari, maks 8 jam sekali tempel",bebas,alternatif,ya,
+M79.1,balsem-otot,Balsem otot,1,pot,Oles 2–3×sehari,bebas,alternatif,ya,
+M79.6,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+M79.6,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+M79.6,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+M81.9,kalsium-laktat-500-tablet,Kalsium laktat 500 mg,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+M81.9,vitamin-d3-1000-tablet,Vitamin D3 1.000 IU,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+N30.0,kotrimoksazol-480-tablet,Kotrimoksazol 400 mg + 80 mg,12,tablet,2×2 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+N30.0,siprofloksasin-500-tablet,Siprofloksasin 500 mg,6,tablet,2×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+N30.9,kotrimoksazol-480-tablet,Kotrimoksazol 400 mg + 80 mg,12,tablet,2×2 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+N30.9,siprofloksasin-500-tablet,Siprofloksasin 500 mg,6,tablet,2×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+N39.0,kotrimoksazol-480-tablet,Kotrimoksazol 400 mg + 80 mg,12,tablet,2×2 sesudah makan,keras,utama,tidak,Perlu dokter; rujuk bila demam atau hamil; Obat keras: perlu dokter
+N39.0,siprofloksasin-500-tablet,Siprofloksasin 500 mg,6,tablet,2×1 sesudah makan,keras,alternatif,tidak,Perlu dokter; rujuk bila demam atau hamil; Obat keras: perlu dokter
+N76.0,metronidazol-500-tablet,Metronidazol 500 mg,14,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+N89.8,metronidazol-500-tablet,Metronidazol 500 mg,14,tablet,3×1 sesudah makan,keras,utama,tidak,Pilih sesuai penyebab (bakteri atau jamur); Obat keras: perlu dokter
+N89.8,flukonazol-150-kapsul,Flukonazol 150 mg,1,kapsul,1 kapsul sekali,keras,alternatif,tidak,Pilih sesuai penyebab (bakteri atau jamur); Obat keras: perlu dokter
+N92.0,asam-traneksamat-500-tablet,Asam traneksamat 500 mg,15,tablet,3×1,keras,utama,tidak,Rujuk bila banyak; Obat keras: perlu dokter
+N92.0,ttd-fe-60-asam-folat,"Tablet tambah darah (TTD) 60 mg Fe + 0,4 mg",30,tablet,1×1 sesudah makan,bebas,utama,ya,Rujuk bila banyak
+N94.0,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+N94.0,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+N94.3,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+N94.3,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+N94.6,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,utama,tidak,dari prototipe; Obat keras: perlu dokter
+N94.6,asam-mefenamat-500-tablet,Asam mefenamat 500 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+N94.6,naproksen-500-tablet,Naproksen 500 mg,6,tablet,2×1 sesudah makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+N94.6,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+N94.6,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,alternatif,ya,dari prototipe
+O26.9,asam-folat-400-tablet,Asam folat 400 mcg,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+R05,dekstrometorfan-15-tablet,Dekstrometorfan 15 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,utama,ya,Dekstrometorfan untuk batuk kering; guaifenesin untuk batuk berdahak
+R05,guaifenesin-100-tablet,Guaifenesin 100 mg,15,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,Dekstrometorfan untuk batuk kering; guaifenesin untuk batuk berdahak
+R05,sanadryl-dmp-sirup,"Antitusif kombinasi 10 mg + 12,5 mg + 100 mg + 50 mg + 1 mg per 5 mL",1,ml,3×10 mL,bebas_terbatas,alternatif,ya,Dekstrometorfan untuk batuk kering; guaifenesin untuk batuk berdahak
+R10,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
+R10.1,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,
+R10.1,omeprazol-20-kapsul,Omeprazol 20 mg,7,kapsul,1×1 sebelum makan pagi,keras,alternatif,tidak,Obat keras: perlu dokter
+R10.3,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
+R10.4,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
+R10.4,simetikon-80-tablet-kunyah,Simetikon 80 mg,10,tablet,3×1 sesudah makan,bebas,alternatif,ya,
+R11,domperidon-10-tablet,Domperidon 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
+R11,metoklopramid-10-tablet,Metoklopramid 10 mg,6,tablet,3×1 sebelum makan,keras,alternatif,tidak,Obat keras: perlu dokter
+R11,ondansetron-4-tablet,Ondansetron 4 mg,6,tablet,2×1 bila mual,keras,alternatif,tidak,Obat keras: perlu dokter
+R11,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,alternatif,ya,
+R12,antasida-doen-tablet,Aluminium hidroksida + magnesium hidroksida 200 mg + 200 mg,10,tablet,3×1 sesudah makan dan sebelum tidur,bebas_terbatas,utama,ya,
+R14,simetikon-80-tablet-kunyah,Simetikon 80 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+R19.6,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2% 0,2%",1,ml,Kumur 2×sehari sesudah sikat gigi,bebas_terbatas,utama,ya,Pemakaian singkat
+R19.7,oralit-sachet,Garam rehidrasi oral,6,sachet,1 gelas tiap BAB cair,bebas,utama,ya,
+R19.7,zinc-20-tablet,Zink 20 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+R20.2,neurobion-biru-tablet,Vitamin B1 + B6 + B12,14,tablet,1×1 sesudah makan,bebas_terbatas,utama,ya,
+R21,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+R21,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
+R25.2,eperison-50-tablet,Eperison 50 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+R42,histigo-6-tablet,Betahistin mesilat 6 mg,10,tablet,3×1 sesudah makan,keras,utama,tidak,Obat keras: perlu dokter
+R42,flunarizin-5-tablet,Flunarizin 5 mg,10,tablet,1×1 malam,keras,alternatif,tidak,Obat keras: perlu dokter
+R42,dimenhidrinat-50-tablet,Dimenhidrinat 50 mg,6,tablet,1×1 sebelum berangkat,bebas_terbatas,alternatif,ya,
+R50.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,dari prototipe
+R50.9,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+R51,parasetamol-500-tablet,Parasetamol 500 mg,6,tablet,3×1 sesudah makan,bebas,utama,ya,dari prototipe
+R51,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
+R52,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+R52,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+R53,vitamin-c-50-tablet,Asam askorbat 50 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+R53,vitamin-b-kompleks-tablet,Vitamin B kompleks,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+R53,enervon-c-tablet,Vitamin B kompleks + C,10,tablet,1×1 sesudah makan,bebas,alternatif,ya,
+R53,tolak-angin-cairan,Jamu cair majemuk,3,sachet,1 sachet bila perlu,bebas,alternatif,ya,
+R53,minyak-kayu-putih,Minyak kayu putih,1,botol,Oles 2–3×sehari,bebas,alternatif,ya,
+R57.1,ringer-laktat-infus,Ringer laktat infus 500 mL,1,kolf,Sesuai instruksi dokter,keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+R57.1,infus-set,Infus set dewasa,1,pcs,,bukan_obat,utama,ya,Darurat: rujuk
+R57.1,iv-kateter-22g,Kateter intravena 22G 22G,1,pcs,,bukan_obat,utama,ya,Darurat: rujuk
+R63.0,vitamin-b-kompleks-tablet,Vitamin B kompleks,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+S00.9,kompres-dingin-instan,Kompres dingin instan,1,pcs,,bukan_obat,utama,ya,"Muntah, pingsan, bingung: rujuk"
+S00.9,parasetamol-500-tablet,Parasetamol 500 mg,6,tablet,3×1 sesudah makan,bebas,utama,ya,"Muntah, pingsan, bingung: rujuk"
+S01.5,povidon-iodin-kumur-1,Povidon iodium kumur 1% 1%,1,ml,Kumur 3×sehari,bebas_terbatas,utama,ya,
+S13.4,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+S13.4,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+S13.4,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+S39.0,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+S39.0,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+S39.0,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+S42.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Selalu rujuk
+S42.9,mitela-segitiga,Mitela (kain segitiga),1,pcs,,bukan_obat,utama,ya,Selalu rujuk
+S43.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+S43.9,mitela-segitiga,Mitela (kain segitiga),1,pcs,,bukan_obat,utama,ya,
+S43.9,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+S52.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Selalu rujuk
+S52.9,mitela-segitiga,Mitela (kain segitiga),1,pcs,,bukan_obat,utama,ya,Selalu rujuk
+S60.0,kompres-dingin-instan,Kompres dingin instan,1,pcs,,bukan_obat,utama,ya,
+S60.0,plester-luka-lembar,Plester luka,3,lembar,,bukan_obat,utama,ya,
+S61.9,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,Cek status tetanus
+S61.9,kasa-steril,Kasa steril,5,pcs,,bukan_obat,utama,ya,Cek status tetanus
+S61.9,plester-luka-lembar,Plester luka,5,lembar,,bukan_obat,utama,ya,Cek status tetanus
+S80.0,kompres-dingin-instan,Kompres dingin instan,1,pcs,,bukan_obat,utama,ya,
+S80.0,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+S81.8,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,Cek status tetanus
+S81.8,kasa-steril,Kasa steril,5,pcs,,bukan_obat,utama,ya,Cek status tetanus
+S81.8,plester-luka-lembar,Plester luka,5,lembar,,bukan_obat,utama,ya,Cek status tetanus
+S82.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Selalu rujuk
+S82.9,perban-elastis,Perban elastis,1,roll,,bukan_obat,utama,ya,Selalu rujuk
+S83.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+S83.9,perban-elastis,Perban elastis,1,roll,,bukan_obat,utama,ya,
+S83.9,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+S83.9,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+S91.3,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,Cek status tetanus
+S91.3,kasa-steril,Kasa steril,5,pcs,,bukan_obat,utama,ya,Cek status tetanus
+S91.3,plester-luka-lembar,Plester luka,5,lembar,,bukan_obat,utama,ya,Cek status tetanus
+S93.4,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,dari prototipe (keseleo)
+S93.4,perban-elastis,Perban elastis,1,roll,,bukan_obat,utama,ya,dari prototipe (keseleo)
+S93.4,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,dari prototipe (keseleo); Obat keras: perlu dokter
+S93.4,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,dari prototipe (keseleo); Obat keras: perlu dokter
+S93.4,counterpain-salep,Krim analgesik topikal,1,tube,Oles 3×sehari,bebas,alternatif,ya,dari prototipe (keseleo)
+S93.4,salonpas-merah-koyo,Koyo metil salisilat + mentol,5,lembar,"Tempel 1–2×/hari, maks 8 jam sekali tempel",bebas,alternatif,ya,dari prototipe (keseleo)
+T14.0,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,
+T14.0,plester-luka-lembar,Plester luka,3,lembar,,bukan_obat,utama,ya,
+T14.0,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+T14.1,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,Cek status tetanus
+T14.1,kasa-steril,Kasa steril,5,pcs,,bukan_obat,utama,ya,Cek status tetanus
+T14.1,plester-luka-lembar,Plester luka,5,lembar,,bukan_obat,utama,ya,Cek status tetanus
+T14.1,rivanol-01,"Etakridin laktat 0,1%",1,botol,Kompres 2×sehari,bebas,alternatif,ya,Cek status tetanus
+T14.1,gentamisin-salep-01,"Gentamisin 0,1%",1,tube,Oles 3×sehari,keras,alternatif,tidak,Cek status tetanus; Obat keras: perlu dokter
+T14.1,hidrogen-peroksida-3,Hidrogen peroksida 3% 3%,1,botol,Bila perlu,bebas,alternatif,ya,Cek status tetanus
+T14.1,bioplacenton-gel,"Ekstrak plasenta + neomisin 10% + 0,5%",1,tube,Oles 2×sehari,keras,alternatif,tidak,Cek status tetanus; Obat keras: perlu dokter
+T14.2,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Selalu rujuk
+T14.2,mitela-segitiga,Mitela (kain segitiga),1,pcs,,bukan_obat,utama,ya,Selalu rujuk
+T14.2,perban-elastis,Perban elastis,1,roll,,bukan_obat,utama,ya,Selalu rujuk
+T14.3,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+T14.3,perban-elastis,Perban elastis,1,roll,,bukan_obat,utama,ya,
+T14.3,ibuprofen-400-tablet,Ibuprofen 400 mg,6,tablet,3×1 sesudah makan,keras,alternatif,tidak,Obat keras: perlu dokter
+T14.3,hotin-krim,"Diklofenak dietilamin 11,6 mg/g (setara diklofenak natrium 10 mg/g)",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+T14.3,diklofenak-gel-1,"Diklofenak dietilamin 11,6 mg/g",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+T14.3,salonpas-hijau-koyo,Koyo metil salisilat + mentol,5,lembar,"Tempel 1–2×/hari, maks 8 jam sekali tempel",bebas,alternatif,ya,
+T14.6,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+T14.6,perban-elastis,Perban elastis,1,roll,,bukan_obat,utama,ya,
+T14.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
+T14.9,kasa-steril,Kasa steril,3,pcs,,bukan_obat,utama,ya,
+T15.9,saline-wound-wash,"Larutan NaCl 0,9% pencuci luka 0,9%",1,botol,Bilas luka sesuai kebutuhan,bukan_obat,utama,ya,Bilas mata; bahan kimia: air mengalir 15 menit
+T24.2,silver-sulfadiazin-krim-1,Silver sulfadiazin 1%,1,tube,Oles 1–2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+T24.2,kasa-steril,Kasa steril,5,pcs,,bukan_obat,utama,ya,
+T30.0,silver-sulfadiazin-krim-1,Silver sulfadiazin 1%,1,tube,Oles 1–2×sehari,keras,utama,tidak,Luka bakar ringan: air mengalir 20 menit dulu; Obat keras: perlu dokter
+T30.0,kasa-steril,Kasa steril,5,pcs,,bukan_obat,utama,ya,Luka bakar ringan: air mengalir 20 menit dulu
+T30.0,bioplacenton-gel,"Ekstrak plasenta + neomisin 10% + 0,5%",1,tube,Oles 2×sehari,keras,alternatif,tidak,Luka bakar ringan: air mengalir 20 menit dulu; Obat keras: perlu dokter
+T63.4,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
+T63.4,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
+T63.4,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+T75.3,dimenhidrinat-50-tablet,Dimenhidrinat 50 mg,3,tablet,1×1 sebelum berangkat,bebas_terbatas,utama,ya,
+T78.2,epinefrin-1mg-ml-injeksi,Epinefrin (adrenalin) 1 mg/mL,1,ampul,"0,3–0,5 mL IM saat anafilaksis",keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+T78.2,difenhidramin-10mg-ml-injeksi,Difenhidramin injeksi 10 mg/mL,1,ampul,10–50 mg sekali,keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+T78.2,deksametason-5mg-injeksi,Deksametason injeksi 5 mg/mL,1,ampul,"5–10 mg sekali, lanjut sesuai dokter",keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+T78.3,difenhidramin-10mg-ml-injeksi,Difenhidramin injeksi 10 mg/mL,1,ampul,10–50 mg sekali,keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+T78.3,epinefrin-1mg-ml-injeksi,Epinefrin (adrenalin) 1 mg/mL,1,ampul,"0,3–0,5 mL IM saat anafilaksis",keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+T78.4,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,dari prototipe; Obat keras: perlu dokter
+T78.4,loratadin-10-tablet,Loratadin 10 mg,5,tablet,1×1 pagi,bebas_terbatas,alternatif,ya,dari prototipe
+T78.4,klorfeniramin-4-tablet,Klorfeniramin maleat 4 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,dari prototipe
+T88.6,epinefrin-1mg-ml-injeksi,Epinefrin (adrenalin) 1 mg/mL,1,ampul,"0,3–0,5 mL IM saat anafilaksis",keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+T88.6,difenhidramin-10mg-ml-injeksi,Difenhidramin injeksi 10 mg/mL,1,ampul,10–50 mg sekali,keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+T88.6,deksametason-5mg-injeksi,Deksametason injeksi 5 mg/mL,1,ampul,"5–10 mg sekali, lanjut sesuai dokter",keras,utama,tidak,Darurat: rujuk; Obat keras: perlu dokter
+Z01.3,alkohol-swab,Kapas alkohol 70% sekali pakai,1,pcs,,bukan_obat,utama,ya,
+Z13.1,easy-touch-stik-gula-darah,Strip gula darah,1,strip,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z13.1,lancet,Jarum tusuk jari,1,pcs,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z13.1,alkohol-swab,Kapas alkohol 70% sekali pakai,1,pcs,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z13.8,easy-touch-stik-gula-darah,Strip gula darah,1,strip,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z13.8,easy-touch-stik-kolesterol,Strip kolesterol,1,strip,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z13.8,easy-touch-stik-asam-urat,Strip asam urat,1,strip,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z13.8,lancet,Jarum tusuk jari,3,pcs,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z13.8,alkohol-swab,Kapas alkohol 70% sekali pakai,3,pcs,,bukan_obat,utama,ya,"Bahan pemeriksaan, bukan obat"
+Z20.9,masker-bedah-3ply,Masker bedah 3 lapis (kuping),2,pcs,,bukan_obat,utama,ya,
+Z29.8,vitamin-c-50-tablet,Asam askorbat 50 mg,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+Z29.8,vitamin-b-kompleks-tablet,Vitamin B kompleks,10,tablet,1×1 sesudah makan,bebas,utama,ya,
+Z32.0,tes-kehamilan-strip,Tes kehamilan (hCG) strip,1,strip,,bukan_obat,utama,ya,Bahan pemeriksaan
+Z34.9,asam-folat-400-tablet,Asam folat 400 mcg,30,tablet,1×1 sesudah makan,bebas,utama,ya,
+Z34.9,ttd-fe-60-asam-folat,"Tablet tambah darah (TTD) 60 mg Fe + 0,4 mg",30,tablet,1×1 sesudah makan,bebas,utama,ya,
+Z48.0,kasa-steril,Kasa steril,3,pcs,,bukan_obat,utama,ya,
+Z48.0,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,
+Z48.0,plester-kain,Plester kain gulung,1,roll,,bukan_obat,utama,ya,
+Z48.0,saline-wound-wash,"Larutan NaCl 0,9% pencuci luka 0,9%",1,botol,Bilas luka sesuai kebutuhan,bukan_obat,alternatif,ya,
+Z48.8,kasa-steril,Kasa steril,3,pcs,,bukan_obat,utama,ya,
+Z48.8,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,
+Z48.8,plester-kain,Plester kain gulung,1,roll,,bukan_obat,utama,ya,
+Z48.8,saline-wound-wash,"Larutan NaCl 0,9% pencuci luka 0,9%",1,botol,Bilas luka sesuai kebutuhan,bukan_obat,alternatif,ya,
