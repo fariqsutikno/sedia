@@ -47,12 +47,13 @@ def test_residu_tanpa_masa_depan(model_stub, monkeypatch):
     monkeypatch.setattr(backtest, "_batas", lambda res, yhat: dilihat.append(list(res)) or asli(res, yhat))
     seri = _seri(LATIH + [10 + (i % 5) for i in range(26)])
     r = uji_ulang(seri, seri.iloc[:0], "glm")
-    # residu origin j pada h baru dipakai di origin i bila minggu targetnya (j+h-1) < i
+    # residu origin j pada h baru dipakai di origin i bila minggu targetnya (j+h-1) < i; semua horizon digabung
     panggilan = iter(dilihat)
     for i in range(26):
+        lewat = [x for g in range(1, 5) for x in r.residu[g][:max(i - g + 1, 0)]]
         for h in range(1, 5):
             if i + h - 1 < 26:
-                assert next(panggilan) == r.residu[h][:max(i - h + 1, 0)], (i, h)
+                assert next(panggilan) == lewat, (i, h)
 
 
 def _putri(kelompok=None):
@@ -112,10 +113,15 @@ def test_interval_kasar_dan_terkalibrasi():
     r = _hm("ma", 1)
     r.residu = {h: [] for h in range(1, 5)}
     lo, hi, kasar = backtest.interval(r, np.array([100.0] * 4))
-    assert kasar and lo[0] == pytest.approx(85) and hi[0] == pytest.approx(115)
-    r.residu = {h: list(np.linspace(-10, 10, 21)) for h in range(1, 5)}
-    lo, hi, kasar = backtest.interval(r, np.array([5.0] * 4))
-    assert not kasar and lo[0] == 0.0 and hi[0] == pytest.approx(13.0)
+    assert kasar and lo[0] == pytest.approx(50) and hi[0] == pytest.approx(150)
+    r.residu = {h: [-1.5, 0.5, 1.0] for h in range(1, 5)}  # residu relatif, 12 tergabung dari 4 horizon
+    lo, hi, kasar = backtest.interval(r, np.array([10.0] * 4))
+    assert not kasar and lo[0] == 0.0 and hi[0] == pytest.approx(20.0)
+
+
+def test_pita_terkalibrasi_data_nyata():
+    # Q64: pita ±15% / residu mutlak per horizon hanya menutup 26-31% minggu nyata
+    assert 0.70 <= uji_ulang(_putri(), KALENDER_STDI, "glm").cakupan <= 0.90
 
 
 @pytest.mark.lambat

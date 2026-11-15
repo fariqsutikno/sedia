@@ -14,7 +14,7 @@ N_PEMANASAN = 12  # origin tak dinilai; residunya hanya mengisi kuantil konforma
 HORIZON = 4
 KUANTIL_BAWAH, KUANTIL_ATAS = 0.1, 0.9
 MIN_RESIDU = 12
-LEBAR_KASAR = 0.15  # [ASUMSI] Q43
+LEBAR_KASAR = 0.5  # [ASUMSI] Q43/Q64: ±15% menutup ~30% minggu nyata (WAPE glm 0.3-0.6); ±50% sebanding galat itu
 CAKUPAN_MIN, CAKUPAN_MAKS = 0.70, 0.90
 GAIN_MIN_ATAS_BASELINE = 0.10
 TOLERANSI_SERI = 0.02
@@ -39,8 +39,14 @@ class HasilModel:
 def _batas(residu: list[float], yhat: float) -> tuple[float, float]:
     if len(residu) < MIN_RESIDU:
         return yhat * (1 - LEBAR_KASAR), yhat * (1 + LEBAR_KASAR)
-    bawah, atas = np.quantile(residu, [KUANTIL_BAWAH, KUANTIL_ATAS])
-    return max(yhat + bawah, 0.0), max(yhat + atas, 0.0)
+    koreksi = (len(residu) + 1) / len(residu)  # koreksi sampel kecil konformal split: kuantil n residu terlalu sempit
+    bawah, atas = np.quantile(residu, [max(1 - (1 - KUANTIL_BAWAH) * koreksi, 0), min(KUANTIL_ATAS * koreksi, 1)])
+    return max(yhat * (1 + bawah), 0.0), max(yhat * (1 + atas), 0.0)
+
+
+def _residu_relatif(y: float, yhat: float) -> float:
+    # galat relatif, bukan mutlak: level kunjungan berayun 6-200/minggu (libur vs musim ISPA), galat ikut skala ramalan
+    return (y - yhat) / max(yhat, 1.0)
 
 
 def _pinball(y: float, pred: float, q: float) -> float:
@@ -66,7 +72,8 @@ def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilMo
     for i in [*pemanasan, *indeks_origin]:
         skor = i >= indeks_origin[0]
         yhat = model.ramal(kode, seri.iloc[:i], kalender, h=HORIZON, params=params)
-        sebelum = {h: [r for r, s in zip(residu[h], sasaran[h]) if s < i] for h in residu}  # target sudah lewat saat origin i
+        # target sudah lewat saat origin i; semua horizon digabung supaya riwayat pendek cepat lepas dari pita kasar
+        sebelum = [r for h in residu for r, s in zip(residu[h], sasaran[h]) if s < i]
         nyata = y[i:i + HORIZON]
         if skor and len(nyata) == HORIZON and not np.isnan(nyata).any():
             galat_4minggu += abs(nyata.sum() - yhat.sum())
@@ -75,11 +82,11 @@ def _jalankan(seri, kalender, kode, params, indeks_origin, pemanasan) -> HasilMo
             j = i + h - 1
             if j >= len(y) or np.isnan(y[j]):
                 continue
-            residu[h].append(float(y[j] - yhat[h - 1]))
+            residu[h].append(_residu_relatif(float(y[j]), float(yhat[h - 1])))
             sasaran[h].append(j)
             if not skor:
                 continue
-            bawah, atas = _batas(sebelum[h], yhat[h - 1])
+            bawah, atas = _batas(sebelum, yhat[h - 1])
             e = abs(y[j] - yhat[h - 1])
             galat, total = galat + e, total + y[j]
             ada = bawah <= y[j] <= atas
@@ -126,6 +133,7 @@ def pilih(hasil: list[HasilModel]) -> str:
 
 
 def interval(hasil: HasilModel, yhat: np.ndarray) -> tuple[np.ndarray, np.ndarray, bool]:
-    batas = [_batas(hasil.residu[h], float(y)) for h, y in enumerate(yhat, 1)]
-    kasar = any(len(hasil.residu[h]) < MIN_RESIDU for h in range(1, len(yhat) + 1))
+    gabungan = [r for h in hasil.residu for r in hasil.residu[h]]  # semua horizon, sama seperti saat uji ulang
+    batas = [_batas(gabungan, float(y)) for y in yhat]
+    kasar = len(gabungan) < MIN_RESIDU
     return np.array([b for b, _ in batas]), np.array([a for _, a in batas]), kasar
