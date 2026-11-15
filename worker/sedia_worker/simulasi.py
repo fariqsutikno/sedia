@@ -1,9 +1,9 @@
 """Simulasi kebijakan pesan: metode lama (bulanan) vs SEDIA (titik pesan + isi-sampai + jarak belanja hemat).
 Rantai hitung SEDIA: sedia-prototipe/docs/analisis-ux.md, Revisi 6. Khusus data sintetis."""
 import math
-from statistics import NormalDist
 from dataclasses import dataclass
 from datetime import date, timedelta
+from statistics import NormalDist
 
 import numpy as np
 import pandas as pd
