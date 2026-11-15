@@ -141,7 +141,7 @@ grup:
 nilai_baris  = usulan × harga_beli from katalog_pemasok of the chosen pemasok
 total_usulan = Σ nilai_baris of rows not Ditolak/Keluar
 rentang_teks = "Biasanya {round(butuh×0.85)}–{round(butuh×1.15)} {satuan} sebulan; disiapkan {usulan}."
-             (when a forecast band exists, use the band instead of ±15%)
+             (when a forecast band exists, use the band instead of ±50%)
 
 # Alasan sentence builder (join with ". ", end with ".")
 HARUS → "Stok {habis_teks(hari_cukup)}, kiriman {pemasok} biasanya {lama} hari"

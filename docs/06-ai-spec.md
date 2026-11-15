@@ -141,7 +141,7 @@ Plus: data range, outlier weeks, and a one-paragraph plain-language summary. Run
 ### 14.6 Intervals, factor, cold start, substitution
 
 #### 14.6.1 Interval calibration (conformal)
-For the chosen model, collect backtest residuals `r = y − ŷ` per horizon h. Lower = ŷ + q₀.₁(r), upper = ŷ + q₀.₉(r), clipped at ≥ 0. Recompute weekly with the backtest. If fewer than 12 residuals exist, use ±15% of ŷ and label the range "perkiraan kasar".
+For the chosen model, collect backtest residuals `r = y − ŷ` per horizon h. Lower = ŷ + q₀.₁(r), upper = ŷ + q₀.₉(r), clipped at ≥ 0. Recompute weekly with the backtest. If fewer than 12 residuals exist, use ±50% of ŷ and label the range "perkiraan kasar".
 
 #### 14.6.2 From group forecast to medicine factor (feeds §7.3)
 ```text

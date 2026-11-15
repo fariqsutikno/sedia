@@ -319,6 +319,6 @@ Isi berurutan: (1) data mentah agregat, (2) efek kalender tabel §5.2, (3) pemet
 - Harga resmi DeepSeek dan GLM.
 - Apakah "awal kuliah" perlu `kode_jenis` sendiri atau cukup `lokal`.
 - Ketepatan pemetaan (bukan hanya cakupan) belum diukur.
-- Rentang 80% terlalu sempit di riwayat pendek: pada 47 minggu nyata, `glm` yang terpilih mencakup 26–31% kejadian (target 70–90%) (Q64).
+- Rentang 80% terlalu sempit di riwayat pendek: pada 47 minggu nyata, `glm` yang terpilih mencakup 26–31% kejadian (target 70–90%) (Q64); setelah perbaikan 15 Nov 59–82% per kelompok.
 - Apakah kolom audit perlu menyimpan teks diagnosa mentah, atau cukup kunci kamus yang cocok (Q66).
 - Simulasi replika: kebijakan SEDIA pada layanan 95% mengalami stok kosong lebih banyak dari cara lama (20 hari-obat dan 193 unit lawan 2 dan 17). Uji kontrol dengan semua faktor 1 (tanpa perkiraan, kebijakan sama) memberi 35 hari dan 278 unit, jadi perkiraan menurunkan stok kosong dan sisa selisih ke cara lama berasal dari stok yang sekitar sepertiga lebih tipis (Q65).
