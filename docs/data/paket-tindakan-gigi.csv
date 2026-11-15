@@ -1,0 +1,122 @@
+kode_tindakan,nama_tindakan,kode_icd10,id_bahan,nama_bahan,jumlah,satuan,golongan,catatan
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,lidokain-2-epinefrin-kartrid,Lidokain 2% + epinefrin 1:80.000,1,kartrid,keras,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,benzokain-gel-20,Benzokain gel 20%,1,pot,keras,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,jarum-dental-27g,Jarum dental pendek 27G,1,pcs,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,spons-hemostatik-gelatin,Spons hemostatik gelatin,1,pcs,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+cabut-gigi,Pencabutan gigi,K08.3|K01.1|K04.7|K08.1,cotton-pellet-gigi,Cotton pellet gigi,2,pcs,bukan_obat,Bahan anestesi lain boleh menggantikan sesuai pasien
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,artikain-4-epinefrin-kartrid,Artikain 4% + epinefrin 1:100.000,2,kartrid,keras,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,jarum-dental-27g,Jarum dental pendek 27G,1,pcs,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+odontektomi,Operasi gigi bungsu impaksi,K01.1|K05.2,spons-hemostatik-gelatin,Spons hemostatik gelatin,2,pcs,bukan_obat,Disarankan rujuk bedah mulut bila sulit
+scaling,Pembersihan karang gigi,K03.6|K05.1|K05.0|K05.3,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+scaling,Pembersihan karang gigi,K03.6|K05.1|K05.0|K05.3,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+scaling,Pembersihan karang gigi,K03.6|K05.1|K05.0|K05.3,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+scaling,Pembersihan karang gigi,K03.6|K05.1|K05.0|K05.3,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+scaling,Pembersihan karang gigi,K03.6|K05.1|K05.0|K05.3,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+scaling,Pembersihan karang gigi,K03.6|K05.1|K05.0|K05.3,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+scaling,Pembersihan karang gigi,K03.6|K05.1|K05.0|K05.3,klorheksidin-02-kumur,"Klorheksidin glukonat 0,2%",1,ml,bebas_terbatas,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,tambalan-sementara,Tambalan sementara (siap pakai),1,pot,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,cotton-pellet-gigi,Cotton pellet gigi,2,pcs,bukan_obat,
+tambal-sementara,Tambalan sementara,K02.1|K02.5|K04.0,eugenol-cairan,Eugenol,1,botol,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,semen-ionomer-kaca,Semen ionomer kaca (GIC),1,set,bukan_obat,
+tambal-ionomer,Tambal semen ionomer kaca,K02.0|K02.1|K02.2,cotton-pellet-gigi,Cotton pellet gigi,2,pcs,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,etsa-asam-fosfat-37,Etsa asam fosfat 37%,1,syringe,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,bonding-agent,Bahan perekat (bonding),1,botol,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,komposit-resin-tambal,Resin komposit tambal,1,syringe,bukan_obat,
+tambal-komposit,Tambal resin komposit,K02.0|K02.1,cotton-pellet-gigi,Cotton pellet gigi,2,pcs,bukan_obat,
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,lidokain-2-epinefrin-kartrid,Lidokain 2% + epinefrin 1:80.000,1,kartrid,keras,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,jarum-dental-27g,Jarum dental pendek 27G,1,pcs,bukan_obat,Hanya bila lubang dalam atau nyeri
+anestesi-lokal-tambal,Anestesi sebelum tambal dalam,K02.1|K02.5,benzokain-gel-20,Benzokain gel 20%,1,pot,keras,Hanya bila lubang dalam atau nyeri
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,formokresol,Formokresol (pulpotomi gigi sulung),1,botol,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,zoe-semen-bubuk-cair,Semen seng oksida eugenol (ZOE),1,set,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,cotton-pellet-gigi,Cotton pellet gigi,3,pcs,bukan_obat,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,lidokain-2-epinefrin-kartrid,Lidokain 2% + epinefrin 1:80.000,1,kartrid,keras,
+pulpotomi,Pulpotomi (pembuangan sebagian saraf),K04.0|K02.5,jarum-dental-27g,Jarum dental pendek 27G,1,pcs,bukan_obat,
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,endo-file-k,File endodontik K (steril),3,pcs,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,natrium-hipoklorit-2-5,"Natrium hipoklorit 2,5% (irigan saluran akar)",1,botol,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,edta-17-cairan,EDTA 17% (irigan saluran akar),1,botol,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,kalsium-hidroksida-pasta,Pasta kalsium hidroksida,1,tube,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,paper-point,Paper point (penyerap saluran akar),4,pcs,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+perawatan-saluran-akar,Perawatan saluran akar (per kunjungan),K04.0|K04.1|K04.4|K04.5,tambalan-sementara,Tambalan sementara (siap pakai),1,pot,bukan_obat,Pengisian akhir: gutta-percha*3 dan sealer-saluran-akar*1
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,gutta-percha-point,Gutta percha (point),3,pcs,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,sealer-saluran-akar,Sealer saluran akar,1,set,bukan_obat,
+isi-saluran-akar,Pengisian saluran akar,K04.1|K04.5,paper-point,Paper point (penyerap saluran akar),3,pcs,bukan_obat,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,fluoride-varnish-naf-5,Fluor varnish NaF 5%,1,dosis,bebas,
+aplikasi-fluor,Aplikasi fluor,K02.0|K03.8,cotton-roll-gigi,Cotton roll gigi,2,pcs,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,natrium-hipoklorit-2-5,"Natrium hipoklorit 2,5% (irigan saluran akar)",1,botol,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,alvogyl-pasta-dry-socket,Pasta alveolar (dry socket),1,pot,bukan_obat,
+perawatan-dry-socket,Perawatan dry socket,K10.3,cotton-pellet-gigi,Cotton pellet gigi,2,pcs,bukan_obat,
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,sarung-tangan-steril,Sarung tangan steril,2,pasang,bukan_obat,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,masker-bedah-3ply,Masker bedah 3 lapis (kuping),1,pcs,bukan_obat,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,celemek-pasien,Celemek pasien sekali pakai (bib),1,lembar,bukan_obat,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,gelas-kumur-sekali-pakai,Gelas kumur sekali pakai,1,pcs,bukan_obat,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,saliva-ejector,Saliva ejector sekali pakai,1,pcs,bukan_obat,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,cotton-roll-gigi,Cotton roll gigi,4,pcs,bukan_obat,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,povidon-iodin-kumur-1,Povidon iodium kumur 1%,1,ml,bebas_terbatas,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,jarum-dental-27g,Jarum dental pendek 27G,1,pcs,bukan_obat,Abses besar: rujuk
+drainase-abses,Drainase abses gigi (ringan),K04.7|K04.6|K05.2,spuit-3ml,Spuit sekali pakai 3 mL,1,pcs,bukan_obat,Abses besar: rujuk

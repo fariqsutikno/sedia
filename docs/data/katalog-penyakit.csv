@@ -1,0 +1,448 @@
+kode_icd10,nama_ukk,nama_medis,kata_keluhan,kelompok,spesialisasi,menular,tanda_bahaya_rujuk,sumber,catatan
+A01.0,Tifus,Demam tifoid,tifoid|tipes|tifus|typhoid|demam sore|tipus,diare,umum,ya,"Demam >5 hari, nyeri perut hebat, tinja hitam",data_ukk,Rujuk; konfirmasi lab
+A03.9,Disentri basiler,"Shigelosis, tidak spesifik",disentri|bab berlendir darah|tinja berdarah|disentri basiler,diare,umum,ya,"Tinja berdarah, demam",tambahan,
+A04.9,Infeksi usus bakteri,"Infeksi usus bakteri, tidak spesifik",infeksi usus|kolera ringan|infeksi usus bakteri,diare,umum,ya,,tambahan,
+A05.9,Keracunan makanan,Keracunan makanan bakterial,keracunan makanan|keracunan|muntah makan,diare,umum,ya,"Banyak yang sakit bersamaan, muntah terus, dehidrasi",data_ukk,Lapor bila kluster
+A06.0,Disentri amuba akut,Disentri amuba akut,disentri amuba akut|bab berlendir darah amuba,diare,umum,ya,"Tinja berdarah, demam, dehidrasi",tambahan,Dari indikasi katalog obat
+A06.9,Disentri amuba,"Amebiasis, tidak spesifik",amebiasis|disentri amuba,diare,umum,ya,,tambahan,
+A07.1,Giardiasis,Giardiasis,giardia|diare lama berlemak|giardiasis,diare,umum,ya,,tambahan,
+A08.4,Diare virus,"Infeksi usus virus, tidak spesifik",diare virus|muntaber|diare rotavirus,diare,umum,ya,Dehidrasi,tambahan,
+A09,Diare,Diare dan gastroenteritis,diare|gea|mencret|mencrit|mules buang air|bab cair|gastroenteritis,diare,umum,ya,"Tinja berdarah, dehidrasi (lemas, tidak kencing), diare >3 hari",data_ukk,
+A15.0,TBC paru terbukti,"Tuberkulosis paru, terkonfirmasi mikroskopis",tbc terbukti|tbc bta positif|tb paru bta|tbc paru terbukti,lainnya,umum,ya,Pengobatan harus lengkap 6 bulan,tambahan,Rujuk puskesmas; wajib lapor
+A15.9,TBC saluran napas terbukti,"Tuberkulosis saluran napas, terkonfirmasi, tidak spesifik",tbc terkonfirmasi|tb terkonfirmasi|tbc saluran napas terbukti,lainnya,umum,ya,,tambahan,Wajib lapor
+A16.9,Curiga TBC,Tuberkulosis saluran napas (suspek),tbc|tb paru|batuk lama|batuk darah|tbc paru|curiga tbc,lainnya,umum,ya,"Batuk >2 minggu, batuk darah, berat badan turun, keringat malam",data_ukk,Rujuk puskesmas untuk TCM/dahak; lapor dinas
+A27.9,Leptospirosis,"Leptospirosis, tidak spesifik",leptospirosis|kencing tikus|demam banjir,lainnya,umum,ya,"Mata kuning, nyeri betis, kencing sedikit",tambahan,Rujuk
+A36.9,Difteri,"Difteri, tidak spesifik",difteri|selaput putih tenggorokan|leher sapi,lainnya,umum,ya,RUJUK SEGERA: selaput putih tenggorokan,tambahan,Wajib lapor
+A37.0,Batuk rejan,Pertusis (batuk rejan),batuk rejan|pertusis|batuk 100 hari,lainnya,umum,ya,"Batuk beruntun, muntah setelah batuk",tambahan,Wajib lapor
+A39.0,Radang selaput otak,Meningitis meningokokus,radang selaput otak|meningitis|kaku kuduk,lainnya,umum,ya,"RUJUK SEGERA: kaku kuduk, demam, sakit kepala hebat, ruam",tambahan,Wajib lapor
+A56.0,Infeksi kelamin klamidia,Infeksi klamidia saluran kemih-kelamin bawah,klamidia|infeksi menular seksual|infeksi kelamin klamidia,lainnya,umum,ya,,tambahan,Dari indikasi katalog obat; privasi pasien
+A59.0,Keputihan trikomonas,Trikomoniasis urogenital,trikomoniasis|keputihan berbusa|keputihan trikomonas,lainnya,umum,ya,,tambahan,Dari indikasi katalog obat; privasi pasien
+A69.0,Radang gusi nekrotik,Stomatitis ulseratif nekrotik (ANUG),anug|gusi busuk|gusi nekrotik|trench mouth|radang gusi nekrotik,gigi_mulut,gigi,ya,"Bau busuk, demam, gusi rusak cepat",tambahan,
+A90,Demam dengue,Demam dengue (DD),demam dengue|dengue|demam tinggi bintik merah|nyeri tulang demam,lainnya,umum,ya,"Nyeri perut hebat, muntah terus, perdarahan, tangan dingin",prototipe,Dari prototipe; kamus data memakai A91 untuk DBD
+A91,DBD,Demam berdarah dengue,demam berdarah|dbd|dengue berdarah|bintik merah demam,lainnya,umum,ya,"Nyeri perut hebat, muntah terus, perdarahan, tangan dingin",data_ukk,Rujuk RS; wajib lapor
+B00.1,Herpes bibir melepuh,Dermatitis vesikular herpes,herpes bibir|herpes wajah|bintil bibir|herpes bibir melepuh,kulit,umum,ya,,tambahan,Dari indikasi katalog obat
+B00.9,Herpes,Infeksi herpes simpleks,herpes|herpes bibir|bibir melepuh|fever blister,kulit,umum,ya,,data_ukk,
+B01.9,Cacar air,Varisela,varicella|cacar air|varisela|bintil berair|cacar,kulit,umum,ya,"Demam tinggi, sesak, bintil di mata, kluster asrama",data_ukk,Isolasi sampai semua bintil kering
+B02.9,Cacar api,Herpes zoster,herpes zoster|cacar api|cacar ular|melepuh satu sisi|shingles,kulit,umum,ya,"Dekat mata, nyeri hebat, usia lanjut/daya tahan rendah",data_ukk,Mulai obat dalam 72 jam; perlu dokter
+B05.9,Campak,Campak,campak|measles|ruam campak|bercak merah demam,lainnya,umum,ya,"Sesak, kejang, wabah",data_ukk,Wajib lapor; isolasi
+B06.9,Rubela,Rubela tanpa komplikasi,rubela|campak jerman,lainnya,umum,ya,,tambahan,Wajib lapor; hindari ibu hamil
+B07,Kutil,Kutil virus,kutil|wart|kutil kaki,lainnya,umum,ya,,data_ukk,Menurut §6.3 tidak masuk kelompok kulit; usul tinjau
+B08.4,Flu singapura,"Penyakit tangan, kaki, dan mulut (HFMD)",flu singapura|hfmd|tangan kaki mulut|bintil tangan kaki,lainnya,umum,ya,"Sulit minum, demam tinggi, lemas berat",tambahan,Kluster di asrama
+B15.9,Hepatitis A,Hepatitis A tanpa koma hati,hepatitis a|kuning|sakit kuning|mata kuning|hepatitis|kuning mata,lainnya,umum,ya,"Mata/kulit kuning, muntah terus, mengantuk berlebihan",data_ukk,Isolasi; wajib lapor bila kluster
+B16.9,Hepatitis B akut,Hepatitis B akut tanpa agen delta dan tanpa koma hati,hepatitis b|hbsag positif|hepatitis b akut,lainnya,umum,ya,,tambahan,Skrining/imunisasi
+B19.9,"Hepatitis, tidak spesifik",Hepatitis virus tanpa koma hati,"hepatitis virus|radang hati|hepatitis, tidak spesifik",lainnya,umum,ya,,tambahan,
+B26.9,Gondongan,Parotitis epidemika (mumps),parotitis|mumps|gondongan|pipi bengkak|gondong,lainnya,umum,ya,"Nyeri testis/perut hebat, sakit kepala hebat, demam tinggi",data_ukk,Isolasi; lapor bila kluster
+B30.9,Sakit mata virus,"Konjungtivitis virus, tidak spesifik",mata merah virus|belek bening|sakit mata menular|sakit mata virus,lainnya,umum,ya,Kluster di asrama,tambahan,
+B35.0,Kurap jenggot,Tinea barbae dan tinea kapitis,tinea kapitis|kurap kepala|kurap kulit kepala|kurap jenggot,kulit,umum,ya,,tambahan,
+B35.1,Jamur kuku,Tinea unguium,jamur kuku|kuku jamur|onikomikosis,kulit,umum,ya,,tambahan,
+B35.2,Kurap tangan,Tinea manuum,kurap tangan|jamur tangan,kulit,umum,ya,,tambahan,
+B35.3,Kutu air,Tinea pedis,kutu air|jamur kaki|tinea pedis|sela jari kaki,kulit,umum,ya,,data_ukk,
+B35.4,Kurap badan,Tinea korporis,kurap badan|tinea korporis|gatal lingkaran merah|kurap melingkar,kulit,umum,ya,,prototipe,Dari prototipe
+B35.6,Kurap selangkangan,Tinea kruris,kurap selangkangan|jamur selangkangan|tinea kruris,kulit,umum,ya,,tambahan,
+B35.9,Kurap,"Dermatofitosis, tidak spesifik",tinea|kurap|infeksi jamur|jamur kulit|tinea korporis,kulit,umum,ya,,data_ukk,
+B36.0,Panu,Pitiriasis versikolor,panu|bercak putih|jamur panu|panu putih,kulit,umum,tidak,,data_ukk,
+B37.0,Sariawan jamur,Stomatitis kandida (thrush),sariawan jamur|thrush|lidah putih|jamur mulut,gigi_mulut,gigi,ya,,tambahan,Kelompok gigi_mulut
+B37.2,Jamur kulit kandida,Kandidiasis kulit dan kuku,jamur kandida kulit|kandida selangkangan|jamur lipatan|jamur kulit kandida,kulit,umum,ya,,tambahan,Dari indikasi katalog obat
+B37.3,Keputihan jamur,Kandidiasis vulva dan vagina,keputihan jamur|keputihan gatal putih|vagina gatal jamur,kulit,umum,ya,,tambahan,Dari indikasi katalog obat
+B37.9,Jamur candida,"Kandidiasis, tidak spesifik",candidiasis|kandidiasis|jamur kandida|kandida|jamur candida,kulit,umum,tidak,,data_ukk,
+B54,Malaria,"Malaria, tidak spesifik",malaria|demam menggigil berkala|demam menggigil,lainnya,umum,ya,"Demam menggigil berkala, daerah endemis",tambahan,Rujuk; lab
+B76.9,Cacing tambang,"Penyakit cacing tambang, tidak spesifik",cacing tambang|cacing kait,lainnya,umum,ya,,tambahan,Dari indikasi katalog obat
+B77.9,Cacingan,"Askariasis, tidak spesifik",cacingan|cacing perut|cacing gelang|ascaris,lainnya,umum,ya,,tambahan,
+B80,Cacing kremi,Enterobiasis,cacing kremi|pinworm|gatal anus malam,lainnya,umum,ya,,tambahan,Obati serumah/sekamar
+B82.0,Cacingan usus,"Cacingan usus, tidak spesifik",cacingan usus|cacing usus|obat cacing,lainnya,umum,ya,,tambahan,Dari indikasi katalog obat
+B85.0,Kutu rambut,Pedikulosis kapitis,kutu rambut|pedikulosis|kutu kepala|kutuan,kulit,umum,ya,Kluster di asrama,data_ukk,Periksa teman sekamar
+B86,Gudik,Skabies,skabies|kudis|gudik|gatal malam|gudiken,kulit,umum,ya,Kluster di asrama (beberapa kamar),data_ukk,Obati teman sekamar bersamaan
+D50.9,Anemia kurang zat besi,Anemia defisiensi besi,anemia defisiensi besi|kurang zat besi|kurang besi|anemia kurang zat besi,anemia_haid,umum,tidak,,data_ukk,
+D52.9,Kurang asam folat,"Anemia defisiensi folat, tidak spesifik",kurang asam folat|anemia folat,anemia_haid,umum,tidak,,tambahan,Dari indikasi katalog obat
+D64.9,Kurang darah,"Anemia, tidak spesifik",anemia|kurang darah|pucat|anemi|darah rendah hb,anemia_haid,umum,tidak,"Sesak, jantung berdebar, pingsan, Hb sangat rendah",data_ukk,
+E03.9,Kelenjar tiroid kurang,"Hipotiroidisme, tidak spesifik",hipotiroid|tiroid|tiroid rendah|kelenjar tiroid kurang,lainnya,umum,tidak,,tambahan,
+E05.9,Kelenjar tiroid berlebih,"Tirotoksikosis, tidak spesifik",hipertiroid|tiroid tinggi|gondok|kelenjar tiroid berlebih,lainnya,umum,tidak,,tambahan,
+E10.9,Diabetes tipe 1,Diabetes melitus tipe 1 tanpa komplikasi,diabetes tipe 1|dm tipe 1|diabetes anak,kronis,umum,tidak,,tambahan,
+E11.64,Gula darah turun pada diabetes,Diabetes melitus tipe 2 dengan hipoglikemia,gula turun diabetes|hipoglikemia diabetes|gula darah turun pada diabetes,kronis,umum,tidak,"Penurunan kesadaran: beri gula, rujuk",tambahan,Dari indikasi katalog obat
+E11.9,Kencing manis,Diabetes melitus tipe 2 tanpa komplikasi,gula darah tinggi|diabetes|kencing manis|dm|gula tinggi|diabet,kronis,umum,tidak,"Gula >300, napas berbau buah, penurunan kesadaran, luka tidak sembuh",data_ukk,
+E16.2,Gula darah rendah,"Hipoglikemia, tidak spesifik",gula darah rendah|hipoglikemia|lemas gula rendah|gemetar lapar,lainnya,umum,tidak,"Penurunan kesadaran: beri gula, rujuk",tambahan,
+E46,Kurang gizi,"Malnutrisi energi-protein, tidak spesifik",kurang gizi|kurus sekali|gizi buruk,lainnya,umum,tidak,,tambahan,
+E53.9,Kurang vitamin B,"Defisiensi vitamin B, tidak spesifik",kurang vitamin b|sariawan kurang vitamin b,lainnya,umum,tidak,,tambahan,Dari indikasi katalog obat
+E55.9,Kurang vitamin D,"Defisiensi vitamin D, tidak spesifik",kurang vitamin d|vitamin d rendah,lainnya,umum,tidak,,tambahan,
+E56.9,Kurang vitamin,"Defisiensi vitamin, tidak spesifik",kurang vitamin|avitaminosis|daya tahan turun,lainnya,umum,tidak,,tambahan,
+E60,Kurang zink,Defisiensi zink,kurang zink|zink rendah,lainnya,umum,tidak,,tambahan,Dari indikasi katalog obat
+E61.1,Kurang zat besi tanpa anemia,Defisiensi zat besi,feritin rendah|kurang besi tanpa anemia|kurang zat besi tanpa anemia,lainnya,umum,tidak,,tambahan,
+E66.9,Gemuk,"Obesitas, tidak spesifik",obesitas|gemuk|berat badan berlebih|kegemukan,lainnya,umum,tidak,,tambahan,
+E78.0,Kolesterol tinggi,Hiperkolesterolemia murni,kolesterol|hipercholesterol|kolesterol tinggi|hiperkolesterol,kronis,umum,tidak,,data_ukk,
+E78.2,Kolesterol dan trigliserida tinggi,Hiperlipidemia campuran,hiperlipidemia campuran|trigliserida tinggi|kolesterol dan trigliserida tinggi,kronis,umum,tidak,,tambahan,
+E78.5,Lemak darah tinggi,"Hiperlipidemia, tidak spesifik",lemak darah tinggi|hiperlipidemia,kronis,umum,tidak,,tambahan,
+E79.0,Asam urat,Hiperurisemia tanpa gejala radang sendi,asam urat|as urat|hiperurisemia|uric acid,kronis,umum,tidak,Sendi merah-panas-bengkak mendadak,data_ukk,
+E83.5,Kalsium terganggu,Gangguan metabolisme kalsium,kalsium rendah|kurang kalsium|kalsium terganggu,lainnya,umum,tidak,,tambahan,Dari indikasi katalog obat
+E86,Dehidrasi,Dehidrasi,dehidrasi|kurang cairan|lemas haus|jarang kencing|haus sekali,lainnya,umum,tidak,"Tidak kencing >8 jam, mata cekung, penurunan kesadaran",prototipe,
+E87.7,Kelebihan cairan,Kelebihan cairan,kelebihan cairan|bengkak cairan,lainnya,umum,tidak,"Sesak, bengkak makin berat: rujuk",tambahan,Dari indikasi katalog obat
+F32.9,Depresi,"Episode depresif, tidak spesifik",depresi|murung|sedih terus|putus asa,lainnya,umum,tidak,Pikiran menyakiti diri: segera rujuk dan dampingi,tambahan,Hubungi konselor/psikolog kampus
+F41.0,Panik,Gangguan panik,panik|serangan panik|jantung berdebar panik,lainnya,umum,tidak,Pikiran menyakiti diri,tambahan,
+F41.1,Cemas menyeluruh,Gangguan cemas menyeluruh,cemas terus|khawatir terus|cemas menyeluruh,lainnya,umum,tidak,,tambahan,
+F41.9,Cemas,"Gangguan cemas, tidak spesifik",cemas|gerd anxiety|gelisah|anxiety|khawatir berlebihan|panik ringan,lainnya,umum,tidak,"Pikiran menyakiti diri, panik berat",data_ukk,Hubungi konselor/psikolog kampus
+F43.0,Stres akut,Reaksi stres akut,syok|shock|stres akut,lainnya,umum,tidak,,tambahan,
+F43.2,Penyesuaian diri,Gangguan penyesuaian,sulit adaptasi|rindu rumah|homesick|penyesuaian diri,lainnya,umum,tidak,,tambahan,Sering pada mahasiswi baru
+F43.9,Stres,"Reaksi terhadap stres berat, tidak spesifik",stres|stress|tertekan|beban pikiran|capek pikiran,lainnya,umum,tidak,Pikiran menyakiti diri,data_ukk,Hubungi konselor/psikolog kampus
+F45.3,Keluhan tubuh karena stres,Disfungsi otonom somatoform,keluhan tubuh stres|psikosomatis|jantung berdebar stres|keluhan tubuh karena stres,lainnya,umum,tidak,,tambahan,
+F45.8,Gigi gemeretak,Bruksisme (menggertakkan gigi),bruxism|bruksisme|gigi gemeretak|menggertak gigi|gigi kretek|tidur ngerot,gigi_mulut,gigi,tidak,,tambahan,Gangguan somatoform lain menurut ICD-10; tulis di catatan gigi
+F51.0,Susah tidur karena pikiran,Insomnia nonorganik,susah tidur stres|insomnia stres|susah tidur karena pikiran,lainnya,umum,tidak,,tambahan,
+G40.9,Epilepsi,"Epilepsi, tidak spesifik",epilepsi|ayan|kejang berulang,lainnya,umum,tidak,"Kejang >5 menit, kejang beruntun",data_ukk,
+G43.9,Migrain,"Migrain, tidak spesifik",migrain|migraine|sakit kepala sebelah|kepala sebelah,nyeri_demam,umum,tidak,"Sakit kepala pertama dan terparah, gangguan bicara/gerak",data_ukk,
+G44.2,Sakit kepala tegang,Sakit kepala tegang,sakit kepala tegang|tension headache|kepala terikat,nyeri_demam,umum,tidak,,tambahan,
+G47.0,Susah tidur,Insomnia,insomnia|susah tidur|begadang|tidak bisa tidur|gelisah malam,lainnya,umum,tidak,,data_ukk,
+G50.0,Nyeri wajah saraf,Neuralgia trigeminal,nyeri wajah menyambar|neuralgia|nyeri wajah saraf,lainnya,umum,tidak,,tambahan,
+G51.0,Bell's palsy,Bell's palsy (lumpuh wajah satu sisi),bells palsy|bell palsy|mulut mencong|wajah miring|wajah lumpuh|bell's palsy,lainnya,umum,tidak,"Mulut mencong mendadak: singkirkan stroke, rujuk",data_ukk,Perlu dokter
+G56.0,Sindrom terowongan karpal,Sindrom terowongan karpal,carpal tunnel|tangan kebas malam|kesemutan tangan malam|sindrom terowongan karpal,lainnya,umum,tidak,,tambahan,
+G62.9,Saraf tepi terganggu,"Polineuropati, tidak spesifik",neuropati|saraf tepi|kesemutan kaki|kebas kaki|saraf tepi terganggu,lainnya,umum,tidak,,tambahan,Dari indikasi katalog obat
+H00.0,Bintitan,Hordeolum,hordeolum|bintitan|timbilen|kelopak bengkak,mata_telinga,umum,tidak,"Bengkak meluas, demam",data_ukk,
+H04.1,Mata kering,Gangguan kelenjar air mata (mata kering),mata kering|mata perih|mata pedih,mata_telinga,umum,tidak,,data_ukk,
+H04.2,Mata berair,Epifora,mata berair|mata nrocos,mata_telinga,umum,tidak,,tambahan,
+H10.0,Mata merah bernanah,Konjungtivitis mukopurulen,belekan kuning|mata bernanah|mata merah bernanah,mata_telinga,umum,ya,,tambahan,
+H10.1,Mata merah alergi,Konjungtivitis atopik akut,mata merah alergi|mata gatal alergi,mata_telinga,umum,tidak,,tambahan,
+H10.9,Mata merah,"Konjungtivitis, tidak spesifik",konjungtivitis|mata merah|sakit mata|belekan|sakit mata merah|mata belek,mata_telinga,umum,ya,"Nyeri mata hebat, penglihatan turun, silau",data_ukk,
+H11.0,Daging tumbuh mata,Pterigium,pterigium|daging tumbuh di mata|daging tumbuh mata,mata_telinga,umum,tidak,,tambahan,
+H16.9,Radang kornea,"Keratitis, tidak spesifik",radang kornea|kornea luka|mata sangat sakit silau,mata_telinga,umum,ya,"Nyeri hebat, silau, penglihatan turun: RUJUK",tambahan,
+H52.1,Mata minus,Miopia,miopia|mata minus|rabun jauh|kacamata minus,mata_telinga,umum,tidak,,tambahan,
+H52.2,Mata silinder,Astigmatisme,astigmat|mata silinder,mata_telinga,umum,tidak,,tambahan,
+H52.4,Mata tua,Presbiopia,presbiopia|mata tua|rabun dekat,mata_telinga,umum,tidak,,tambahan,
+H53.1,Mata lelah,Astenopia (gangguan penglihatan subyektif),mata lelah|astenopia|mata capek|mata berat,mata_telinga,umum,tidak,,data_ukk,
+H57.1,Nyeri mata,Nyeri mata,nyeri mata|mata nyeri|mata sakit,mata_telinga,umum,tidak,"Nyeri hebat, penglihatan turun",tambahan,
+H60.9,Radang liang telinga,Otitis eksterna,otitis eksterna|telinga gatal|liang telinga bengkak|radang liang telinga,mata_telinga,umum,tidak,,data_ukk,
+H61.2,Kotoran telinga,Serumen impaksi,serumen|kotoran telinga|telinga tersumbat|telinga penuh,mata_telinga,umum,tidak,,data_ukk,
+H65.9,Telinga cairan bening,"Otitis media nonsupuratif, tidak spesifik",telinga penuh air|telinga tersumbat cairan|telinga cairan bening,mata_telinga,umum,tidak,,tambahan,
+H66.9,Radang telinga,"Otitis media, tidak spesifik",otitis|oma|telinga sakit|telinga berair|congek|radang telinga,mata_telinga,umum,tidak,"Demam tinggi, bengkak di belakang telinga, telinga berair >2 minggu",data_ukk,
+H81.9,Gangguan keseimbangan telinga,"Gangguan fungsi vestibular, tidak spesifik",gangguan keseimbangan|kepala goyang|vestibular|gangguan keseimbangan telinga,mata_telinga,umum,tidak,,tambahan,
+H91.9,Pendengaran turun,"Tuli, tidak spesifik",pendengaran turun|tuli|budek|kurang dengar,mata_telinga,umum,tidak,,tambahan,
+H92.0,Nyeri telinga,Otalgia,nyeri telinga|telinga sakit|telinga nyeri,mata_telinga,umum,tidak,,tambahan,
+H93.1,Telinga berdenging,Tinitus,tinnitus|tinitus|telinga berdenging|telinga dengung,mata_telinga,umum,tidak,"Tuli mendadak, pusing berputar",data_ukk,
+I10,Darah tinggi,Hipertensi esensial,hipertensi|darah tinggi|tensi tinggi|tensi|tekanan darah tinggi,kronis,umum,tidak,"Tensi >=180/110, nyeri dada, lemah satu sisi, sakit kepala hebat",data_ukk,Rujuk bila krisis
+I11.9,Darah tinggi dengan jantung,Penyakit jantung hipertensi tanpa gagal jantung,hipertensi jantung|darah tinggi dengan jantung,kronis,umum,tidak,,tambahan,
+I20.9,Angina,"Angina pektoris, tidak spesifik",angina|nyeri dada saat kerja|jantung koroner,lainnya,umum,tidak,Rujuk,tambahan,
+I21.9,Serangan jantung,"Infark miokard akut, tidak spesifik",serangan jantung|infark,lainnya,umum,tidak,RUJUK SEGERA,tambahan,
+I49.9,Irama jantung tidak teratur,"Aritmia jantung, tidak spesifik",aritmia|detak tidak teratur|irama jantung tidak teratur,lainnya,umum,tidak,,tambahan,
+I50.9,Gagal jantung,"Gagal jantung, tidak spesifik",gagal jantung|sesak kaki bengkak,lainnya,umum,tidak,,tambahan,
+I64,Stroke,"Stroke, tidak ditentukan perdarahan atau infark",stroke|lumpuh mendadak|bicara pelo mendadak,lainnya,umum,tidak,RUJUK SEGERA,tambahan,
+I83.9,Varises,Varises tungkai tanpa tukak atau radang,varises|pembuluh kaki menonjol,lainnya,umum,tidak,,tambahan,
+I95.9,Tekanan darah rendah,"Hipotensi, tidak spesifik",hipotensi|darah rendah|tensi rendah|tekanan darah rendah,lainnya,umum,tidak,"Pingsan, nyeri dada, perdarahan",data_ukk,
+J00,Pilek,Nasofaringitis akut (common cold),pilek|hidung meler|bersin|hidung tersumbat|pileg|common cold,ispa,umum,ya,"Demam >3 hari, sesak, nyeri telinga/sinus berat",data_ukk,
+J01.9,Sinus,Sinusitis akut,sinusitis|sinus|nyeri wajah|pilek kental|hidung buntu,ispa,umum,ya,"Bengkak mata/wajah, demam tinggi, sakit kepala hebat",data_ukk,
+J02.0,Radang tenggorokan kuman streptokokus,Faringitis streptokokus,faringitis strep|radang tenggorokan strep|tenggorokan nanah|radang tenggorokan kuman streptokokus,ispa,umum,ya,"Sulit menelan air liur, tidak bisa buka mulut",tambahan,Dari indikasi katalog obat
+J02.9,Radang tenggorokan,Faringitis akut,radang tenggorokan|tenggorokan sakit|sakit menelan|tenggorokan gatal|farings|faringitis|nyeri telan|nyeri radang,ispa,umum,ya,"Sulit menelan air liur, mulut tidak bisa membuka, suara seperti kentang panas",data_ukk,
+J03.0,Amandel streptokokus,Tonsilitis streptokokus,amandel nanah|tonsil nanah|amandel streptokokus,ispa,umum,ya,,tambahan,
+J03.9,Amandel,Tonsilitis akut,amandel|tonsil|tonsilitis|amandel bengkak,ispa,umum,ya,"Abses peritonsil (sulit buka mulut, bengkak satu sisi)",data_ukk,
+J04.0,Suara serak,Laringitis akut,suara serak|serak|suara hilang,ispa,umum,ya,"Sesak/stridor, serak >2 minggu",data_ukk,
+J06.9,Batuk pilek,Infeksi saluran napas atas akut (ISPA),batuk pilek|ispa|flu ringan|isspa,ispa,umum,ya,"Sesak napas, demam tinggi >3 hari, batuk >2 minggu",data_ukk,
+J09,Flu burung/flu baru,Influenza oleh virus zoonotik teridentifikasi,flu burung|flu baru|flu burung/flu baru,ispa,umum,ya,"Kontak unggas/hewan, demam tinggi, sesak",tambahan,Wajib lapor
+J10.1,Influenza terkonfirmasi,Influenza oleh virus influenza teridentifikasi,influenza a|influenza b|flu terbukti|influenza terkonfirmasi,ispa,umum,ya,,tambahan,
+J11.1,Flu,Influenza,flu|influenza|influensa|flu berat,ispa,umum,ya,"Sesak, nyeri dada, demam >3 hari, wabah di asrama",data_ukk,Pantau kluster di asrama
+J12.9,Radang paru virus,"Pneumonia virus, tidak spesifik",paru basah virus|pneumonia virus|radang paru virus,lainnya,umum,ya,"Sesak, napas cepat",tambahan,Rujuk
+J18.9,Radang paru,"Pneumonia, tidak spesifik",pneumonia|paru basah|radang paru,lainnya,umum,ya,"Sesak, napas cepat, demam tinggi, nyeri dada",tambahan,Rujuk
+J20.9,Batuk berdahak,Bronkitis akut,bronkitis|batuk berdahak|dahak|bronchitis,ispa,umum,ya,"Sesak, dahak berdarah, demam >5 hari",data_ukk,
+J21.9,Radang saluran napas bawah,"Bronkiolitis akut, tidak spesifik",bronkiolitis|radang saluran napas bawah,ispa,umum,ya,,tambahan,
+J30.4,Alergi hidung,Rinitis alergi,rhinitis|alergi bersin|bersin pagi|alergi debu|rinitis|alergi hidung,ispa,umum,tidak,,data_ukk,
+J31.0,Hidung meler lama,Rinitis kronis,pilek lama|rinitis kronis|hidung meler lama,lainnya,umum,tidak,,tambahan,
+J32.9,Sinus kronis,"Sinusitis kronis, tidak spesifik",sinus kronis|sinus lama,lainnya,umum,tidak,,tambahan,
+J34.2,Sekat hidung bengkok,Deviasi septum nasi,sekat hidung bengkok|septum bengkok,lainnya,umum,tidak,,tambahan,
+J35.0,Amandel kronis,Tonsilitis kronis,amandel kronis|amandel berulang,lainnya,umum,tidak,,tambahan,
+J36,Abses amandel,Abses peritonsil,abses amandel|abses tenggorok,lainnya,umum,ya,"Rujuk segera: sulit buka mulut, bengkak satu sisi",tambahan,
+J40,Bronkitis berulang,"Bronkitis, tidak spesifik akut atau kronis",bronkitis berulang|bronkitis lama,lainnya,umum,tidak,,tambahan,
+J44.9,PPOK,"Penyakit paru obstruktif kronik, tidak spesifik",ppok|paru obstruksi|asma kronis perokok,lainnya,umum,tidak,Sesak makin berat,tambahan,
+J45.9,Asma,Asma,asma|asthma|mengi|sesak asma|napas bunyi,ispa,umum,tidak,"Sesak berat, bibir biru, tidak bisa bicara satu kalimat",data_ukk,Rujuk bila serangan sedang-berat
+K00.0,Gigi tidak tumbuh,Anodonsia (gigi tidak tumbuh),gigi tidak tumbuh|anodonsia|ompong sejak lahir,gigi_mulut,gigi,tidak,,tambahan,
+K00.1,Gigi berlebih,Gigi berlebih (supernumerer),gigi berlebih|gigi tambahan|mesiodens|gigi dobel,gigi_mulut,gigi,tidak,,tambahan,
+K00.2,Gigi tidak normal ukuran,Kelainan ukuran dan bentuk gigi,gigi kecil|gigi runcing|gigi besar tidak normal|gigi tidak normal ukuran,gigi_mulut,gigi,tidak,,tambahan,
+K00.3,Gigi bernoda bercak,"Gigi berbercak (fluorosis, mottled)",gigi bercak|gigi bernoda|fluorosis|gigi belang|gigi bernoda bercak,gigi_mulut,gigi,tidak,,tambahan,
+K00.5,Gigi lemah turunan,Gangguan struktur gigi turunan,gigi rapuh turunan|amelogenesis|email tipis|gigi lemah turunan,gigi_mulut,gigi,tidak,,tambahan,
+K00.6,Gigi telat tumbuh,Gangguan erupsi gigi,gigi telat tumbuh|gigi belum keluar|gigi tumbuh susah,gigi_mulut,gigi,tidak,,tambahan,
+K00.7,Tumbuh gigi,Sindrom tumbuh gigi,tumbuh gigi|gigi mau tumbuh,gigi_mulut,gigi,tidak,,tambahan,
+K00.9,Gangguan perkembangan gigi,"Gangguan perkembangan gigi, tidak spesifik",gangguan gigi tumbuh|gangguan perkembangan gigi,gigi_mulut,gigi,tidak,,tambahan,
+K01.0,Gigi terpendam,Gigi terpendam (embedded),gigi terpendam|gigi tidak muncul|embedded,gigi_mulut,gigi,tidak,,tambahan,
+K01.1,Gigi bungsu,Gigi impaksi,impaksi gigi|wisdom teeth|gigi bungsu|gigi geraham bungsu|impaksi,gigi_mulut,gigi,tidak,,data_ukk,
+K02.0,Gigi berlubang awal,Karies terbatas pada email,karies email|karies awal|bercak putih gigi|white spot|gigi berlubang awal,gigi_mulut,gigi,tidak,,tambahan,Tingkat 1 (superfisial)
+K02.1,Gigi berlubang dentin,Karies dentin,karies dentin|karies sedang|gigi bolong ngilu|gigi berlubang ngilu|gigi berlubang dentin,gigi_mulut,gigi,tidak,,tambahan,Tingkat 2 (dentin)
+K02.2,Karies akar,Karies sementum (akar),karies akar|karies sementum|gigi berlubang di akar,gigi_mulut,gigi,tidak,,tambahan,
+K02.3,Karies berhenti,Karies gigi terhenti,karies berhenti|karies arrest,gigi_mulut,gigi,tidak,,tambahan,
+K02.5,Gigi berlubang sampai saraf,Karies dengan terbukanya pulpa,karies profunda|karies sampai saraf|gigi bolong dalam|lubang dalam|gigi berlubang sampai saraf,gigi_mulut,gigi,tidak,"Nyeri spontan, bengkak, demam",tambahan,Tingkat 3 (pulpa); pertimbangkan perawatan saluran akar
+K02.8,Karies lain,Karies gigi lain,karies lain|gigi bolong lain,gigi_mulut,gigi,tidak,,tambahan,
+K02.9,Gigi berlubang,"Karies gigi, tidak spesifik",karies|gigi berlubang|caries teeth|gigi bolong|lubang gigi,gigi_mulut,gigi,tidak,,data_ukk,
+K03.0,Gigi aus karena gesekan,Atrisi gigi berlebihan,atrisi|gigi aus|gigi pendek|gigi rata|gigi aus karena gesekan,gigi_mulut,gigi,tidak,,tambahan,
+K03.1,Gigi aus karena sikat,Abrasi gigi,abrasi|gigi aus sikat|gigi cekung di leher|gigi aus karena sikat,gigi_mulut,gigi,tidak,,tambahan,
+K03.2,Gigi terkikis asam,Erosi gigi,erosi gigi|gigi terkikis asam|gigi tipis,gigi_mulut,gigi,tidak,,tambahan,Terkait asam lambung/diet asam
+K03.3,Akar gigi diserap,Resorpsi patologis gigi,resorpsi gigi|gigi terserap|akar gigi diserap,gigi_mulut,gigi,tidak,,tambahan,
+K03.6,Karang gigi,"Endapan pada gigi (plak, karang gigi)",karang gigi|kalkulus|plak gigi|scaling|pembersihan karang gigi,gigi_mulut,gigi,tidak,,tambahan,Dasar untuk tindakan scaling
+K03.7,Gigi berubah warna,Perubahan warna gigi setelah erupsi,gigi kuning|gigi gelap|gigi hitam|noda gigi|gigi berubah warna,gigi_mulut,gigi,tidak,,tambahan,
+K03.8,Gigi ngilu,Penyakit jaringan keras gigi lain (dentin sensitif),gigi ngilu|sensitif|dentin sensitif|ngilu minum dingin|ngilu air dingin|gigi sensitif,gigi_mulut,gigi,tidak,,tambahan,
+K03.9,Penyakit jaringan keras gigi,"Penyakit jaringan keras gigi, tidak spesifik",gangguan jaringan keras gigi|penyakit jaringan keras gigi,gigi_mulut,gigi,tidak,,tambahan,
+K04.0,Radang saraf gigi,Pulpitis,pulpitis|radang saraf gigi|nyeri cenat cenut gigi|gigi nyut|gigi berdenyut,gigi_mulut,gigi,tidak,"Nyeri spontan malam hari, bengkak, demam",tambahan,Reversibel (nyeri sebentar dengan rangsang) atau ireversibel (nyeri spontan): tulis di catatan
+K04.1,Saraf gigi mati,Nekrosis pulpa,nekrosis pulpa|saraf gigi mati|gigi mati|gigi menghitam tidak sakit,gigi_mulut,gigi,tidak,"Bengkak gusi/wajah, demam",tambahan,
+K04.2,Saraf gigi rusak,Degenerasi pulpa,degenerasi pulpa|saraf gigi rusak,gigi_mulut,gigi,tidak,,tambahan,
+K04.4,Radang ujung akar akut,Periodontitis apikalis akut dari asal pulpa,periodontitis apikal akut|ujung akar sakit|gigi sakit saat menggigit|radang ujung akar akut,gigi_mulut,gigi,tidak,"Bengkak, demam",tambahan,
+K04.5,Radang ujung akar kronis,Periodontitis apikalis kronis (granuloma apikal),granuloma apikal|periodontitis apikal kronis|radang akar kronis|radang ujung akar kronis,gigi_mulut,gigi,tidak,,tambahan,
+K04.6,Abses ujung akar berfistel,Abses periapikal dengan fistel,abses periapikal fistel|bisul gusi|gusi keluar nanah|fistel gusi|abses ujung akar berfistel,gigi_mulut,gigi,tidak,,tambahan,
+K04.7,Abses ujung akar,Abses periapikal tanpa fistel,abses gigi|abses periapikal|gusi bengkak nanah|bengkak pipi gigi|bengkak gigi|abses ujung akar,gigi_mulut,gigi,tidak,"Bengkak menjalar ke mata/leher, demam, sulit menelan/napas: RUJUK SEGERA",tambahan,Perlu dokter gigi
+K04.8,Kista akar gigi,Kista radikuler,kista gigi|kista akar|kista radikuler|kista akar gigi,gigi_mulut,gigi,tidak,,tambahan,
+K04.9,Penyakit pulpa,"Penyakit pulpa dan jaringan periapikal, tidak spesifik",gangguan pulpa|penyakit pulpa,gigi_mulut,gigi,tidak,,tambahan,
+K05.0,Gusi bengkak,Gingivitis akut,gingivitis|gusi bengkak|gusi berdarah|gusi sakit,gigi_mulut,gigi,tidak,Gusi bengkak disertai demam,data_ukk,
+K05.1,Radang gusi kronis,Gingivitis kronis,gingivitis kronis|gusi berdarah|gusi meradang|gusi merah|radang gusi kronis,gigi_mulut,gigi,tidak,,tambahan,
+K05.2,Gusi bernanah akut,"Periodontitis akut (abses periodontal, perikoronitis akut)",abses periodontal|gusi bernanah|perikoronitis|gusi bungsu bengkak|gusi belakang bengkak|gusi bernanah akut,gigi_mulut,gigi,tidak,"Bengkak menjalar, demam, sulit membuka mulut (trismus)",tambahan,Termasuk perikoronitis akut (gigi bungsu); perlu dokter gigi
+K05.3,Radang jaringan penyangga gigi,Periodontitis kronis,periodontitis|gigi goyang|gusi turun|jaringan penyangga rusak|radang jaringan penyangga gigi,gigi_mulut,gigi,tidak,,tambahan,
+K05.4,Periodontosis,Periodontosis,periodontosis,gigi_mulut,gigi,tidak,,tambahan,
+K05.5,Penyakit gusi lain,Penyakit periodontal lain,penyakit gusi lain,gigi_mulut,gigi,tidak,,tambahan,
+K05.6,Penyakit gusi,"Penyakit periodontal, tidak spesifik",gusi sakit|penyakit gusi,gigi_mulut,gigi,tidak,,tambahan,
+K06.0,Gusi turun,Resesi gingiva,gusi turun|gusi menurun|akar gigi terlihat,gigi_mulut,gigi,tidak,,tambahan,
+K06.1,Gusi membesar,Pembesaran gingiva,gusi membesar|gusi tebal|gusi menutup gigi,gigi_mulut,gigi,tidak,,tambahan,
+K06.2,Luka gusi,Lesi gingiva akibat trauma,gusi luka|gusi lecet|gusi tergores|luka gusi,gigi_mulut,gigi,tidak,,tambahan,
+K06.8,Gusi lain,Gangguan gingiva dan jaringan tak bergigi lain,gusi lain,gigi_mulut,gigi,tidak,,tambahan,
+K07.0,Rahang tidak normal ukuran,Kelainan besar ukuran rahang,rahang besar|rahang kecil|rahang tidak normal ukuran,gigi_mulut,gigi,tidak,,tambahan,
+K07.2,Susunan gigi tidak cocok,Kelainan hubungan lengkung gigi,gigi tidak cocok|tonggos|gigi maju|gigi cadel|susunan gigi tidak cocok,gigi_mulut,gigi,tidak,,tambahan,
+K07.3,Gigi berantakan,Kelainan posisi gigi (berjejal),gigi berantakan|gigi berjejal|gigi gingsul|gigi tidak rapi|gigi crowded,gigi_mulut,gigi,tidak,,tambahan,
+K07.4,Gigitan tidak pas,"Maloklusi, tidak spesifik",maloklusi|gigitan tidak pas|gigi tidak rapat|gigi tonggos|overbite,gigi_mulut,gigi,tidak,,tambahan,Pertimbangkan rujuk ortodonti
+K07.5,Fungsi gigit terganggu,Kelainan fungsi dentofasial,susah menggigit|kebiasaan hisap jempol|fungsi gigit terganggu,gigi_mulut,gigi,tidak,,tambahan,
+K07.6,Sendi rahang,Gangguan sendi temporomandibular,sendi rahang|rahang bunyi|rahang nyeri|tmj|rahang kunci|rahang tidak bisa buka,gigi_mulut,gigi,tidak,"Rahang terkunci, tidak bisa membuka mulut",tambahan,
+K07.9,Kelainan gigi dan rahang,"Kelainan dentofasial, tidak spesifik",kelainan rahang|kelainan gigi dan rahang,gigi_mulut,gigi,tidak,,tambahan,
+K08.0,Gigi tanggal sistemik,Gigi tanggal karena penyebab sistemik,gigi tanggal sendiri|gigi copot sendiri|gigi tanggal sistemik,gigi_mulut,gigi,tidak,,tambahan,
+K08.1,Gigi hilang,"Hilangnya gigi karena kecelakaan, pencabutan, atau penyakit gusi",gigi hilang|ompong|gigi dicabut|kehilangan gigi|gigi tanggal,gigi_mulut,gigi,tidak,,tambahan,
+K08.2,Tulang gusi mengecil,Atrofi tulang alveolar tak bergigi,tulang gusi mengecil,gigi_mulut,gigi,tidak,,tambahan,
+K08.3,Sisa akar gigi,Sisa akar gigi,sisa akar|gigi tinggal akar|akar gigi tertinggal|sisa akar gigi,gigi_mulut,gigi,tidak,,tambahan,
+K08.8,Sakit gigi,Gangguan gigi lain (nyeri gigi),sakit gigi|gigi ngilu|nyeri gigi|toothache|cenat cenut gigi,gigi_mulut,gigi,tidak,"Bengkak wajah, demam, sulit buka mulut",data_ukk,
+K08.9,Gangguan gigi lain,"Gangguan gigi dan jaringan penyangga, tidak spesifik",gangguan gigi lain,gigi_mulut,gigi,tidak,,tambahan,
+K09.0,Kista gigi,Kista odontogenik perkembangan,kista odontogenik|kista folikel|kista gigi,gigi_mulut,gigi,tidak,,tambahan,
+K09.2,Kista rahang,Kista rahang lain,kista rahang,gigi_mulut,gigi,tidak,,tambahan,
+K10.2,Radang tulang rahang,"Radang rahang (osteitis, osteomielitis)",radang rahang|osteomielitis rahang|tulang rahang nanah|radang tulang rahang,gigi_mulut,gigi,tidak,"Demam, bengkak, nanah: RUJUK",tambahan,
+K10.3,Sakit setelah cabut gigi,Alveolitis rahang (dry socket),dry socket|alveolitis|sakit setelah cabut gigi|bekas cabut gigi sakit|bekas cabut gigi kosong,gigi_mulut,gigi,tidak,"Nyeri hebat hari ke-3 setelah cabut, bau mulut",tambahan,Terjadi 2–4 hari setelah pencabutan
+K10.9,Penyakit rahang,"Penyakit rahang, tidak spesifik",penyakit rahang,gigi_mulut,gigi,tidak,,tambahan,
+K11.2,Radang kelenjar ludah,Sialoadenitis,kelenjar ludah bengkak|sialoadenitis|pipi bengkak makan|radang kelenjar ludah,gigi_mulut,gigi,tidak,,tambahan,
+K11.5,Batu kelenjar ludah,Sialolitiasis,batu liur|sialolitiasis|benjolan bawah lidah|batu kelenjar ludah,gigi_mulut,gigi,tidak,,tambahan,
+K11.6,Kantung liur,Mukokel kelenjar ludah,mukokel|kantung liur|benjolan bibir bening|benjolan bibir dalam,gigi_mulut,gigi,tidak,,tambahan,
+K11.7,Mulut kering,Gangguan sekresi ludah (xerostomia),mulut kering|xerostomia|air liur sedikit,gigi_mulut,gigi,tidak,,tambahan,
+K12.0,Sariawan,Sariawan (afta berulang),sariawan|afta|sariawn|sariyawan,gigi_mulut,gigi,tidak,"Sariawan >2 minggu tidak sembuh, sering kambuh",data_ukk,
+K12.1,Radang mulut,Stomatitis,stomatitis|radang mulut|mulut luka,gigi_mulut,gigi,tidak,,data_ukk,Kelompok gigi_mulut
+K12.2,Radang jaringan mulut,Selulitis dan abses mulut,abses mulut|bengkak dasar mulut|radang jaringan mulut,gigi_mulut,gigi,tidak,"Bengkak dasar mulut atau leher, sulit menelan/napas: RUJUK SEGERA",tambahan,
+K12.3,Sariawan luas,Mukositis mulut (ulseratif),sariawan banyak|mukositis|luka mulut banyak|sariawan luas,gigi_mulut,gigi,tidak,,tambahan,
+K13.0,Bibir pecah,Penyakit bibir (cheilitis),bibir pecah|bibir kering|keilitis|sudut bibir luka,gigi_mulut,gigi,tidak,,tambahan,
+K13.1,Gigit pipi,Gigitan pipi dan bibir,gigit pipi|gigit bibir|pipi tergigit,gigi_mulut,gigi,tidak,,tambahan,
+K13.2,Bercak putih mulut,Leukoplakia dan kelainan epitel mulut lain,leukoplakia|bercak putih mulut|bercak putih pipi,gigi_mulut,gigi,tidak,Bercak putih tidak hilang >2 minggu: rujuk,tambahan,
+K13.5,Fibrosis mulut,Fibrosis submukosa mulut,fibrosis submukosa|mulut kaku|susah buka mulut lama|fibrosis mulut,gigi_mulut,gigi,tidak,,tambahan,
+K13.6,Daging tumbuh mulut,Hiperplasia iritatif mukosa mulut,daging tumbuh mulut|epulis|benjolan gusi iritasi|benjolan pipi dalam,gigi_mulut,gigi,tidak,,tambahan,
+K13.7,Luka mulut lain,Lesi mukosa mulut lain dan tidak spesifik,luka mulut lain|lesi mulut,gigi_mulut,gigi,tidak,Luka mulut >2 minggu: rujuk,tambahan,
+K14.0,Radang lidah,Glositis,glositis|lidah bengkak|lidah merah|lidah sakit|radang lidah,gigi_mulut,gigi,tidak,,tambahan,
+K14.1,Lidah peta,Lidah geografik,lidah peta|lidah geografis|lidah bercak,gigi_mulut,gigi,tidak,,tambahan,
+K14.5,Lidah berlipat,Lidah berlipat (plicated),lidah berlipat|lidah bercelah,gigi_mulut,gigi,tidak,,tambahan,
+K14.6,Lidah terbakar,Glosodinia,lidah terbakar|lidah panas|lidah perih|lidah nyeri,gigi_mulut,gigi,tidak,,tambahan,
+K14.8,Lidah lain,Penyakit lidah lain,lidah lain,gigi_mulut,gigi,tidak,,tambahan,
+K14.9,Penyakit lidah,"Penyakit lidah, tidak spesifik",penyakit lidah,gigi_mulut,gigi,tidak,,tambahan,
+K21.9,Asam lambung naik,Refluks gastroesofagus (GERD),gerd|asam lambung|asam lambung naik|dada panas|heartburn,lambung,umum,tidak,"Sulit menelan, berat badan turun, muntah darah",data_ukk,
+K25.9,Tukak lambung,Ulkus lambung,tukak lambung|borok lambung,lambung,umum,tidak,"Muntah darah, tinja hitam, perut kaku",data_ukk,
+K26.9,Tukak usus dua belas jari,"Ulkus duodenum, tidak spesifik",tukak duodenum|tukak usus|tukak usus dua belas jari,lambung,umum,tidak,,tambahan,
+K29.1,Radang lambung akut,Gastritis akut lain,gastritis akut|maag akut|radang lambung akut,lambung,umum,tidak,,tambahan,
+K29.3,Radang lambung kronis,Gastritis superfisial kronis,gastritis kronis|maag kronis|radang lambung kronis,lambung,umum,tidak,,tambahan,
+K29.7,Radang lambung,Gastritis,gastritis|maag|nyeri lambung|perih lambung|magh|gastrits|radang lambung,lambung,umum,tidak,"Muntah darah, tinja hitam, nyeri perut hebat",data_ukk,
+K30,Maag,Dispepsia,dispepsia|dyspepsia|kembung|perut penuh|ulu hati perih|begah|maag,lambung,umum,tidak,"Berat badan turun, muntah darah, usia >45 baru muncul",data_ukk,
+K31.9,Gangguan lambung,"Penyakit lambung dan duodenum, tidak spesifik",gangguan lambung,lambung,umum,tidak,,tambahan,
+K35.8,Usus buntu,Apendisitis akut lain dan tidak spesifik,usus buntu|apendisitis|nyeri kanan bawah,lainnya,umum,tidak,"Nyeri perut kanan bawah makin berat, demam, perut kaku: RUJUK SEGERA",tambahan,
+K40.9,Turun berok,"Hernia inguinalis, tidak spesifik",turun berok|hernia|benjolan lipat paha,lainnya,umum,tidak,,tambahan,
+K52.9,Radang usus,"Gastroenteritis dan kolitis noninfeksius, tidak spesifik",radang usus|kolitis,diare,umum,tidak,,tambahan,
+K58.9,Usus sensitif,Sindrom iritasi usus besar,usus sensitif|ibs|perut kembung diare sembelit bergantian,lainnya,umum,tidak,,tambahan,
+K59.0,Sembelit,Konstipasi,konstipasi|sembelit|susah bab|susah buang air besar,lainnya,umum,tidak,"Tidak bisa buang angin, perut kembung keras",data_ukk,
+K59.1,Diare fungsional,Diare fungsional,diare stres|diare tanpa infeksi|diare fungsional,lainnya,umum,tidak,,tambahan,
+K60.2,Robek anus,"Fisura ani, tidak spesifik",fisura ani|anus robek|bab nyeri berdarah|robek anus,lainnya,umum,tidak,,tambahan,
+K62.5,Perdarahan anus,Perdarahan dubur dan rektum,bab berdarah|darah dari anus|perdarahan anus,lainnya,umum,tidak,Perdarahan banyak: rujuk,tambahan,
+K64.9,Wasir,Hemoroid,hemoroid|wasir|ambeien|bab berdarah|benjolan anus,lainnya,umum,tidak,"Perdarahan banyak, nyeri hebat",data_ukk,
+K80.2,Batu empedu,Batu kandung empedu tanpa kolesistitis,batu empedu|nyeri ulu hati kanan,lainnya,umum,tidak,,tambahan,
+K92.1,Tinja hitam,Melena,tinja hitam|bab hitam|melena,lainnya,umum,tidak,RUJUK SEGERA,tambahan,
+L01.0,Impetigo,Impetigo,impetigo|koreng|kulit bernanah|luka koreng,kulit,umum,ya,"Menyebar cepat, demam",data_ukk,
+L02.9,Bisul,Abses kulit dan furunkel,furunkel|bisul|abses|benjolan bernanah|bisulan,kulit,umum,tidak,"Demam, bengkak merah meluas, bisul di wajah",data_ukk,
+L03.1,Radang jaringan lunak kaki,Selulitis anggota gerak,selulitis|kulit merah panas|kaki bengkak merah|radang jaringan lunak kaki,kulit,umum,ya,"Demam, merah meluas cepat",tambahan,Rujuk bila meluas
+L03.9,Radang jaringan bawah kulit,"Selulitis, tidak spesifik",selulitis|kulit merah bengkak panas|radang jaringan bawah kulit,kulit,umum,ya,"Demam, merah meluas cepat",tambahan,Dari indikasi katalog obat
+L08.0,Infeksi kulit bernanah,Piodermi,piodermi|infeksi kulit|kulit bernanah|infeksi kulit bernanah,kulit,umum,ya,,tambahan,
+L08.9,Infeksi kulit lokal,"Infeksi kulit lokal, tidak spesifik",infeksi kulit lokal|luka infeksi|luka bernanah,kulit,umum,ya,,tambahan,Dari indikasi katalog obat
+L20.9,Dermatitis atopik,Dermatitis atopik,dermatitis atopik|eksim atopik|kulit kering gatal,kulit,umum,tidak,,data_ukk,
+L21.9,Ketombe,"Dermatitis seboroik, tidak spesifik",ketombe|seboroik|kulit kepala berkerak,kulit,umum,tidak,,tambahan,
+L23.9,Alergi kulit kontak,"Dermatitis kontak alergi, tidak spesifik",alergi kontak|kulit alergi|alergi kulit kontak,kulit,umum,tidak,,tambahan,
+L24.9,Dermatitis iritan,Dermatitis kontak iritan,dermatitis venenata|tomcat|kulit melepuh serangga|iritan|dermatitis iritan,kulit,umum,tidak,,data_ukk,
+L25.9,Dermatitis kontak,"Dermatitis kontak, tidak spesifik",dermatitis kontak|kontak alergi|gatal setelah sabun,kulit,umum,tidak,,data_ukk,
+L29.9,Gatal tanpa ruam,"Pruritus, tidak spesifik",gatal|gatal gatal|gatal badan|pruritus|gatal tanpa ruam,kulit,umum,tidak,,tambahan,
+L30.1,Eksim telapak,Dishidrosis,eksim dishidrotik|dishidrosis|bintil air telapak|eksim telapak,kulit,umum,tidak,,data_ukk,
+L30.9,Eksim,"Dermatitis, tidak spesifik",dermatitis|eksim|kulit gatal|gatal kulit|ruam|ruam merah|biduran kecil,kulit,umum,tidak,,data_ukk,
+L40.9,Psoriasis,"Psoriasis, tidak spesifik",psoriasis|sisik perak|kulit bersisik,kulit,umum,tidak,,tambahan,Rujuk dokter kulit
+L50.9,Biduran,Urtikaria,urtikaria|biduran|bentol|bentol gatal|gatal bentol,kulit,umum,tidak,"Bibir/kelopak bengkak, sesak (anafilaksis)",data_ukk,
+L55.9,Kulit terbakar matahari,Dermatitis akibat sinar matahari (sunburn),sunburn|terbakar matahari|kulit gosong|kulit terbakar matahari,kulit,umum,tidak,,tambahan,
+L60.0,Cantengan,Kuku tumbuh ke dalam,cantengan|kuku menancap|kuku tumbuh ke dalam|kuku jari kaki sakit,kulit,umum,tidak,"Bernanah, merah meluas",data_ukk,
+L63.9,Rambut rontok bulat,"Alopesia areata, tidak spesifik",alopesia|rambut rontok|botak bulat|rontok|rambut rontok bulat,kulit,umum,tidak,,tambahan,
+L70.0,Jerawat,Akne vulgaris,jerawat|akne|acne|jerawat meradang|jerawat batu,kulit,umum,tidak,,data_ukk,
+L72.0,Kista kulit,Kista epidermoid,kista|benjolan kulit|atheroma|lipoma kecil|kista kulit,kulit,umum,tidak,,tambahan,
+L74.3,Biang keringat,Miliaria,biang keringat|keringat buntet|miliaria,kulit,umum,tidak,,data_ukk,
+L84,Kapalan,Klavus dan kalus,kapalan|mata ikan|kalus|tapak kaki keras,kulit,umum,tidak,,tambahan,
+L85.3,Kulit kering,Xerosis kutis,kulit kering|kulit pecah|kulit bersisik kering,kulit,umum,tidak,,tambahan,Dari indikasi katalog obat
+L98.4,Luka kronis kulit,Ulkus kronis kulit,luka lama|luka tidak sembuh|borok|luka kronis kulit,kulit,umum,tidak,,tambahan,Pasien DM: rujuk
+M06.9,Rematik,"Artritis reumatoid, tidak spesifik",rematik|reumatoid|sendi pagi kaku,lainnya,umum,tidak,,tambahan,Rujuk dokter
+M10.9,Asam urat sendi,"Gout, tidak spesifik",gout|sendi asam urat|jempol kaki bengkak merah|asam urat sendi,lainnya,umum,tidak,Sendi merah-panas-bengkak dengan demam,tambahan,Menurut §6.3 tidak masuk nyeri_demam; usul tinjau
+M17.9,Sendi lutut aus,"Osteoartritis lutut, tidak spesifik",lutut aus|nyeri lutut|pengapuran lutut|sendi lutut aus,lainnya,umum,tidak,,tambahan,
+M19.9,Pengapuran sendi,"Osteoartritis, tidak spesifik",pengapuran|sendi aus|pengapuran sendi,lainnya,umum,tidak,,tambahan,
+M25.5,Nyeri sendi,Nyeri sendi,nyeri sendi|sendi sakit|linu sendi|sendi bengkak,nyeri_demam,umum,tidak,Sendi merah-panas-bengkak dengan demam,data_ukk,
+M41.9,Tulang belakang bengkok,"Skoliosis, tidak spesifik",skoliosis|punggung bengkok|tulang belakang bengkok,lainnya,umum,tidak,,tambahan,
+M43.6,Leher kaku,Tortikolis,tortikolis|leher miring|leher kaku mendadak|leher kaku,lainnya,umum,tidak,,tambahan,
+M51.2,Saraf kejepit,Hernia diskus intervertebralis lain,hnp|saraf kejepit|bantalan sendi tulang belakang,lainnya,umum,tidak,"Kelemahan kaki, nyeri menjalar berat",data_ukk,Rujuk dokter
+M54.1,Saraf terjepit,Radikulopati,radikulopati|nyeri menjalar|saraf terjepit,nyeri_demam,umum,tidak,,tambahan,
+M54.2,Nyeri leher,Nyeri leher (servikalgia),leher tegang|nyeri leher|leher kaku|tengkuk berat|salah bantal,nyeri_demam,umum,tidak,,data_ukk,
+M54.3,Sciatica,Siatika,sciatica|siatika|nyeri pantat menjalar kaki,nyeri_demam,umum,tidak,,tambahan,
+M54.5,Sakit pinggang,Nyeri punggung bawah,back pain|lbp|nyeri punggung|sakit pinggang|punggung sakit|pinggang pegal,nyeri_demam,umum,tidak,"Kelemahan/mati rasa kaki, tidak bisa BAK/BAB, riwayat jatuh",data_ukk,
+M54.6,Nyeri punggung atas,Nyeri punggung toraks,nyeri punggung atas|punggung atas sakit,nyeri_demam,umum,tidak,,tambahan,
+M62.6,Otot tertarik,Regangan otot (strain),otot tertarik|strain|otot robek ringan,lainnya,umum,tidak,,tambahan,
+M62.8,Otot kaku,Gangguan otot lain (spasme),otot kaku|otot tegang|otot kejang,lainnya,umum,tidak,,tambahan,Dari indikasi katalog obat
+M77.1,Siku tenis,Epikondilitis lateral,siku tenis|nyeri siku|tennis elbow,lainnya,umum,tidak,,tambahan,
+M79.1,Pegal otot,Mialgia,myalgia|nyeri otot|pegal|pegel|otot sakit|pegal linu|pegal otot,nyeri_demam,umum,tidak,,data_ukk,
+M79.6,Nyeri kaki tangan,Nyeri anggota gerak,nyeri tangan|nyeri kaki|nyeri lengan|nyeri betis|nyeri kaki tangan,nyeri_demam,umum,tidak,,tambahan,
+M81.9,Tulang keropos,"Osteoporosis, tidak spesifik",osteoporosis|tulang keropos,lainnya,umum,tidak,,tambahan,
+N10,Infeksi ginjal,Nefritis tubulo-interstisial akut (pielonefritis akut),infeksi ginjal|pielonefritis|nyeri pinggang demam,lainnya,umum,tidak,"Demam menggigil, nyeri pinggang: RUJUK",tambahan,
+N20.0,Batu ginjal,Batu ginjal,batu ginjal|nyeri pinggang kolik,lainnya,umum,tidak,,tambahan,
+N23,Nyeri ginjal,"Kolik ginjal, tidak spesifik",kolik ginjal|nyeri pinggang menjalar|nyeri ginjal,lainnya,umum,tidak,Rujuk,tambahan,
+N30.0,Radang kandung kemih akut,Sistitis akut,sistitis akut|radang kandung kemih akut,lainnya,umum,tidak,,tambahan,
+N30.9,Radang kandung kemih,"Sistitis, tidak spesifik",cystitis|sistitis|radang kandung kemih|nyeri kencing,lainnya,umum,tidak,"Demam, nyeri pinggang, kencing darah",data_ukk,
+N39.0,Infeksi saluran kemih,Infeksi saluran kemih,infeksi saluran kemih|anyang-anyangan|isk|kencing perih|anyang anyangan|kencing sakit,lainnya,umum,tidak,"Demam menggigil, nyeri pinggang, hamil",data_ukk,
+N41.9,Radang prostat,"Penyakit radang prostat, tidak spesifik",prostat|radang prostat,lainnya,umum,tidak,,tambahan,Pasien putra/pegawai
+N47,Fimosis,Fimosis dan parafimosis,fimosis|kulup,lainnya,umum,tidak,,tambahan,Pasien putra
+N76.0,Radang vagina,Vaginitis akut,radang vagina|vaginitis|vagina gatal,lainnya,umum,tidak,,tambahan,
+N89.8,Keputihan,Keputihan lain,keputihan|cairan vagina|keputihan gatal,lainnya,umum,tidak,"Berbau busuk, demam, nyeri perut bawah",data_ukk,
+N91.1,Haid berhenti sementara,Amenore sekunder,haid berhenti|tidak haid beberapa bulan|haid berhenti sementara,anemia_haid,umum,tidak,,tambahan,Pertimbangkan tes kehamilan
+N91.2,Tidak haid,"Amenore, tidak spesifik",amenore|tidak haid|telat haid|haid berhenti,anemia_haid,umum,tidak,Kemungkinan hamil,data_ukk,
+N92.0,Haid banyak,Haid banyak dan sering teratur,haid banyak|haid deras|menoragia,anemia_haid,umum,tidak,"Ganti pembalut tiap <1 jam, pusing, pucat",tambahan,
+N92.6,Haid tidak teratur,"Haid tidak teratur, tidak spesifik",haid tidak teratur|haid kacau|haid telat|haid mundur,anemia_haid,umum,tidak,"Haid >3 bulan tidak datang, perdarahan banyak",data_ukk,Pertimbangkan tes kehamilan
+N93.9,Perdarahan di luar haid,"Perdarahan uterus abnormal, tidak spesifik",flek|perdarahan di luar haid|haid bercak,anemia_haid,umum,tidak,,tambahan,
+N94.0,Nyeri tengah siklus,Nyeri tengah siklus haid (mittelschmerz),nyeri tengah haid|nyeri ovulasi|nyeri tengah siklus,anemia_haid,umum,tidak,,tambahan,
+N94.3,Sindrom pramenstruasi,Sindrom ketegangan pramenstruasi,pms|pramenstruasi|sebelum haid|emosi sebelum haid|sindrom pramenstruasi,anemia_haid,umum,tidak,,data_ukk,
+N94.6,Nyeri haid,Dismenore,dismenorea|nyeri haid|haid sakit|kram haid|dismenore|sakit haid|haid nyeri,anemia_haid,umum,tidak,"Nyeri hebat tidak reda obat, perdarahan banyak, pingsan",data_ukk,
+N95.1,Menopause,Keadaan menopause dan klimakterik,menopause|keluhan menopause,lainnya,umum,tidak,,tambahan,Relevan untuk pegawai
+O21.0,Hamil mual muntah,Hiperemesis gravidarum ringan,mual hamil|morning sickness|hamil mual muntah,lainnya,umum,tidak,"Muntah terus, tidak bisa minum",tambahan,
+O26.9,Keluhan hamil,"Kondisi terkait kehamilan, tidak spesifik",keluhan hamil|hamil lemas,lainnya,umum,tidak,,tambahan,Dari indikasi katalog obat; pegawai
+R00.0,Denyut jantung cepat,"Takikardia, tidak spesifik",takikardia|nadi cepat|denyut jantung cepat,lainnya,umum,tidak,,tambahan,
+R00.1,Denyut jantung lambat,"Bradikardia, tidak spesifik",bradikardia|nadi lambat|denyut jantung lambat,lainnya,umum,tidak,,tambahan,
+R00.2,Jantung berdebar,Palpitasi,jantung berdebar|palpitasi|deg degan,lainnya,umum,tidak,Berdebar + nyeri dada/pingsan,tambahan,
+R03.0,Tensi naik sesaat,Tekanan darah naik tanpa diagnosis hipertensi,tensi naik|tensi tinggi sesaat|tensi naik sesaat,lainnya,umum,tidak,,tambahan,
+R04.0,Mimisan,Epistaksis,mimisan|hidung berdarah|epistaksis,lainnya,umum,tidak,"Perdarahan >15 menit, riwayat pengencer darah",data_ukk,
+R04.2,Batuk darah,Hemoptisis,batuk darah|hemoptisis|dahak berdarah,lainnya,umum,tidak,Selalu rujuk,tambahan,
+R05,Batuk,Batuk,batuk|cough|batuk kering|batuk kerin|batuk2,ispa,umum,tidak,"Batuk >2 minggu (curiga TBC), batuk darah",data_ukk,
+R06.0,Sesak napas,Dispnea,sesak napas|sesak|susah napas|napas pendek,lainnya,umum,tidak,"Sesak sedang-berat, bibir biru, nyeri dada",data_ukk,Selalu perlu evaluasi
+R06.2,Napas mengi,Mengi,mengi|napas bunyi|napas ngik|napas mengi,lainnya,umum,tidak,,tambahan,
+R07.0,Nyeri tenggorokan,Nyeri tenggorokan,tenggorokan nyeri|tenggorokan perih|tenggorokan kering|nyeri tenggorokan,lainnya,umum,tidak,,tambahan,
+R07.4,Nyeri dada,"Nyeri dada, tidak spesifik",chest pain|nyeri dada|dada sakit|dada sesak|dada nyeri,lainnya,umum,tidak,"Nyeri dada menjalar ke lengan/rahang, sesak, keringat dingin: RUJUK SEGERA",data_ukk,
+R10,Sakit perut (umum),Nyeri perut dan panggul,sakit perut umum|nyeri perut panggul|sakit perut (umum),lambung,umum,tidak,,tambahan,"Dari indikasi katalog obat; kode kategori, lebih baik pakai R10.1/R10.3/R10.4"
+R10.1,Nyeri ulu hati,Nyeri perut atas,nyeri ulu hati|ulu hati sakit|perut atas sakit,lambung,umum,tidak,,tambahan,
+R10.3,Nyeri perut bawah,Nyeri perut bawah,nyeri perut bawah|perut bawah sakit,lambung,umum,tidak,,tambahan,
+R10.4,Sakit perut,Nyeri perut,nyeri perut|sakit perut|perut melilit|perut mules|kolik abdomen|abdominal pain,lambung,umum,tidak,"Perut kaku, nyeri kanan bawah, muntah terus",data_ukk,
+R11,Mual muntah,Mual dan muntah,muntah|mual|nausea|vomiting|mau muntah|mual muntah,lambung,umum,tidak,"Muntah terus, muntah darah, tidak bisa minum",data_ukk,
+R12,Dada panas,Rasa panas di dada (heartburn),dada terbakar|rasa panas dada|dada panas,lainnya,umum,tidak,,tambahan,
+R13,Sulit menelan,Disfagia,sulit menelan|susah menelan|tersangkut makanan,lainnya,umum,tidak,"Sulit menelan lama, berat badan turun",tambahan,
+R14,Kembung,Kembung dan perut penuh,kembung|perut kembung|banyak angin|sering kentut,lainnya,umum,tidak,,tambahan,
+R17,Kuning,"Ikterus, tidak spesifik",kuning|mata kuning|kulit kuning,lainnya,umum,tidak,Rujuk,tambahan,
+R19.6,Bau mulut,Halitosis,halitosis|bau mulut|napas bau,gigi_mulut,gigi,tidak,,tambahan,Kelompok gigi_mulut
+R19.7,"Diare, tidak spesifik","Diare, tidak spesifik","bab cair|bab encer|diare, tidak spesifik",diare,umum,tidak,,tambahan,
+R20.2,Kesemutan,Parestesia kulit,kesemutan|kebas|baal|tangan kesemutan,lainnya,umum,tidak,"Kelemahan, bicara pelo, kesemutan satu sisi mendadak",data_ukk,
+R21,Ruam,Ruam dan erupsi kulit tidak spesifik,ruam kulit|bintik merah|bercak merah|ruam,lainnya,umum,tidak,,tambahan,
+R22.9,Benjolan,"Benjolan atau massa setempat, tidak spesifik",benjolan|tumor kecil|massa,lainnya,umum,tidak,,tambahan,
+R25.1,Gemetar,"Tremor, tidak spesifik",gemetar|tangan gemetar|tremor,lainnya,umum,tidak,,tambahan,
+R25.2,Kram,Kram dan spasme,spasme otot|kram|kram kaki|otot kaku,lainnya,umum,tidak,,data_ukk,
+R25.9,Gerakan tak wajar,"Gerakan tidak wajar, tidak spesifik",gerakan tak wajar|tik,lainnya,umum,tidak,,tambahan,
+R30.0,Nyeri kencing,Disuria,nyeri kencing|kencing sakit|disuria,lainnya,umum,tidak,,tambahan,
+R31,Kencing darah,"Hematuria, tidak spesifik",kencing darah|hematuria|urine merah,lainnya,umum,tidak,Rujuk,tambahan,
+R35,Sering kencing,Poliuria,sering kencing|poliuria|banyak kencing,lainnya,umum,tidak,,tambahan,
+R40.0,Mengantuk berlebihan,Somnolen,mengantuk berlebihan|ngantuk terus,lainnya,umum,tidak,,tambahan,
+R41.0,Bingung,Disorientasi,bingung|linglung|disorientasi,lainnya,umum,tidak,,tambahan,
+R42,Pusing berputar,Pusing dan oyong (vertigo),vertigo|pusing berputar|oyong|kepala muter,nyeri_demam,umum,tidak,"Lemah satu sisi, bicara pelo, pandangan ganda",data_ukk,
+R43.0,Tidak bisa mencium,Anosmia,anosmia|tidak bisa mencium|hidung tidak bau,lainnya,umum,tidak,,data_ukk,
+R45.0,Gugup,"Gugup, rasa tegang",gugup|tegang|nervous,lainnya,umum,tidak,,tambahan,
+R49.0,Suara parau,Disfonia,suara parau|suara habis|disfonia,lainnya,umum,tidak,Serak >2 minggu,tambahan,
+R50.9,Demam,"Demam, tidak spesifik",observasi febris|febris|demam|meriang|panas|deman|badan panas|panas badan,nyeri_demam,umum,tidak,"Demam >3 hari, kejang, ruam, perut nyeri hebat",data_ukk,
+R51,Sakit kepala,Sefalgia,sakit kepala|cephalgia|pusing|kepala sakit|kepala nyut|pusing kepala,nyeri_demam,umum,tidak,"Sakit kepala hebat mendadak, kaku kuduk, kelemahan satu sisi",data_ukk,
+R52,Nyeri,"Nyeri, tidak spesifik",nyeri|sakit badan|nyeri seluruh badan,nyeri_demam,umum,tidak,,tambahan,
+R53,Lemas,Lemas dan lesu,malaise|kurang fit|kurang enak badan|masuk angin|lemas|lesu|tidak enak badan|lemes,nyeri_demam,umum,tidak,"Lemas dengan pucat/sesak/nyeri dada, lemas >2 minggu",data_ukk,
+R55,Pingsan,Sinkop dan kolaps,pingsan|sinkop|tidak sadar|hampir pingsan|kolaps,lainnya,umum,tidak,"Pingsan saat aktivitas, nyeri dada, jantung berdebar",data_ukk,
+R56.8,Kejang,Kejang lain dan tidak spesifik,kejang|kejang demam|kejang badan|kejang kejang,lainnya,umum,tidak,Selalu rujuk; kejang >5 menit,data_ukk,
+R57.1,Syok kekurangan cairan,Syok hipovolemik,syok|lemas dingin pucat|syok kekurangan cairan,lainnya,umum,tidak,RUJUK SEGERA,tambahan,Dari indikasi katalog obat
+R58,Perdarahan,"Perdarahan, tidak spesifik",perdarahan|berdarah terus,lainnya,umum,tidak,,tambahan,
+R59.0,Benjolan leher,Pembesaran kelenjar getah bening setempat,benjolan leher|kelenjar bengkak|kgb membesar,lainnya,umum,tidak,Benjolan keras tidak nyeri >2 minggu,tambahan,
+R60.9,Bengkak,"Edema, tidak spesifik",bengkak|kaki bengkak|edema,lainnya,umum,tidak,,tambahan,
+R61.9,Keringat berlebih,"Hiperhidrosis, tidak spesifik",keringat berlebih|keringat dingin|hiperhidrosis,lainnya,umum,tidak,,tambahan,
+R63.0,Nafsu makan turun,Anoreksia (nafsu makan turun),nafsu makan menurun|tidak nafsu makan|malas makan|nafsu makan turun,lainnya,umum,tidak,Berat badan turun cepat,data_ukk,
+R63.4,Berat badan turun,Penurunan berat badan abnormal,berat badan turun|bb turun|kurus mendadak,lainnya,umum,tidak,Turun >5 kg dalam 3 bulan tanpa sebab,tambahan,
+R63.5,Berat badan naik,Kenaikan berat badan abnormal,berat badan naik|bb naik,lainnya,umum,tidak,,tambahan,
+R69,Belum pasti,Penyakit belum diketahui,belum pasti|belum diketahui|tidak jelas,lainnya,umum,tidak,,prototipe,Cadangan bila belum ada diagnosis; jangan dipakai sebagai kebiasaan
+R73.9,Gula darah naik,"Hiperglikemia, tidak spesifik",hiperglikemia|gula naik|gula puasa tinggi|gula darah naik,lainnya,umum,tidak,,tambahan,
+S00.9,Cedera kepala ringan,"Cedera superfisial kepala, tidak spesifik",benjol kepala|kepala terbentur|kepala memar|cedera kepala ringan,luka_cedera,umum,tidak,"Muntah, pingsan, kejang, bingung: RUJUK",tambahan,
+S01.5,Luka bibir dan mulut,Luka terbuka bibir dan rongga mulut,bibir luka|mulut luka|bibir robek|luka bibir dan mulut,luka_cedera,gigi,tidak,,tambahan,Spesialisasi gigi/umum
+S02.5,Gigi patah,Patah gigi (fraktur gigi),gigi patah|gigi retak|gigi pecah|trauma gigi|fraktur gigi,gigi_mulut,gigi,tidak,"Gigi lepas utuh: simpan dalam susu/saliva, segera ke dokter gigi (<60 menit)",tambahan,Trauma gigi
+S03.2,Gigi tanggal kena benturan,Gigi bergeser atau lepas karena trauma (luksasi),gigi lepas|gigi copot|gigi goyang benturan|gigi bergeser|gigi tanggal kena benturan,gigi_mulut,gigi,tidak,Gigi lepas utuh: segera ke dokter gigi,tambahan,Trauma gigi
+S05.9,Cedera mata,"Cedera mata dan orbita, tidak spesifik",mata terpukul|cedera mata|mata kena benda,luka_cedera,umum,tidak,"Penglihatan turun, nyeri hebat, darah di mata: RUJUK",tambahan,
+S06.0,Gegar otak,Gegar otak,gegar otak|concussion|kepala terbentur pingsan,luka_cedera,umum,tidak,"Pingsan, muntah, bingung: RUJUK SEGERA",tambahan,
+S13.4,Terkilir leher,Keseleo dan regangan leher,leher terkilir|whiplash|leher keseleo|terkilir leher,luka_cedera,umum,tidak,,tambahan,
+S39.0,Pinggang tertarik,Cedera otot dan fasia perut-punggung bawah-panggul,pinggang tertarik|otot pinggang cedera,luka_cedera,umum,tidak,,tambahan,
+S42.9,Patah bahu,"Patah tulang bahu, tidak spesifik",patah bahu|patah tulang selangka|bahu patah,luka_cedera,umum,tidak,Rujuk,tambahan,
+S43.9,Keseleo bahu,Keseleo dan regangan sendi bahu,bahu terkilir|bahu keseleo|sendi bahu cedera|keseleo bahu,luka_cedera,umum,tidak,,tambahan,Dari indikasi katalog obat
+S52.9,Patah lengan,"Patah tulang lengan bawah, tidak spesifik",patah lengan|patah tangan,luka_cedera,umum,tidak,Rujuk,tambahan,
+S60.0,Memar jari,Memar jari,jari memar|jari terjepit|jari tertutup pintu|memar jari,luka_cedera,umum,tidak,,tambahan,
+S61.9,Luka tangan,Luka terbuka pergelangan dan tangan,luka tangan|luka jari|luka telapak,luka_cedera,umum,tidak,,tambahan,
+S80.0,Memar lutut,Memar lutut,lutut memar|lutut jatuh|lutut lecet|memar lutut,luka_cedera,umum,tidak,,tambahan,
+S81.8,Luka kaki,Luka terbuka tungkai bawah,luka kaki|luka tulang kering|luka betis,luka_cedera,umum,tidak,,tambahan,
+S82.9,Patah kaki,"Patah tulang tungkai bawah, tidak spesifik",patah kaki|patah tulang kering,luka_cedera,umum,tidak,Rujuk,tambahan,
+S83.9,Cedera lutut,Keseleo dan regangan lutut,lutut terkilir|cedera lutut|lutut sakit jatuh,luka_cedera,umum,tidak,,tambahan,
+S91.3,Luka telapak kaki,Luka terbuka kaki lain,luka telapak kaki|luka tapak kaki|tertusuk di kaki,luka_cedera,umum,tidak,Cek status tetanus,tambahan,
+S93.4,Keseleo kaki,Keseleo pergelangan kaki,ankle sprain|keseleo kaki|terkilir kaki|kaki terkilir,luka_cedera,umum,tidak,Tidak bisa menapak (aturan Ottawa),data_ukk,
+T14.0,Lecet dan memar,Cedera superfisial,gigitan serangga|lecet|abrasio|memar|hematom|tergores ringan|lecet dan memar,luka_cedera,umum,tidak,"Memar luas tanpa sebab, bengkak makin besar",data_ukk,
+T14.1,Luka,Luka terbuka,vulnus|luka|luka robek|tertusuk paku|luka berdarah|tergores|luka sayat|vulnus laceratum,luka_cedera,umum,tidak,"Luka dalam/lebar, perdarahan tidak berhenti, luka kotor/karat (tetanus)",data_ukk,Cek status tetanus
+T14.2,Patah tulang,Patah tulang,fraktur|patah tulang|tulang patah|curiga patah,luka_cedera,umum,tidak,"Selalu rujuk; bentuk berubah, tidak bisa digerakkan",data_ukk,
+T14.3,Keseleo,Terkilir dan keseleo,sprain|keseleo|terkilir|sendi terkilir,luka_cedera,umum,tidak,"Tidak bisa menapak, bengkak berat, bentuk berubah",data_ukk,
+T14.6,Tendon cedera,"Cedera tendon dan otot, tidak spesifik",otot putus|tendon cedera,luka_cedera,umum,tidak,,tambahan,
+T14.9,Cedera,"Cedera, tidak spesifik",cedera|kecelakaan|jatuh,luka_cedera,umum,tidak,,tambahan,
+T15.9,Kemasukan benda di mata,Benda asing di mata luar,benda asing di mata|kelilipan|mata kemasukan|kelilipan debu|kemasukan benda di mata,mata_telinga,umum,tidak,"Cairan kimia di mata, nyeri hebat, penglihatan turun",data_ukk,Bila cairan kimia: bilas air 15 menit
+T16,Benda di telinga,Benda asing di telinga,benda asing telinga|telinga kemasukan|serangga di telinga|benda di telinga,lainnya,umum,tidak,,tambahan,
+T17.9,Benda di jalan napas,"Benda asing di saluran napas, tidak spesifik",tersedak|benda asing hidung|benda asing napas|benda di jalan napas,lainnya,umum,tidak,"Tidak bisa bicara/napas: tindakan darurat, rujuk",tambahan,
+T24.2,Luka bakar paha dan kaki,Luka bakar derajat dua pada pinggul dan tungkai,luka bakar kaki|luka bakar paha|melepuh kaki|luka bakar paha dan kaki,lainnya,umum,tidak,Luka luas atau melepuh besar: rujuk,tambahan,Dari indikasi katalog obat
+T30.0,Luka bakar,"Luka bakar, derajat tidak spesifik",combustio|luka bakar|melepuh|kena api|tersiram air panas|terbakar,luka_cedera,umum,tidak,"Luas >10%, wajah/tangan/kemaluan, melepuh besar",data_ukk,
+T50.9,Keracunan obat,"Keracunan obat lain, tidak spesifik",keracunan obat|overdosis|salah minum obat,lainnya,umum,tidak,"Rujuk segera, catat obat dan jumlah",tambahan,
+T58,Keracunan gas,Efek karbon monoksida,keracunan gas|gas elpiji,lainnya,umum,tidak,Rujuk segera,tambahan,
+T63.0,Gigitan ular,Racun ular,gigitan ular|digigit ular,lainnya,umum,tidak,RUJUK SEGERA; jangan disayat/diisap,tambahan,
+T63.4,Sengatan serangga,Racun serangga lain,tersengat|sengatan lebah|digigit kalajengking|digigit tawon|sengatan serangga,lainnya,umum,tidak,"Sesak, bibir bengkak: RUJUK SEGERA",tambahan,
+T67.0,Kena sengatan panas,Sengatan panas (heat stroke),sengatan panas|heat stroke|kepanasan|kena sengatan panas,lainnya,umum,tidak,"Penurunan kesadaran, suhu >40: RUJUK SEGERA",tambahan,
+T75.3,Mabuk perjalanan,Mabuk perjalanan,mabuk perjalanan|mabuk kendaraan|mabuk darat,lainnya,umum,tidak,,tambahan,
+T75.4,Kesetrum,Efek arus listrik,kesetrum|tersengat listrik,lainnya,umum,tidak,"Rujuk, cek jantung",tambahan,
+T78.2,Syok alergi,"Syok anafilaksis, tidak spesifik",anafilaksis|syok alergi|sesak alergi berat,lainnya,umum,tidak,RUJUK SEGERA; suntik adrenalin bila ada,tambahan,
+T78.3,Bengkak alergi,Edema angioneurotik,bibir bengkak|kelopak bengkak alergi|angioedema|bengkak alergi,lainnya,umum,tidak,"Sesak, suara berubah: RUJUK SEGERA",tambahan,
+T78.4,Alergi,"Alergi, tidak spesifik",alergi|reaksi alergi|alergi obat|alergi makanan,lainnya,umum,tidak,"Sesak, bibir bengkak, pingsan",data_ukk,Alergi obat: catat di profil pasien
+T88.6,Syok alergi karena obat,Syok anafilaksis akibat reaksi obat yang benar diberikan,syok alergi obat|anafilaksis obat|syok alergi karena obat,lainnya,umum,tidak,RUJUK SEGERA; suntik adrenalin,tambahan,Dari indikasi katalog obat
+Z00.0,Cek kesehatan,Pemeriksaan kesehatan umum,mcu|cek kesehatan|medical check up|periksa kesehatan,layanan,umum,tidak,,data_ukk,Layanan
+Z01.0,Cek mata,Pemeriksaan mata dan penglihatan,cek mata|tes mata,layanan,umum,tidak,,tambahan,Layanan
+Z01.1,Cek telinga,Pemeriksaan telinga dan pendengaran,cek telinga|tes pendengaran,layanan,umum,tidak,,tambahan,Layanan
+Z01.2,Cek gigi,Pemeriksaan gigi,cek gigi|periksa gigi|kontrol gigi|scaling kontrol,layanan,gigi,tidak,,tambahan,Layanan gigi
+Z01.3,Cek tensi,Pemeriksaan tekanan darah,cek tensi|ukur tensi|tensi|periksa tekanan darah,layanan,umum,tidak,,data_ukk,Layanan
+Z02.0,Surat sehat masuk kuliah,Pemeriksaan untuk masuk lembaga pendidikan,surat sehat kuliah|surat sehat masuk|surat sehat daftar|surat sehat masuk kuliah,layanan,umum,tidak,,tambahan,Layanan
+Z02.7,Surat sehat,Penerbitan surat keterangan sehat,surat sehat|surat keterangan sehat|surat dokter|surat izin sakit,layanan,umum,tidak,,data_ukk,Layanan
+Z09.9,Kontrol,Pemeriksaan lanjutan setelah terapi,kontrol|periksa ulang|kontrol ulang,layanan,umum,tidak,,data_ukk,Layanan
+Z10.0,Cek kesehatan kerja,Pemeriksaan kesehatan rutin kelompok kerja,cek kesehatan kerja|mcu pegawai,layanan,umum,tidak,,tambahan,Layanan
+Z11.1,Skrining TBC,Skrining tuberkulosis,skrining tbc|tes mantoux|rontgen skrining,layanan,umum,tidak,,tambahan,Layanan
+Z13.1,Cek gula darah,Skrining diabetes,pemeriksaan gula darah|cek gula|gula darah|cek gula darah,layanan,umum,tidak,,data_ukk,Layanan
+Z13.8,Cek gula-kolesterol-asam urat,"Skrining gula darah, kolesterol, asam urat",tes gcu|gcu|cek gcu|cek gula kolesterol asam urat|cek gula-kolesterol-asam urat,layanan,umum,tidak,,data_ukk,Layanan
+Z20.9,Kontak penyakit menular,"Kontak dengan penyakit menular, tidak spesifik",kontak penyakit menular|kontak erat|teman sekamar sakit,layanan,umum,ya,,data_ukk,Layanan; skrining kontak
+Z23,Butuh suntik vaksin,Perlu imunisasi terhadap satu penyakit,suntik vaksin|vaksin hepatitis|vaksin meningitis|butuh suntik vaksin,layanan,umum,tidak,,tambahan,Layanan; catat jenis vaksin
+Z24.6,Vaksin hepatitis B,Perlu imunisasi hepatitis virus,vaksin hepatitis b|hepatitis b vaksin,layanan,umum,tidak,,tambahan,Layanan
+Z26.9,Imunisasi,"Perlu imunisasi, tidak spesifik",imunisasi|vaksin|vaksinasi,layanan,umum,tidak,,data_ukk,Layanan
+Z29.8,Minta vitamin,Tindakan profilaksis lain,minta vitamin|minta obat untuk safar|vitamin|minta obat safar,layanan,umum,tidak,,data_ukk,Layanan
+Z30.9,Kontrasepsi,"Konseling kontrasepsi, tidak spesifik",kontrasepsi|kb|suntik kb,lainnya,umum,tidak,,tambahan,Relevan untuk pegawai
+Z32.0,Tes kehamilan,"Tes kehamilan, hasil belum diketahui",tes kehamilan|test pack|tespek,lainnya,umum,tidak,,tambahan,Layanan
+Z32.1,Hamil,Kehamilan terkonfirmasi,hamil|kehamilan,lainnya,umum,tidak,,tambahan,Rujuk bidan/dokter; privasi pasien
+Z34.9,Kontrol hamil,Pengawasan kehamilan normal,kontrol hamil|periksa kehamilan|anc,lainnya,umum,tidak,,tambahan,Relevan untuk pegawai
+Z39.0,Perawatan setelah melahirkan,Perawatan dan pemeriksaan segera setelah melahirkan,nifas|kontrol nifas|perawatan setelah melahirkan,lainnya,umum,tidak,,tambahan,Relevan untuk pegawai
+Z46.3,Pasang atau sesuaikan gigi tiruan,Pemasangan dan penyesuaian gigi tiruan,gigi tiruan|pasang gigi palsu|gigi palsu|protesa|pasang atau sesuaikan gigi tiruan,lainnya,gigi,tidak,,tambahan,Layanan gigi
+Z46.4,Pasang atau sesuaikan kawat gigi,Pemasangan dan penyesuaian alat ortodonti,kawat gigi|behel|brace|ortodonti|kontrol behel|pasang atau sesuaikan kawat gigi,lainnya,gigi,tidak,,tambahan,Layanan gigi
+Z48.0,Rawat luka,Perawatan balutan luka,rawat luka|membersihkan luka|ganti perban|ganti balutan,luka_cedera,umum,tidak,,data_ukk,
+Z48.8,Kontrol pascabedah,Perawatan lanjutan pascabedah lain,post odontektomi|kontrol setelah operasi|buka jahitan|kontrol pascabedah,luka_cedera,umum,tidak,,data_ukk,Dari kamus: post odontektomi
+Z54.0,Pemulihan,Masa pemulihan setelah pembedahan,pemulihan|masa pemulihan|istirahat pemulihan,lainnya,umum,tidak,,tambahan,Layanan
+Z71.1,Cemas tanpa penyakit,Orang cemas bahwa dirinya sakit tanpa diagnosis,takut sakit|khawatir sakit|minta cek|cemas tanpa penyakit,layanan,umum,tidak,,tambahan,
+Z71.3,Konseling gizi,Konseling dan pengawasan makanan,konseling gizi|diet|atur makan,layanan,umum,tidak,,tambahan,Layanan
+Z71.9,Konseling,"Konseling, tidak spesifik",konseling|curhat|konsultasi,layanan,umum,tidak,,data_ukk,Layanan
+Z73.0,Kelelahan berat,Kelelahan berat (burn-out),burnout|capek berat|lelah berat|kelelahan berat,lainnya,umum,tidak,,tambahan,
+Z73.3,Tekanan sehari-hari,"Stres lain, tidak diklasifikasikan di tempat lain",tekanan kuliah|stres kuliah|stres ujian|tekanan sehari-hari,lainnya,umum,tidak,,tambahan,
+Z74.0,Butuh istirahat,Mobilitas menurun,butuh istirahat|izin istirahat|surat istirahat,lainnya,umum,tidak,,tambahan,Layanan
+Z76.0,Minta ulang obat,Pengulangan resep,minta obat darah tinggi|minta obat|ulang obat|minta obat rutin|minta ulang obat,kronis,umum,tidak,,data_ukk,Layanan; tergolong kronis menurut §6.3
+Z76.8,Kunjungan lain,Kontak dengan layanan kesehatan lain,kunjungan lain|lain lain,lainnya,umum,tidak,,tambahan,Layanan
+Z88.9,Riwayat alergi obat,"Status alergi terhadap obat, tidak spesifik",riwayat alergi obat|alergi obat tertentu,lainnya,umum,tidak,,tambahan,Catat di profil pasien
+Z91.1,Tidak patuh minum obat,Riwayat ketidakpatuhan terhadap pengobatan,tidak patuh obat|lupa minum obat|tidak patuh minum obat,lainnya,umum,tidak,,tambahan,Pasien kronis
+Z98.8,Kontrol setelah tindakan,Keadaan pascabedah lain yang ditentukan,kontrol tindakan|kontrol setelah operasi kecil|kontrol setelah tindakan,lainnya,gigi,tidak,,tambahan,Layanan
