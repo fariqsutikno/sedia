@@ -39,32 +39,32 @@ B08.4,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,beb
 B08.4,benzidamin-kumur-015,"Benzidamin kumur 0,15% 0,15%",1,ml,Kumur 3×sehari,bebas_terbatas,alternatif,ya,
 B26.9,parasetamol-500-tablet,Parasetamol 500 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,Isolasi; lapor bila kluster
 B30.9,air-mata-buatan,"Air mata buatan 0,3%",1,botol,1–2 tetes bila perlu,bebas,utama,ya,Virus: tanpa antibiotik
-B35.2,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B35.2,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
 B35.2,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
-B35.3,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B35.3,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
 B35.3,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
 B35.3,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
-B35.4,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B35.4,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
 B35.4,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
 B35.4,ketokonazol-krim-2,Ketokonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
 B35.4,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
-B35.6,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B35.6,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
 B35.6,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
-B35.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B35.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
 B35.9,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
 B35.9,ketokonazol-krim-2,Ketokonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
-B36.0,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
+B36.0,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
 B36.0,ketokonazol-krim-2,Ketokonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
 B36.0,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
 B37.0,nistatin-oral-drops,Nistatin 100.000 IU/mL,1,ml,4×1 mL sesudah makan,keras,utama,tidak,Obat keras: perlu dokter gigi
 B37.0,gentian-violet-1,Gentian violet 1%,1,botol,Oles 2×sehari,bebas,alternatif,ya,
 B37.0,flukonazol-150-kapsul,Flukonazol 150 mg,1,kapsul,1 kapsul sekali,keras,alternatif,tidak,Obat keras: perlu dokter gigi
 B37.2,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
-B37.2,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+B37.2,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
 B37.3,flukonazol-150-kapsul,Flukonazol 150 mg,1,kapsul,1 kapsul sekali,keras,utama,tidak,Obat keras: perlu dokter
 B37.3,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
 B37.9,klotrimazol-krim-1,Klotrimazol 1%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,
-B37.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
+B37.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,alternatif,ya,
 B76.9,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama makan",keras,utama,tidak,Obat keras: perlu dokter
 B77.9,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama makan",keras,utama,tidak,Obat keras: perlu dokter
 B77.9,mebendazol-500-tablet,Mebendazol 500 mg,1,tablet,1 tablet sekali,keras,alternatif,tidak,Obat keras: perlu dokter
@@ -72,6 +72,7 @@ B80,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama m
 B80,mebendazol-500-tablet,Mebendazol 500 mg,1,tablet,1 tablet sekali,keras,alternatif,tidak,Obati serumah/sekamar; Obat keras: perlu dokter
 B82.0,albendazol-400-tablet,Albendazol 400 mg,1,tablet,"1 tablet sekali, bersama makan",keras,utama,tidak,Obat keras: perlu dokter
 B82.0,mebendazol-500-tablet,Mebendazol 500 mg,1,tablet,1 tablet sekali,keras,alternatif,tidak,Obat keras: perlu dokter
+B85.0,permetrin-losion-1,Permetrin losion 1%,1,botol,"Oles 1 kali, ulang 7–9 hari",keras,utama,tidak,Obati teman sekamar; ulang 1 minggu; golongan perlu dicek produk; Obat keras: perlu dokter
 B86,permetrin-krim-5,Permetrin 5%,1,tube,"Oles 1 kali, ulang 7 hari kemudian",keras,utama,tidak,dari prototipe; obati teman sekamar bersamaan; Obat keras: perlu dokter
 B86,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,dari prototipe; obati teman sekamar bersamaan; Obat keras: perlu dokter
 D50.9,ttd-fe-60-asam-folat,"Tablet tambah darah (TTD) 60 mg Fe + 0,4 mg",30,tablet,1×1 sesudah makan,bebas,utama,ya,
@@ -274,11 +275,11 @@ K52.9,lacto-b-sachet,Probiotik,10,sachet,1×1 sesudah makan,bebas,alternatif,ya,
 K58.9,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
 K58.9,simetikon-80-tablet-kunyah,Simetikon 80 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
 K59.0,dulcolax-5-tablet,Bisakodil 5 mg,3,tablet,1×1 malam,bebas_terbatas,utama,ya,
-K59.0,laktulosa-sirup,Laktulosa 667 mg/mL,1,ml,1×15 mL pagi,keras,alternatif,tidak,Obat keras: perlu dokter
+K59.0,laktulosa-sirup,Laktulosa 667 mg/mL,1,ml,1×15 mL pagi,bebas,alternatif,ya,
 K59.0,microlax-gel,"Enema mini 450 mg + 45 mg + 3,125 g per 5 mL",1,tube,1 tube bila perlu,bebas_terbatas,alternatif,ya,
 K59.1,hioscin-butilbromida-10-tablet,Hioscin butilbromida 10 mg,6,tablet,3×1 sebelum makan,keras,utama,tidak,Obat keras: perlu dokter
 K59.1,simetikon-80-tablet-kunyah,Simetikon 80 mg,10,tablet,3×1 sesudah makan,bebas,utama,ya,
-K64.9,laktulosa-sirup,Laktulosa 667 mg/mL,1,ml,1×15 mL pagi,keras,utama,tidak,Cegah mengejan; Obat keras: perlu dokter
+K64.9,laktulosa-sirup,Laktulosa 667 mg/mL,1,ml,1×15 mL pagi,bebas,utama,ya,Cegah mengejan
 L01.0,mupirosin-salep-2,Mupirosin 2%,1,tube,Oles 3×sehari,keras,utama,tidak,Obat keras: perlu dokter
 L01.0,asam-fusidat-krim-2,Asam fusidat 2%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
 L01.0,gentamisin-salep-01,"Gentamisin 0,1%",1,tube,Oles 3×sehari,keras,alternatif,tidak,Obat keras: perlu dokter
@@ -311,7 +312,7 @@ L29.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
 L29.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
 L30.1,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,utama,tidak,Obat keras: perlu dokter
 L30.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,dari prototipe; Obat keras: perlu dokter
-L30.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,keras,utama,tidak,dari prototipe; Obat keras: perlu dokter
+L30.9,mikonazol-krim-2,Mikonazol 2%,1,tube,Oles 2×sehari,bebas_terbatas,utama,ya,dari prototipe
 L30.9,hidrokortison-krim-1,Hidrokortison 1%,1,tube,Oles 2×sehari,keras,alternatif,tidak,dari prototipe; Obat keras: perlu dokter
 L30.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,alternatif,ya,dari prototipe
 L50.9,cetirizine-10-tablet,Setirizin 10 mg,5,tablet,1×1 malam,keras,utama,tidak,Obat keras: perlu dokter
@@ -319,6 +320,8 @@ L50.9,loratadin-10-tablet,Loratadin 10 mg,5,tablet,1×1 pagi,bebas_terbatas,alte
 L50.9,klorfeniramin-4-tablet,Klorfeniramin maleat 4 mg,10,tablet,3×1 sesudah makan,bebas_terbatas,alternatif,ya,
 L55.9,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
 L60.0,povidon-iodin-10,Povidon iodium 10%,1,botol,Oles 2×sehari,bebas_terbatas,utama,ya,
+L70.0,benzoil-peroksida-gel-25,"Benzoil peroksida gel 2,5%",1,tube,Oles 1×sehari malam hari,keras,utama,tidak,Golongan perlu dicek produk; Obat keras: perlu dokter
+L70.0,klindamisin-gel-1,Klindamisin gel 1%,1,tube,Oles 2×sehari,keras,alternatif,tidak,Golongan perlu dicek produk; Obat keras: perlu dokter
 L74.3,kalamin-lotion,Kalamin,1,botol,Oles 3×sehari,bebas,utama,ya,
 L74.3,bedak-salisil,Asam salisilat 2%,1,botol,Tabur 2×sehari,bebas,alternatif,ya,
 L85.3,vaselin-album,Vaselin putih,1,pot,Oles 2×sehari,bebas,utama,ya,

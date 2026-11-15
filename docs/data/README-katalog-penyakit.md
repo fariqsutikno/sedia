@@ -6,7 +6,7 @@ Tiga berkas CSV (UTF-8, pemisah koma, nilai ganda dalam satu sel dipisah `|`):
 |---|---|---|
 | `katalog-penyakit.csv` | penyakit, layanan, dan kode gigi | 447 |
 | `kelompok-penyakit.csv` | 12 kelompok dan rentang awalan ICD-10 | 12 |
-| `paket-saran-obat.csv` | saran obat per kode, tersambung ke `katalog-obat.csv` lewat `id_obat` | 543 (223 kode) |
+| `paket-saran-obat.csv` | saran obat per kode, tersambung ke `katalog-obat.csv` lewat `id_obat` | 546 (225 kode) |
 
 Dipakai untuk saran kode saat mengetik keluhan (`kata_keluhan`), paket saran obat, dan pengelompokan perkiraan kunjungan (`kelompok`, `diramal`).
 
@@ -67,7 +67,7 @@ Semua isi adalah usulan awal, belum dikaji dokter/apoteker.
 1. **Kode ICD-10** terutama yang saya tambahkan: kesesuaian kode dengan nama (khususnya K02.5 karies dengan pulpa terbuka dan K10.3 dry socket, yang bergantung pada versi ICD-10 yang dipakai SATUSEHAT; K05.2 mencakup perikoronitis akut; B54, A27.9, J09 untuk kasus wajib lapor).
 2. **Perbedaan nama kamus dan katalog**: kamus memakai satu kode untuk beberapa nama (T14.0 lecet, memar, gigitan serangga; K08.8 "sakit gigi"); katalog memakai satu nama sehari-hari per kode.
 3. **Tanda bahaya rujuk**: seluruh kolom, terutama ambang angka (suhu >40, luka bakar >10%, tensi ≥180/110).
-4. **Paket obat**: pilihan obat, jumlah per kunjungan, dan mana yang `utama` atau `alternatif` (543 baris). Hanya untuk pasien dewasa; belum ada dosis anak, hamil, atau gangguan ginjal. Penyakit wajib rujuk (tifoid, DBD, campak, TBC) sengaja tanpa antibiotik. Dosis, golongan, dan boleh/tidaknya diberi perawat diambil dari `katalog-obat.csv` (sedang menunggu tinjauan apoteker, lihat `README-katalog-obat.md`).
+4. **Paket obat**: pilihan obat, jumlah per kunjungan, dan mana yang `utama` atau `alternatif` (546 baris). Hanya untuk pasien dewasa; belum ada dosis anak, hamil, atau gangguan ginjal. Penyakit wajib rujuk (tifoid, DBD, campak, TBC) sengaja tanpa antibiotik. Dosis, golongan, dan boleh/tidaknya diberi perawat diambil dari `katalog-obat.csv` (sedang menunggu tinjauan apoteker, lihat `README-katalog-obat.md`).
 5. **Golongan obat**: golongan mengikuti `katalog-obat.csv` (nilai `bebas | bebas_terbatas | keras | bukan_obat`), bukan lagi tulisan tangan di paket. Verifikasi: mikonazol krim, benzoil peroksida, bisakodil, permetrin, gentian violet.
 6. **H10.9 (mata merah)**: prototipe punya paket kosong (karena obat mata keras disaring). Di sini ada kloramfenikol tetes mata (`keras`) dan air mata buatan (`bebas`); hapus bila ingin kosong.
 7. **Obat keras**: baris ditandai "Obat keras: perlu dokter" (atau "perlu dokter gigi" bila kodenya `gigi`). Aturan: tidak boleh diserahkan perawat tanpa dokter.
@@ -83,10 +83,10 @@ Hasil cek terakhir:
 - Setiap `id_obat` di paket ada di katalog obat; setiap kode paket ada di katalog penyakit.
 - Setiap kode di `indikasi_icd10` katalog obat ada di katalog penyakit (26 kode ditambahkan untuk itu).
 - Semua 13 baris `PAKET` prototipe ada dengan jumlah yang sama.
-- 223 dari 447 kode punya paket. Sisanya sengaja kosong: kode layanan, kode gigi tanpa obat (kelainan bentuk/susunan gigi), penyakit yang harus langsung dirujuk (stroke, serangan jantung, pneumonia, TBC, dll.), dan diagnosis jiwa.
+- 225 dari 447 kode punya paket. Sisanya sengaja kosong: kode layanan, kode gigi tanpa obat (kelainan bentuk/susunan gigi), penyakit yang harus langsung dirujuk (stroke, serangan jantung, pneumonia, TBC, dll.), dan diagnosis jiwa.
 - 81 dari 216 obat/non-alat di katalog obat belum masuk paket mana pun: kebanyakan merek kembar (dicapai lewat `pengganti_isi_sama`), obat pengulangan resep, dan 6 anestetik gigi yang adalah bahan tindakan.
 
 Masih kurang (butuh keputusan atau data):
-1. **Obat belum ada di katalog obat** sehingga paketnya kosong: permetrin 1% (kutu rambut B85.0), obat jerawat (L70.0), dan insulin (E10.9). Tambahkan obat dulu di katalog obat, lalu baris paketnya.
+1. **Obat belum ada di katalog obat**: insulin (E10.9) sengaja tidak dimasukkan karena obat rantai dingin (2–8 °C); butuh keputusan pemilik dan apoteker. Permetrin 1%, benzoil peroksida, dan klindamisin gel sudah ditambahkan sesi katalog obat dan paketnya (B85.0, L70.0) sudah dibuat; ketiganya bergolongan keras dengan keyakinan rendah.
 2. **Paket tindakan gigi**: sudah ada awalnya di `paket-tindakan-gigi.csv` (13 tindakan, 121 baris; `id_bahan` = `id` di `katalog-obat.csv`, bahan dasar seperti sarung tangan dan cotton roll ikut tiap tindakan). Jumlah bahan usulan dan perlu ditinjau dokter gigi; tindakan yang belum ada (mis. gigi tiruan, ortodonti) belum dimasukkan.
 3. Jumlah per kunjungan adalah usulan (mis. 10 tablet untuk 3 hari). Tinjau bersama dosis di katalog obat.
