@@ -1,6 +1,7 @@
 """Simulasi kebijakan pesan: metode lama (bulanan) vs SEDIA (titik pesan + isi-sampai + jarak belanja hemat).
 Rantai hitung SEDIA: sedia-prototipe/docs/analisis-ux.md, Revisi 6. Khusus data sintetis."""
 import math
+from statistics import NormalDist
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -9,7 +10,7 @@ import pandas as pd
 from scipy.stats import poisson
 
 from tools.synth.generate import Synth
-from tools.synth.resep import LEAD_HARI, OBAT, RESEP
+from tools.synth.resep import LEAD_HARI, OBAT, RESEP, VEN_OBAT
 
 HARI_ED_BARU = 365  # batch baru ED 12 bulan
 ISI_PEMASOK = 0.92  # [ASUMSI] Q52: rata-rata isi kiriman generator (0.88–0.96), sama untuk kedua kebijakan
@@ -18,7 +19,9 @@ HARI_DASAR_SEDIA = 90
 HARI_DASAR_SEDIA_BARU = 28  # jendela pendek: mengejar kenaikan pemakaian yang tertinggal di rata-rata 90 hari
 HARI_CEK_STOK = 1  # stok dicek sekali sehari: perlindungan titik pesan = lama tunggu + jeda cek (L + R)
 KELIPATAN_KEMASAN = 10  # [ASUMSI] Q47
-Z_LAYANAN = 1.65  # tingkat layanan 95% (kelas E); data sintetis tidak punya kelas VEN
+LAYANAN_VEN = {"V": 0.99, "E": 0.98, "N": 0.95}  # PRD 02-rumus: tingkat layanan per kelas VEN [ASUMSI] tinjau apoteker
+KELAS_VEN_BAWAAN = "N"  # obat tanpa kelas
+Z_VEN = {kelas: NormalDist().inv_cdf(p) for kelas, p in LAYANAN_VEN.items()}
 RASIO_SIGMA_L = 0.5  # [ASUMSI] simpangan lama tunggu = 0,5 × L sampai ada ≥ 5 riwayat
 BATAS_POISSON = 10  # kebutuhan selama (T + L) di bawah ini: sebaran normal tidak berlaku
 BIAYA_SEKALI_BELANJA = 25_000  # [ASUMSI] Rp, transport + waktu
@@ -41,7 +44,7 @@ def jarak_belanja_hemat(nilai_pemakaian_setahun: float, biaya_sekali_belanja: fl
     return int(min(max(round(hari), JARAK_BELANJA_MIN), JARAK_BELANJA_MAKS))
 
 
-def titik_pesan_dan_isi(d: float, sd: float, lama: float, sd_lama: float, jarak: float, z: float = Z_LAYANAN,
+def titik_pesan_dan_isi(d: float, sd: float, lama: float, sd_lama: float, jarak: float, z: float = Z_VEN[KELAS_VEN_BAWAAN],
                         stok_minimum: float = 0) -> tuple[float, float]:
     """(titik pesan, isi-sampai) per obat. Obat jarang (d×(T+L) < 10) memakai kuantil Poisson;
     stok_minimum menjadi lantai titik pesan (obat vital yang hampir tak pernah dipakai)."""
@@ -167,10 +170,11 @@ def _putar(kebijakan, obat_tabel, obat, synth, awal, mulai, hari, D, A, tgl_pesa
 
 
 def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, tuple[float, float | None]]],
-             minggu: int = 26, z: float = Z_LAYANAN, obat_tabel: dict[str, tuple[int, str]] = OBAT,
+             minggu: int = 26, z: float | None = None, obat_tabel: dict[str, tuple[int, str]] = OBAT,
              resep=RESEP) -> tuple[HasilKebijakan, HasilKebijakan]:
     """(metode lama, SEDIA). faktor_per_minggu[kunci kelompok][tanggal pesan] = (faktor, rasio band atas atau None).
-    obat_tabel dan resep: tabel profil data (bawaan: profil lama)."""
+    obat_tabel dan resep: tabel profil data (bawaan: profil lama).
+    z None = z per kelas VEN obat (VEN_OBAT); angka = z seragam untuk semua obat (menghitung harga satu tingkat layanan)."""
     mulai, akhir = jendela(synth, minggu)
     awal = pd.to_datetime(synth.pemakaian["tanggal"]).min().date()
     hari = [awal + timedelta(days=i) for i in range((akhir - awal).days + 1)]
@@ -182,11 +186,12 @@ def jalankan(synth: Synth, faktor_per_minggu: dict[str, dict[date, tuple[float, 
     jarak = jarak_belanja_hemat(nilai_setahun)
     tgl_belanja = {mulai + timedelta(days=k) for k in range(0, (akhir - mulai).days + 1, jarak)}
     hasil = []
-    for kebijakan, nama in (("lama", "Metode lama"), ("sedia", f"SEDIA (layanan {_layanan(z):.0%})")):
+    for kebijakan, nama in (("lama", "Metode lama"), ("sedia", "SEDIA (layanan VEN 99/98/95%)" if z is None else f"SEDIA (layanan {_layanan(z):.0%})")):
         jumlah = np.zeros(7)
         for obat in D:
             faktor = faktor_per_minggu.get(grup[obat], {}) if kebijakan == "sedia" else {}
-            jumlah += _putar(kebijakan, obat_tabel, obat, synth, awal, mulai, hari, D[obat], A[obat], tgl, faktor, tgl_belanja, jarak, z)
+            z_obat = z if z is not None else Z_VEN[VEN_OBAT.get(obat, KELAS_VEN_BAWAAN)]
+            jumlah += _putar(kebijakan, obat_tabel, obat, synth, awal, mulai, hari, D[obat], A[obat], tgl, faktor, tgl_belanja, jarak, z_obat)
         ked, nilai, pesan, kosong, tak, ter, nilai_awal = jumlah
         hasil.append(HasilKebijakan(nama, int(kosong), float(tak), int(ked), int(nilai / ((akhir - mulai).days + 1)),
                                     int(pesan), float(ter), int(nilai_awal), jarak if kebijakan == "sedia" else HARI_DASAR_LAMA))
