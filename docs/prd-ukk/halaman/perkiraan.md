@@ -485,3 +485,11 @@ Dengan data contoh prototipe (angka berbeda bila data asli berbeda):
 17. **Stok di Perkiraan tidak hidup.** Halaman ini tidak mendengar perubahan stok (berbeda dengan Laporan). Belum jelas apakah harus segar tiap kali dibuka.
 18. **Tinggi "Seberapa tepat" di HP:** kolom `.cmpbar` memindahkan batang ke bawah (`:194`); tidak ada tangkapan layar untuk dicek.
 19. **Titik pindah 899px** disebut di brief tetapi tidak dipakai di halaman ini; hanya 760px dan 1100px.
+
+## 11. Mode perkiraan per kelompok (keputusan Fariq, 15 Nov 2026)
+
+Worker memilih model paling sederhana yang menang: model AI (`glm` dll) dipakai hanya bila mengalahkan cara dasar (naive / rata-rata) secara signifikan di data validasi. Layar menampilkannya dengan *progressive disclosure*:
+
+- Lencana kecil di samping angka perkiraan: `Dasar` (abu-abu) atau `✦ AI` (hijau).
+- Ikon ⓘ **diklik** (bukan hover; harus jalan di sentuh dan keyboard) membuka popover 2–3 baris. Dasar: "Data baru {n} minggu. Untuk kelompok ini, perkiraan AI belum terbukti lebih tepat daripada rata-rata, jadi SEDIA memakai rata-rata dulu. AI aktif otomatis begitu terbukti lebih tepat." AI: "Terbukti lebih tepat dari cara dasar (galat {a}% vs {b}%)."
+- Galat, nilai p, dan model per kelompok hanya di tab "Seberapa tepat".
