@@ -80,6 +80,22 @@ OBAT_STDI: dict[str, tuple[int, str]] = {
     "Vitamin C": (250, "anugrah"),
 }
 
+# Kelas VEN per obat; yang tak tercantum = N. Sumber: ven_usulan di docs/data/katalog-obat.csv (usulan, belum ditinjau apoteker).
+# [ASUMSI] nama profil lama yang tak ada di katalog (Sefadroksil, Salbutamol 2 mg, Permetrin) diberi E.
+VEN_OBAT = {
+    "Oralit": "V", "Ventolin": "V",
+    **dict.fromkeys([
+        "Amoksisilin 500 mg", "Sefadroksil 500 mg", "Parasetamol 500 mg", "Ambroksol 30 mg", "Setirizin 10 mg",
+        "Klorfeniramin (CTM) 4 mg", "Omeprazol 20 mg", "Lansoprazol 30 mg", "Ibuprofen 400 mg",
+        "Asam mefenamat 500 mg", "Mikonazol krim 2%", "Permetrin krim 5%", "Gentamisin salep mata",
+        "Salbutamol 2 mg", "Metformin 500 mg", "Amlodipin 5 mg",
+        "Acyclovir salep", "Alleron", "Ambroxol tablet", "Betadine", "Cetirizine", "Dexamethasone", "Domperidone",
+        "Elastic bandage", "Farsifen /Salfenal", "Gentamicin salep", "Hydrocortisone", "Histigo", "Kassa box",
+        "Lansoprazole", "Masker Nebul", "Methylprednisolone", "Nasal Canule", "Novastan", "Omeprazole", "Sanmol",
+        "Spasminal", "Teosal",
+    ], "E"),
+}
+
 # Nama tampilan kelompok profil stdi; sumber produk: KELOMPOK di web/src/db/seed/data.ts (worker tidak punya salinan di luar tes)
 NAMA_KELOMPOK_STDI = {
     "ispa": "Batuk pilek (ISPA)", "lambung": "Lambung", "diare": "Diare", "kulit": "Kulit", "nyeri": "Nyeri & demam",
