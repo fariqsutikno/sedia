@@ -49,6 +49,15 @@ export class Masukan {
     if (!Array.isArray(v) || v.length > MAKS_BARIS) throw tidakSah();
     return v.map((x) => baca(Masukan.dari(x)));
   }
+  /** Objek bersarang sebagai Masukan lain. */
+  objek(kunci: string): Masukan {
+    return Masukan.dari(this.isi[kunci]);
+  }
+  teksDaftar(kunci: string): string[] {
+    const v = this.isi[kunci];
+    if (!Array.isArray(v) || v.length > MAKS_BARIS || v.some((x) => typeof x !== "string" || x.length > MAKS_TEKS)) throw tidakSah();
+    return v as string[];
+  }
   /** Nilai mentah untuk PIN dan angka-atau-null; PIN tidak pernah disimpan atau dicatat. */
   mentah(kunci: string): unknown {
     return this.isi[kunci];

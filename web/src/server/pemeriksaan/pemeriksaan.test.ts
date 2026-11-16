@@ -1,0 +1,140 @@
+import { drizzle } from "drizzle-orm/postgres-js";
+import { and, eq } from "drizzle-orm";
+import postgres from "postgres";
+import { afterAll, describe, expect, it } from "vitest";
+import { DATABASE_URL_TEST } from "../../db/env";
+import type { Tx } from "../../db";
+import { batch, mutasiStok, obat } from "../../db/schema/obat";
+import { pengguna } from "../../db/schema/orang";
+import { antrean, kunjungan } from "../../db/schema/pasien";
+import { tambahPasien } from "../pasien/pasien";
+import { catatMutasi } from "../stok/mutasi";
+import { Masukan } from "../belanja/masukan";
+import * as a from "./antrean";
+import { bacaDraf, selesaikan, simpanDraf, type Draf } from "./kunjungan";
+import { bacaHalamanPemeriksaan } from "./halaman";
+
+const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
+const tdb = drizzle(client);
+afterAll(() => client.end());
+
+const SEKARANG = new Date("2026-11-09T02:16:00Z");
+class Rollback extends Error {}
+async function dalamTx(fn: (tx: Tx, k: string, u: string) => Promise<void>) {
+  const k = crypto.randomUUID();
+  await tdb.transaction(async (trx) => {
+    const tx = trx as unknown as Tx;
+    const [u] = await tx.insert(pengguna).values({ klinikId: k, nama: "Ns. Laila", username: "laila", passwordHash: "x" }).returning();
+    await fn(tx, k, u.id);
+    throw new Rollback();
+  }).catch((e) => { if (!(e instanceof Rollback)) throw e; });
+}
+const orang = (tx: Tx, k: string, u: string, nim: string, alergi: string[] = []) =>
+  tambahPasien(k, { jenis: "mahasiswi", nomorIdentitas: nim, nama: `Mhs ${nim}`, unit: "Prodi", sumber: "manual", alergi }, [], u, tx);
+async function obatDenganBatch(tx: Tx, k: string, golongan: "bebas" | "keras" = "bebas", nama = "Parasetamol 500 mg") {
+  const [o] = await tx.insert(obat).values({ klinikId: k, nama, golonganObat: golongan, satuanJual: "tablet" }).returning();
+  const masuk = async (noBatch: string, ed: string, n: number) => {
+    const [b] = await tx.insert(batch).values({ klinikId: k, obatId: o.id, noBatch, ed, hargaBeli: 100 }).returning();
+    await catatMutasi(tx, { klinikId: k, batchId: b.id, jenis: "masuk", jumlah: n, dokumenJenis: "uji", dokumenId: crypto.randomUUID(), olehId: null });
+    return b;
+  };
+  return { o, masuk };
+}
+const draf = (o: Partial<Draf> = {}): Draf => ({
+  vital: {}, keluhan: "batuk", kode: ["J06.9"], obat: [], tindakan: [], catatan: "", hasil: "kembali", hariSurat: 1, rujukTujuan: "", alasanRujuk: "", kabariWali: false, ...o,
+});
+
+describe("antrean", () => {
+  it("nomor_berurut_dan_orang_sama_tidak_dobel", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const [x, y] = [await orang(tx, k, u, "1"), await orang(tx, k, u, "2")];
+    const a1 = await a.daftarkan(tx, p, x.id, SEKARANG);
+    const a2 = await a.daftarkan(tx, p, y.id, SEKARANG);
+    expect([a1.urut, a2.urut]).toEqual([1, 2]);
+    expect((await a.daftarkan(tx, p, x.id, SEKARANG)).id).toBe(a1.id);
+  }));
+
+  it("panggil_lain_menjeda_yang_diperiksa_ke_depan_antrean", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const ids = [] as string[];
+    for (const nim of ["1", "2", "3"]) ids.push((await a.daftarkan(tx, p, (await orang(tx, k, u, nim)).id, SEKARANG)).id);
+    await a.panggil(tx, p, ids[0], SEKARANG);
+    await a.panggil(tx, p, ids[1], SEKARANG);
+    const h = await bacaHalamanPemeriksaan(tx, k, SEKARANG);
+    expect(h.aktif?.id).toBe(ids[1]);
+    expect(h.menunggu.map((r) => r.id)).toEqual([ids[0], ids[2]]);
+    await expect(a.panggil(tx, p, ids[1], SEKARANG)).rejects.toMatchObject({ kode: "TAHAP_TIDAK_SESUAI" });
+  }));
+
+  it("jeda_menyimpan_isian_dan_panggil_lagi_mengembalikannya", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    await simpanDraf(tx, p, id, draf({ keluhan: "pusing" }));
+    await a.jeda(tx, p, id);
+    await a.panggil(tx, p, id, SEKARANG);
+    expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).aktif?.draf.keluhan).toBe("pusing");
+  }));
+
+  it("lewati_lalu_panggil_lagi_dan_batal_tidak_kembali", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
+    await a.lewati(tx, p, id);
+    expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).dilewati).toHaveLength(1);
+    await a.panggil(tx, p, id, SEKARANG);
+    await a.batalkan(tx, p, id, "Tercatat dua kali");
+    const h = await bacaHalamanPemeriksaan(tx, k, SEKARANG);
+    expect([h.aktif, h.menunggu, h.dilewati, h.selesai]).toEqual([null, [], [], []]);
+  }));
+});
+
+describe("selesai", () => {
+  it("stok_keluar_ED_terdekat_dulu_dan_kunjungan_selesai", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { o, masuk } = await obatDenganBatch(tx, k);
+    const lama = await masuk("LAMA", "2026-12-31", 4);
+    const baru = await masuk("BARU", "2027-12-31", 10);
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    await selesaikan(tx, p, id, draf({ obat: [{ obatId: o.id, jumlah: 6, aturan: "3×1 sesudah makan" }] }), SEKARANG);
+    const keluar = await tx.select().from(mutasiStok).where(and(eq(mutasiStok.klinikId, k), eq(mutasiStok.jenis, "keluar_resep")));
+    expect(keluar.map((m) => [m.batchId, Number(m.jumlah)]).sort()).toEqual([[lama.id, -4], [baru.id, -2]].sort());
+    const [kj] = await tx.select().from(kunjungan).where(eq(kunjungan.klinikId, k));
+    expect(kj.status).toBe("selesai");
+    expect((await tx.select().from(antrean).where(eq(antrean.id, id)))[0].status).toBe("selesai");
+    const h = await bacaHalamanPemeriksaan(tx, k, SEKARANG);
+    expect(h.selesai).toHaveLength(1);
+    expect(h.obat.find((x) => x.id === o.id)?.stok).toBe(8);
+  }));
+
+  it("ditolak_tanpa_kode_alergi_obat_keras_stok_kurang_dan_rujuk_tanpa_alasan", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { o, masuk } = await obatDenganBatch(tx, k, "bebas", "Amoksisilin 500 mg");
+    await masuk("B", "2027-12-31", 2);
+    const keras = await obatDenganBatch(tx, k, "keras", "Omeprazol 20 mg");
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1", ["amoksisilin"])).id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    const baris = (obatId: string, jumlah: number) => [{ obatId, jumlah, aturan: "3×1 sesudah makan" as const }];
+    await expect(selesaikan(tx, p, id, draf({ kode: [] }), SEKARANG)).rejects.toMatchObject({ kode: "PEMERIKSAAN_TIDAK_SAH" });
+    await expect(selesaikan(tx, p, id, draf({ hasil: "rujuk" }), SEKARANG)).rejects.toThrow("Tulis alasan rujukan dulu.");
+    await expect(selesaikan(tx, p, id, draf({ obat: baris(o.id, 1) }), SEKARANG)).rejects.toThrow("alergi amoksisilin");
+    await expect(selesaikan(tx, p, id, draf({ obat: baris(keras.o.id, 1) }), SEKARANG)).rejects.toThrow("pelimpahan dokter");
+  }));
+
+  it("stok_kurang_ditolak", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { o, masuk } = await obatDenganBatch(tx, k);
+    await masuk("B", "2027-12-31", 3);
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    await expect(selesaikan(tx, p, id, draf({ obat: [{ obatId: o.id, jumlah: 5, aturan: "3×1 sesudah makan" }] }), SEKARANG)).rejects.toMatchObject({ kode: "STOK_TIDAK_CUKUP" });
+  }));
+});
+
+describe("bacaDraf", () => {
+  const badan = { vital: { suhu: "38" }, keluhan: " batuk ", kode: ["J06.9"], obat: [], tindakan: ["Kompres"], catatan: "", hasil: "istirahat", hari_surat: 2, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false };
+  it("membaca_isi_valid_dan_menolak_hasil_asing", () => {
+    expect(bacaDraf(Masukan.dari(badan))).toMatchObject({ keluhan: "batuk", hariSurat: 2, vital: { suhu: "38" } });
+    expect(() => bacaDraf(Masukan.dari({ ...badan, hasil: "cukup" }))).toThrow();
+  });
+});

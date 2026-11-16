@@ -20,6 +20,7 @@ test("Laila: cari lewat NIM, URL jadi keadaan, nomor kamar harus persis", async 
   await expect(page.getByText("Tidak ditemukan. Coba NIM, nomor kamar (mis. B-12), atau pindai KTM.")).toBeVisible();
 
   await cari.fill("");
+  await expect(page).not.toHaveURL(/q=/); // tunggu pembaruan URL dari kotak cari selesai sebelum mengganti saringan
   await page.getByRole("button", { name: "Alumni" }).click();
   await expect(page).toHaveURL(/status=alumni/);
 });

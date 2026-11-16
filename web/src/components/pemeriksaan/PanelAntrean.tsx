@@ -1,0 +1,61 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { BarisAntre, BarisSelesai } from "../../server/pemeriksaan/halaman";
+import { ZONA_KLINIK } from "../../lib/zona";
+import { toast } from "../belanja/kirim";
+import { kirimPeriksa } from "./kirim";
+
+type Tab = "menunggu" | "selesai" | "dilewati";
+const TIP: Record<Tab, string> = {
+  menunggu: "Sudah ambil nomor, belum dipanggil. Urut menurut nomor.",
+  selesai: "Sudah diperiksa hari ini. Ketuk untuk melihat atau mencetak ulang surat.",
+  dilewati: "Dipanggil 2 kali tidak datang. Bisa dipanggil lagi kapan saja.",
+};
+const jamPendek = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK }).replace(":", ".");
+
+/** Panel Antrean hari ini (pemeriksaan.md §3.3). Aksi memanggil API lalu menyegarkan halaman. */
+export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: {
+  menunggu: BarisAntre[]; dilewati: BarisAntre[]; selesai: BarisSelesai[]; sedang: BarisAntre | null; namaKode: Record<string, string>;
+}) {
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>("menunggu");
+  const teratas = menunggu[0];
+
+  async function kerjakan(aksi: string, id: string, pesan?: string) {
+    if (await kirimPeriksa(aksi, { antrean_id: id })) { if (pesan) toast(pesan); router.refresh(); }
+  }
+  const jumlah: Record<Tab, number> = { menunggu: menunggu.length, selesai: selesai.length, dilewati: dilewati.length };
+
+  return (
+    <section className="card pm-antre" aria-label="Antrean hari ini">
+      <div className="between"><h2>Antrean hari ini</h2>
+        {teratas && !sedang && <button type="button" className="btn pri sm" onClick={() => kerjakan("panggil", teratas.id, `Memanggil ${teratas.nomor} · ${teratas.orang.nama}`)}>Panggil {teratas.nomor}</button>}</div>
+      {sedang && <div className="pm-sedang"><b className="small">SEDANG DIPERIKSA</b><div>{sedang.nomor} · {sedang.orang.nama}</div></div>}
+      <div className="seg2" role="tablist">
+        {(["menunggu", "selesai", "dilewati"] as const).map((t) => (
+          <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} title={TIP[t]} onClick={() => setTab(t)}>
+            {t[0].toUpperCase() + t.slice(1)} <span className="n">{jumlah[t]}</span></button>
+        ))}
+      </div>
+      {tab === "menunggu" && (menunggu.length ? menunggu.map((b, i) => (
+        <div key={b.id} className="pm-baris">
+          <button type="button" className="pm-baris-isi" onClick={() => kerjakan("panggil", b.id, `Memanggil ${b.nomor} · ${b.orang.nama}`)}>
+            <span className={`pm-no${i === 0 && !sedang ? " pm-no-atas" : ""}`}>{b.nomor}</span>
+            <span><b>{b.orang.nama}</b>{b.orang.alergi.length > 0 && <> <span className="chip c-bad">alergi</span></>}
+              <span className="small muted pm-blok">{b.keperluan} · {b.menit} mnt</span></span>
+          </button>
+          <button type="button" className="btn ghost sm" title="Dipanggil tidak datang" onClick={() => kerjakan("lewati", b.id, `${b.nomor} dilewati. Ada di tab Dilewati; bisa dipanggil lagi.`)}>Lewati</button>
+        </div>
+      )) : <p className="note">Tidak ada yang menunggu.</p>)}
+      {tab === "selesai" && selesai.map((s) => (
+        <div key={s.id} className="pm-baris"><span className="pm-ok" aria-hidden>✓</span>
+          <span><b>{s.nama}</b><span className="small muted pm-blok">{jamPendek(s.jam)} · {s.kode.map((c) => namaKode[c] ?? c).join(", ")}{s.surat ? " · surat" : ""}{s.rujuk ? " · dirujuk" : ""}</span></span></div>
+      ))}
+      {tab === "dilewati" && (dilewati.length ? dilewati.map((b) => (
+        <div key={b.id} className="pm-baris"><span><b>{b.nomor}</b> {b.orang.nama}<span className="small muted pm-blok">dipanggil 2×, tidak datang</span></span>
+          <button type="button" className="btn sm" onClick={() => kerjakan("panggil", b.id, `Memanggil ${b.nomor} · ${b.orang.nama}`)}>Panggil lagi</button></div>
+      )) : <p className="note">Tidak ada.</p>)}
+    </section>
+  );
+}

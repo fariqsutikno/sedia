@@ -1,0 +1,35 @@
+// Data acuan halaman Pemeriksaan (docs/prd-ukk/halaman/pemeriksaan.md §7.2). Satu sumber; pindah ke Katalog/Pengaturan bila sudah ada tabelnya.
+
+export type KodePenyakit = { kode: string; nama: string; medis: string; pemicu: string; perBulan: number };
+export const KODE_BELUM_PASTI = "R69";
+
+export const KODE_PENYAKIT: readonly KodePenyakit[] = [
+  { kode: "J06.9", nama: "Batuk pilek", medis: "ISPA", pemicu: "batuk pilek flu hidung meler tenggorokan demam", perBulan: 41 },
+  { kode: "K30", nama: "Maag", medis: "Dispepsia", pemicu: "maag perih ulu hati mual kembung", perBulan: 27 },
+  { kode: "N94.6", nama: "Nyeri haid", medis: "Dismenore", pemicu: "haid menstruasi perut kram nyeri haid", perBulan: 22 },
+  { kode: "R51", nama: "Sakit kepala", medis: "Sefalgia", pemicu: "pusing sakit kepala migrain", perBulan: 19 },
+  { kode: "R50.9", nama: "Demam", medis: "Demam tanpa sebab jelas", pemicu: "demam panas meriang", perBulan: 17 },
+  { kode: "A09", nama: "Diare", medis: "Gastroenteritis", pemicu: "diare mencret buang air mules", perBulan: 11 },
+  { kode: "L30.9", nama: "Gatal kulit", medis: "Dermatitis", pemicu: "gatal ruam merah kulit bentol", perBulan: 10 },
+  { kode: "B86", nama: "Gudik", medis: "Skabies", pemicu: "gatal malam gudik kudis sela jari", perBulan: 8 },
+  { kode: "J02.9", nama: "Radang tenggorokan", medis: "Faringitis", pemicu: "tenggorokan sakit menelan radang", perBulan: 8 },
+  { kode: "T14.1", nama: "Luka terbuka", medis: "Luka", pemicu: "luka berdarah tergores jatuh", perBulan: 7 },
+  { kode: "H10.9", nama: "Mata merah", medis: "Konjungtivitis", pemicu: "mata merah belekan gatal mata", perBulan: 5 },
+  { kode: "K29.7", nama: "Radang lambung", medis: "Gastritis", pemicu: "lambung perih muntah", perBulan: 5 },
+  { kode: "M79.1", nama: "Pegal otot", medis: "Mialgia", pemicu: "pegal nyeri otot capek", perBulan: 4 },
+  { kode: "R11", nama: "Mual muntah", medis: "Mual dan muntah", pemicu: "mual muntah", perBulan: 4 },
+  { kode: "J45.9", nama: "Asma", medis: "Asma", pemicu: "sesak napas mengi asma", perBulan: 3 },
+  { kode: "T78.4", nama: "Alergi", medis: "Reaksi alergi", pemicu: "alergi biduran bentol gatal", perBulan: 3 },
+  { kode: "S93.4", nama: "Keseleo", medis: "Terkilir pergelangan kaki", pemicu: "keseleo terkilir kaki jatuh", perBulan: 3 },
+  { kode: "K59.0", nama: "Sembelit", medis: "Konstipasi", pemicu: "susah bab sembelit", perBulan: 2 },
+  { kode: "G47.0", nama: "Susah tidur", medis: "Insomnia", pemicu: "susah tidur begadang", perBulan: 2 },
+  { kode: KODE_BELUM_PASTI, nama: "Belum pasti", medis: "Belum diketahui", pemicu: "", perBulan: 1 },
+];
+
+export const CHIP_KELUHAN = ["demam", "batuk", "pilek", "pusing", "nyeri haid", "maag", "diare", "gatal", "luka", "mual"] as const;
+export const ATURAN_PAKAI = ["3×1 sesudah makan", "2×1 sesudah makan", "1×1 malam", "bila perlu, maks 3×1", "oles 2×sehari"] as const;
+export const ATURAN_OLES = "oles 2×sehari";
+export const ATURAN_BAWAAN = "3×1 sesudah makan";
+export const TINDAKAN_BAKU = ["Kompres", "Rawat luka", "Nebulizer", "Cek gula darah", "Cek tensi ulang", "Istirahat di ruang UKK", "Edukasi"] as const;
+export const TUJUAN_RUJUKAN = ["Puskesmas Sumbersari", "Klinik Pratama Al-Huda", "RS Citra Husada", "IGD RSD dr. Soebandi"] as const;
+export const ALASAN_BATAL = ["Salah pilih orang", "Mahasiswi pergi sebelum diperiksa", "Tercatat dua kali"] as const;

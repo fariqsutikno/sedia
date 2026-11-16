@@ -85,6 +85,20 @@
       "when": 1794799160606,
       "tag": "0011_belanja",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794842875581,
+      "tag": "0012_antrean_kunjungan",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794843230481,
+      "tag": "0013_pengaman_antrean",
+      "breakpoints": true
     }
   ]
 }

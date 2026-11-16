@@ -23,7 +23,7 @@ const berKronis = sql`coalesce(cardinality(${pasien.kondisiKronis}), 0) > 0`;
 const belumLengkap = sql`(${pasien.jenis} = 'mahasiswi' and (not ${adaWali} or ${tanpaAlamat}))`;
 const nimPolos = sql`regexp_replace(lower(${pasien.nomorIdentitas}), '[^a-z0-9]', '', 'g')`;
 
-function whereCari(cari: string): SQL | undefined {
+export function whereCari(cari: string): SQL | undefined {
   if (!cariBerlaku(cari)) return undefined;
   const t = cari.trim().toLowerCase();
   const literal = `%${t.replace(/[\\%_]/g, "\\$&")}%`; // % dan _ diketik apa adanya, bukan pola

@@ -1,0 +1,47 @@
+/* Halaman Pemeriksaan (pemeriksaan.md §2). Token dari sedia.css; kartu, dialog, toast dari belanja.css. */
+.pm-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+.pm-cari{position:relative;flex:1 1 320px;min-width:240px}
+.pm-cari>input{width:100%;min-height:48px;border-radius:14px}
+.pm-hasil{position:absolute;z-index:30;left:0;right:0;margin-top:4px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,50,100,.18);display:flex;flex-direction:column;gap:2px;max-height:360px;overflow:auto}
+.pm-hasil button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:none;border-radius:10px;padding:8px;min-height:48px;cursor:pointer}
+.pm-hasil button.on,.pm-hasil button:hover{background:var(--primary-tint)}
+.pm-hasil-obat{position:static;box-shadow:none;margin:4px 0}
+.pm-blok{display:block}
+.pm-kolom{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pm-sedang{border:2px solid var(--primary);border-radius:var(--radius-md);padding:8px 12px;margin:8px 0;color:var(--primary-ink)}
+.pm-baris{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.pm-baris-isi{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;cursor:pointer;padding:0;flex:1;min-height:44px}
+.pm-no{display:inline-flex;align-items:center;justify-content:center;width:46px;height:40px;border-radius:10px;background:var(--primary-tint);color:var(--primary-ink);font-weight:700;flex:none}
+.pm-no-atas{background:linear-gradient(180deg,#2A7CF5,#1F6FEB);color:#fff}
+.pm-ok{display:inline-flex;align-items:center;justify-content:center;width:46px;height:40px;border-radius:10px;background:var(--success-tint);color:var(--success);flex:none;margin-right:10px}
+.pm-kunjungan{display:flex;flex-direction:column;gap:12px}
+.pm-kunjungan h3{margin:12px 0 0}
+.pm-pita{border-radius:10px;padding:6px 12px;font-size:13px}
+.pm-pita-darurat{background:var(--danger-tint);color:var(--danger)}
+.pm-kepala{display:flex;gap:12px;align-items:center}
+.pm-kepala h2{margin:0;font-size:20px}
+.pm-avatar{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--primary-tint);color:var(--primary-ink);font-weight:700}
+.pm-vital{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pm-saring{max-width:220px}
+.pm-kapsul{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;background:var(--primary-tint);color:var(--primary-ink);font-weight:600}
+.pm-kapsul button{border:0;background:none;cursor:pointer;color:inherit;min-width:24px;min-height:24px}
+.pm-utama{background:linear-gradient(180deg,#1553B8,#0F3F8E);color:#fff}
+.pm-ubin{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;max-height:260px;overflow:auto;margin-top:8px}
+.pm-ubin button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;min-height:48px}
+.pm-ubin button.on{border:2px solid var(--primary);background:var(--primary-tint)}
+.pm-ubin button.cocok{border-color:#9ED6CE;background:var(--accent-tint)}
+.pm-duakol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pm-okartu{border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.pm-hasilk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pm-hasilk button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:56px}
+.pm-hasilk button.on{border:2px solid var(--primary);background:var(--primary-tint)}
+.pm-bilah{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid var(--line)}
+.pm-merah{color:var(--danger)}
+@media (max-width:1100px){.pm-grid{grid-template-columns:300px minmax(0,1fr)}}
+@media (max-width:760px){
+  .pm-grid{grid-template-columns:1fr}
+  .pm-vital{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pm-duakol,.pm-hasilk{grid-template-columns:1fr}
+  .pm-bilah{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;z-index:20}
+  .pm-bilah #pm-ringkas{display:none}
+}

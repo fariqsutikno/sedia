@@ -1,6 +1,7 @@
-import { boolean, check, date, foreignKey, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, foreignKey, index, integer, jsonb, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { kolomJejak } from "../kolom";
+import { obat } from "./obat";
 import { pengguna } from "./orang";
 
 /** Surat istirahat 1-3 hari (docs/prd-ukk/halaman/pemeriksaan.md, stepper "1–3, bawaan 1"). */
@@ -10,6 +11,7 @@ export const jenisPasien = pgEnum("jenis_pasien", ["mahasiswi", "pegawai", "tamu
 export const jenisKelamin = pgEnum("jenis_kelamin", ["p", "l"]);
 export const statusPasien = pgEnum("status_pasien", ["aktif", "alumni", "nonaktif"]);
 export const sumberPasien = pgEnum("sumber_pasien", ["impor", "manual"]);
+export const statusAntrean = pgEnum("status_antrean", ["menunggu", "dipanggil", "dilewati", "selesai", "batal"]);
 export const hasilKunjungan = pgEnum("hasil_kunjungan", ["kembali", "istirahat", "rujuk", "cukup", "datang"]);
 export const statusKunjungan = pgEnum("status_kunjungan", ["berjalan", "jeda", "selesai", "batal"]);
 
@@ -56,6 +58,7 @@ export const kunjungan = pgTable("kunjungan", {
   ...kolomJejak(),
   pasienId: uuid("pasien_id").notNull(),
   nomorAntrean: text("nomor_antrean"),
+  antreanId: uuid("antrean_id"),
   mulai: timestamp("mulai", { withTimezone: true }).notNull(),
   selesai: timestamp("selesai", { withTimezone: true }),
   vital: jsonb("vital"),
@@ -79,4 +82,37 @@ export const kunjungan = pgTable("kunjungan", {
   foreignKey({ name: "kunjungan_perawat_fk", columns: [t.klinikId, t.perawatId], foreignColumns: [pengguna.klinikId, pengguna.id] }),
   check("kunjungan_hari_surat_valid", sql`${t.hariSurat} is null or ${t.hariSurat} between 1 and ${sql.raw(String(HARI_SURAT_MAKS))}`),
   check("kunjungan_selesai_setelah_mulai", sql`${t.selesai} is null or ${t.selesai} >= ${t.mulai}`),
+]);
+
+/** Satu nomor antrean per orang per hari. Seri A berobat biasa, D darurat, W diwakilkan; urutan tidak dipakai ulang. */
+export const antrean = pgTable("antrean", {
+  ...kolomJejak(),
+  tanggal: date("tanggal").notNull(),
+  seri: text("seri").notNull(),
+  urut: integer("urut").notNull(),
+  pasienId: uuid("pasien_id").notNull(),
+  keperluan: text("keperluan").notNull(),
+  jamDaftar: timestamp("jam_daftar", { withTimezone: true }).notNull(),
+  status: statusAntrean("status").notNull().default("menunggu"),
+  /** Kali dipanggil tanpa datang; 2 = Dilewati (konsep §3). */
+  kaliPanggil: integer("kali_panggil").notNull().default(0),
+  /** Urutan di daftar menunggu; Jeda menaruh nomor di depan dengan nilai terkecil. */
+  posisi: integer("posisi").notNull(),
+}, (t) => [
+  unique("antrean_nomor_uniq").on(t.klinikId, t.tanggal, t.seri, t.urut),
+  unique("antrean_klinik_id_uniq").on(t.klinikId, t.id),
+  index("antrean_hari_idx").on(t.klinikId, t.tanggal, t.status, t.posisi),
+  foreignKey({ name: "antrean_pasien_fk", columns: [t.klinikId, t.pasienId], foreignColumns: [pasien.klinikId, pasien.id] }),
+  check("antrean_urut_positif", sql`${t.urut} >= 1`),
+]);
+
+export const kunjunganObat = pgTable("kunjungan_obat", {
+  ...kolomJejak(),
+  kunjunganId: uuid("kunjungan_id").notNull().references(() => kunjungan.id),
+  obatId: uuid("obat_id").notNull().references(() => obat.id),
+  jumlah: numeric("jumlah", { precision: 12, scale: 2 }).notNull(),
+  aturan: text("aturan").notNull(),
+}, (t) => [
+  unique("kunjungan_obat_uniq").on(t.kunjunganId, t.obatId),
+  check("kunjungan_obat_jumlah_positif", sql`${t.jumlah} > 0`),
 ]);

@@ -28,6 +28,7 @@ export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = 
   TIDAK_ADA_YANG_DISETUJUI: { status: 422, pesan: "Tidak ada obat yang disetujui. Pakai \"Kembalikan ke perawat\"." },
   BELANJA_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
   UANG_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
+  PEMERIKSAAN_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
   JUMLAH_TIDAK_SAH: { status: 422, pesan: "Jumlah tidak sesuai dengan jenis transaksi." },
 };
 
