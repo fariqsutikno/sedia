@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { obat } from "../../db/schema/obat";
 import { antrean, kunjungan, kunjunganObat, pasien } from "../../db/schema/pasien";
@@ -10,6 +10,7 @@ import { stokPerObat } from "./stokKeluar";
 
 type Conn = Tx | typeof db;
 const MAKS_HASIL_CARI = 8;
+const MS_PER_HARI = 86_400_000;
 
 export type OrangAntre = {
   pasienId: string; nama: string; nomorIdentitas: string; jenis: "mahasiswi" | "pegawai" | "tamu"; unit: string;
@@ -17,7 +18,9 @@ export type OrangAntre = {
 };
 export type BarisAntre = { id: string; nomor: string; keperluan: string; menit: number; orang: OrangAntre };
 export type BarisSelesai = { id: string; nomor: string; nama: string; jam: string; kode: string[]; surat: boolean; rujuk: boolean };
-export type TerakhirBerobat = { tanggal: string; kode: string | null; obat: string[]; hasil: string | null };
+export type TerakhirBerobat = {
+  tanggal: string; hariLalu: number; kode: string[]; obat: { obatId: string; nama: string; jumlah: number }[]; hasil: string | null; hariSurat: number | null;
+};
 export type DrafTampil = {
   vital: Vital; keluhan: string; kode: string[]; obat: { obatId: string; jumlah: number; aturan: string }[]; tindakan: string[];
   catatan: string; hasil: "kembali" | "istirahat" | "rujuk"; hariSurat: number; rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
@@ -28,6 +31,8 @@ export type HalamanPemeriksaan = {
   hari: string; menunggu: BarisAntre[]; dilewati: BarisAntre[]; selesai: BarisSelesai[]; aktif: Aktif | null; obat: ObatPilih[];
 };
 
+/** Seed lama punya kunjungan selesai tanpa jam selesai; waktu mulai menggantikan. */
+const waktuKunjungan = sql`coalesce(${kunjungan.selesai}, ${kunjungan.mulai})`;
 const kolomOrang = {
   pasienId: pasien.id, nama: pasien.nama, nomorIdentitas: pasien.nomorIdentitas, jenis: pasien.jenis, unit: pasien.unit,
   angkatan: pasien.angkatan, kamar: pasien.kamar, alergi: pasien.alergi, kronis: pasien.kondisiKronis,
@@ -51,7 +56,7 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
     .where(and(eq(kunjungan.klinikId, klinikId), eq(antrean.tanggal, tanggal), eq(kunjungan.status, "selesai"))).orderBy(desc(kunjungan.selesai));
 
   const sedang = antre.find((r) => r.a.status === "dipanggil");
-  const aktif = sedang ? await bacaAktif(conn, klinikId, baris(sedang)) : null;
+  const aktif = sedang ? await bacaAktif(conn, klinikId, baris(sedang), sekarang) : null;
   const [daftarObat, stok] = await Promise.all([
     conn.select().from(obat).where(and(eq(obat.klinikId, klinikId), eq(obat.aktif, true))).orderBy(obat.nama),
     stokPerObat(conn, klinikId, sekarang),
@@ -67,15 +72,18 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
   };
 }
 
-async function bacaAktif(conn: Conn, klinikId: string, b: BarisAntre): Promise<Aktif> {
+async function bacaAktif(conn: Conn, klinikId: string, b: BarisAntre, sekarang: Date): Promise<Aktif> {
   const [k] = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.antreanId, b.id), eq(kunjungan.status, "berjalan")));
-  const lalu = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.pasienId, b.orang.pasienId), eq(kunjungan.status, "selesai"))).orderBy(desc(kunjungan.selesai));
+  const lalu = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.pasienId, b.orang.pasienId), eq(kunjungan.status, "selesai"))).orderBy(desc(waktuKunjungan));
   const baris = k ? await conn.select().from(kunjunganObat).where(eq(kunjunganObat.kunjunganId, k.id)).orderBy(kunjunganObat.createdAt) : [];
   const terakhir = lalu[0];
-  const obatLalu = terakhir ? await conn.select({ nama: obat.nama, jumlah: kunjunganObat.jumlah }).from(kunjunganObat).innerJoin(obat, eq(obat.id, kunjunganObat.obatId)).where(eq(kunjunganObat.kunjunganId, terakhir.id)) : [];
+  const obatLalu = terakhir ? await conn.select({ obatId: obat.id, nama: obat.nama, jumlah: kunjunganObat.jumlah }).from(kunjunganObat).innerJoin(obat, eq(obat.id, kunjunganObat.obatId)).where(eq(kunjunganObat.kunjunganId, terakhir.id)) : [];
   return {
     ...b, darurat: k?.darurat ?? false, jumlahKunjungan: lalu.length,
-    terakhir: terakhir ? { tanggal: terakhir.selesai!.toISOString(), kode: terakhir.kodePenyakit?.[0] ?? null, obat: obatLalu.map((o) => `${o.nama} ${Number(o.jumlah)}`), hasil: terakhir.hasil } : null,
+    terakhir: terakhir ? {
+      tanggal: (terakhir.selesai ?? terakhir.mulai).toISOString(), hariLalu: Math.round((Date.parse(hariIni(sekarang)) - Date.parse(hariIni((terakhir.selesai ?? terakhir.mulai)))) / MS_PER_HARI),
+      kode: terakhir.kodePenyakit ?? [], obat: obatLalu.map((o) => ({ ...o, jumlah: Number(o.jumlah) })), hasil: terakhir.hasil, hariSurat: terakhir.hariSurat,
+    } : null,
     draf: k ? {
       vital: (k.vital as Vital | null) ?? {}, keluhan: k.keluhan ?? "", kode: k.kodePenyakit ?? [], tindakan: k.tindakan ?? [], catatan: k.catatan ?? "",
       obat: baris.map((o) => ({ obatId: o.obatId, jumlah: Number(o.jumlah), aturan: o.aturan })),

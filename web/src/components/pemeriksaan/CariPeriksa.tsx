@@ -13,8 +13,9 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
   const router = useRouter();
   const kotak = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
-  const [temuan, setHasil] = useState<HasilCari[] | null>(null);
-  const hasil = q.trim().length >= CARI_MINIMAL ? temuan : null;
+  const [temuan, setTemuan] = useState<{ untuk: string; daftar: HasilCari[] } | null>(null);
+  // Hasil hanya ditampilkan untuk kata cari yang sama, supaya hasil lama tidak terpilih sebelum yang baru datang.
+  const hasil = temuan && temuan.untuk === q.trim() ? temuan.daftar : null;
   const [pilih, setPilih] = useState(0);
   const [calon, setCalon] = useState<HasilCari | null>(null);
 
@@ -31,7 +32,7 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
     if (q.trim().length < CARI_MINIMAL) return;
     const jeda = setTimeout(async () => {
       const r = await fetch(`/api/v1/pemeriksaan/cari?q=${encodeURIComponent(q.trim())}`).then((x) => x.json()).catch(() => null);
-      setHasil(r?.hasil ?? []); setPilih(0);
+      setTemuan({ untuk: q.trim(), daftar: r?.hasil ?? [] }); setPilih(0);
     }, JEDA_KETIK_MS);
     return () => clearTimeout(jeda);
   }, [q]);

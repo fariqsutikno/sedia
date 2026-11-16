@@ -14,7 +14,7 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Antrean kosong" })).toBeVisible();
 
   // Antrean kosong: memilih hasil cari langsung memeriksa orang itu.
-  await page.getByRole("searchbox", { name: "Cari" }).fill("Khadijah Fadilah");
+  await page.getByRole("searchbox", { name: "Cari", exact: true }).fill("1074");
   await page.getByRole("option").first().click();
   const kunjungan = page.getByRole("region", { name: "Kunjungan" });
   await expect(kunjungan.getByRole("heading", { name: "Khadijah Fadilah" })).toBeVisible();
@@ -30,9 +30,11 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata mahasiswi")).toHaveValue("batuk");
   await kunjungan.getByRole("button", { name: /Batuk pilek/ }).click();
   await expect(kunjungan.getByText("Utama: Batuk pilek J06.9")).toBeVisible();
-  await kunjungan.getByRole("searchbox", { name: "Cari obat" }).fill("Parasetamol");
-  await kunjungan.getByRole("button", { name: /Parasetamol 500 mg/ }).first().click();
-  await expect(kunjungan.getByLabel("Aturan pakai")).toBeVisible();
+  // Saran SEDIA: paket kode Batuk pilek, ditambahkan sekaligus.
+  const saran = kunjungan.getByLabel("Saran SEDIA");
+  await expect(saran).toContainText("Parasetamol 500 mg 10");
+  await saran.getByRole("button", { name: "Tambahkan" }).click();
+  await expect(kunjungan.getByLabel("Aturan pakai")).toHaveCount(2);
   await kunjungan.getByRole("radio", { name: /Istirahat di asrama/ }).click();
 
   // Jeda menyimpan isian; dipanggil lagi, isian kembali.
@@ -46,4 +48,31 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Antrean kosong" })).toBeVisible();
   await page.getByRole("tab", { name: /Selesai/ }).click();
   await expect(page.getByText("Khadijah Fadilah", { exact: true })).toBeVisible();
+});
+
+test("Saran: obat yang kena alergi tidak disarankan, tanpa pengganti bila yang ada obat keras; Lanjutan kunjungan kemarin", async ({ page }) => {
+  await masukSebagai(page, "laila", "/pemeriksaan");
+  // Fatimah Husna alergi Parasetamol (data contoh).
+  await page.getByRole("searchbox", { name: "Cari", exact: true }).fill("Fatimah Husna");
+  await page.getByRole("option").first().click();
+  const kunjungan = page.getByRole("region", { name: "Kunjungan" });
+  await kunjungan.getByRole("button", { name: /Batuk pilek/ }).click();
+  const saran = kunjungan.getByLabel("Saran SEDIA");
+  await expect(saran).toContainText("Parasetamol 500 mg tidak disarankan: alergi Parasetamol");
+  await expect(saran).toContainText("Tidak ada pengganti di lemari"); // Ibuprofen berstatus obat keras di data contoh
+  await kunjungan.getByRole("button", { name: "Batalkan" }).click();
+  await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Salah pilih orang" }).click();
+  await expect(page.getByRole("heading", { name: "Antrean kosong" })).toBeVisible();
+
+  // Khadijah Fadilah sudah diperiksa di tes pertama: kunjungannya hari ini bisa dilanjutkan.
+  await page.getByRole("searchbox", { name: "Cari", exact: true }).fill("1074");
+  await page.getByRole("option").first().click();
+  const lanjutan = kunjungan.getByLabel("Lanjutan kunjungan");
+  await expect(lanjutan).toContainText("Batuk pilek");
+  await lanjutan.getByRole("button", { name: "Ya, lanjutan" }).click();
+  await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata mahasiswi")).toHaveValue(/^Lanjutan batuk pilek/);
+  await lanjutan.getByRole("button", { name: "Memburuk" }).click();
+  await expect(lanjutan).toContainText("pertimbangkan rujuk");
+  await lanjutan.getByRole("button", { name: "Pakai lagi" }).click();
+  await expect(kunjungan.getByLabel("Aturan pakai")).toHaveCount(2);
 });

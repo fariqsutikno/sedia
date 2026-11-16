@@ -28,8 +28,38 @@ export const KODE_PENYAKIT: readonly KodePenyakit[] = [
 
 export const CHIP_KELUHAN = ["demam", "batuk", "pilek", "pusing", "nyeri haid", "maag", "diare", "gatal", "luka", "mual"] as const;
 export const ATURAN_PAKAI = ["3×1 sesudah makan", "2×1 sesudah makan", "1×1 malam", "bila perlu, maks 3×1", "oles 2×sehari"] as const;
-export const ATURAN_OLES = "oles 2×sehari";
-export const ATURAN_BAWAAN = "3×1 sesudah makan";
+export const ATURAN_OLES = ATURAN_PAKAI[4];
+export const ATURAN_BAWAAN = ATURAN_PAKAI[0];
 export const TINDAKAN_BAKU = ["Kompres", "Rawat luka", "Nebulizer", "Cek gula darah", "Cek tensi ulang", "Istirahat di ruang UKK", "Edukasi"] as const;
 export const TUJUAN_RUJUKAN = ["Puskesmas Sumbersari", "Klinik Pratama Al-Huda", "RS Citra Husada", "IGD RSD dr. Soebandi"] as const;
 export const ALASAN_BATAL = ["Salah pilih orang", "Mahasiswi pergi sebelum diperiksa", "Tercatat dua kali"] as const;
+
+/** Paket obat tetap per kode penyakit, memakai nama obat di katalog (pemeriksaan.md §7.2). Kode lain: tanpa paket. */
+export const PAKET_OBAT: Record<string, readonly { nama: string; jumlah: number }[]> = {
+  "J06.9": [{ nama: "Parasetamol 500 mg", jumlah: 10 }, { nama: "Ambroksol 30 mg", jumlah: 10 }],
+  K30: [{ nama: "Antasida doen", jumlah: 10 }],
+  "N94.6": [{ nama: "Ibuprofen 400 mg", jumlah: 6 }],
+  R51: [{ nama: "Parasetamol 500 mg", jumlah: 6 }],
+  "R50.9": [{ nama: "Parasetamol 500 mg", jumlah: 10 }],
+  A09: [{ nama: "Oralit", jumlah: 6 }, { nama: "Zinc 20 mg", jumlah: 10 }],
+  "L30.9": [{ nama: "Setirizin 10 mg", jumlah: 5 }, { nama: "Mikonazol krim 2%", jumlah: 1 }],
+  "T78.4": [{ nama: "Setirizin 10 mg", jumlah: 5 }],
+  "J02.9": [{ nama: "Parasetamol 500 mg", jumlah: 10 }],
+  B86: [{ nama: "Permetrin krim 5%", jumlah: 1 }],
+};
+
+/** Pengganti fungsi bila isi zat sama tidak ada (pemeriksaan.md §7.2, `PENGGANTI`). */
+export const PENGGANTI_FUNGSI: Record<string, readonly string[]> = {
+  "Setirizin 10 mg": ["Klorfeniramin (CTM) 4 mg"],
+  "Klorfeniramin (CTM) 4 mg": ["Setirizin 10 mg"],
+  "Ibuprofen 400 mg": ["Parasetamol 500 mg"],
+  "Parasetamol 500 mg": ["Ibuprofen 400 mg"],
+  "Ambroksol 30 mg": ["Dekstrometorfan 15 mg"],
+  "Dekstrometorfan 15 mg": ["Ambroksol 30 mg"],
+  "Omeprazol 20 mg": ["Antasida doen"],
+  "Asam mefenamat 500 mg": ["Ibuprofen 400 mg"],
+};
+
+export const SATUAN_OLES = "tube";
+/** Aturan awal obat yang baru ditambahkan: krim dioles, selain itu tablet sesudah makan. */
+export const aturanAwal = (satuan: string): (typeof ATURAN_PAKAI)[number] => (satuan === SATUAN_OLES ? ATURAN_OLES : ATURAN_BAWAAN);

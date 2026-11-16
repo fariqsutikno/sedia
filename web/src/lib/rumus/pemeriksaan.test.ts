@@ -29,3 +29,31 @@ describe("pemeriksaan", () => {
     expect(alergiKena([], "Parasetamol")).toBeNull();
   });
 });
+
+import { cariPengganti, saranPaket, type ObatKatalog } from "./pemeriksaan";
+const ob = (nama: string, isi: string, stok: number, golongan: ObatKatalog["golongan"] = "bebas"): ObatKatalog => ({ id: nama, nama, isi, satuan: "tablet", golongan, stok });
+const KATALOG = [ob("Parasetamol 500 mg", "para", 900), ob("Ambroksol 30 mg", "ambro", 300), ob("Setirizin 10 mg", "setirizin", 3), ob("Ozen 10 mg", "setirizin", 50),
+  ob("Klorfeniramin (CTM) 4 mg", "ctm", 900), ob("Omeprazol 20 mg", "omep", 90, "keras"), ob("Mikonazol krim 2%", "miko", 12)];
+
+describe("saran paket", () => {
+  it("gabung per kode, lewati yang sudah di kartu", () => {
+    const { saran } = saranPaket(["J06.9"], KATALOG, [], []);
+    expect(saran.map((s) => [s.obat.nama, s.jumlah])).toEqual([["Parasetamol 500 mg", 10], ["Ambroksol 30 mg", 10]]);
+    expect(saranPaket(["J06.9"], KATALOG, [], [KATALOG[0]]).saran).toHaveLength(1);
+  });
+  it("stok kurang: isi sama dipakai, tanpa itu stok disebut", () => {
+    const s = saranPaket(["T78.4"], KATALOG, [], []).saran[0];
+    expect([s.obat.nama, s.catatan]).toEqual(["Ozen 10 mg", "isi sama, stok Setirizin kurang"]);
+    const tanpa = saranPaket(["T78.4"], KATALOG.filter((o) => o.nama !== "Ozen 10 mg"), [], []).saran[0];
+    expect([tanpa.obat.nama, tanpa.catatan]).toEqual(["Setirizin 10 mg", "stok 3"]);
+  });
+  it("alergi: tidak disarankan, pengganti fungsi ditawarkan", () => {
+    const { saran, kenaAlergi } = saranPaket(["J06.9"], KATALOG, ["Parasetamol"], []);
+    expect(saran.map((s) => s.obat.nama)).toEqual(["Ambroksol 30 mg"]);
+    expect(kenaAlergi[0]).toMatchObject({ nama: "Parasetamol 500 mg", alergi: "Parasetamol", pengganti: [] });
+  });
+  it("pengganti: isi sama dulu lalu fungsi, hanya yang ada stok", () => {
+    const p = cariPengganti(KATALOG[2], KATALOG, [], new Set());
+    expect(p.map((x) => [x.obat.nama, x.isiSama])).toEqual([["Ozen 10 mg", true], ["Klorfeniramin (CTM) 4 mg", false]]);
+  });
+});

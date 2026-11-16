@@ -1,5 +1,5 @@
 // Hitungan halaman Pemeriksaan (docs/prd-ukk/halaman/pemeriksaan.md §8). Tanpa akses data.
-import { KODE_PENYAKIT, type KodePenyakit } from "../acuanPemeriksaan";
+import { KODE_PENYAKIT, PAKET_OBAT, PENGGANTI_FUNGSI, type KodePenyakit } from "../acuanPemeriksaan";
 
 const MS_PER_MENIT = 60_000;
 const MENUNGGU_MINIMAL_MENIT = 1;
@@ -57,3 +57,51 @@ export const tambahKata = (keluhan: string, kata: string): string => (keluhan.tr
 /** Alergi pertama yang termuat (tanpa beda huruf) di nama obat; null bila tidak ada. */
 export const alergiKena = (alergi: readonly string[], namaObat: string): string | null =>
   alergi.find((a) => a.trim() && namaObat.toLowerCase().includes(a.trim().toLowerCase())) ?? null;
+
+// §8.6 saran paket obat dan pengganti
+export type ObatKatalog = { id: string; nama: string; isi: string; satuan: string; golongan: "bebas" | "bebas_terbatas" | "keras"; stok: number };
+export type Pengganti = { obat: ObatKatalog; isiSama: boolean };
+export type Saran = { obat: ObatKatalog; jumlah: number; catatan: string };
+export type ObatKenaAlergi = { nama: string; alergi: string; pengganti: Pengganti[] };
+
+const boleh = (o: ObatKatalog): boolean => o.golongan !== "keras";
+const namaPendek = (nama: string): string => nama.split(" ")[0];
+
+/** Obat lain yang boleh menggantikan `o`: isi zat sama dulu, lalu pengganti fungsi; stok ada, bukan obat keras, tidak kena alergi, belum di kartu. */
+export function cariPengganti(o: ObatKatalog, katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: ReadonlySet<string>): Pengganti[] {
+  const layak = (x: ObatKatalog) => x.id !== o.id && x.stok > 0 && boleh(x) && !alergiKena(alergi, x.nama) && !kartu.has(x.id);
+  const sama = katalog.filter((x) => x.isi === o.isi && layak(x)).map((obat) => ({ obat, isiSama: true }));
+  const fungsi = (PENGGANTI_FUNGSI[o.nama] ?? []).flatMap((n) => katalog.filter((x) => x.nama === n && x.isi !== o.isi && layak(x))).map((obat) => ({ obat, isiSama: false }));
+  return [...sama, ...fungsi];
+}
+
+/** Paket semua kode terpilih, digabung menurut isi zat (jumlah terbesar), tanpa yang sudah di kartu, obat keras, atau kena alergi. */
+export function saranPaket(kode: readonly string[], katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: readonly ObatKatalog[]): { saran: Saran[]; kenaAlergi: ObatKenaAlergi[] } {
+  const gabung = new Map<string, { obat: ObatKatalog; jumlah: number }>();
+  for (const k of kode) for (const { nama, jumlah } of PAKET_OBAT[k] ?? []) {
+    const obat = katalog.find((x) => x.nama === nama);
+    if (!obat) continue;
+    const ada = gabung.get(obat.isi);
+    if (!ada || jumlah > ada.jumlah) gabung.set(obat.isi, { obat, jumlah });
+  }
+  const idKartu = new Set(kartu.map((o) => o.id));
+  const isiKartu = new Set(kartu.map((o) => o.isi));
+  const saran: Saran[] = [];
+  const kenaAlergi: ObatKenaAlergi[] = [];
+  for (const { obat, jumlah } of gabung.values()) {
+    if (isiKartu.has(obat.isi) || !boleh(obat)) continue;
+    const kena = alergiKena(alergi, obat.nama);
+    if (kena) { kenaAlergi.push({ nama: obat.nama, alergi: kena, pengganti: cariPengganti(obat, katalog, alergi, idKartu) }); continue; }
+    if (obat.stok >= jumlah) { saran.push({ obat, jumlah, catatan: "" }); continue; }
+    const sama = cariPengganti(obat, katalog, alergi, idKartu).find((p) => p.isiSama && p.obat.stok >= jumlah);
+    saran.push(sama ? { obat: sama.obat, jumlah, catatan: `isi sama, stok ${namaPendek(obat.nama)} kurang` } : { obat, jumlah, catatan: `stok ${obat.stok}` });
+  }
+  return { saran, kenaAlergi };
+}
+
+/** §8.5: kunjungan lalu yang boleh dilanjutkan (berkode, paling lama 30 hari). */
+export const BATAS_LANJUT_HARI = 30;
+export const bisaLanjut = (t: { hariLalu: number; kode: readonly string[] } | null): boolean => !!t && t.kode.length > 0 && t.hariLalu <= BATAS_LANJUT_HARI;
+/** "kemarin" bila selisih ≤ 1 hari; selain itu "{tanggal}, {n} hari lalu". */
+export const kapanLalu = (hariLalu: number, tanggal: string): string => (hariLalu <= 1 ? "kemarin" : `${tanggal}, ${hariLalu} hari lalu`);
+export const KONDISI = ["Membaik", "Sama saja", "Memburuk"] as const;

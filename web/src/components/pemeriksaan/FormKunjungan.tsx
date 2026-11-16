@@ -8,6 +8,8 @@ import type { Aktif, BarisAntre, DrafTampil, ObatPilih } from "../../server/peme
 import { ZONA_KLINIK } from "../../lib/zona";
 import { toast } from "../belanja/kirim";
 import { kirimPeriksa } from "./kirim";
+import { bisaLanjut } from "../../lib/rumus/pemeriksaan";
+import { Lanjutan } from "./Lanjutan";
 import { ObatTindakan } from "./ObatTindakan";
 
 const VITAL_UTAMA = [["suhu", "Suhu °C", "36,8"], ["tensi", "Tensi", "110/70"], ["nadi", "Nadi /menit", "80"], ["napas", "Napas /menit", "18"]] as const;
@@ -76,7 +78,7 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
         {orang.kronis.length > 0 && <span className="chip c-warn">{orang.kronis.join(", ")}</span>}
         {aktif.jumlahKunjungan > 0 && <span className="chip c-neu">{aktif.jumlahKunjungan} kunjungan sebelumnya</span>}
       </div>
-      {aktif.terakhir && <div className="note">Terakhir {new Date(aktif.terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}: <b>{aktif.terakhir.kode ? NAMA_KODE[aktif.terakhir.kode] : "—"}</b>{aktif.terakhir.obat.length ? ` · ${aktif.terakhir.obat.join(", ")}` : ""}</div>}
+      {aktif.terakhir && <div className="note">Terakhir {new Date(aktif.terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}: <b>{aktif.terakhir.kode[0] ? NAMA_KODE[aktif.terakhir.kode[0]] : "—"}</b>{aktif.terakhir.obat.length ? ` · ${aktif.terakhir.obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ")}` : ""}</div>}
 
       <h3>1 · Tanda vital <span className="small muted">bila perlu, boleh dilewati</span></h3>
       <div className="pm-vital">
@@ -89,6 +91,7 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
       {peringatan.length > 0 && <p className="note n-bad" role="alert">{peringatan.join(" · ")}</p>}
 
       <h3>2 · Keluhan dan penyakit <span className="small muted">boleh lebih dari satu</span></h3>
+      {bisaLanjut(aktif.terakhir) && <Lanjutan terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} />}
       <div className="field"><label htmlFor="pm-keluhan">Keluhan, dengan kata-kata mahasiswi</label>
         <textarea id="pm-keluhan" rows={2} placeholder="mis. demam sejak semalam, batuk, tenggorokan sakit" value={draf.keluhan} onChange={(e) => ubah({ keluhan: e.target.value })} /></div>
       <div className="chips">{CHIP_KELUHAN.map((k) => <button key={k} type="button" className="btn sm" onClick={() => ubah({ keluhan: tambahKata(draf.keluhan, k) })}>+ {k}</button>)}</div>
