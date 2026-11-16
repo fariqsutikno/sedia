@@ -6,3 +6,4 @@ export * from "./audit";
 export * from "./ai";
 export * from "./uang";
 export * from "./pasien";
+export * from "./belanja";

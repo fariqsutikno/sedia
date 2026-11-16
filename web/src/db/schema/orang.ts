@@ -34,6 +34,8 @@ export const pengguna = pgTable("pengguna", {
   apotekerPj: boolean("apoteker_pj").notNull().default(false),
   namaPendek: text("nama_pendek"),
   jabatan: text("jabatan"),
+  pinGagal: integer("pin_gagal").notNull().default(0),
+  pinTerkunciSampai: timestamp("pin_terkunci_sampai", { withTimezone: true }),
 }, (t) => [unique("pengguna_username_uniq").on(t.klinikId, t.username), unique("pengguna_klinik_id_uniq").on(t.klinikId, t.id)]);
 
 export const sesi = pgTable("sesi", {

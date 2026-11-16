@@ -44,7 +44,7 @@ export const obat = pgTable("obat", {
   hargaBeliAcuan: bigint("harga_beli_acuan", { mode: "number" }),
   pemasokUtamaId: uuid("pemasok_utama_id").references(() => pemasok.id),
   aktif: boolean("aktif").notNull().default(true),
-}, (t) => [index("obat_klinik_nama_idx").on(t.klinikId, t.nama)]);
+}, (t) => [index("obat_klinik_nama_idx").on(t.klinikId, t.nama), unique("obat_klinik_id_uniq").on(t.klinikId, t.id)]); // sasaran FK komposit
 
 export const batch = pgTable("batch", {
   ...kolomJejak(),

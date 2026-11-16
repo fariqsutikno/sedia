@@ -18,6 +18,7 @@ describe("skema inti", () => {
       "riwayat_kunjungan", "kalender_kejadian", "agg_kunjungan_mingguan", "agg_pemakaian_harian",
       "perkiraan", "backtest", "model_registry", "faktor_kelompok", "job_run", "diagnosa_sinonim",
       "anggaran_versi", "dana_masuk", "talangan", "lpj_bulanan", "pasien", "wali", "kunjungan",
+      "berkas_belanja", "baris_belanja", "nota", "harga_beli", "pengaturan_uang",
     ].sort());
     for (const [t, cols] of per) for (const c of JEJAK) expect(cols.has(c), `${t}.${c}`).toBe(true);
   });

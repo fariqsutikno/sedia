@@ -1,0 +1,33 @@
+// Teks tetap halaman Belanja obat (belanja.md §3); satu tempat supaya sama di daftar, jejak, dan strip giliran.
+export type Tahap = "draf" | "diajukan" | "disetujui" | "dibelanjakan" | "selesai" | "talangan";
+export type Jenis = "rutin" | "mendesak" | "talangan";
+
+export const JENIS_LABEL: Record<Jenis, string> = { rutin: "Belanja rutin", mendesak: "Belanja mendesak", talangan: "Talangan" };
+export const STATUS_BELI_LABEL = { belum: "Belum dibeli", dibeli: "Dibeli", dipesan: "Dipesan, menunggu barang", tidak_tersedia: "Tidak tersedia · ditunda" } as const;
+export const STATUS_BELI_WARNA = { belum: "c-neu", dibeli: "c-ok", dipesan: "c-warn", tidak_tersedia: "c-bad" } as const;
+export const PUTUSAN_LABEL = { setuju: "Setujui", kurang: "Kurangi", tunda: "Tunda" } as const;
+
+export const LANGKAH_JEJAK: Record<Jenis, string[]> = {
+  rutin: ["Disusun perawat", "Disetujui keuangan", "Dibelanjakan", "Diterima perawat"],
+  mendesak: ["Disusun perawat", "Disetujui keuangan", "Dibelanjakan", "Diterima perawat"],
+  talangan: ["Dibayar perawat", "Diganti keuangan"],
+};
+/** Langkah sekarang (indeks) per tahap; selesai = semua langkah lewat. */
+export const LANGKAH_AKTIF: Record<Tahap, number> = { draf: 0, diajukan: 1, disetujui: 2, dibelanjakan: 3, talangan: 0, selesai: Infinity };
+
+export const GILIRAN_ANDA: Record<Exclude<Tahap, "selesai">, string> = {
+  draf: "periksa usulan, ubah atau hapus bila perlu, lalu ajukan ke keuangan.",
+  diajukan: "putuskan tiap obat: setujui, kurangi, atau tunda.",
+  disetujui: "beli di apotek mana saja, lalu catat notanya.",
+  dibelanjakan: "cocokkan barang dengan nota, lalu terima.",
+  talangan: "periksa nota, lalu ganti uang perawat.",
+};
+export const MENUNGGU = (tahap: Exclude<Tahap, "selesai">, peran: string, pengaju: string): string => ({
+  draf: `${peran} masih menyusun usulan.`,
+  diajukan: `Menunggu ${peran} menyetujui.`,
+  disetujui: `Menunggu ${peran} berbelanja dan mencatat nota.`,
+  dibelanjakan: `Menunggu ${peran} mencocokkan barang.`,
+  talangan: `Menunggu ${peran} mengganti uang ${pengaju}.`,
+})[tahap];
+
+export const TOAST_MS = 3200;

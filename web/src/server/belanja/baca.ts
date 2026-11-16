@@ -1,0 +1,157 @@
+import { and, count, desc, eq, exists, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { db, type Tx } from "../../db";
+import { barisBelanja, berkasBelanja, nota } from "../../db/schema/belanja";
+import { catatanAktivitas } from "../../db/schema/audit";
+import { obat } from "../../db/schema/obat";
+import { paket, pengguna } from "../../db/schema/orang";
+import { pemasok } from "../../db/schema/pengadaan";
+import { talangan } from "../../db/schema/uang";
+import { ZONA_KLINIK } from "../../lib/zona";
+import { nilaiSetuju, nilaiUsulan, type BarisUang } from "../../lib/rumus/belanja";
+import { hariIni } from "../../lib/rumus/stok";
+import { bersihkanIzin, izinEfektif } from "../auth/izin";
+import type { Baris, Berkas, Tahap } from "./dasar";
+import { hargaTerakhirPerObat } from "./harga";
+import { HAK_TAHAP, punyaGiliran, tahapGiliran } from "./giliran";
+import type { IzinPenuh } from "../auth/izin";
+
+type Conn = Tx | typeof db;
+export const PER_HALAMAN = 8;
+export const STATUS_DAFTAR = ["jalan", "anda", "selesai", "semua"] as const;
+export type StatusDaftar = (typeof STATUS_DAFTAR)[number];
+export type SaringDaftar = { status: StatusDaftar; jenis?: Berkas["jenis"]; tahun?: number; cari?: string; talanganBelumDiganti?: boolean; halaman: number };
+export type TagBayar = { teks: string; warna: "ok" | "warn" | "neu" };
+
+type NotaTalangan = typeof nota.$inferSelect & { diganti: { cara: string; pada: string } | null };
+export type RingkasBerkas = {
+  id: string; no: string; jenis: Berkas["jenis"]; judul: string; tahap: Tahap; tanggal: string;
+  nilai: number; tagBayar: TagBayar | null; giliran: boolean;
+};
+
+/** Nilai berkas (belanja.md §3.2): sudah ada nota → jumlah nota; sudah diputus → nilai disetujui; selain itu nilai usulan. */
+export function nilaiBerkas(b: Pick<Berkas, "tahap">, baris: BarisUang[], notas: Pick<Nota, "nilai">[]): number {
+  if (notas.length) return notas.reduce((s, n) => s + n.nilai, 0);
+  return b.tahap === "draf" || b.tahap === "diajukan" ? nilaiUsulan(baris) : nilaiSetuju(baris);
+}
+type Nota = typeof nota.$inferSelect;
+
+export function tagBayar(b: Pick<Berkas, "tahap">, notas: NotaTalangan[]): TagBayar | null {
+  const asli = notas.filter((n) => n.sumber !== "koreksi");
+  if (!asli.length) return b.tahap === "draf" || b.tahap === "diajukan" ? null : { teks: "Dana belanja · belum dibeli", warna: "neu" };
+  const tal = asli.filter((n) => n.sumber === "talangan");
+  if (tal.length) return tal.every((n) => n.diganti) ? { teks: "Talangan · sudah diganti", warna: "ok" } : { teks: "Talangan · belum diganti", warna: "warn" };
+  return { teks: "Dana belanja · lunas", warna: "ok" };
+}
+
+const tanggalBerkas = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_KLINIK }).format(d);
+const literal = (kolom: Parameters<typeof sql>[1], cari: string) => sql`strpos(lower(${kolom}), ${cari.toLocaleLowerCase("id")}) > 0`;
+
+async function notaDenganTalangan(conn: Conn, klinikId: string, berkasIds: string[]): Promise<NotaTalangan[]> {
+  if (!berkasIds.length) return [];
+  const rows = await conn.select({ n: nota, cara: talangan.digantiCara, pada: talangan.digantiPada }).from(nota)
+    .leftJoin(talangan, eq(talangan.notaId, nota.id))
+    .where(and(eq(nota.klinikId, klinikId), inArray(nota.berkasId, berkasIds))).orderBy(nota.createdAt, nota.id);
+  return rows.map((r) => ({ ...r.n, diganti: r.cara && r.pada ? { cara: r.cara, pada: r.pada } : null }));
+}
+
+/** Daftar berkas: saringan status/jenis/tahun/cari, 8 per halaman, terbaru dulu. */
+export async function daftarBerkas(conn: Conn, klinikId: string, izin: IzinPenuh, q: SaringDaftar): Promise<{ baris: RingkasBerkas[]; total: number }> {
+  const cari = q.cari?.trim();
+  const syarat = [
+    eq(berkasBelanja.klinikId, klinikId),
+    q.status === "jalan" ? ne(berkasBelanja.tahap, "selesai") : undefined,
+    q.status === "anda" ? inArray(berkasBelanja.tahap, tahapGiliran(izin).length ? tahapGiliran(izin) : ["selesai"]) : undefined,
+    q.status === "selesai" ? eq(berkasBelanja.tahap, "selesai") : undefined,
+    q.jenis ? eq(berkasBelanja.jenis, q.jenis) : undefined,
+    q.tahun ? and(gte(berkasBelanja.createdAt, sql`make_timestamptz(${q.tahun}, 1, 1, 0, 0, 0, ${ZONA_KLINIK})`), lt(berkasBelanja.createdAt, sql`make_timestamptz(${q.tahun + 1}, 1, 1, 0, 0, 0, ${ZONA_KLINIK})`)) : undefined,
+    q.talanganBelumDiganti ? exists(conn.select({ x: sql`1` }).from(nota).innerJoin(talangan, eq(talangan.notaId, nota.id))
+      .where(and(eq(nota.berkasId, berkasBelanja.id), sql`${talangan.digantiCara} is null`))) : undefined,
+    cari ? sql`(${literal(berkasBelanja.judul, cari)} or ${literal(berkasBelanja.no, cari)}
+      or exists (select 1 from ${barisBelanja} bb join ${obat} o on o.id = bb.obat_id where bb.berkas_id = ${berkasBelanja.id} and ${literal(sql`o.nama`, cari)})
+      or exists (select 1 from ${nota} n where n.berkas_id = ${berkasBelanja.id} and (${literal(sql`n.no`, cari)} or ${literal(sql`n.tempat_beli`, cari)})))` : undefined,
+  ].filter((x) => x !== undefined);
+  const where = and(...syarat);
+  const [{ total }] = await conn.select({ total: count() }).from(berkasBelanja).where(where);
+  const rows = await conn.select().from(berkasBelanja).where(where).orderBy(desc(berkasBelanja.createdAt), desc(berkasBelanja.no))
+    .limit(PER_HALAMAN).offset((Math.max(1, q.halaman) - 1) * PER_HALAMAN);
+  const ids = rows.map((r) => r.id);
+  const [barisSemua, notas, harga] = await Promise.all([
+    ids.length ? conn.select().from(barisBelanja).where(and(inArray(barisBelanja.berkasId, ids), eq(barisBelanja.dihapus, false))) : Promise.resolve([] as Baris[]),
+    notaDenganTalangan(conn, klinikId, ids),
+    hargaTerakhirPerObat(conn, klinikId),
+  ]);
+  return {
+    total,
+    baris: rows.map((b) => {
+      const notasB = notas.filter((n) => n.berkasId === b.id);
+      return {
+        id: b.id, no: b.no, jenis: b.jenis, judul: b.judul, tahap: b.tahap, tanggal: tanggalBerkas(b.createdAt),
+        nilai: nilaiBerkas(b, barisSemua.filter((x) => x.berkasId === b.id).map((x) => ({ ...x, harga: harga.get(x.obatId) ?? 0 })), notasB),
+        tagBayar: tagBayar(b, notasB), giliran: punyaGiliran(izin, b.tahap),
+      };
+    }),
+  };
+}
+
+/** Jumlah berkas yang menunggu pemegang izin ini (subjudul halaman). */
+export async function jumlahMenunggu(conn: Conn, klinikId: string, izin: IzinPenuh): Promise<number> {
+  const tahap = tahapGiliran(izin);
+  if (!tahap.length) return 0;
+  const [{ n }] = await conn.select({ n: count() }).from(berkasBelanja).where(and(eq(berkasBelanja.klinikId, klinikId), inArray(berkasBelanja.tahap, tahap)));
+  return n;
+}
+
+export type BarisDetail = Baris & { nama: string; satuan: string; harga: number };
+export type RiwayatBerkas = { waktu: Date; pelaku: string; apa: string; sedia: boolean };
+export type DetailBerkas = {
+  berkas: Berkas; baris: BarisDetail[]; dihapusSedia: string[]; nota: (NotaTalangan & { koreksi: Nota[] })[]; riwayat: RiwayatBerkas[];
+  pengaju: string | null; penyetuju: string | null; nilai: { usulan: number; disetujui: number; nota: number }; tagBayar: TagBayar | null;
+};
+
+export async function detailBerkas(conn: Conn, klinikId: string, id: string): Promise<DetailBerkas | null> {
+  const [berkas] = await conn.select().from(berkasBelanja).where(and(eq(berkasBelanja.id, id), eq(berkasBelanja.klinikId, klinikId)));
+  if (!berkas) return null;
+  const [barisRows, notas, harga, riwayat, orang] = await Promise.all([
+    conn.select({ b: barisBelanja, nama: obat.nama, satuan: obat.satuanJual }).from(barisBelanja).innerJoin(obat, eq(obat.id, barisBelanja.obatId))
+      .where(eq(barisBelanja.berkasId, id)).orderBy(barisBelanja.createdAt, barisBelanja.id),
+    notaDenganTalangan(conn, klinikId, [id]),
+    hargaTerakhirPerObat(conn, klinikId),
+    conn.select({ waktu: catatanAktivitas.waktu, apa: catatanAktivitas.apa, pelaku: sql<string | null>`coalesce(${pengguna.namaPendek}, ${pengguna.nama})` })
+      .from(catatanAktivitas).leftJoin(pengguna, eq(pengguna.id, catatanAktivitas.penggunaId))
+      .where(and(eq(catatanAktivitas.klinikId, klinikId), eq(catatanAktivitas.objekJenis, "berkas_belanja"), eq(catatanAktivitas.objekId, id)))
+      .orderBy(catatanAktivitas.waktu, catatanAktivitas.id),
+    conn.select({ id: pengguna.id, nama: sql<string>`coalesce(${pengguna.namaPendek}, ${pengguna.nama})` }).from(pengguna)
+      .where(and(eq(pengguna.klinikId, klinikId), inArray(pengguna.id, [berkas.diajukanOleh, berkas.diputusOleh].filter((x): x is string => !!x)))),
+  ]);
+  const baris = barisRows.filter((r) => !r.b.dihapus).map((r) => ({ ...r.b, nama: r.nama, satuan: r.satuan, harga: harga.get(r.b.obatId) ?? 0 }));
+  const dihapusSedia = barisRows.filter((r) => r.b.dihapus && r.b.asal === "sedia").map((r) => r.nama);
+  const asli = notas.filter((n) => n.sumber !== "koreksi").map((n) => ({ ...n, koreksi: notas.filter((k) => k.koreksiDariId === n.id) }));
+  const nama = (uid: string | null) => orang.find((o) => o.id === uid)?.nama ?? null;
+  return {
+    berkas, baris, dihapusSedia, nota: asli, pengaju: nama(berkas.diajukanOleh), penyetuju: nama(berkas.diputusOleh),
+    riwayat: riwayat.map((r) => ({ waktu: r.waktu, apa: r.apa, pelaku: r.pelaku ?? "SEDIA ✦", sedia: r.pelaku === null })),
+    nilai: { usulan: nilaiUsulan(baris), disetujui: nilaiSetuju(baris), nota: notas.reduce((s, n) => s + n.nilai, 0) },
+    tagBayar: tagBayar(berkas, notas),
+  };
+}
+
+/** Nama peran yang punya giliran di tiap tahap ("Menunggu Keuangan"), dari data paket. */
+export async function peranPerTahap(conn: Conn, klinikId: string): Promise<Partial<Record<Tahap, string>>> {
+  const paketRows = await conn.select({ nama: paket.nama, izin: paket.izin }).from(paket).where(eq(paket.klinikId, klinikId)).orderBy(paket.createdAt);
+  const hasil: Partial<Record<Tahap, string>> = {};
+  for (const t of Object.keys(HAK_TAHAP) as Tahap[]) {
+    const p = paketRows.find((r) => punyaGiliran(izinEfektif([bersihkanIzin(r.izin)], {}), t));
+    if (p) hasil[t] = p.nama;
+  }
+  return hasil;
+}
+
+export const tahunBerkasTersedia = async (conn: Conn, klinikId: string, sekarang: Date): Promise<number[]> => {
+  const rows = await conn.selectDistinct({ tahun: sql<number>`extract(year from ${berkasBelanja.createdAt} at time zone ${ZONA_KLINIK})::int` })
+    .from(berkasBelanja).where(eq(berkasBelanja.klinikId, klinikId));
+  return [...new Set([Number(hariIni(sekarang).split("-")[0]), ...rows.map((r) => r.tahun)])].sort((a, b) => b - a);
+};
+
+/** Pemasok untuk pilihan tempat beli (aktif saja). */
+export const daftarTempatBeli = (conn: Conn, klinikId: string) =>
+  conn.select({ id: pemasok.id, nama: pemasok.nama }).from(pemasok).where(and(eq(pemasok.klinikId, klinikId), eq(pemasok.aktif, true))).orderBy(pemasok.nama);

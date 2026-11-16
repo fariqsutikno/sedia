@@ -78,6 +78,13 @@
       "when": 1794795713304,
       "tag": "0010_kunci_klinik_komposit",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794799160606,
+      "tag": "0011_belanja",
+      "breakpoints": true
     }
   ]
 }

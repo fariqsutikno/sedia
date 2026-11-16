@@ -9,6 +9,7 @@ import { catatAktivitas } from "../../server/audit/catat";
 import { hashSandi } from "../../server/auth/sandi";
 import { catatMutasi, perbaruiStatusBatch } from "../../server/stok/mutasi";
 import { seedMahasiswi } from "./mahasiswi";
+import { seedAnggaran } from "./uang";
 import { GOLOBAT, KELOMPOK, OBAT, PAKET_BAWAAN, PEMASOK, PENGGUNA_CONTOH } from "./data";
 
 export const NAMA_KLINIK = "UKK Asrama Putri STDI";
@@ -107,6 +108,7 @@ export async function seed(conn: Tx | typeof db, sekarang: Date): Promise<{ klin
       if (u.paket === "perawat") perawatId ||= dibuat.id;
     }
     await seedMahasiswi(tx, klinikId, perawatId, sekarang);
+    await seedAnggaran(tx, klinikId, sekarang);
 
     await catatAktivitas(tx, { klinikId, penggunaId: null, jenis: "Data contoh", objekJenis: "klinik", objekId: klinikId, apa: "Data contoh dimuat" });
     return { klinikId };

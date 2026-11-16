@@ -10,6 +10,8 @@ export type StokObat = {
   obatId: string; nama: string; isi: string; golongan: string; satuan: string;
   stok: number; harian: number; hariCukup: number; edTerdekatHari: number | null;
   nilaiBerisiko: number; jarang: boolean; lamaKirim: number; status: string; batches: BatchHitung[];
+  /** Rantai pesan PRD §3.3-3.4; dasar saran Belanja. */
+  titikPesan: number; isiSampai: number;
 };
 type Conn = Tx | typeof db;
 
@@ -77,7 +79,7 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
     const lk = lamaKirim ?? 0;
     const lama = lamaTungguAwal(lk);
     // [ASUMSI] kelas VEN dan riwayat σL belum ada di data: VEN bawaan, σL awal (PRD §3.2).
-    const { titikPesan } = titikPesanDanIsiSampai({
+    const { titikPesan, isiSampai } = titikPesanDanIsiSampai({
       d: h, sd: sdHarian, lama, sdLama: sdLamaAwal(lama), jarak: JARAK_BELANJA_HARI, stokMinimum: Number(o.stokMinimum),
     });
     return {
@@ -85,7 +87,7 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
       golongan: o.golongan, satuan: o.satuanJual, stok, harian: h, hariCukup,
       edTerdekatHari: bs.length ? Math.min(...bs.map((b) => hariKeEd(b.ed, sekarang))) : null,
       nilaiBerisiko: r.nilai, jarang: r.jarang, lamaKirim: lk,
-      status: statusStok(stok, titikPesan, r.nilai, r.jarang), batches: bs,
+      status: statusStok(stok, titikPesan, r.nilai, r.jarang), batches: bs, titikPesan, isiSampai,
     };
   });
 }

@@ -61,11 +61,11 @@ export async function daftarDanaMasuk(klinikId: string, conn: Conn = db): Promis
 }
 
 export async function catatTalangan(klinikId: string, t: {
-  dibayarOlehId: string; dibayarPada: Date; nilai: number; tempatBeli: string; pemasokId?: string; nomorNota?: string;
+  dibayarOlehId: string; dibayarPada: Date; nilai: number; tempatBeli: string; pemasokId?: string; nomorNota?: string; notaId?: string;
 }, tx: Tx): Promise<Talangan> {
   const [baru] = await tx.insert(talangan).values({
     klinikId, dibayarOleh: t.dibayarOlehId, dibayarPada: t.dibayarPada, nilai: t.nilai,
-    tempatBeli: t.tempatBeli, pemasokId: t.pemasokId, nomorNota: t.nomorNota, createdBy: t.dibayarOlehId,
+    tempatBeli: t.tempatBeli, pemasokId: t.pemasokId, nomorNota: t.nomorNota, notaId: t.notaId, createdBy: t.dibayarOlehId,
   }).returning();
   await catatAktivitas(tx, {
     klinikId, penggunaId: t.dibayarOlehId, jenis: "Talangan", objekJenis: "talangan", objekId: baru.id,

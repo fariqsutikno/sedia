@@ -2,6 +2,7 @@ import { bigint, check, foreignKey, date, integer, pgEnum, pgTable, text, timest
 import { sql } from "drizzle-orm";
 import { kolomJejak } from "../kolom";
 import { pengguna } from "./orang";
+import { nota } from "./belanja";
 import { pemasok } from "./pengadaan";
 
 export const pembagianAnggaran = pgEnum("pembagian_anggaran", ["pola", "rata"]);
@@ -44,7 +45,6 @@ export const talangan = pgTable("talangan", {
   pemasokId: uuid("pemasok_id"), // null = toko yang belum terdaftar sebagai pemasok
   tempatBeli: text("tempat_beli").notNull(), // nama toko apa adanya, juga bila pemasokId terisi
   nomorNota: text("nomor_nota"),
-  // ponytail: FK ke tabel nota ditambah saat Belanja dibangun; sementara uuid polos.
   notaId: uuid("nota_id"),
   digantiCara: caraGanti("diganti_cara"),
   digantiPada: date("diganti_pada"),
@@ -52,6 +52,7 @@ export const talangan = pgTable("talangan", {
 }, (t) => [
   foreignKey({ name: "talangan_dibayar_oleh_fk", columns: [t.klinikId, t.dibayarOleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
   foreignKey({ name: "talangan_diganti_oleh_fk", columns: [t.klinikId, t.digantiOleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
+  foreignKey({ name: "talangan_nota_fk", columns: [t.klinikId, t.notaId], foreignColumns: [nota.klinikId, nota.id] }),
   foreignKey({ name: "talangan_pemasok_fk", columns: [t.klinikId, t.pemasokId], foreignColumns: [pemasok.klinikId, pemasok.id] }),
   check("talangan_nilai_positif", sql`${t.nilai} > 0`),
   check("talangan_diganti_utuh", sql`(${t.digantiCara} is null and ${t.digantiPada} is null and ${t.digantiOleh} is null) or (${t.digantiCara} is not null and ${t.digantiPada} is not null and ${t.digantiOleh} is not null)`),

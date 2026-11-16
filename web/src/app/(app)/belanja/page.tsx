@@ -1,0 +1,84 @@
+import { db } from "../../../db";
+import { BatasTalangan } from "../../../components/belanja/AksiUang";
+import { DaftarBerkas } from "../../../components/belanja/DaftarBerkas";
+import { IsiBerkas, type KonteksBerkas } from "../../../components/belanja/IsiBerkas";
+import { KepalaUang } from "../../../components/belanja/KepalaUang";
+import type { ObatPilihan } from "../../../components/belanja/Draf";
+import type { SaranTampil } from "../../../components/belanja/KartuSaran";
+import { Toast } from "../../../components/belanja/Toast";
+import { TombolBaru } from "../../../components/belanja/TombolBaru";
+import { Hero } from "../../../components/shell/Hero";
+import { hariIni } from "../../../lib/rumus/stok";
+import { tambahHari } from "../../../lib/tanggal";
+import { levelCukup } from "../../../server/auth/izin";
+import { wajibHalaman } from "../../../server/auth/halaman";
+import { daftarBerkas, daftarTempatBeli, detailBerkas, jumlahMenunggu, peranPerTahap, STATUS_DAFTAR, tahunBerkasTersedia, type StatusDaftar } from "../../../server/belanja/baca";
+import { bolehLihatBelanja } from "../../../server/belanja/giliran";
+import { bacaBatasTalangan } from "../../../server/belanja/nota";
+import { saranBelanja } from "../../../server/belanja/saran";
+import { KATALOG_GALAT } from "../../../server/galat";
+import { ringkasanAnggaran } from "../../../server/uang/ringkasan";
+import "../../../styles/belanja.css";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const JENIS = ["rutin", "mendesak", "talangan"] as const;
+const TAHUN_MIN = 2000;
+const TAHUN_MAKS = 2999;
+
+export default async function Belanja({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sesi = await wajibHalaman("belanja");
+  const judul = "Belanja obat";
+  if (!bolehLihatBelanja(sesi.izin)) return <Hero judul={judul} kalimat={KATALOG_GALAT.TIDAK_ADA_IZIN.pesan} />;
+
+  const sp = await searchParams;
+  const satu = (k: string) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; };
+  const status: StatusDaftar = STATUS_DAFTAR.find((s) => s === satu("status")) ?? "jalan";
+  const jenis = JENIS.find((j) => j === satu("jenis"));
+  const tahun = Number(satu("tahun")) >= TAHUN_MIN && Number(satu("tahun")) <= TAHUN_MAKS ? Number(satu("tahun")) : undefined;
+  const halaman = Math.max(1, Math.trunc(Number(satu("halaman"))) || 1);
+  const q = satu("q")?.trim() || undefined;
+  const talangan = satu("talangan") === "1";
+  const buka = UUID.test(satu("buka") ?? "") ? satu("buka") : undefined;
+
+  const { klinikId, izin } = sesi;
+  const sekarang = new Date();
+  const perawat = levelCukup(izin.pesanan, "kerjakan");
+  const keuangan = levelCukup(izin.persetujuan_pesanan, "setujui");
+  const [anggaran, daftar, menunggu, peran, tahunTersedia, tempat, batas, saranSemua] = await Promise.all([
+    ringkasanAnggaran(db, klinikId, sekarang),
+    daftarBerkas(db, klinikId, izin, { status, jenis, tahun, cari: q, talanganBelumDiganti: talangan, halaman }),
+    jumlahMenunggu(db, klinikId, izin),
+    peranPerTahap(db, klinikId),
+    tahunBerkasTersedia(db, klinikId, sekarang),
+    daftarTempatBeli(db, klinikId),
+    bacaBatasTalangan(db, klinikId),
+    perawat ? saranBelanja(db, klinikId, sekarang) : Promise.resolve([]),
+  ]);
+  const tampilId = buka ?? daftar.baris[0]?.id;
+  const detail = tampilId ? await detailBerkas(db, klinikId, tampilId) : null;
+
+  const hari = hariIni(sekarang);
+  const saran: SaranTampil[] = saranSemua.filter((s) => !s.sudahAda).map((s) => ({
+    obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, jumlah: s.jumlah, kelompok: s.kelompok, harga: s.harga,
+    batasTanggal: s.batasAjukanHari === null ? null : tambahHari(hari, s.batasAjukanHari),
+  }));
+  const pilihan: ObatPilihan[] = saranSemua.map((s) => ({
+    obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, harga: s.harga, saran: s.kelompok === "tahan" ? 0 : s.jumlah,
+  }));
+  const belanjaMendesak = { pilihan, mendesakIds: saran.filter((s) => s.kelompok === "mendesak").map((s) => s.obatId), tempat, batas };
+  const konteks: KonteksBerkas = { izin, sekarang, peran, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, pilihan, saran, tempat, belanjaMendesak };
+
+  return (
+    <>
+      <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · perawat mengusulkan → keuangan menyetujui & membeli → perawat menerima`}
+        aksi={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>} />
+      <KepalaUang a={anggaran} />
+      <div className={`bl-grid ${buka ? "bl-buka" : ""}`}>
+        <DaftarBerkas baris={daftar.baris} total={daftar.total} param={{ status, jenis, tahun, q, talangan, halaman }} tahunTersedia={tahunTersedia}
+          bukaId={buka} bolehTalangan={keuangan} peranTahap={peran as Record<string, string>} />
+        {detail && <div className={buka ? "" : "bl-otomatis"}><IsiBerkas d={detail} k={konteks} /></div>}
+      </div>
+      <Toast />
+    </>
+  );
+}

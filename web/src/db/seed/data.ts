@@ -46,13 +46,13 @@ export const PAKET_BAWAAN: Record<string, PaketBawaan> = {
     nama: "Perawat",
     halaman: ["beranda", "pemeriksaan", "mahasiswi", "stok", "belanja", "biaya", "perkiraan", "laporan", "katalog", "aktivitas", "pengaturan", "antrean-tv", "kios"],
     menuHp: ["beranda", "pemeriksaan", "stok", "belanja"],
-    izin: { pasien: "kerjakan", pemeriksaan: "kerjakan", stok: "kerjakan", opname: "kerjakan", laporan: "lihat" },
+    izin: { pasien: "kerjakan", pemeriksaan: "kerjakan", stok: "kerjakan", opname: "kerjakan", pesanan: "kerjakan", terima: "kerjakan", laporan: "lihat" },
   },
   keuangan: {
     nama: "Keuangan",
     halaman: ["beranda", "stok", "belanja", "anggaran", "biaya", "perkiraan", "laporan", "katalog", "aktivitas", "pengaturan"],
     menuHp: ["beranda", "belanja", "anggaran", "laporan"],
-    izin: { stok: "lihat", laporan: "lihat", persetujuan_pesanan: "setujui" },
+    izin: { stok: "lihat", pesanan: "lihat", laporan: "lihat", persetujuan_pesanan: "setujui" },
   },
 };
 

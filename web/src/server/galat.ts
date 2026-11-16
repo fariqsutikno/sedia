@@ -15,6 +15,18 @@ export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = 
   BATCH_TIDAK_BISA_DIPAKAI: { status: 422, pesan: "Batch ini tidak bisa dipakai karena {status}." },
   SUDAH_DITANDAI: { status: 422, pesan: "Sudah ditandai sebelumnya." },
   NOMOR_IDENTITAS_SUDAH_ADA: { status: 422, pesan: "Nomor identitas ini sudah terdaftar." },
+  TAHAP_TIDAK_SESUAI: { status: 409, pesan: "Pengajuan ini sudah berpindah tahap. Muat ulang halaman." },
+  PIN_DIPERLUKAN: { status: 400, pesan: "Masukkan PIN 6 digit untuk aksi ini." },
+  PIN_SALAH: { status: 403, pesan: "PIN salah. Sisa {sisa} percobaan." },
+  PIN_TERKUNCI: { status: 423, pesan: "PIN terkunci karena terlalu sering salah. Coba lagi dalam {menit} menit." },
+  PIN_BELUM_DIATUR: { status: 422, pesan: "PIN belum diatur untuk akun ini." },
+  SETUJUI_SENDIRI: { status: 403, pesan: "Pengaju tidak boleh menyetujui usulannya sendiri. Minta orang lain menyetujui." },
+  TERIMA_SENDIRI: { status: 403, pesan: "Yang mencatat nota tidak boleh menerima barangnya sendiri. Minta orang lain menerima." },
+  MELEBIHI_BATAS_TALANGAN: { status: 422, pesan: "Melebihi batas talangan. Minta persetujuan dulu." },
+  ED_TIDAK_SAH: { status: 422, pesan: "ED wajib (bb/tt) dan harus sesudah bulan ini." },
+  BELANJA_KOSONG: { status: 422, pesan: "Belum ada obat yang diusulkan." },
+  TIDAK_ADA_YANG_DISETUJUI: { status: 422, pesan: "Tidak ada obat yang disetujui. Pakai \"Kembalikan ke perawat\"." },
+  BELANJA_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
   JUMLAH_TIDAK_SAH: { status: 422, pesan: "Jumlah tidak sesuai dengan jenis transaksi." },
 };
 
