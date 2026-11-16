@@ -8,6 +8,7 @@ import { katalogPemasok, pemasok } from "../schema/pengadaan";
 import { catatAktivitas } from "../../server/audit/catat";
 import { hashSandi } from "../../server/auth/sandi";
 import { catatMutasi, perbaruiStatusBatch } from "../../server/stok/mutasi";
+import { seedMahasiswi } from "./mahasiswi";
 import { GOLOBAT, KELOMPOK, OBAT, PAKET_BAWAAN, PEMASOK, PENGGUNA_CONTOH } from "./data";
 
 export const NAMA_KLINIK = "UKK Asrama Putri STDI";
@@ -97,12 +98,15 @@ export async function seed(conn: Tx | typeof db, sekarang: Date): Promise<{ klin
       const [r] = await tx.insert(paket).values({ klinikId, kunci, nama: p.nama, jenis: "bawaan", izin: p.izin, halaman: p.halaman, menuHp: p.menuHp }).returning({ id: paket.id });
       paketId.set(kunci, r.id);
     }
+    let perawatId = "";
     for (const u of PENGGUNA_CONTOH) {
-      await tx.insert(pengguna).values({
+      const [dibuat] = await tx.insert(pengguna).values({
         klinikId, nama: u.nama, namaPendek: u.namaPendek, jabatan: u.jabatan, username: u.username,
         passwordHash: await hash(SANDI), pinHash: await hash(PIN), paketId: paketId.get(u.paket)!, lihatRupiah: u.lihatRupiah,
-      });
+      }).returning({ id: pengguna.id });
+      if (u.paket === "perawat") perawatId ||= dibuat.id;
     }
+    await seedMahasiswi(tx, klinikId, perawatId, sekarang);
 
     await catatAktivitas(tx, { klinikId, penggunaId: null, jenis: "Data contoh", objekJenis: "klinik", objekId: klinikId, apa: "Data contoh dimuat" });
     return { klinikId };

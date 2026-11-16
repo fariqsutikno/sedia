@@ -3,9 +3,10 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { cariHalaman } from "../../lib/halaman";
 import { tumpukBaru, type IsiLaci, type JenisProfil } from "../../lib/tumpukLaci";
+import { ProfilOrang } from "../mahasiswi/ProfilOrang";
 
 type BukaLaci = (isi: IsiLaci, dariLaci: boolean) => void;
-const KonteksLaci = createContext<BukaLaci | null>(null);
+const KonteksLaci = createContext<{ buka: BukaLaci; tutup: () => void } | null>(null);
 const DalamLaci = createContext(false);
 
 const JUDUL_LACI: Record<JenisProfil, string> = { obat: "Obat", penyakit: "Penyakit", pemasok: "Pemasok", orang: "Profil" };
@@ -33,7 +34,7 @@ export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly 
   const tombolBuka = tujuan && halamanBoleh.includes(tujuan.halaman) ? { label: `Buka di ${cariHalaman(tujuan.halaman)!.label}`, href: tujuan.href(atas.id) } : null;
 
   return (
-    <KonteksLaci value={(isi, dariLaci) => setTumpuk((t) => tumpukBaru(t, isi, dariLaci))}>
+    <KonteksLaci value={{ buka: (isi, dariLaci) => setTumpuk((t) => tumpukBaru(t, isi, dariLaci)), tutup }}>
       {children}
       {atas && (
         <>
@@ -47,8 +48,11 @@ export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly 
             </div>
             <div className="laci-b">
               <DalamLaci value>
-                {/* ponytail: judul + nama saja; isi profil menyusul bersama halaman Katalog dan Mahasiswi */}
-                <h3>{atas.nama}</h3>
+                {atas.jenis === "orang"
+                  // key: laci baru untuk orang lain memuat ulang profil, bukan memakai keadaan orang sebelumnya
+                  ? <ProfilOrang key={atas.id} nomor={atas.id} />
+                  // ponytail: judul saja; isi profil obat, penyakit, pemasok menyusul bersama halaman Katalog
+                  : <h3>{atas.nama}</h3>}
               </DalamLaci>
             </div>
           </aside>
@@ -60,8 +64,15 @@ export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly 
 
 /** A name that opens the profile drawer. Explicit on purpose: no automatic name detection in page text. */
 export function NamaProfil({ jenis, id, children }: { jenis: JenisProfil; id: string; children: string }) {
-  const buka = useContext(KonteksLaci);
-  const dalamLaci = useContext(DalamLaci);
+  const buka = useBukaLaci();
   if (!buka) return <>{children}</>; // outside the frame (public screens): plain text
-  return <button type="button" className="nama-profil" onClick={() => buka({ jenis, id, nama: children }, dalamLaci)}>{children}</button>;
+  return <button type="button" className="nama-profil" onClick={() => buka({ jenis, id, nama: children })}>{children}</button>;
 }
+
+/** Membuka laci dari komponen mana pun di dalam kerangka; null di luar kerangka. Dari dalam laci, yang baru ditumpuk. */
+export function useBukaLaci(): ((isi: IsiLaci) => void) | null {
+  const laci = useContext(KonteksLaci);
+  const dalamLaci = useContext(DalamLaci);
+  return laci ? (isi) => laci.buka(isi, dalamLaci) : null;
+}
+export const useTutupLaci = (): (() => void) => useContext(KonteksLaci)?.tutup ?? (() => {});

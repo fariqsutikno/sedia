@@ -1,0 +1,14 @@
+.mhs-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+.mhs-saring{position:sticky;top:12px}
+.mhs-ringkas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.mhs-kartu{text-align:left;cursor:pointer;font:inherit;color:inherit}
+.mhs-kartu.on{border:2px solid var(--primary);background:var(--primary-tint)}
+.mhs-kartu .metric{display:block}
+.mhs-baris{cursor:pointer}.mhs-baris:hover{background:var(--surface-200)}
+@media (max-width:1100px){.mhs-ringkas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .mhs-grid{grid-template-columns:1fr}.mhs-saring{position:static;order:2}
+  .mhs-ringkas .metric{font-size:18px;line-height:24px}
+  .mhs-grid td.hp-sembunyi{display:none}
+  .mhs-grid .btn,.mhs-grid .fchip{min-height:44px}
+}
