@@ -29,9 +29,9 @@ describe("rumus stok", () => {
     expect([j.jarang, j.nilai, j.sisa]).toEqual([true, 0, 295]);
   });
   it("statusStok", () => {
-    expect(statusStok(0.36, 5, 0, false)).toBe("Hampir habis");
-    expect(statusStok(80, 3, 102000, false)).toBe("Perlu dipakai dulu");
-    expect(statusStok(80, 3, 0, false)).toBe("Cukup");
+    expect(statusStok(10, 10, 0, false)).toBe("Hampir habis");
+    expect(statusStok(80, 30, 102000, false)).toBe("Perlu dipakai dulu");
+    expect(statusStok(80, 30, 0, false)).toBe("Cukup");
   });
   it("hariKeEd_zona_jakarta", () => {
     expect(hariKeEd("2026-11-03", new Date("2026-11-02T16:30:00Z"))).toBe(1);

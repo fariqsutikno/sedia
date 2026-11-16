@@ -2,6 +2,7 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { pemasok } from "../../db/schema/pengadaan";
+import { JARAK_BELANJA_HARI, lamaTungguAwal, sdLamaAwal, titikPesanDanIsiSampai } from "../../lib/rumus/pesan";
 import { hariIni, hariKeEd, risikoEd, statusStok, type BatchHitung } from "../../lib/rumus/stok";
 
 export type StokObat = {
@@ -55,12 +56,17 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
     const hariCukup = h > 0 ? stok / h : Infinity;
     const r = risikoEd(bs, h, sekarang);
     const lk = lamaKirim ?? 0;
+    const lama = lamaTungguAwal(lk);
+    // [ASUMSI] σd, kelas VEN dan riwayat σL belum ada di data: σd = 0, VEN bawaan, σL awal (PRD §3.2).
+    const { titikPesan } = titikPesanDanIsiSampai({
+      d: h, sd: 0, lama, sdLama: sdLamaAwal(lama), jarak: JARAK_BELANJA_HARI, stokMinimum: Number(o.stokMinimum),
+    });
     return {
       obatId: o.id, nama: o.nama, isi: isiObat(o),
       golongan: o.golongan, satuan: o.satuanJual, stok, harian: h, hariCukup,
       edTerdekatHari: bs.length ? Math.min(...bs.map((b) => hariKeEd(b.ed, sekarang))) : null,
       nilaiBerisiko: r.nilai, jarang: r.jarang, lamaKirim: lk,
-      status: statusStok(hariCukup, lk, r.nilai, r.jarang), batches: bs,
+      status: statusStok(stok, titikPesan, r.nilai, r.jarang), batches: bs,
     };
   });
 }
