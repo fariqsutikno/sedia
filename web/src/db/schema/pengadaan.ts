@@ -23,7 +23,7 @@ export const pemasok = pgTable("pemasok", {
   // Seeded; auto-calculated from receipts arrives in Rencana 7.
   lamaKirimHari: integer("lama_kirim_hari"),
   aktif: boolean("aktif").notNull().default(true),
-});
+}, (t) => [unique("pemasok_klinik_id_uniq").on(t.klinikId, t.id)]); // sasaran FK komposit
 
 export const katalogPemasok = pgTable("katalog_pemasok", {
   ...kolomJejak(),

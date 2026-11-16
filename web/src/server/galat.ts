@@ -13,6 +13,8 @@ export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = 
   DATA_TIDAK_SAH: { status: 400, pesan: "Data yang dikirim tidak lengkap." },
   STOK_TIDAK_CUKUP: { status: 422, pesan: "Stok {obat} tinggal {n} {satuan}." },
   BATCH_TIDAK_BISA_DIPAKAI: { status: 422, pesan: "Batch ini tidak bisa dipakai karena {status}." },
+  SUDAH_DITANDAI: { status: 422, pesan: "Sudah ditandai sebelumnya." },
+  NOMOR_IDENTITAS_SUDAH_ADA: { status: 422, pesan: "Nomor identitas ini sudah terdaftar." },
   JUMLAH_TIDAK_SAH: { status: 422, pesan: "Jumlah tidak sesuai dengan jenis transaksi." },
 };
 

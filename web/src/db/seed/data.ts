@@ -2,7 +2,6 @@
 // harian = kebutuhan nyata per hari; b = [no_batch, ed_days, qty].
 type Pemasok = { nama: string; jenis: string; lama: number; pemenuhan: number };
 type ObatMock = { id: string; nama: string; isi: string; kelas: string; sat: string; harga: number; harian: number; klp: string; pemasok: string; b: [string, number, number][]; tak?: number; gol?: string };
-type UserMock = { nama: string; paket: string; menus: string[] };
 export const PEMASOK: Record<string, Pemasok> = {
   mitra:{nama:'PBF Mitra Sehat',jenis:'PBF',lama:3,pemenuhan:96},
   anugrah:{nama:'PBF Anugrah Farma',jenis:'PBF',lama:5,pemenuhan:88},
@@ -38,14 +37,29 @@ export const OBAT: ObatMock[] = [
 
 export const GOLOBAT: Record<string, string> = {pct:'bebas',ant:'bebas',ora:'bebas',vtc:'bebas',ctm:'bebas_terbatas',amb:'bebas_terbatas',ctz:'bebas_terbatas',dmp:'bebas_terbatas',znc:'bebas_terbatas',mik:'bebas_terbatas'};
 
-export const USERS: Record<string, UserMock> = {
- rina:{nama:'Rina Wulandari',paket:'Paket Apoteker + Kasir',menus:['hariini','resep','stok','terima','opname','usulan','pesanan','perkiraan','kasir','tagihan','cara']},
- andi:{nama:'dr. Andi Pratama',paket:'Paket Dokter',menus:['hariini','antrean','periksa','perkiraan','cara']},
- dewi:{nama:'Dewi Lestari',paket:'Paket Perawat + Pendaftaran',menus:['hariini','pasien','antrean','periksa','cara']},
- sari:{nama:'Bu Sari Hartono',paket:'Paket Pemilik',menus:['hariini','persetujuan','laporan','catatan','perkiraan','stok','tagihan','pengaturan','cara']},
- yoga:{nama:'Yoga Saputra',paket:'Paket Admin klinik',menus:['hariini','pengaturan','catatan','cara']},
- laila:{nama:'Ns. Laila Rahmawati',paket:'Paket Perawat tunggal',menus:['hariini','pasien','periksa','stok','opname','usulan','perkiraan','cara']}
+import type { IzinPaket } from "../../server/auth/izin";
+
+type PaketBawaan = { nama: string; halaman: string[]; menuHp: string[]; izin: IzinPaket };
+/** Dua peran bawaan (04-fitur-tambahan.md §1, MVP): hak tetap. Halaman yang terlihat = `halaman`; `izin` hanya untuk API stok/perkiraan. */
+export const PAKET_BAWAAN: Record<string, PaketBawaan> = {
+  perawat: {
+    nama: "Perawat",
+    halaman: ["beranda", "pemeriksaan", "mahasiswi", "stok", "belanja", "biaya", "perkiraan", "laporan", "katalog", "aktivitas", "pengaturan", "antrean-tv", "kios"],
+    menuHp: ["beranda", "pemeriksaan", "stok", "belanja"],
+    izin: { pasien: "kerjakan", pemeriksaan: "kerjakan", stok: "kerjakan", opname: "kerjakan", laporan: "lihat" },
+  },
+  keuangan: {
+    nama: "Keuangan",
+    halaman: ["beranda", "stok", "belanja", "anggaran", "biaya", "perkiraan", "laporan", "katalog", "aktivitas", "pengaturan"],
+    menuHp: ["beranda", "belanja", "anggaran", "laporan"],
+    izin: { stok: "lihat", laporan: "lihat", persetujuan_pesanan: "setujui" },
+  },
 };
+
+export const PENGGUNA_CONTOH = [
+  { username: "laila", nama: "Ns. Laila Rahmawati, S.Kep.", namaPendek: "Ns. Laila", jabatan: "Perawat UKK", paket: "perawat", lihatRupiah: false },
+  { username: "wisnu", nama: "Wisnu Jatmiko, S.E., M.M.", namaPendek: "Pak Wisnu", jabatan: "Keuangan kampus", paket: "keuangan", lihatRupiah: true },
+];
 
 // KELOMPOK names from the mockup; flat ICD-10 prefixes (startsWith) equal to ATURAN_BAWAAN ranges in worker/sedia_worker/kelompok.py. Order = priority.
 export const KELOMPOK: Record<string, { nama: string; prefixes: string[] }> = {

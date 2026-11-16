@@ -1,37 +1,17 @@
-import { Fragment } from "react";
-import { HALAMAN, type HalamanMenu } from "../../lib/halaman";
-import { menuBergrup, type HalamanKey } from "../../server/auth/izin";
-import { Ikon } from "./Ikon";
-import { NavTautan } from "./Laci";
+import type { Halaman } from "../../lib/halaman";
+import { DaftarMenu } from "./DaftarMenu";
 
-export function Sidebar({ namaKlinik, terlihat, labelKasir }: { namaKlinik: string; terlihat: HalamanKey[]; labelKasir: string }) {
+export function Sidebar({ namaFasilitas, menu }: { namaFasilitas: string; menu: readonly Halaman[] }) {
   return (
-    <aside className="side" id="menu-samping">
-      <div className="brand">
-        <div className="mark">S</div>
-        <div><b>SEDIA</b><small>{namaKlinik}</small></div>
+    <nav className="samping menu-isi" aria-label="Menu utama">
+      <div className="merek">
+        {/* eslint-disable-next-line @next/next/no-img-element -- fixed local SVGs, nothing to optimise */}
+        <img className="lg-penuh" src="/logo-sedia.svg" alt="SEDIA" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="lg-ikon" src="/logo-sedia-ikon.svg" alt="SEDIA" />
+        <small>{namaFasilitas}</small>
       </div>
-      <nav className="nav" aria-label="Menu utama">
-        {menuBergrup(terlihat).map(({ grup, halaman }) => {
-          const item = halaman.filter((h): h is HalamanMenu => h !== "cara"); // "Cara mencoba" is mockup-only (§13.1)
-          if (!item.length) return null;
-          return (
-            <Fragment key={grup}>
-              <div className="sep">{grup}</div>
-              {item.map((h) => {
-                const judul = h === "kasir" ? labelKasir : HALAMAN[h].judul;
-                return (
-                  <div className="navi" key={h}>
-                    <NavTautan href={HALAMAN[h].href} judul={judul}>
-                      <span className="l"><span className="ib"><Ikon nama={HALAMAN[h].ikon} /></span><span className="lbl">{judul}</span></span>
-                    </NavTautan>
-                  </div>
-                );
-              })}
-            </Fragment>
-          );
-        })}
-      </nav>
-    </aside>
+      <DaftarMenu menu={menu} />
+    </nav>
   );
 }

@@ -64,6 +64,20 @@
       "when": 1794437687601,
       "tag": "0008_diagnosa_sinonim",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794795325541,
+      "tag": "0009_kerangka_uang_pasien",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794795713304,
+      "tag": "0010_kunci_klinik_komposit",
+      "breakpoints": true
     }
   ]
 }

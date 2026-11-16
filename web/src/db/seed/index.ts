@@ -6,12 +6,11 @@ import { batch, kelompokPenyakit, mutasiStok, obat } from "../schema/obat";
 import { paket, pengguna } from "../schema/orang";
 import { katalogPemasok, pemasok } from "../schema/pengadaan";
 import { catatAktivitas } from "../../server/audit/catat";
-import { KUNCI_IZIN } from "../../server/auth/izin";
 import { hashSandi } from "../../server/auth/sandi";
 import { catatMutasi, perbaruiStatusBatch } from "../../server/stok/mutasi";
-import { GOLOBAT, KELOMPOK, OBAT, PEMASOK, USERS } from "./data";
+import { GOLOBAT, KELOMPOK, OBAT, PAKET_BAWAAN, PEMASOK, PENGGUNA_CONTOH } from "./data";
 
-export const NAMA_KLINIK = "Klinik Pratama Sehat Sentosa";
+export const NAMA_KLINIK = "UKK Asrama Putri STDI";
 const HARI = 86_400_000;
 const SANDI = "sedia123";
 const PIN = "123456";
@@ -26,30 +25,6 @@ function mulberry32(a: number) {
 }
 
 const tglJakarta = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_KLINIK });
-
-// [ASUMSI] paket bawaan lengkap §5.18 di Rencana 8
-const MENU_KE_KUNCI: Record<string, string> = {
-  pasien: "pasien", antrean: "pasien", periksa: "pemeriksaan", resep: "resep", kasir: "kasir", tagihan: "kasir",
-  stok: "stok", perkiraan: "stok", terima: "terima", opname: "opname", usulan: "pesanan", pesanan: "pesanan",
-  persetujuan: "persetujuan_pesanan", laporan: "laporan", catatan: "laporan", pengaturan: "pengaturan",
-};
-
-function izinDari(menus: string[], pemilik: boolean): Record<string, string> {
-  const izin = Object.fromEntries(KUNCI_IZIN.map((k) => [k, "none"]));
-  for (const m of menus) {
-    const k = MENU_KE_KUNCI[m];
-    if (k) izin[k] = "kerjakan";
-  }
-  // perkiraan-only access is read-only on stok
-  if (menus.includes("perkiraan") && !menus.includes("stok")) izin.stok = "lihat";
-  if (pemilik) {
-    // owner views stok/kasir and approves, doesn't operate
-    for (const k of ["stok", "kasir"]) if (izin[k] !== "none") izin[k] = "lihat";
-    izin.persetujuan_pesanan = "setujui";
-    izin.selisih_stok = "setujui";
-  }
-  return izin;
-}
 
 /** 90 daily quantities: harian x (1 +/- 0.3), 2 dp, summing exactly to 90 x harian. */
 function riwayatHarian(harian: number, rand: () => number): number[] {
@@ -69,7 +44,7 @@ export async function seed(conn: Tx | typeof db, sekarang: Date): Promise<{ klin
       return { klinikId: ada.id };
     }
     const klinikId = crypto.randomUUID();
-    await tx.insert(klinik).values({ id: klinikId, klinikId, nama: NAMA_KLINIK, profilFasilitas: "klinik_pratama", modeData: "contoh" });
+    await tx.insert(klinik).values({ id: klinikId, klinikId, nama: NAMA_KLINIK, profilFasilitas: "ukk", modeData: "contoh" });
 
     const pem = new Map<string, string>();
     for (const [k, p] of Object.entries(PEMASOK)) {
@@ -118,18 +93,14 @@ export async function seed(conn: Tx | typeof db, sekarang: Date): Promise<{ klin
 
     const hash = (s: string) => hashSandi(s);
     const paketId = new Map<string, string>();
-    for (const u of Object.values(USERS)) {
-      if (paketId.has(u.paket)) continue;
-      const [p] = await tx.insert(paket).values({ klinikId, nama: u.paket, jenis: "bawaan", izin: izinDari(u.menus, u.paket === "Paket Pemilik") }).returning({ id: paket.id });
-      paketId.set(u.paket, p.id);
+    for (const [kunci, p] of Object.entries(PAKET_BAWAAN)) {
+      const [r] = await tx.insert(paket).values({ klinikId, kunci, nama: p.nama, jenis: "bawaan", izin: p.izin, halaman: p.halaman, menuHp: p.menuHp }).returning({ id: paket.id });
+      paketId.set(kunci, r.id);
     }
-    const pins: Record<string, string[]> = { rina: ["resep", "kasir"], andi: ["periksa"], dewi: ["antrean"], sari: ["persetujuan"], yoga: [] };
-    const orang = [...Object.entries(USERS).map(([username, u]) => ({ username, nama: u.nama, paketId: paketId.get(u.paket) ?? null })),
-      { username: "fajar", nama: "Fajar Nugroho", paketId: null }];
-    for (const u of orang) {
+    for (const u of PENGGUNA_CONTOH) {
       await tx.insert(pengguna).values({
-        klinikId, nama: u.nama, username: u.username, passwordHash: await hash(SANDI), pinHash: await hash(PIN), paketId: u.paketId,
-        dokter: u.username === "andi", apotekerPj: u.username === "rina", lihatRupiah: u.username === "sari", pins: pins[u.username] ?? [],
+        klinikId, nama: u.nama, namaPendek: u.namaPendek, jabatan: u.jabatan, username: u.username,
+        passwordHash: await hash(SANDI), pinHash: await hash(PIN), paketId: paketId.get(u.paket)!, lihatRupiah: u.lihatRupiah,
       });
     }
 

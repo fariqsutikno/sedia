@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { kolomJejak } from "../kolom";
 
 export const catatanAktivitas = pgTable("catatan_aktivitas", {
@@ -12,6 +12,7 @@ export const catatanAktivitas = pgTable("catatan_aktivitas", {
   alasan: text("alasan"),
   sebelum: jsonb("sebelum"),
   sesudah: jsonb("sesudah"),
+  isiKlinis: boolean("isi_klinis").notNull().default(false), // true = disembunyikan dari peran Keuangan
 }, (t) => [index("aktivitas_objek_idx").on(t.objekJenis, t.objekId)]);
 
 export const nomorDokumen = pgTable("nomor_dokumen", {

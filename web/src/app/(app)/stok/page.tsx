@@ -2,12 +2,12 @@ import { Hero } from "../../../components/shell/Hero";
 import { TabelStok } from "../../../components/stok/TabelStok";
 import { bolehLihatRupiah, redaksiRupiah } from "../../../server/redaksi";
 import { levelCukup } from "../../../server/auth/izin";
-import { wajibSesi } from "../../../server/auth/sesi";
+import { wajibHalaman } from "../../../server/auth/halaman";
 import { KATALOG_GALAT } from "../../../server/galat";
 import { daftarStok, paramStok, tanpaBatch } from "../../../server/stok/daftar";
 
 export default async function Stok({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sesi = await wajibSesi();
+  const sesi = await wajibHalaman("stok");
   const judul = "Stok";
   if (!levelCukup(sesi.izin.stok, "lihat")) return <Hero judul={judul} kalimat={KATALOG_GALAT.TIDAK_ADA_IZIN.pesan} />;
 

@@ -37,7 +37,9 @@ describe("seed Mode data contoh", () => {
     const { klinikId: k } = await seed(tx, SEKARANG);
     expect(await hitung(tx, "obat", k)).toBe(23);
     expect(await hitung(tx, "pemasok", k)).toBe(4);
-    expect(await hitung(tx, "pengguna", k)).toBe(7);
+    expect(await hitung(tx, "pengguna", k)).toBe(2);
+    const [{ nama }] = await tx.select({ nama: klinik.nama }).from(klinik).where(eq(klinik.id, k));
+    expect(nama).toBe("UKK Asrama Putri STDI");
     const stok = await bacaStokObat(k, SEKARANG, tx);
     const amx = stok.find((s) => s.nama === "Amoksisilin 500 mg")!;
     expect(amx.stok).toBe(10);

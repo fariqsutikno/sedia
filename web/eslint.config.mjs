@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
   {
     // Debt: R1 code and chart/seed geometry predate these rules; clean up per file, then drop it from this list.
     files: [
-      "src/app/api/v1/auth/masuk/route.ts", "src/components/shell/MenuAkun.tsx", "src/components/stok/TabelStok.tsx",
+      "src/app/api/v1/auth/masuk/route.ts", "src/components/stok/TabelStok.tsx",
       "src/db/seed/**", "src/lib/rumus/stok.ts", "src/server/auth/sesi.ts", "src/server/http.ts",
       "src/server/stok/**", "src/components/perkiraan/GrafikPerkiraan.tsx", // SVG pixel offsets
     ],
@@ -31,7 +31,7 @@ const eslintConfig = defineConfig([
   },
   {
     // Debt (R1): identifiers data/item/obj still in use.
-    files: ["src/app/api/v1/stok/route.ts", "src/components/shell/Sidebar.tsx", "src/server/http.ts", "src/server/redaksi.ts"],
+    files: ["src/app/api/v1/stok/route.ts", "src/server/http.ts", "src/server/redaksi.ts"],
     rules: { "id-denylist": "off" },
   },
   {

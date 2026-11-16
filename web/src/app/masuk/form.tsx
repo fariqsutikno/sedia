@@ -19,7 +19,7 @@ export default function FormMasuk() {
         body: JSON.stringify({ username: f.get("username"), sandi: f.get("sandi") }),
       });
       if (r.ok) {
-        router.replace("/stok"); // [ASUMSI] Q31: Hari ini arrives in Rencana 3
+        router.replace("/beranda");
         return;
       }
       setGalat((await r.json().catch(() => null))?.error?.pesan ?? "Terjadi masalah di sistem. Coba lagi sebentar lagi.");

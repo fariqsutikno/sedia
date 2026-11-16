@@ -7,6 +7,7 @@ import { klinik } from "../../db/schema/klinik";
 import { notifikasi, paket, pengguna, percobaanMasuk, sesi } from "../../db/schema/orang";
 import { catatAktivitas } from "../audit/catat";
 import { GalatSedia } from "../galat";
+import { bersihkanHalaman } from "../../lib/halaman";
 import { bersihkanIzin, izinEfektif, type IzinPenuh, type ProfilFasilitas } from "./izin";
 import { hashSandi, PANJANG_SANDI_MAKS, perluHashUlang, verifikasiSandi } from "./sandi";
 
@@ -30,6 +31,9 @@ export type SesiAktif = {
   izin: IzinPenuh; flags: { dokter: boolean; apotekerPj: boolean; lihatRupiah: boolean };
   profil: ProfilFasilitas; modeData: "contoh" | "asli";
   modelLayanan: "umum" | "campuran" | "lembaga" | null;
+  klinikNama: string; namaPendek: string; jabatan: string;
+  /** Id halaman menu yang boleh dibuka (data paket), dan empat jalan pintas menu bawah HP. */
+  halaman: string[]; menuHp: string[];
 };
 
 export const sha256Hex = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -234,7 +238,8 @@ export async function sesiDariToken(token: string | undefined | null, conn: Conn
   const [r] = await conn.select({
     sesiId: sesi.id, csrfHash: sesi.csrfHash, penggunaId: pengguna.id, klinikId: pengguna.klinikId, nama: pengguna.nama,
     override: pengguna.izinOverride, dokter: pengguna.dokter, apotekerPj: pengguna.apotekerPj, lihatRupiah: pengguna.lihatRupiah,
-    paketNama: paket.nama, paketIzin: paket.izin, profil: klinik.profilFasilitas, modeData: klinik.modeData, modelLayanan: klinik.modelLayanan,
+    paketNama: paket.nama, paketIzin: paket.izin, paketHalaman: paket.halaman, paketMenuHp: paket.menuHp,
+    namaPendek: pengguna.namaPendek, jabatan: pengguna.jabatan, klinikNama: klinik.nama, profil: klinik.profilFasilitas, modeData: klinik.modeData, modelLayanan: klinik.modelLayanan,
   }).from(sesi)
     .innerJoin(pengguna, eq(pengguna.id, sesi.penggunaId))
     .innerJoin(paket, eq(paket.id, pengguna.paketId))
@@ -252,6 +257,8 @@ export async function sesiDariToken(token: string | undefined | null, conn: Conn
     paketNama: r.paketNama, izin: izinEfektif([bersihkanIzin(r.paketIzin)], bersihkanIzin(r.override)),
     flags: { dokter: r.dokter, apotekerPj: r.apotekerPj, lihatRupiah: r.lihatRupiah },
     profil: r.profil, modeData: r.modeData, modelLayanan: r.modelLayanan,
+    klinikNama: r.klinikNama, namaPendek: r.namaPendek ?? r.nama, jabatan: r.jabatan ?? r.paketNama,
+    halaman: bersihkanHalaman(r.paketHalaman), menuHp: bersihkanHalaman(r.paketMenuHp),
   };
 }
 
