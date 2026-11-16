@@ -43,12 +43,12 @@ export function risikoEd(batches: BatchHitung[], harian: number, sekarang: Date)
 }
 
 export function statusStok(
-  hariCukup: number,
-  lamaKirim: number,
+  stokTersedia: number,
+  titikPesan: number,
   nilaiBerisiko: number,
   jarang: boolean,
 ): "Hampir habis" | "Perlu dipakai dulu" | "Cukup" {
-  if (hariCukup < lamaKirim + 3) return "Hampir habis";
+  if (stokTersedia <= titikPesan) return "Hampir habis";
   if (nilaiBerisiko > 0 && !jarang) return "Perlu dipakai dulu";
   return "Cukup";
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { GalatSedia, KATALOG_GALAT } from "../../../server/galat";
 import { Hero } from "../../../components/shell/Hero";
 import { GrafikPerkiraan } from "../../../components/perkiraan/GrafikPerkiraan";
+import { LencanaMode } from "../../../components/perkiraan/LencanaMode";
 import { KartuAkurasi } from "../../../components/perkiraan/KartuAkurasi";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
@@ -49,7 +50,7 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
       <div className="ai" style={{ marginBottom: 16 }}>
         <div className="lbl">PERKIRAAN SEDIA · 4 MINGGU KE DEPAN</div>
         <div style={{ fontSize: 16, marginTop: 4 }}>
-          {p.faktor > 1 ? <b>{p.alasan}.</b> : `${p.alasan}.`}{p.kalimatRentang && ` ${p.kalimatRentang}`}{p.kasar && " (perkiraan kasar)"}
+          {p.faktor > 1 ? <b>{p.alasan}.</b> : `${p.alasan}.`}{p.kalimatRentang && ` ${p.kalimatRentang}`}{p.kasar && " (perkiraan kasar)"}<LencanaMode mode={p.mode} />
         </div>
         {/* [ASUMSI] Q48 */}
         <div className="small muted" style={{ marginTop: 4 }}>Dasar: {p.bulanData} bulan data klinik + kalender kejadian. Model terpilih lewat uji ulang data lama.</div>

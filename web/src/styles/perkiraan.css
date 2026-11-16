@@ -1,0 +1,6 @@
+.mode{position:relative;display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-left:8px}
+.lencana{font-size:12px;font-weight:600;line-height:18px;padding:0 8px;border-radius:999px;background:var(--surface-200);color:var(--ink-muted)}
+.lencana.pakai-ai{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.mode-info{width:24px;height:24px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;color:var(--ink-muted);font-size:13px;line-height:1;cursor:pointer;padding:0;display:inline-grid;place-items:center}
+.mode-info:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.mode-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:min(320px,calc(100vw - 48px));background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(20,50,100,.18);padding:10px 12px;font-size:13px;line-height:20px;font-weight:400}

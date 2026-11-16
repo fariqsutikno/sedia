@@ -3,7 +3,7 @@ import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
 import { DATABASE_URL_TEST } from "../../db/env";
 import type { Tx } from "../../db";
-import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan } from "../../db/schema/ai";
+import { aggKunjunganMingguan, backtest, faktorKelompok, modelRegistry, perkiraan } from "../../db/schema/ai";
 import { klinik } from "../../db/schema/klinik";
 import { kelompokPenyakit } from "../../db/schema/obat";
 import { seed } from "../../db/seed";
@@ -58,6 +58,17 @@ describe("bacaPerkiraan", () => {
     expect(p.nyata.at(-1)!.jumlah).toBeNull();
     expect(p.bulanData).toBe(4); // 133 days / 30.44
     expect(p.faktor).toBe(1.2);
+  }));
+
+  it("mode_dari_registry_dan_dasar_bila_tak_ada", () => dalamSeed(async (tx, k) => {
+    const [{ id }] = (await bacaPerkiraan(k, undefined, tx)).kelompok;
+    await isiKelompok(tx, k, id, true);
+    expect((await bacaPerkiraan(k, id, tx)).mode.mode).toBe("Dasar");
+    await tx.insert(modelRegistry).values({
+      klinikId: k, kelompokId: id, modelKode: "glm", params: {}, trainedAt: SEKARANG, dataFrom: "2026-06-15", dataTo: "2026-10-26", dataHash: "x",
+      metrics: { mode: { mode: "AI", alasan: "Terbukti lebih tepat dari cara dasar (galat 11% vs 23%)." } }, dipilih: true, versi: 1,
+    });
+    expect((await bacaPerkiraan(k, id, tx)).mode).toEqual({ mode: "AI", alasan: "Terbukti lebih tepat dari cara dasar (galat 11% vs 23%)." });
   }));
 
   it("perkiraan_klinik_baru", () => dalamSeed(async (tx, k) => {
