@@ -10,7 +10,10 @@ export const paket = pgTable("paket", {
   dariPaketId: uuid("dari_paket_id"),
   izin: jsonb("izin").notNull().default({}), // menu -> none|lihat|kerjakan|setujui
   diubahDariBawaan: boolean("diubah_dari_bawaan").notNull().default(false),
-});
+  kunci: text("kunci"), // peran bawaan, mis. 'perawat', 'keuangan'; null untuk paket lama
+  halaman: jsonb("halaman").$type<string[]>().notNull().default([]), // id halaman menu yang boleh
+  menuHp: jsonb("menu_hp").$type<string[]>().notNull().default([]), // 4 jalan pintas HP
+}, (t) => [unique("paket_kunci_uniq").on(t.klinikId, t.kunci)]); // null tidak bentrok, hanya kunci terisi yang unik
 
 export const pengguna = pgTable("pengguna", {
   ...kolomJejak(),
@@ -29,7 +32,9 @@ export const pengguna = pgTable("pengguna", {
   terkunciSampai: timestamp("terkunci_sampai", { withTimezone: true }),
   dokter: boolean("dokter").notNull().default(false),
   apotekerPj: boolean("apoteker_pj").notNull().default(false),
-}, (t) => [unique("pengguna_username_uniq").on(t.klinikId, t.username)]);
+  namaPendek: text("nama_pendek"),
+  jabatan: text("jabatan"),
+}, (t) => [unique("pengguna_username_uniq").on(t.klinikId, t.username), unique("pengguna_klinik_id_uniq").on(t.klinikId, t.id)]);
 
 export const sesi = pgTable("sesi", {
   ...kolomJejak(),

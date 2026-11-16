@@ -4,7 +4,7 @@ import { Hero } from "../../../components/shell/Hero";
 import { GrafikPerkiraan } from "../../../components/perkiraan/GrafikPerkiraan";
 import { KartuAkurasi } from "../../../components/perkiraan/KartuAkurasi";
 import { levelCukup } from "../../../server/auth/izin";
-import { wajibSesi } from "../../../server/auth/sesi";
+import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaPerkiraan } from "../../../server/perkiraan/baca";
 
 const JUDUL = "Perkiraan kebutuhan";
@@ -13,7 +13,7 @@ const KALIMAT = "Jumlah pasien per minggu menurut kelompok penyakit. Dihitung se
 const ILUSTRASI = '<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="14" y="10" width="54" height="68" rx="10" fill="#fff" stroke="var(--primary)" stroke-width="2"/><rect x="30" y="4" width="22" height="12" rx="5" fill="var(--primary)"/><path d="M26 34h30M26 46h30M26 58h18" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round"/><rect x="62" y="38" width="44" height="20" rx="10" transform="rotate(-30 84 48)" fill="var(--accent)"/><rect x="62" y="38" width="22" height="20" rx="10" transform="rotate(-30 84 48)" fill="#fff" stroke="var(--accent)" stroke-width="2"/><circle cx="104" cy="16" r="4" fill="#F5B83D"/><circle cx="96" cy="74" r="3" fill="var(--primary)"/></svg>';
 
 export default async function PerkiraanKebutuhan({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sesi = await wajibSesi();
+  const sesi = await wajibHalaman("perkiraan");
   if (!levelCukup(sesi.izin.stok, "lihat")) return <Hero judul={JUDUL} kalimat={KATALOG_GALAT.TIDAK_ADA_IZIN.pesan} />;
 
   const sp = await searchParams;

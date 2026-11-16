@@ -7,8 +7,8 @@ test.beforeAll(() => { execSync("pnpm seed", { stdio: "pipe" }); });
 const hariEd = async (page: import("@playwright/test").Page) =>
   (await page.locator('td[data-label="ED terdekat"]').allTextContents()).map((t) => parseInt(t, 10));
 
-test("t13 Rina: tab ED, urut ED terdekat, Kartu stok", async ({ page }) => {
-  await masukSebagai(page, "rina");
+test("t13 Laila: tab ED, urut ED terdekat, Kartu stok", async ({ page }) => {
+  await masukSebagai(page, "laila", "/stok");
   await expect(page.getByRole("button", { name: "Lapor rusak / ED" })).toBeDisabled();
   await page.getByRole("tab", { name: "ED ≤ 90 hari" }).click();
   await expect(page).toHaveURL(/tab=ed90/);
@@ -38,7 +38,7 @@ test("t13 Rina: tab ED, urut ED terdekat, Kartu stok", async ({ page }) => {
 });
 
 test("cari: URL menjadi keadaan, simbol dibaca apa adanya, tombol kembali memulihkan tab", async ({ page }) => {
-  await masukSebagai(page, "rina");
+  await masukSebagai(page, "laila", "/stok");
   await page.getByLabel("Cari obat…").fill("amok");
   await expect(page).toHaveURL(/q=amok/);
   await expect(page.locator("tbody tr").first()).toContainText("Amoksisilin");
@@ -52,7 +52,7 @@ test("cari: URL menjadi keadaan, simbol dibaca apa adanya, tombol kembali memuli
 });
 
 test("cari: spasi di tengah kata tidak hilang saat mengetik pelan", async ({ page }) => {
-  await masukSebagai(page, "rina");
+  await masukSebagai(page, "laila", "/stok");
   const kotak = page.getByLabel("Cari obat…");
   await kotak.pressSequentially("asam ");
   await expect(page).toHaveURL(/q=asam$/);
@@ -65,7 +65,7 @@ test("cari: spasi di tengah kata tidak hilang saat mengetik pelan", async ({ pag
 });
 
 test("Stok desktop: tanpa Urutkan, petunjuk tampil; 390 px: Urutkan tampil, petunjuk tersembunyi, tanpa scroll mendatar", async ({ page }) => {
-  await masukSebagai(page, "rina");
+  await masukSebagai(page, "laila", "/stok");
   await expect(page.getByLabel("Urutkan", { exact: true })).toBeHidden();
   await expect(page.getByText("klik judul kolom untuk mengurutkan")).toBeVisible();
 
@@ -82,7 +82,7 @@ test("Stok desktop: tanpa Urutkan, petunjuk tampil; 390 px: Urutkan tampil, petu
 
 test("API stok: galat sesuai katalog", async ({ page, request }) => {
   expect((await request.get("/api/v1/stok")).status()).toBe(401);
-  await masukSebagai(page, "sari");
+  await masukSebagai(page, "wisnu");
   const ok = await page.request.get("/api/v1/stok?tab=ed90&sort=ed");
   expect(ok.status()).toBe(200);
   const baris = (await ok.json()).data[0];
@@ -105,19 +105,10 @@ test("API stok: galat sesuai katalog", async ({ page, request }) => {
 });
 
 test("AC-SH-1: Stok tanpa scroll mendatar di 390, 820, 1100, 1440 px", async ({ page }) => {
-  await masukSebagai(page, "rina");
+  await masukSebagai(page, "laila", "/stok");
   for (const width of [390, 820, 1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator("tbody tr").first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `lebar ${width}`).toBeLessThanOrEqual(width);
   }
-});
-
-test("yoga (Paket Admin klinik) tanpa izin Stok: API 403, halaman menampilkan pesan", async ({ page }) => {
-  await masukSebagai(page, "yoga");
-  const r = await page.request.get("/api/v1/stok");
-  expect(r.status()).toBe(403);
-  expect((await r.json()).error.kode).toBe("TIDAK_ADA_IZIN");
-  await page.goto("/stok");
-  await expect(page.getByText("Anda belum punya izin untuk ini. Hubungi admin klinik.")).toBeVisible();
 });

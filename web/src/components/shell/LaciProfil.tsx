@@ -1,0 +1,67 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useState } from "react";
+import { cariHalaman } from "../../lib/halaman";
+import { tumpukBaru, type IsiLaci, type JenisProfil } from "../../lib/tumpukLaci";
+
+type BukaLaci = (isi: IsiLaci, dariLaci: boolean) => void;
+const KonteksLaci = createContext<BukaLaci | null>(null);
+const DalamLaci = createContext(false);
+
+const JUDUL_LACI: Record<JenisProfil, string> = { obat: "Obat", penyakit: "Penyakit", pemasok: "Pemasok", orang: "Profil" };
+const TUJUAN: Record<JenisProfil, { halaman: string; href: (id: string) => string }> = {
+  obat: { halaman: "katalog", href: (id) => `/katalog?tab=obat&pilih=${encodeURIComponent(id)}` },
+  penyakit: { halaman: "katalog", href: (id) => `/katalog?tab=penyakit&pilih=${encodeURIComponent(id)}` },
+  pemasok: { halaman: "katalog", href: (id) => `/katalog?tab=pemasok&pilih=${encodeURIComponent(id)}` },
+  orang: { halaman: "mahasiswi", href: (id) => `/mahasiswi?buka=${encodeURIComponent(id)}` },
+};
+
+/** The one shared profile drawer. `halamanBoleh` = the user's paket pages: "Buka di ..." hides when its target page is not in it. */
+export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly string[]; children: React.ReactNode }) {
+  const [tumpuk, setTumpuk] = useState<IsiLaci[]>([]);
+  const router = useRouter();
+  const tutup = () => setTumpuk([]);
+  useEffect(() => {
+    if (!tumpuk.length) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setTumpuk([]); };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [tumpuk.length]);
+
+  const atas = tumpuk.at(-1);
+  const tujuan = atas && TUJUAN[atas.jenis];
+  const tombolBuka = tujuan && halamanBoleh.includes(tujuan.halaman) ? { label: `Buka di ${cariHalaman(tujuan.halaman)!.label}`, href: tujuan.href(atas.id) } : null;
+
+  return (
+    <KonteksLaci value={(isi, dariLaci) => setTumpuk((t) => tumpukBaru(t, isi, dariLaci))}>
+      {children}
+      {atas && (
+        <>
+          <div className="tirai" onClick={tutup} />
+          <aside className="laci" role="dialog" aria-modal="true" aria-label="Profil">
+            <div className="laci-h">
+              {tumpuk.length > 1 && <button onClick={() => setTumpuk((t) => t.slice(0, 1))}>‹ Kembali</button>}
+              <span className="judul">{JUDUL_LACI[atas.jenis]}</span>
+              {tombolBuka && <button onClick={() => { tutup(); router.push(tombolBuka.href); }}>{tombolBuka.label}</button>}
+              <button className="x" aria-label="Tutup" onClick={tutup} autoFocus>✕</button>
+            </div>
+            <div className="laci-b">
+              <DalamLaci value>
+                {/* ponytail: judul + nama saja; isi profil menyusul bersama halaman Katalog dan Mahasiswi */}
+                <h3>{atas.nama}</h3>
+              </DalamLaci>
+            </div>
+          </aside>
+        </>
+      )}
+    </KonteksLaci>
+  );
+}
+
+/** A name that opens the profile drawer. Explicit on purpose: no automatic name detection in page text. */
+export function NamaProfil({ jenis, id, children }: { jenis: JenisProfil; id: string; children: string }) {
+  const buka = useContext(KonteksLaci);
+  const dalamLaci = useContext(DalamLaci);
+  if (!buka) return <>{children}</>; // outside the frame (public screens): plain text
+  return <button type="button" className="nama-profil" onClick={() => buka({ jenis, id, nama: children }, dalamLaci)}>{children}</button>;
+}

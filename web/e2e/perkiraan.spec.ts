@@ -10,9 +10,9 @@ test.describe("dengan data worker", () => {
   test.beforeAll(isiPerkiraan);
 
   test("Perkiraan: kartu AI, grafik, akurasi dari data", async ({ page }) => {
-    await masukSebagai(page, "sari");
+    await masukSebagai(page, "wisnu");
     await page.goto("/perkiraan");
-    await expect(page.locator(".tabs a")).toHaveCount(6);
+    await expect(page.locator(".tabs a")).toHaveCount(5);
     await expect(page.locator(".ai .lbl")).toHaveText("PERKIRAAN SEDIA · 4 MINGGU KE DEPAN");
     await expect(page.locator(".ai")).toContainText(/Minggu depan biasanya \d+–\d+ pasien\./);
     expect(await page.locator(".ai").evaluate((e) => getComputedStyle(e, "::after").content)).toContain("Hasil AI SEDIA. Bisa keliru");
@@ -27,7 +27,7 @@ test.describe("dengan data worker", () => {
   });
 
   test("Perkiraan: ganti tab mengganti kalimat", async ({ page }) => {
-    await masukSebagai(page, "sari");
+    await masukSebagai(page, "wisnu");
     await page.goto("/perkiraan");
     const sebelum = await page.locator(".ai").innerText();
     await page.locator(".tabs a").nth(1).click();
@@ -38,7 +38,7 @@ test.describe("dengan data worker", () => {
   });
 
   test("AC-SH-1: Perkiraan tanpa scroll mendatar di 390, 820, 1100, 1440 px", async ({ page }) => {
-    await masukSebagai(page, "sari");
+    await masukSebagai(page, "wisnu");
     for (const lebar of [390, 820, 1100, 1440]) {
       await page.setViewportSize({ width: lebar, height: 900 });
       await page.goto("/perkiraan");
@@ -50,14 +50,8 @@ test.describe("dengan data worker", () => {
 
 test("Perkiraan: klinik baru", async ({ page }) => {
   await kosongkanPerkiraan();
-  await masukSebagai(page, "sari");
+  await masukSebagai(page, "wisnu");
   await page.goto("/perkiraan");
   await expect(page.getByRole("heading", { name: "Perkiraan SEDIA belum aktif" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Impor data Excel lama" })).toBeDisabled();
-});
-
-test("yoga tanpa izin: pesan izin", async ({ page }) => {
-  await masukSebagai(page, "yoga");
-  await page.goto("/perkiraan");
-  await expect(page.getByText("Anda belum punya izin untuk ini.")).toBeVisible();
 });

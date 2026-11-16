@@ -1,0 +1,77 @@
+/* Kerangka aplikasi (kerangka.md §2-§3): menu samping, bilah atas, menu bawah HP, laci profil. */
+.kerangka{display:grid;grid-template-columns:var(--nav) minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);height:100dvh;position:relative}
+.kerangka.ciut{--nav:72px}
+.kerangka>.samping{grid-row:1/3}
+.kerangka>main{min-width:0;min-height:0;overflow:auto;max-width:none;padding-block:24px 32px}
+.kerangka button:focus-visible,.kerangka a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* menu (samping dan lembar HP) */
+.menu-isi{display:flex;flex-direction:column;gap:2px;padding:16px 12px;background:#fff;border-right:1px solid var(--line);overflow:auto}
+.merek{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 8px 14px}
+.merek img{display:block}.lg-penuh{height:34px;width:auto}.merek .lg-ikon{display:none;width:36px;height:36px}
+.merek small{display:block;color:var(--ink-muted);font-size:12px;line-height:16px}
+.gh{font-size:12px;color:var(--ink-muted);font-weight:700;padding:12px 10px 4px}
+.mi{display:flex;align-items:center;gap:10px;border-radius:12px;min-height:40px;padding:0 10px;font-weight:600;color:var(--ink);text-decoration:none}
+.mi:hover{background:var(--primary-tint)}
+.mi svg{flex:none;opacity:.85}
+.mi[aria-current=page]{background:linear-gradient(120deg,#1F6FEB,#2D8CF0);color:#fff;box-shadow:0 4px 12px rgba(31,111,235,.25)}
+.mi .tab-baru{margin-left:auto;font-size:12px}
+.ciut>.samping .merek{align-items:center;padding:4px 0 14px}
+.ciut>.samping .lg-penuh,.ciut>.samping .merek small,.ciut>.samping .gh,.ciut>.samping .lb,.ciut>.samping .tab-baru{display:none}
+.ciut>.samping .lg-ikon{display:block}
+.ciut>.samping .mi{justify-content:center;padding:0}
+
+/* bilah atas */
+.atas{position:relative;display:flex;align-items:center;gap:8px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line);min-width:0}
+.atas .judul{flex:1;min-width:0;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{position:relative;border:0;background:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+.ib:hover{background:var(--primary-tint)}
+.ib .n{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;line-height:18px;font-weight:800;padding:0 4px}
+.tombol-ciut .i-ciut,.ciut .tombol-ciut .i-lebar{display:none}.ciut .tombol-ciut .i-ciut{display:inline}
+.sinyal{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--success);background:var(--success-tint);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.sinyal i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.sinyal.mati{color:var(--warning);background:var(--warning-tint)}
+.akun{display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:4px 12px 4px 4px;min-height:44px;font-weight:700;cursor:pointer}
+.akun .ava{width:34px;height:34px;border-radius:50%;background:var(--primary-tint);color:var(--primary-ink);display:grid;place-items:center;font-size:12px;font-weight:800}
+.akun .nm{text-align:left}
+.akun small{display:block;font-weight:500;color:var(--ink-muted);font-size:11px;line-height:14px}
+.pop{position:absolute;top:52px;right:12px;width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(20,50,100,.18);padding:8px;z-index:35}
+.pop h3{margin:6px 8px 8px;font-size:14px}
+.pop h3 small{display:block;font-weight:500;color:var(--ink-muted);font-size:12px;line-height:18px}
+.pop .it{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;border-radius:12px;padding:10px;min-height:44px;color:inherit;text-decoration:none;cursor:pointer}
+.pop .it:hover{background:var(--primary-tint)}
+.pop .it small{display:block;color:var(--ink-muted);font-size:12px;line-height:18px}
+.pop .tt{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--primary)}
+.pop .tt.merah{background:var(--danger)}.pop .tt.kuning{background:#C77700}
+.pop hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.pop .mut,.pop .galat{margin:8px;color:var(--ink-muted)}.pop .galat{color:var(--danger)}
+
+/* nama yang bisa diketuk (laci profil) */
+.nama-profil{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dashed;text-decoration-color:rgba(81,97,120,.6);text-decoration-thickness:1px;text-underline-offset:3px}
+.nama-profil:hover{text-decoration-color:currentColor}
+
+/* laci profil */
+.tirai{position:fixed;inset:0;background:rgba(20,35,58,.35);z-index:40}
+.laci{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:#fff;box-shadow:-12px 0 32px rgba(20,50,100,.2);z-index:41;display:flex;flex-direction:column}
+.laci-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.laci-h .judul{flex:1;font-weight:800}
+.laci-h button{border:1px solid var(--line-2);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;cursor:pointer}
+.laci-h button.x{width:40px;padding:0}
+.laci-b{flex:1;padding:16px;overflow:auto}
+.laci-b h3{margin:0}
+
+/* HP */
+.bawah,.lembar{display:none}
+@media (max-width:899px){
+  .kerangka{grid-template-columns:1fr;grid-template-rows:56px minmax(0,1fr) 64px}
+  .kerangka>.samping,.tombol-ciut,.akun .nm,.sinyal b{display:none}
+  .atas{padding:0 8px}.akun{padding:4px}.sinyal{padding:6px}
+  .bawah{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line)}
+  .bawah a,.bawah button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:700;color:var(--ink-muted);min-height:44px;text-decoration:none;cursor:pointer}
+  .bawah [aria-current=page]{color:var(--primary-ink)}
+  .lembar{display:block;position:fixed;inset:0;z-index:30}
+  .lembar .tirai{z-index:30}
+  .lembar-isi{position:absolute;left:0;right:0;bottom:0;max-height:85vh;border-radius:22px 22px 0 0;z-index:31;border:0}
+  .laci{top:8vh;width:100%;border-radius:22px 22px 0 0;box-shadow:0 -12px 32px rgba(20,50,100,.2)}
+  .laci-h{border-radius:22px 22px 0 0}
+}

@@ -75,7 +75,7 @@ export function TabelStok({ rows, param, totalBerisiko }: { rows: BarisStok[]; p
       </div>
       <div className="fbar">
         <div className="srch">
-          <Ikon nama="search" />
+          <Ikon nama="search" ukuran={16} className="ico" />
           <input type="search" aria-label="Cari obat…" placeholder="Cari obat…" value={teks} onChange={(e) => setTeks(e.target.value)} />
         </div>
       </div>

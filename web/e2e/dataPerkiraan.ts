@@ -9,9 +9,9 @@ export const AKURASI = { meleset: "±11%", caraLama: "±23%", diDalam: "10 dari 
 
 const senin = (i: number) => new Date(Date.UTC(2026, 5, 15 + 7 * i)).toISOString().slice(0, 10);
 
-async function klinikSari() {
-  const [sari] = await db.select({ klinikId: pengguna.klinikId }).from(pengguna).where(eq(pengguna.username, "sari"));
-  return sari.klinikId;
+async function klinikWisnu() {
+  const [wisnu] = await db.select({ klinikId: pengguna.klinikId }).from(pengguna).where(eq(pengguna.username, "wisnu"));
+  return wisnu.klinikId;
 }
 
 const TABEL = [perkiraan, backtest, faktorKelompok, aggKunjunganMingguan] as const;
@@ -29,7 +29,7 @@ export async function kosongkanPerkiraan() {
 /** Same row shape the worker writes (mirrors src/server/perkiraan/baca.test.ts). Group i gets its own reason and range. */
 export async function isiPerkiraan() {
   await kosongkanPerkiraan();
-  const k = await klinikSari();
+  const k = await klinikWisnu();
   const kelompok = await db.select({ id: kelompokPenyakit.id }).from(kelompokPenyakit)
     .where(and(eq(kelompokPenyakit.klinikId, k), eq(kelompokPenyakit.aktif, true)));
   for (const [g, { id }] of kelompok.entries()) {
