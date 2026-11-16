@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan, type tahapPerkiraan } from "../../db/schema/ai";
 import { kelompokPenyakit } from "../../db/schema/obat";
@@ -25,7 +25,8 @@ const MINGGU_NYATA = 12;
 const HARI_PER_BULAN = 30.44; // mirrors worker faktor.HARI_PER_BULAN
 const HARI_PER_MINGGU = 7;
 const MS_PER_HARI = 86_400_000;
-const NAMA_DIKECUALIKAN = "Lainnya";
+/** Kelompok yang tampil di layar (Q68); mirrors worker tampilan.KELOMPOK_LAYAR. Kelompok lain tidak muncul. */
+export const KELOMPOK_TAMPIL = ["Batuk pilek (ISPA)", "Nyeri & demam", "Lambung", "Diare", "Kulit"];
 const PERSEN = 100;
 const persen = (wape: string) => Math.round(Number(wape) * PERSEN);
 
@@ -38,7 +39,7 @@ function bulanDariRentang(awal: string, akhir: string): number {
 /** Read model for the Perkiraan page: everything comes from the worker's tables. */
 export async function bacaPerkiraan(klinikId: string, kelompokId: string | undefined, conn: Tx | typeof db = db): Promise<Perkiraan> {
   const tabs = await conn.select({ id: kelompokPenyakit.id, nama: kelompokPenyakit.nama }).from(kelompokPenyakit)
-    .where(and(eq(kelompokPenyakit.klinikId, klinikId), eq(kelompokPenyakit.aktif, true), ne(kelompokPenyakit.nama, NAMA_DIKECUALIKAN)))
+    .where(and(eq(kelompokPenyakit.klinikId, klinikId), eq(kelompokPenyakit.aktif, true), inArray(kelompokPenyakit.nama, KELOMPOK_TAMPIL)))
     .orderBy(asc(kelompokPenyakit.urutan), asc(kelompokPenyakit.createdAt), asc(kelompokPenyakit.id));
   const dipilih = kelompokId ?? tabs[0]?.id;
   if (!dipilih || !tabs.some((t) => t.id === dipilih)) throw new GalatSedia("TIDAK_DITEMUKAN");

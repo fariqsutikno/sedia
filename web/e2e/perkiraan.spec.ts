@@ -12,7 +12,7 @@ test.describe("dengan data worker", () => {
   test("Perkiraan: kartu AI, grafik, akurasi dari data", async ({ page }) => {
     await masukSebagai(page, "wisnu");
     await page.goto("/perkiraan");
-    await expect(page.locator(".tabs a")).toHaveCount(6);
+    await expect(page.locator(".tabs a")).toHaveCount(5);
     await expect(page.locator(".ai .lbl")).toHaveText("PERKIRAAN SEDIA · 4 MINGGU KE DEPAN");
     await expect(page.locator(".ai")).toContainText(/Minggu depan biasanya \d+–\d+ pasien\./);
     expect(await page.locator(".ai").evaluate((e) => getComputedStyle(e, "::after").content)).toContain("Hasil AI SEDIA. Bisa keliru");

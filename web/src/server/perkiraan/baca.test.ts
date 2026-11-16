@@ -42,6 +42,10 @@ async function isiKelompok(tx: Tx, k: string, kid: string, adaSnaive: boolean) {
 }
 
 describe("bacaPerkiraan", () => {
+  it("hanya_lima_kelompok_layar", () => dalamSeed(async (_tx, k) => {
+    const { kelompok } = await bacaPerkiraan(k, undefined, _tx);
+    expect(kelompok.map((t) => t.nama)).toEqual(["Batuk pilek (ISPA)", "Lambung", "Diare", "Kulit", "Nyeri & demam"]);
+  }));
   it("perkiraan_dari_tabel", () => dalamSeed(async (tx, k) => {
     const [{ id }] = (await bacaPerkiraan(k, undefined, tx)).kelompok;
     await isiKelompok(tx, k, id, true);
