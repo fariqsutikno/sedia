@@ -36,26 +36,50 @@ describe("titikPesanDanIsiSampai", () => {
 });
 
 describe("jumlahSaran", () => {
-  // Rumus sama dengan baris usulan di _putar worker (ceil ke kelipatan 10, batas floor(d·365/10)·10), ISI_PEMASOK dianggap 1.
+  // Kelipatan 10 dan isi-sampai - stok mengikuti baris usulan _putar worker (ISI_PEMASOK dianggap 1).
+  // Batas ED mengikuti PRD §3.4 (d·365 - stok), bukan worker (d·365 saja), dengan lantai kebutuhan sampai titik pesan.
   it("kelipatan kemasan dari isi-sampai dikurangi stok", () => {
-    expect(jumlahSaran({ isiSampai: 353.958, stokTersedia: 100, d: 10 })).toBe(260);
+    expect(jumlahSaran({ isiSampai: 353.958, titikPesan: 54, stokTersedia: 100, d: 10 })).toBe(260);
   });
-  it("batas ED memotong jumlah", () => {
-    expect(jumlahSaran({ isiSampai: 100, stokTersedia: 0, d: 0.1 })).toBe(30);
+  it("batas ED memotong jumlah: terpakai sebelum ED dikurangi stok", () => {
+    expect(jumlahSaran({ isiSampai: 100, titikPesan: 5, stokTersedia: 0, d: 0.1 })).toBe(40); // 36,5 -> 40
+  });
+  it("stok 3000, d=10, kelas A: EOQ 1000 dipotong batas ED 650", () => {
+    expect(jumlahSaran({ isiSampai: 3100, titikPesan: 54, stokTersedia: 3000, d: 10, kelas: "A", eoq: 1000 })).toBe(650);
+  });
+  it("obat vital tanpa pemakaian, stok minimum 2, stok 0: saran tidak nol", () => {
+    const { titikPesan, isiSampai } = titikPesanDanIsiSampai({ d: 0, sd: 0, lama: 3, sdLama: 1.5, jarak: 30, ven: "V", stokMinimum: 2 });
+    expect(jumlahSaran({ isiSampai, titikPesan, stokTersedia: 0, d: 0 })).toBe(10);
   });
   it("stok sudah di atas isi-sampai: nol", () => {
-    expect(jumlahSaran({ isiSampai: 50, stokTersedia: 80, d: 10 })).toBe(0);
+    expect(jumlahSaran({ isiSampai: 50, titikPesan: 20, stokTersedia: 80, d: 10 })).toBe(0);
   });
   it("berkas yang belum diterima ikut dikurangi", () => {
-    expect(jumlahSaran({ isiSampai: 353.958, stokTersedia: 100, sudahDipesan: 100, d: 10 })).toBe(160);
+    expect(jumlahSaran({ isiSampai: 353.958, titikPesan: 54, stokTersedia: 100, sudahDipesan: 100, d: 10 })).toBe(160);
   });
   // EOQ dan kelas A tidak ada di worker; angka dari PRD §3.4: √(2·3650·25000 ÷ (5000·0,2)) = 427,2.
   it("EOQ menaikkan jumlah kelas A saja", () => {
     const e = eoq(3650, 25_000, 5000);
     expect(e).toBeCloseTo(427.2, 1);
-    const m = { isiSampai: 120, stokTersedia: 100, d: 10, eoq: e };
+    const m = { isiSampai: 120, titikPesan: 30, stokTersedia: 100, d: 10, eoq: e };
     expect(jumlahSaran({ ...m, kelas: "A" })).toBe(430);
     expect(jumlahSaran({ ...m, kelas: "B" })).toBe(20);
+  });
+});
+
+describe("batas Poisson dan normal", () => {
+  const dasar = { sd: 0, lama: 3, sdLama: 2, jarak: 32, ven: "N" as KelasVen }; // L' = 4, d·(T+L') = 36·d
+  const rop = (d: number, sd = 0) => titikPesanDanIsiSampai({ ...dasar, d, sd }).titikPesan;
+  it("tepat di bawah dan di atas BATAS_POISSON: tidak turun tajam", () => {
+    // Worker (Poisson saja): d=0,26 -> 3 lalu d=0,28 -> 2,04 (tebing). Di sini max(Poisson, normal): 3 vs 2,04 (jalur normal tetap).
+    expect(rop(0.27)).toBeCloseTo(3, 9);
+    expect(rop(0.28)).toBeCloseTo(0.28 * 4 + 1.6448536269514715 * 0.28 * 2, 9);
+  });
+  it("jalur normal dengan σd = 0 hanya memakai σL", () => {
+    expect(rop(10)).toBeCloseTo(10 * 4 + 1.6448536269514715 * 10 * 2, 9);
+  });
+  it("d = 0 tanpa lantai: nol", () => {
+    expect(titikPesanDanIsiSampai({ ...dasar, d: 0 })).toEqual({ titikPesan: 0, isiSampai: 0 });
   });
 });
 

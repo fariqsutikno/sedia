@@ -1,4 +1,5 @@
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { ZONA_KLINIK } from "../../lib/zona";
 import { db, type Tx } from "../../db";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { pemasok } from "../../db/schema/pengadaan";
@@ -17,11 +18,15 @@ export const isiObat = (o: { zatAktif: string | null; kekuatan: string | null; b
 
 export const BATCH_TERSEDIA = ["SIAP_PAKAI", "PERLU_DIPAKAI_DULU"] as const;
 
-/** §7.3 kebutuhan_nyata_harian, 90 days. [ASUMSI] tak_terlayani dan pengganti ditambahkan di Rencana 3 saat tabelnya ada */
-export async function harianPerObat(conn: Conn, klinikId: string, sekarang: Date): Promise<Map<string, number>> {
-  const dari = new Date(sekarang.getTime() - 90 * 86_400_000);
+const HARI_DASAR = 90;
+
+/** §7.3 kebutuhan_nyata_harian, 90 days: mean d and population σd over all 90 days (zero days count, as numpy std in the worker).
+ * [ASUMSI] tak_terlayani dan pengganti ditambahkan di Rencana 3 saat tabelnya ada */
+export async function statistikHarianPerObat(conn: Conn, klinikId: string, sekarang: Date): Promise<Map<string, { d: number; sd: number }>> {
+  const dari = new Date(sekarang.getTime() - HARI_DASAR * 86_400_000);
+  const tanggal = sql<string>`(${mutasiStok.waktu} AT TIME ZONE ${ZONA_KLINIK})::date`;
   const rows = await conn
-    .select({ obatId: batch.obatId, total: sql<string>`coalesce(sum(-${mutasiStok.jumlah}), 0)` })
+    .select({ obatId: batch.obatId, total: sql<string>`sum(-${mutasiStok.jumlah})` })
     .from(mutasiStok)
     .innerJoin(batch, eq(batch.id, mutasiStok.batchId))
     .where(and(
@@ -29,8 +34,22 @@ export async function harianPerObat(conn: Conn, klinikId: string, sekarang: Date
       inArray(mutasiStok.jenis, ["keluar_resep", "keluar_ruang"]),
       gte(mutasiStok.waktu, dari),
     ))
-    .groupBy(batch.obatId);
-  return new Map(rows.map((r) => [r.obatId, Number(r.total) / 90]));
+    .groupBy(batch.obatId, tanggal);
+  const jumlah = new Map<string, { total: number; kuadrat: number }>();
+  for (const r of rows) {
+    const t = jumlah.get(r.obatId) ?? { total: 0, kuadrat: 0 };
+    t.total += Number(r.total);
+    t.kuadrat += Number(r.total) ** 2;
+    jumlah.set(r.obatId, t);
+  }
+  return new Map([...jumlah].map(([id, t]) => {
+    const d = t.total / HARI_DASAR;
+    return [id, { d, sd: Math.sqrt(Math.max(0, t.kuadrat / HARI_DASAR - d * d)) }];
+  }));
+}
+
+export async function harianPerObat(conn: Conn, klinikId: string, sekarang: Date): Promise<Map<string, number>> {
+  return new Map([...(await statistikHarianPerObat(conn, klinikId, sekarang))].map(([id, s]) => [id, s.d]));
 }
 
 export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn = db): Promise<StokObat[]> {
@@ -45,21 +64,21 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
       // A batch past ED is out of stock even if the daily sweep has not flipped its status yet (reads stay side-effect-free).
       .where(and(eq(batch.klinikId, klinikId), inArray(batch.status, [...BATCH_TERSEDIA]), gte(batch.ed, hariIni(sekarang))))
       .groupBy(batch.id),
-    harianPerObat(conn, klinikId, sekarang),
+    statistikHarianPerObat(conn, klinikId, sekarang),
   ]);
   return obats.map(({ o, lamaKirim }) => {
     const bs: BatchHitung[] = batches
       .filter((b) => b.obatId === o.id && Number(b.jumlah) > 0)
       .map((b) => ({ id: b.id, ed: b.ed, jumlah: Number(b.jumlah), hargaBeli: b.hargaBeli ?? o.hargaBeliAcuan ?? 0 })); // [ASUMSI] Q29
     const stok = bs.reduce((s, b) => s + b.jumlah, 0);
-    const h = harian.get(o.id) ?? 0;
+    const { d: h, sd: sdHarian } = harian.get(o.id) ?? { d: 0, sd: 0 };
     const hariCukup = h > 0 ? stok / h : Infinity;
     const r = risikoEd(bs, h, sekarang);
     const lk = lamaKirim ?? 0;
     const lama = lamaTungguAwal(lk);
-    // [ASUMSI] σd, kelas VEN dan riwayat σL belum ada di data: σd = 0, VEN bawaan, σL awal (PRD §3.2).
+    // [ASUMSI] kelas VEN dan riwayat σL belum ada di data: VEN bawaan, σL awal (PRD §3.2).
     const { titikPesan } = titikPesanDanIsiSampai({
-      d: h, sd: 0, lama, sdLama: sdLamaAwal(lama), jarak: JARAK_BELANJA_HARI, stokMinimum: Number(o.stokMinimum),
+      d: h, sd: sdHarian, lama, sdLama: sdLamaAwal(lama), jarak: JARAK_BELANJA_HARI, stokMinimum: Number(o.stokMinimum),
     });
     return {
       obatId: o.id, nama: o.nama, isi: isiObat(o),
