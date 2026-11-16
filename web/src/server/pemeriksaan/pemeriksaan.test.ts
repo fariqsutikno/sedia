@@ -135,6 +135,43 @@ describe("bacaDraf", () => {
   const badan = { vital: { suhu: "38" }, keluhan: " batuk ", kode: ["J06.9"], obat: [], tindakan: ["Kompres"], catatan: "", hasil: "istirahat", hari_surat: 2, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false };
   it("membaca_isi_valid_dan_menolak_hasil_asing", () => {
     expect(bacaDraf(Masukan.dari(badan))).toMatchObject({ keluhan: "batuk", hariSurat: 2, vital: { suhu: "38" } });
-    expect(() => bacaDraf(Masukan.dari({ ...badan, hasil: "cukup" }))).toThrow();
+    expect(() => bacaDraf(Masukan.dari({ ...badan, hasil: "asing" }))).toThrow();
   });
+});
+
+import { kerjakanAksiPemeriksaan } from "./aksi";
+import { KUNCI_IZIN, type IzinPenuh } from "../auth/izin";
+import { pasien } from "../../db/schema/pasien";
+
+const IZIN_PENUH = Object.fromEntries(KUNCI_IZIN.map((k) => [k, "kerjakan"])) as IzinPenuh;
+const lewatAksi = (tx: Tx, k: string, u: string, nama: string, badan: object) =>
+  kerjakanAksiPemeriksaan(tx as never, { klinikId: k, penggunaId: u, izin: IZIN_PENUH }, nama, badan, SEKARANG);
+
+describe("darurat dan diwakilkan", () => {
+  it("darurat_tamu_dibuat_langsung_diperiksa_nomor_D", () => dalamTx(async (tx, k, u) => {
+    const h = await lewatAksi(tx, k, u, "darurat", { tamu_nama: "Ibu tamu" });
+    expect(h.nomor).toBe("D-01");
+    const [t] = await tx.select().from(pasien).where(and(eq(pasien.klinikId, k), eq(pasien.jenis, "tamu")));
+    expect(t.nama).toBe("Ibu tamu");
+    const [kj] = await tx.select().from(kunjungan).where(eq(kunjungan.klinikId, k));
+    expect([kj.darurat, kj.status]).toEqual([true, "berjalan"]);
+  }));
+
+  it("diwakilkan_hanya_obat_bebas_maks_6_hasil_cukup_atau_datang", () => dalamTx(async (tx, k, u) => {
+    const bebas = await obatDenganBatch(tx, k, "bebas", "Parasetamol 500 mg");
+    await bebas.masuk("B", "2027-12-31", 50);
+    const [terbatas] = await tx.insert(obat).values({ klinikId: k, nama: "Setirizin 10 mg", golonganObat: "bebas_terbatas", satuanJual: "tablet" }).returning();
+    const [sakit, teman] = [await orang(tx, k, u, "1"), await orang(tx, k, u, "2")];
+    const h = await lewatAksi(tx, k, u, "wakil", { pasien_id: sakit.id, pengambil_id: teman.id });
+    expect(h.nomor).toBe("W-01");
+    const badan = (o: Partial<Draf> & { hasil?: string }) => ({
+      antrean_id: h.antreanId, vital: {}, keluhan: "batuk", kode: ["J06.9"], obat: [], tindakan: [], catatan: "", hasil: "cukup", hari_surat: 1, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false, ...o,
+    });
+    const aturan = "3×1 sesudah makan";
+    await expect(lewatAksi(tx, k, u, "selesai", badan({ hasil: "istirahat" }))).rejects.toMatchObject({ kode: "PEMERIKSAAN_TIDAK_SAH" });
+    await expect(lewatAksi(tx, k, u, "selesai", badan({ obat: [{ obat_id: terbatas.id, jumlah: 1, aturan }] as never }))).rejects.toThrow("hanya obat bebas");
+    await expect(lewatAksi(tx, k, u, "selesai", badan({ obat: [{ obat_id: bebas.o.id, jumlah: 7, aturan }] as never }))).rejects.toThrow("paling banyak 6");
+    await lewatAksi(tx, k, u, "selesai", badan({ obat: [{ obat_id: bebas.o.id, jumlah: 6, aturan }] as never }));
+    expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).selesai).toHaveLength(1);
+  }));
 });

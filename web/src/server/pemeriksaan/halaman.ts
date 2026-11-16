@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { obat } from "../../db/schema/obat";
-import { antrean, kunjungan, kunjunganObat, pasien } from "../../db/schema/pasien";
+import { antrean, kunjungan, kunjunganObat, pasien, wali } from "../../db/schema/pasien";
 import { isiObat } from "../stok/baca";
 import { hariIni } from "../../lib/rumus/stok";
 import { formatNomor, menitMenunggu, type Vital } from "../../lib/rumus/pemeriksaan";
@@ -16,16 +16,17 @@ export type OrangAntre = {
   pasienId: string; nama: string; nomorIdentitas: string; jenis: "mahasiswi" | "pegawai" | "tamu"; unit: string;
   angkatan: number | null; kamar: string | null; alergi: string[]; kronis: string[];
 };
-export type BarisAntre = { id: string; nomor: string; keperluan: string; menit: number; orang: OrangAntre };
-export type BarisSelesai = { id: string; nomor: string; nama: string; jam: string; kode: string[]; surat: boolean; rujuk: boolean };
+export type BarisAntre = { id: string; nomor: string; seri: string; keperluan: string; menit: number; orang: OrangAntre };
+export type BarisSelesai = { id: string; nomor: string; nama: string; nomorIdentitas: string; jenis: OrangAntre["jenis"]; jam: string; kode: string[]; surat: boolean; rujuk: boolean };
 export type TerakhirBerobat = {
   tanggal: string; hariLalu: number; kode: string[]; obat: { obatId: string; nama: string; jumlah: number }[]; hasil: string | null; hariSurat: number | null;
 };
 export type DrafTampil = {
   vital: Vital; keluhan: string; kode: string[]; obat: { obatId: string; jumlah: number; aturan: string }[]; tindakan: string[];
-  catatan: string; hasil: "kembali" | "istirahat" | "rujuk"; hariSurat: number; rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
+  catatan: string; hasil: "kembali" | "istirahat" | "rujuk" | "cukup" | "datang"; hariSurat: number; rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
 };
-export type Aktif = BarisAntre & { darurat: boolean; jumlahKunjungan: number; terakhir: TerakhirBerobat | null; draf: DrafTampil };
+export type Aktif = BarisAntre & {
+  darurat: boolean; pengambil: { nama: string; kamar: string | null } | null; wali: { hubungan: string; nama: string; setuju: boolean }[]; jumlahKunjungan: number; terakhir: TerakhirBerobat | null; draf: DrafTampil };
 export type ObatPilih = { id: string; nama: string; isi: string; satuan: string; golongan: "bebas" | "bebas_terbatas" | "keras"; stok: number };
 export type HalamanPemeriksaan = {
   hari: string; menunggu: BarisAntre[]; dilewati: BarisAntre[]; selesai: BarisSelesai[]; aktif: Aktif | null; obat: ObatPilih[];
@@ -49,14 +50,14 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
   const antre = await conn.select({ a: antrean, ...kolomOrang }).from(antrean).innerJoin(pasien, eq(pasien.id, antrean.pasienId))
     .where(and(eq(antrean.klinikId, klinikId), eq(antrean.tanggal, tanggal), inArray(antrean.status, ["menunggu", "dipanggil", "dilewati"])))
     .orderBy(asc(antrean.posisi));
-  const baris = ({ a, ...o }: (typeof antre)[number]): BarisAntre => ({ id: a.id, nomor: formatNomor(a.seri, a.urut), keperluan: a.keperluan, menit: menitMenunggu(a.jamDaftar, sekarang), orang: dariOrang(o) });
+  const baris = ({ a, ...o }: (typeof antre)[number]): BarisAntre => ({ id: a.id, nomor: formatNomor(a.seri, a.urut), seri: a.seri, keperluan: a.keperluan, menit: menitMenunggu(a.jamDaftar, sekarang), orang: dariOrang(o) });
 
-  const selesaiHariIni = await conn.select({ k: kunjungan, a: antrean, nama: pasien.nama }).from(kunjungan)
+  const selesaiHariIni = await conn.select({ k: kunjungan, a: antrean, nama: pasien.nama, nomorIdentitas: pasien.nomorIdentitas, jenis: pasien.jenis }).from(kunjungan)
     .innerJoin(antrean, eq(antrean.id, kunjungan.antreanId)).innerJoin(pasien, eq(pasien.id, kunjungan.pasienId))
     .where(and(eq(kunjungan.klinikId, klinikId), eq(antrean.tanggal, tanggal), eq(kunjungan.status, "selesai"))).orderBy(desc(kunjungan.selesai));
 
   const sedang = antre.find((r) => r.a.status === "dipanggil");
-  const aktif = sedang ? await bacaAktif(conn, klinikId, baris(sedang), sekarang) : null;
+  const aktif = sedang ? await bacaAktif(conn, klinikId, baris(sedang), sedang.a.diambilOleh, sekarang) : null;
   const [daftarObat, stok] = await Promise.all([
     conn.select().from(obat).where(and(eq(obat.klinikId, klinikId), eq(obat.aktif, true))).orderBy(obat.nama),
     stokPerObat(conn, klinikId, sekarang),
@@ -65,21 +66,23 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
     hari: tanggal, aktif,
     menunggu: antre.filter((r) => r.a.status === "menunggu").map(baris),
     dilewati: antre.filter((r) => r.a.status === "dilewati").map(baris),
-    selesai: selesaiHariIni.map(({ k, a, nama }) => ({
-      id: k.id, nomor: formatNomor(a.seri, a.urut), nama, jam: k.selesai!.toISOString(), kode: k.kodePenyakit ?? [], surat: k.hasil === "istirahat", rujuk: k.hasil === "rujuk",
+    selesai: selesaiHariIni.map(({ k, a, nama, nomorIdentitas, jenis }) => ({
+      id: k.id, nomor: formatNomor(a.seri, a.urut), nama, nomorIdentitas, jenis, jam: k.selesai!.toISOString(), kode: k.kodePenyakit ?? [], surat: k.hasil === "istirahat", rujuk: k.hasil === "rujuk",
     })),
     obat: daftarObat.map((o) => ({ id: o.id, nama: o.nama, isi: isiObat(o), satuan: o.satuanJual, golongan: o.golonganObat, stok: stok.get(o.id) ?? 0 })),
   };
 }
 
-async function bacaAktif(conn: Conn, klinikId: string, b: BarisAntre, sekarang: Date): Promise<Aktif> {
+async function bacaAktif(conn: Conn, klinikId: string, b: BarisAntre, diambilOleh: string | null, sekarang: Date): Promise<Aktif> {
+  const [ambil] = diambilOleh ? await conn.select({ nama: pasien.nama, kamar: pasien.kamar }).from(pasien).where(eq(pasien.id, diambilOleh)) : [];
+  const daftarWali = b.orang.jenis === "mahasiswi" ? await conn.select().from(wali).where(and(eq(wali.klinikId, klinikId), eq(wali.pasienId, b.orang.pasienId))).orderBy(wali.urutan) : [];
   const [k] = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.antreanId, b.id), eq(kunjungan.status, "berjalan")));
   const lalu = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.pasienId, b.orang.pasienId), eq(kunjungan.status, "selesai"))).orderBy(desc(waktuKunjungan));
   const baris = k ? await conn.select().from(kunjunganObat).where(eq(kunjunganObat.kunjunganId, k.id)).orderBy(kunjunganObat.createdAt) : [];
   const terakhir = lalu[0];
   const obatLalu = terakhir ? await conn.select({ obatId: obat.id, nama: obat.nama, jumlah: kunjunganObat.jumlah }).from(kunjunganObat).innerJoin(obat, eq(obat.id, kunjunganObat.obatId)).where(eq(kunjunganObat.kunjunganId, terakhir.id)) : [];
   return {
-    ...b, darurat: k?.darurat ?? false, jumlahKunjungan: lalu.length,
+    ...b, darurat: k?.darurat ?? false, pengambil: ambil ?? null, wali: daftarWali.map((w) => ({ hubungan: w.hubungan, nama: w.nama, setuju: w.setujuDikabari })), jumlahKunjungan: lalu.length,
     terakhir: terakhir ? {
       tanggal: (terakhir.selesai ?? terakhir.mulai).toISOString(), hariLalu: Math.round((Date.parse(hariIni(sekarang)) - Date.parse(hariIni((terakhir.selesai ?? terakhir.mulai)))) / MS_PER_HARI),
       kode: terakhir.kodePenyakit ?? [], obat: obatLalu.map((o) => ({ ...o, jumlah: Number(o.jumlah) })), hasil: terakhir.hasil, hariSurat: terakhir.hariSurat,
@@ -87,9 +90,9 @@ async function bacaAktif(conn: Conn, klinikId: string, b: BarisAntre, sekarang: 
     draf: k ? {
       vital: (k.vital as Vital | null) ?? {}, keluhan: k.keluhan ?? "", kode: k.kodePenyakit ?? [], tindakan: k.tindakan ?? [], catatan: k.catatan ?? "",
       obat: baris.map((o) => ({ obatId: o.obatId, jumlah: Number(o.jumlah), aturan: o.aturan })),
-      hasil: k.hasil === "istirahat" || k.hasil === "rujuk" ? k.hasil : "kembali", hariSurat: k.hariSurat ?? 1,
+      hasil: k.hasil ?? (b.seri === "W" ? "cukup" : "kembali"), hariSurat: k.hariSurat ?? 1,
       rujukTujuan: k.rujukTujuan ?? "", alasanRujuk: k.alasanRujuk ?? "", kabariWali: k.kabariWali ?? false,
-    } : DRAF_KOSONG,
+    } : { ...DRAF_KOSONG, hasil: b.seri === "W" ? "cukup" : "kembali" },
   };
 }
 

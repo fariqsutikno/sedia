@@ -75,4 +75,51 @@ test("Saran: obat yang kena alergi tidak disarankan, tanpa pengganti bila yang a
   await expect(lanjutan).toContainText("pertimbangkan rujuk");
   await lanjutan.getByRole("button", { name: "Pakai lagi" }).click();
   await expect(kunjungan.getByLabel("Aturan pakai")).toHaveCount(2);
+  await kunjungan.getByRole("button", { name: "Batalkan" }).click();
+  await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Salah pilih orang" }).click();
+  await expect(page.getByRole("heading", { name: "Antrean kosong" })).toBeVisible();
+});
+
+test("Darurat tamu, diambilkan teman, dan Pindai KTM", async ({ page }) => {
+  await masukSebagai(page, "laila", "/pemeriksaan");
+  // Darurat · tamu: nomor D, pita DARURAT, tanpa Profil & riwayat dan tanpa chip alergi.
+  await page.getByRole("button", { name: "Darurat", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Kunjungan darurat" });
+  await dialog.getByRole("button", { name: "Tamu · tulis nama" }).click();
+  await dialog.getByLabel("Nama tamu").fill("Ibu tamu uji");
+  await dialog.getByRole("button", { name: "Mulai" }).click();
+  const kunjungan = page.getByRole("region", { name: "Kunjungan" });
+  await expect(kunjungan.getByRole("heading", { name: "Ibu tamu uji" })).toBeVisible();
+  await expect(kunjungan.getByText("DARURAT", { exact: true })).toBeVisible();
+  await expect(kunjungan.getByRole("button", { name: "Profil & riwayat" })).toHaveCount(0);
+  await kunjungan.getByRole("button", { name: "Batalkan" }).click();
+  await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Salah pilih orang" }).click();
+  await expect(page.getByRole("heading", { name: "Antrean kosong" })).toBeVisible();
+
+  // Pindai KTM (pemindai USB mengetik NIM) memulai pemeriksaan orang itu.
+  await page.getByRole("button", { name: "Pindai KTM" }).click();
+  await page.getByLabel("Kode KTM atau NIM").fill("SEDIA:2023.38.1074");
+  await page.getByRole("button", { name: "Cari", exact: true }).click();
+  await expect(kunjungan.getByRole("heading", { name: "Khadijah Fadilah" })).toBeVisible();
+  await kunjungan.getByRole("button", { name: "Profil & riwayat" }).click();
+  await expect(page.getByRole("dialog", { name: "Profil" })).toBeVisible();
+  await page.getByRole("button", { name: "Tutup" }).click();
+  await kunjungan.getByRole("button", { name: "Batalkan" }).click();
+  await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Tercatat dua kali" }).click();
+
+  // Diambilkan teman: tanpa tanda vital, hanya dua hasil, obat bebas maksimal 6.
+  await page.getByRole("searchbox", { name: "Cari", exact: true }).fill("1074");
+  await page.getByRole("button", { name: "Diambilkan teman" }).first().click();
+  const wakil = page.getByRole("dialog", { name: "Obat diambilkan teman" });
+  await expect(wakil).toContainText("Khadijah Fadilah");
+  await wakil.getByRole("searchbox", { name: "Cari yang mengambil" }).fill("1000");
+  await wakil.getByRole("button", { name: /Aisyah Rahmawati/ }).first().click();
+  await wakil.getByRole("button", { name: "Mulai" }).click();
+  await expect(kunjungan.getByText("DIWAKILKAN", { exact: true })).toBeVisible();
+  await expect(kunjungan.getByLabel("Suhu °C")).toHaveCount(0);
+  await expect(kunjungan.getByRole("radio")).toHaveCount(2);
+  await kunjungan.getByRole("searchbox", { name: "Cari obat" }).fill("Setirizin");
+  await expect(kunjungan.getByRole("button", { name: /Setirizin 10 mg/ })).toBeDisabled();
+  await kunjungan.getByRole("button", { name: "Batalkan" }).click();
+  await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Salah pilih orang" }).click();
 });

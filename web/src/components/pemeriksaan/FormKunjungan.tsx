@@ -2,11 +2,12 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ALASAN_BATAL, CHIP_KELUHAN, KODE_PENYAKIT, TUJUAN_RUJUKAN } from "../../lib/acuanPemeriksaan";
-import { alergiKena, peringatanVital, tambahKata, urutkanKode } from "../../lib/rumus/pemeriksaan";
+import { alergiKena, keluhanBerat, peringatanVital, tambahKata, urutkanKode } from "../../lib/rumus/pemeriksaan";
 import { HARI_SURAT_MAKS } from "../../db/schema/pasien";
 import type { Aktif, BarisAntre, DrafTampil, ObatPilih } from "../../server/pemeriksaan/halaman";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { toast } from "../belanja/kirim";
+import { useBukaLaci } from "../shell/LaciProfil";
 import { kirimPeriksa } from "./kirim";
 import { bisaLanjut } from "../../lib/rumus/pemeriksaan";
 import { Lanjutan } from "./Lanjutan";
@@ -15,6 +16,7 @@ import { ObatTindakan } from "./ObatTindakan";
 const VITAL_UTAMA = [["suhu", "Suhu °C", "36,8"], ["tensi", "Tensi", "110/70"], ["nadi", "Nadi /menit", "80"], ["napas", "Napas /menit", "18"]] as const;
 const VITAL_LAIN = [["spo2", "SpO₂ %", "98"], ["gds", "Gula darah", "110"], ["bb", "Berat kg", "50"], ["nyeri", "Skala nyeri 0–10", "3"]] as const;
 const NAMA_KODE = Object.fromEntries(KODE_PENYAKIT.map((k) => [k.kode, k.nama]));
+const HASIL_WAKIL = [["cukup", "Cukup obat", "Diantar teman ke kamar"], ["datang", "Minta datang sendiri", "Bila belum membaik dalam 1–2 hari"]] as const;
 const HASIL = [["kembali", "Kembali beraktivitas", "Kuliah/asrama seperti biasa"], ["istirahat", "Istirahat di asrama", "Dengan surat keterangan untuk dosen"], ["rujuk", "Dirujuk", "Ke puskesmas, klinik, atau RS"]] as const;
 
 /** Kartu kunjungan (pemeriksaan.md §3.5–3.11): empat bagian dan bilah aksi. Isian dipegang di sini; Jeda dan Selesai mengirim semuanya. */
@@ -27,6 +29,11 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
   const [sibuk, setSibuk] = useState(false);
   const kotakKode = useRef<HTMLDivElement>(null);
   const { orang } = aktif;
+  const buka = useBukaLaci();
+  const wakil = aktif.seri === "W";
+  const tamu = orang.jenis === "tamu";
+  const bisaWali = orang.jenis === "mahasiswi";
+  const adaWaliSetuju = aktif.wali.some((w) => w.setuju);
   const ubah = useCallback((p: Partial<DrafTampil>) => setDraf((d) => ({ ...d, ...p })), []);
   const peringatan = peringatanVital(draf.vital);
   const ubin = urutkanKode(draf.keluhan, saring);
@@ -67,33 +74,36 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
 
   return (
     <section className="card pm-kunjungan" aria-label="Kunjungan">
-      {aktif.darurat && <div className="pm-pita pm-pita-darurat"><b>DARURAT</b> · dilayani tanpa antre</div>}
+      {wakil && aktif.pengambil && <div className="pm-pita"><b>DIWAKILKAN</b> · obat diambilkan oleh <b>{aktif.pengambil.nama}</b> (kamar {aktif.pengambil.kamar ?? "—"}) · hanya obat bebas, tanpa surat</div>}
+      {aktif.darurat && <div className="pm-pita pm-pita-darurat"><b>DARURAT</b> · dilayani tanpa antre{tamu ? " · tamu" : ""}</div>}
       <div className="pm-kepala">
         <span className="pm-avatar" aria-hidden>{inisial}</span>
         <div><div className="small muted">{aktif.nomor} · {aktif.keperluan}</div><h2>{orang.nama}</h2>
           <div className="small muted">{orang.jenis === "mahasiswi" ? `NIM ${orang.nomorIdentitas} · Kamar ${orang.kamar ?? "—"} · ${orang.unit} ${orang.angkatan ?? ""}` : orang.unit}</div></div>
       </div>
       <div className="chips">
-        {orang.alergi.length ? <span className="chip c-bad">Alergi: {orang.alergi.join(", ")}</span> : <span className="chip c-ok">Alergi: tidak ada</span>}
+        {orang.alergi.length ? <span className="chip c-bad">Alergi: {orang.alergi.join(", ")}</span> : !tamu && <span className="chip c-ok">Alergi: tidak ada</span>}
         {orang.kronis.length > 0 && <span className="chip c-warn">{orang.kronis.join(", ")}</span>}
         {aktif.jumlahKunjungan > 0 && <span className="chip c-neu">{aktif.jumlahKunjungan} kunjungan sebelumnya</span>}
+        {!tamu && <button type="button" className="btn sm" onClick={() => buka?.({ jenis: "orang", id: orang.nomorIdentitas, nama: orang.nama })}>Profil & riwayat</button>}
       </div>
       {aktif.terakhir && <div className="note">Terakhir {new Date(aktif.terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}: <b>{aktif.terakhir.kode[0] ? NAMA_KODE[aktif.terakhir.kode[0]] : "—"}</b>{aktif.terakhir.obat.length ? ` · ${aktif.terakhir.obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ")}` : ""}</div>}
 
-      <h3>1 · Tanda vital <span className="small muted">bila perlu, boleh dilewati</span></h3>
-      <div className="pm-vital">
+      <h3>1 · Tanda vital <span className="small muted">{wakil ? "tidak diukur, yang sakit tidak datang" : "bila perlu, boleh dilewati"}</span></h3>
+      {!wakil && <><div className="pm-vital">
         {[...VITAL_UTAMA, ...(lain ? VITAL_LAIN : [])].map(([k, label, contoh]) => (
           <div key={k} className="field"><label htmlFor={`pm-${k}`}>{label}</label>
             <input id={`pm-${k}`} inputMode="decimal" placeholder={contoh} value={draf.vital[k] ?? ""} onChange={(e) => ubah({ vital: { ...draf.vital, [k]: e.target.value } })} /></div>
         ))}
       </div>
       {!lain && <button type="button" className="btn ghost sm" onClick={() => setLain(true)}>+ SpO₂, gula darah, berat, skala nyeri</button>}
-      {peringatan.length > 0 && <p className="note n-bad" role="alert">{peringatan.join(" · ")}</p>}
+      {peringatan.length > 0 && <p className="note n-bad" role="alert">{peringatan.join(" · ")}</p>}</>}
 
       <h3>2 · Keluhan dan penyakit <span className="small muted">boleh lebih dari satu</span></h3>
-      {bisaLanjut(aktif.terakhir) && <Lanjutan terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} />}
-      <div className="field"><label htmlFor="pm-keluhan">Keluhan, dengan kata-kata mahasiswi</label>
+      {!wakil && bisaLanjut(aktif.terakhir) && <Lanjutan terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} />}
+      <div className="field"><label htmlFor="pm-keluhan">{wakil ? "Keluhan menurut cerita teman" : "Keluhan, dengan kata-kata mahasiswi"}</label>
         <textarea id="pm-keluhan" rows={2} placeholder="mis. demam sejak semalam, batuk, tenggorokan sakit" value={draf.keluhan} onChange={(e) => ubah({ keluhan: e.target.value })} /></div>
+      {wakil && keluhanBerat(draf.keluhan) && <p className="note n-bad" role="alert">Keluhan terdengar berat. Minta yang sakit datang sendiri, atau minta musyrifah menengok ke kamar.</p>}
       <div className="chips">{CHIP_KELUHAN.map((k) => <button key={k} type="button" className="btn sm" onClick={() => ubah({ keluhan: tambahKata(draf.keluhan, k) })}>+ {k}</button>)}</div>
       <div ref={kotakKode}>
         <b>Penyakit (kode untuk laporan)</b>
@@ -118,11 +128,11 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
       </div>
 
       <h3>3 · Obat dan tindakan <span className="small muted">keduanya boleh diisi bersamaan</span></h3>
-      <ObatTindakan draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} />
+      <ObatTindakan draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} diwakilkan={wakil} />
 
       <h3>4 · Hasil kunjungan</h3>
       <div className="pm-hasilk" role="radiogroup" aria-label="Hasil kunjungan">
-        {HASIL.map(([nilai, judul, ket]) => (
+        {(wakil ? HASIL_WAKIL : HASIL).map(([nilai, judul, ket]) => (
           <button key={nilai} type="button" role="radio" aria-checked={draf.hasil === nilai} className={draf.hasil === nilai ? "on" : ""} onClick={() => ubah({ hasil: nilai })}>
             <b>{judul}</b><span className="small muted">{ket}</span></button>
         ))}
@@ -140,6 +150,11 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
           <div className="field"><label htmlFor="pm-alasan">Alasan (wajib)</label>
             <input id="pm-alasan" placeholder="mis. demam 3 hari, suhu 39,5" value={draf.alasanRujuk} onChange={(e) => ubah({ alasanRujuk: e.target.value })} /></div>
         </div>
+      )}
+      {draf.hasil === "rujuk" && bisaWali && (
+        <label className="row"><input type="checkbox" checked={draf.kabariWali} onChange={(e) => ubah({ kabariWali: e.target.checked })} />
+          <span>Kabari wali ({aktif.wali.length ? aktif.wali.map((w) => `${w.hubungan} ${w.nama}`).join(", ") : "belum ada kontak"})</span>
+          <span className={`chip ${adaWaliSetuju ? "c-ok" : "c-warn"}`}>{adaWaliSetuju ? "mahasiswi sudah setuju" : "tanyakan persetujuan mahasiswi dulu"}</span></label>
       )}
 
       <div className="pm-bilah">

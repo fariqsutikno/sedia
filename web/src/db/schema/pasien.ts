@@ -98,11 +98,14 @@ export const antrean = pgTable("antrean", {
   kaliPanggil: integer("kali_panggil").notNull().default(0),
   /** Urutan di daftar menunggu; Jeda menaruh nomor di depan dengan nilai terkecil. */
   posisi: integer("posisi").notNull(),
+  /** Seri W: teman yang mengambilkan obat (pasienId = yang sakit). */
+  diambilOleh: uuid("diambil_oleh"),
 }, (t) => [
   unique("antrean_nomor_uniq").on(t.klinikId, t.tanggal, t.seri, t.urut),
   unique("antrean_klinik_id_uniq").on(t.klinikId, t.id),
   index("antrean_hari_idx").on(t.klinikId, t.tanggal, t.status, t.posisi),
   foreignKey({ name: "antrean_pasien_fk", columns: [t.klinikId, t.pasienId], foreignColumns: [pasien.klinikId, pasien.id] }),
+  foreignKey({ name: "antrean_pengambil_fk", columns: [t.klinikId, t.diambilOleh], foreignColumns: [pasien.klinikId, pasien.id] }),
   check("antrean_urut_positif", sql`${t.urut} >= 1`),
 ]);
 

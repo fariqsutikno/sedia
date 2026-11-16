@@ -1,0 +1,2 @@
+ALTER TABLE "antrean" ADD COLUMN "diambil_oleh" uuid;--> statement-breakpoint
+ALTER TABLE "antrean" ADD CONSTRAINT "antrean_pengambil_fk" FOREIGN KEY ("klinik_id","diambil_oleh") REFERENCES "public"."pasien"("klinik_id","id") ON DELETE no action ON UPDATE no action;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { BarisAntre, BarisSelesai } from "../../server/pemeriksaan/halaman";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { toast } from "../belanja/kirim";
+import { useBukaLaci } from "../shell/LaciProfil";
 import { kirimPeriksa } from "./kirim";
 
 type Tab = "menunggu" | "selesai" | "dilewati";
@@ -19,6 +20,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
   menunggu: BarisAntre[]; dilewati: BarisAntre[]; selesai: BarisSelesai[]; sedang: BarisAntre | null; namaKode: Record<string, string>;
 }) {
   const router = useRouter();
+  const buka = useBukaLaci();
   const [tab, setTab] = useState<Tab>("menunggu");
   const teratas = menunggu[0];
 
@@ -50,7 +52,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
       )) : <p className="note">Tidak ada yang menunggu.</p>)}
       {tab === "selesai" && selesai.map((s) => (
         <div key={s.id} className="pm-baris"><span className="pm-ok" aria-hidden>✓</span>
-          <span><b>{s.nama}</b><span className="small muted pm-blok">{jamPendek(s.jam)} · {s.kode.map((c) => namaKode[c] ?? c).join(", ")}{s.surat ? " · surat" : ""}{s.rujuk ? " · dirujuk" : ""}</span></span></div>
+          <button type="button" className="pm-baris-isi" disabled={s.jenis === "tamu"} onClick={() => buka?.({ jenis: "orang", id: s.nomorIdentitas, nama: s.nama })}><span><b>{s.nama}</b><span className="small muted pm-blok">{jamPendek(s.jam)} · {s.kode.map((c) => namaKode[c] ?? c).join(", ")}{s.surat ? " · surat" : ""}{s.rujuk ? " · dirujuk" : ""}</span></span></button></div>
       ))}
       {tab === "dilewati" && (dilewati.length ? dilewati.map((b) => (
         <div key={b.id} className="pm-baris"><span><b>{b.nomor}</b> {b.orang.nama}<span className="small muted pm-blok">dipanggil 2×, tidak datang</span></span>

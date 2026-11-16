@@ -3,7 +3,7 @@ import type { Tx } from "../../db";
 import { obat } from "../../db/schema/obat";
 import { antrean, HARI_SURAT_MAKS, kunjungan, kunjunganObat, pasien } from "../../db/schema/pasien";
 import { ATURAN_PAKAI, KODE_PENYAKIT } from "../../lib/acuanPemeriksaan";
-import { alergiKena, formatNomor, type Vital } from "../../lib/rumus/pemeriksaan";
+import { alergiKena, BATAS_WAKIL, formatNomor, type Vital } from "../../lib/rumus/pemeriksaan";
 import { catatAktivitas } from "../audit/catat";
 import { jejakUbah, type Pelaku } from "../belanja/dasar";
 import type { Masukan } from "../belanja/masukan";
@@ -11,12 +11,14 @@ import { GalatSedia } from "../galat";
 import { keluarkanFefo } from "./stokKeluar";
 
 export const HASIL_BIASA = ["kembali", "istirahat", "rujuk"] as const;
+export const HASIL_WAKIL = ["cukup", "datang"] as const;
+const SEMUA_HASIL = [...HASIL_BIASA, ...HASIL_WAKIL] as const;
 const VITAL_KUNCI = ["suhu", "tensi", "nadi", "napas", "spo2", "gds", "bb", "nyeri"] as const;
 const tolak = (pesan: string) => new GalatSedia("PEMERIKSAAN_TIDAK_SAH", { pesan });
 
 export type Draf = {
   vital: Vital; keluhan: string; kode: string[]; obat: { obatId: string; jumlah: number; aturan: string }[];
-  tindakan: string[]; catatan: string; hasil: (typeof HASIL_BIASA)[number]; hariSurat: number;
+  tindakan: string[]; catatan: string; hasil: (typeof SEMUA_HASIL)[number]; hariSurat: number;
   rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
 };
 
@@ -29,7 +31,7 @@ export function bacaDraf(m: Masukan): Draf {
     vital, keluhan: m.teks("keluhan", { kosong: true }).trim(), kode: m.teksDaftar("kode"),
     obat: m.daftar("obat", (o) => ({ obatId: o.uuid("obat_id"), jumlah: o.bulat("jumlah"), aturan: o.pilihan("aturan", ATURAN_PAKAI) })),
     tindakan: m.teksDaftar("tindakan"), catatan: m.teks("catatan", { kosong: true }),
-    hasil: m.pilihan("hasil", HASIL_BIASA), hariSurat: m.bulat("hari_surat"),
+    hasil: m.pilihan("hasil", SEMUA_HASIL), hariSurat: m.bulat("hari_surat"),
     rujukTujuan: m.teks("rujuk_tujuan", { kosong: true }), alasanRujuk: m.teks("alasan_rujuk", { kosong: true }).trim(), kabariWali: m.mentah("kabari_wali") === true,
   };
 }
@@ -63,15 +65,18 @@ export async function selesaikan(tx: Tx, p: Pelaku, antreanId: string, d: Draf, 
   const [a] = await tx.select().from(antrean).where(and(eq(antrean.id, antreanId), eq(antrean.klinikId, p.klinikId), eq(antrean.status, "dipanggil"))).for("update");
   if (!a) throw new GalatSedia("TAHAP_TIDAK_SESUAI");
   const [orang] = await tx.select({ alergi: pasien.alergi }).from(pasien).where(eq(pasien.id, a.pasienId));
+  const wakil = a.seri === "W";
+  if ((HASIL_WAKIL as readonly string[]).includes(d.hasil) !== wakil) throw tolak(wakil ? "Kunjungan diwakilkan hanya bisa Cukup obat atau Minta datang sendiri." : "Hasil itu hanya untuk kunjungan diwakilkan.");
   const daftarObat = d.obat.length ? await tx.select({ id: obat.id, nama: obat.nama, golongan: obat.golonganObat }).from(obat).where(and(eq(obat.klinikId, p.klinikId), inArray(obat.id, d.obat.map((o) => o.obatId)))) : [];
   for (const o of d.obat) {
     const obatTercatat = daftarObat.find((x) => x.id === o.obatId);
     if (!obatTercatat || o.jumlah < 1) throw new GalatSedia("DATA_TIDAK_SAH");
+    if (wakil && (obatTercatat.golongan !== "bebas" || o.jumlah > BATAS_WAKIL)) throw tolak(`Diwakilkan: hanya obat bebas, paling banyak ${BATAS_WAKIL} per obat.`);
     if (obatTercatat.golongan === "keras") throw tolak(`${obatTercatat.nama} obat keras: perlu pelimpahan dokter.`);
     const kena = alergiKena(orang?.alergi ?? [], obatTercatat.nama);
     if (kena) throw tolak(`Ada obat yang cocok dengan alergi ${kena}. Hapus dulu.`);
   }
-  const k = await simpanDraf(tx, p, antreanId, d);
+  const k = await simpanDraf(tx, p, antreanId, wakil ? { ...d, vital: {} } : d);
   for (const o of d.obat) await keluarkanFefo(tx, p, k.id, o.obatId, o.jumlah, sekarang);
   await tx.update(kunjungan).set({ status: "selesai", selesai: sekarang, perawatId: p.penggunaId, ...jejakUbah(kunjungan, p.penggunaId) }).where(eq(kunjungan.id, k.id));
   await tx.update(antrean).set({ status: "selesai", ...jejakUbah(antrean, p.penggunaId) }).where(eq(antrean.id, a.id));

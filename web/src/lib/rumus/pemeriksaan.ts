@@ -64,19 +64,26 @@ export type Pengganti = { obat: ObatKatalog; isiSama: boolean };
 export type Saran = { obat: ObatKatalog; jumlah: number; catatan: string };
 export type ObatKenaAlergi = { nama: string; alergi: string; pengganti: Pengganti[] };
 
-const boleh = (o: ObatKatalog): boolean => o.golongan !== "keras";
+/** Obat yang boleh diberikan perawat: bukan obat keras; pada kunjungan diwakilkan hanya obat bebas (§8.2). */
+export type Syarat = { diwakilkan?: boolean };
+const boleh = (o: ObatKatalog, s: Syarat = {}): boolean => (s.diwakilkan ? o.golongan === "bebas" : o.golongan !== "keras");
+/** Paling banyak per obat pada kunjungan diwakilkan; nanti jadi pengaturan perawat (pemeriksaan.md §8.1). */
+export const BATAS_WAKIL = 6;
+export const batasJumlah = (jumlah: number, s: Syarat = {}): number => (s.diwakilkan ? Math.min(jumlah, BATAS_WAKIL) : jumlah);
+const KELUHAN_BERAT = /sesak|pingsan|kejang|darah|demam tinggi|tidak sadar|nyeri dada|lemas sekali/i;
+export const keluhanBerat = (keluhan: string): boolean => KELUHAN_BERAT.test(keluhan);
 const namaPendek = (nama: string): string => nama.split(" ")[0];
 
 /** Obat lain yang boleh menggantikan `o`: isi zat sama dulu, lalu pengganti fungsi; stok ada, bukan obat keras, tidak kena alergi, belum di kartu. */
-export function cariPengganti(o: ObatKatalog, katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: ReadonlySet<string>): Pengganti[] {
-  const layak = (x: ObatKatalog) => x.id !== o.id && x.stok > 0 && boleh(x) && !alergiKena(alergi, x.nama) && !kartu.has(x.id);
+export function cariPengganti(o: ObatKatalog, katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: ReadonlySet<string>, s: Syarat = {}): Pengganti[] {
+  const layak = (x: ObatKatalog) => x.id !== o.id && x.stok > 0 && boleh(x, s) && !alergiKena(alergi, x.nama) && !kartu.has(x.id);
   const sama = katalog.filter((x) => x.isi === o.isi && layak(x)).map((obat) => ({ obat, isiSama: true }));
   const fungsi = (PENGGANTI_FUNGSI[o.nama] ?? []).flatMap((n) => katalog.filter((x) => x.nama === n && x.isi !== o.isi && layak(x))).map((obat) => ({ obat, isiSama: false }));
   return [...sama, ...fungsi];
 }
 
 /** Paket semua kode terpilih, digabung menurut isi zat (jumlah terbesar), tanpa yang sudah di kartu, obat keras, atau kena alergi. */
-export function saranPaket(kode: readonly string[], katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: readonly ObatKatalog[]): { saran: Saran[]; kenaAlergi: ObatKenaAlergi[] } {
+export function saranPaket(kode: readonly string[], katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: readonly ObatKatalog[], s: Syarat = {}): { saran: Saran[]; kenaAlergi: ObatKenaAlergi[] } {
   const gabung = new Map<string, { obat: ObatKatalog; jumlah: number }>();
   for (const k of kode) for (const { nama, jumlah } of PAKET_OBAT[k] ?? []) {
     const obat = katalog.find((x) => x.nama === nama);
@@ -88,12 +95,13 @@ export function saranPaket(kode: readonly string[], katalog: readonly ObatKatalo
   const isiKartu = new Set(kartu.map((o) => o.isi));
   const saran: Saran[] = [];
   const kenaAlergi: ObatKenaAlergi[] = [];
-  for (const { obat, jumlah } of gabung.values()) {
-    if (isiKartu.has(obat.isi) || !boleh(obat)) continue;
+  for (const { obat, jumlah: jumlahPaket } of gabung.values()) {
+    const jumlah = batasJumlah(jumlahPaket, s);
+    if (isiKartu.has(obat.isi) || !boleh(obat, s)) continue;
     const kena = alergiKena(alergi, obat.nama);
-    if (kena) { kenaAlergi.push({ nama: obat.nama, alergi: kena, pengganti: cariPengganti(obat, katalog, alergi, idKartu) }); continue; }
+    if (kena) { kenaAlergi.push({ nama: obat.nama, alergi: kena, pengganti: cariPengganti(obat, katalog, alergi, idKartu, s) }); continue; }
     if (obat.stok >= jumlah) { saran.push({ obat, jumlah, catatan: "" }); continue; }
-    const sama = cariPengganti(obat, katalog, alergi, idKartu).find((p) => p.isiSama && p.obat.stok >= jumlah);
+    const sama = cariPengganti(obat, katalog, alergi, idKartu, s).find((p) => p.isiSama && p.obat.stok >= jumlah);
     saran.push(sama ? { obat: sama.obat, jumlah, catatan: `isi sama, stok ${namaPendek(obat.nama)} kurang` } : { obat, jumlah, catatan: `stok ${obat.stok}` });
   }
   return { saran, kenaAlergi };

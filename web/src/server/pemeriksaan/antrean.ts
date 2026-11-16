@@ -11,9 +11,11 @@ import { jejakUbah } from "../belanja/dasar";
 import { mulaiKunjungan } from "../pasien/pasien";
 
 export type Antrean = typeof antrean.$inferSelect;
-const SERI_BIASA = "A";
-const SERI_DARURAT = "D";
-const KEPERLUAN_BIASA = "Berobat";
+export const SERI_BIASA = "A";
+export const SERI_DARURAT = "D";
+export const SERI_WAKIL = "W";
+const KEPERLUAN: Record<string, string> = { A: "Berobat", D: "Darurat", W: "Diwakilkan" };
+const BASIS_WAKTU = 36; // basis 36: nomor tamu pendek
 const MASIH_ANTRE = ["menunggu", "dipanggil", "dilewati"] as const;
 
 const kunciAntrean = async (tx: Tx, klinikId: string, id: string, status: readonly Antrean["status"][]): Promise<Antrean> => {
@@ -33,15 +35,16 @@ async function urutBerikut(tx: Tx, klinikId: string, tanggal: string, seri: stri
 }
 
 /** Memberi nomor di akhir antrean. Orang yang masih antre hari ini mendapat nomornya yang lama. */
-export async function daftarkan(tx: Tx, p: Pelaku, pasienId: string, sekarang: Date): Promise<Antrean> {
+export async function daftarkan(tx: Tx, p: Pelaku, pasienId: string, sekarang: Date, o: { seri?: string; diambilOleh?: string } = {}): Promise<Antrean> {
+  const seri = o.seri ?? SERI_BIASA;
   const tanggal = hariIni(sekarang);
   const [orang] = await tx.select({ id: pasien.id, status: pasien.status }).from(pasien).where(and(eq(pasien.id, pasienId), eq(pasien.klinikId, p.klinikId)));
   if (!orang || orang.status !== "aktif") throw new GalatSedia("TIDAK_DITEMUKAN");
   const [ada] = await tx.select().from(antrean).where(and(eq(antrean.klinikId, p.klinikId), eq(antrean.tanggal, tanggal), eq(antrean.pasienId, pasienId), inArray(antrean.status, [...MASIH_ANTRE])));
   if (ada) return ada;
-  const urut = await urutBerikut(tx, p.klinikId, tanggal, SERI_BIASA);
+  const urut = await urutBerikut(tx, p.klinikId, tanggal, seri);
   const [baru] = await tx.insert(antrean).values({
-    klinikId: p.klinikId, tanggal, seri: SERI_BIASA, urut, pasienId, keperluan: KEPERLUAN_BIASA, jamDaftar: sekarang, posisi: urut, createdBy: p.penggunaId,
+    klinikId: p.klinikId, tanggal, seri, urut, pasienId, keperluan: KEPERLUAN[seri], jamDaftar: sekarang, posisi: urut, diambilOleh: o.diambilOleh, createdBy: p.penggunaId,
   }).returning();
   return baru;
 }
@@ -80,4 +83,13 @@ export async function batalkan(tx: Tx, p: Pelaku, antreanId: string, alasan: str
   await tx.update(antrean).set({ status: "batal", ...jejakUbah(antrean, p.penggunaId) }).where(eq(antrean.id, a.id));
   const [k] = await tx.update(kunjungan).set({ status: "batal", alasanBatal: alasan, selesai: sql`now()`, ...jejakUbah(kunjungan, p.penggunaId) }).where(and(eq(kunjungan.antreanId, a.id), eq(kunjungan.status, "berjalan"))).returning({ id: kunjungan.id });
   await catatAktivitas(tx, { klinikId: p.klinikId, penggunaId: p.penggunaId, jenis: "Pembatalan", objekJenis: "kunjungan", objekId: k?.id ?? null, apa: `Kunjungan ${formatNomor(a.seri, a.urut)} dibatalkan`, alasan, isiKlinis: true });
+}
+
+/** Tamu hanya lewat Darurat: tanpa buku induk lengkap, tanpa riwayat. */
+export async function buatTamu(tx: Tx, p: Pelaku, nama: string, sekarang: Date): Promise<string> {
+  const [t] = await tx.insert(pasien).values({
+    klinikId: p.klinikId, jenis: "tamu", nomorIdentitas: `T-${sekarang.getTime().toString(BASIS_WAKTU)}`, nama, unit: "Tamu · darurat", sumber: "manual", createdBy: p.penggunaId,
+  }).returning({ id: pasien.id });
+  await catatAktivitas(tx, { klinikId: p.klinikId, penggunaId: p.penggunaId, jenis: "Data pasien", objekJenis: "pasien", objekId: t.id, apa: `Tamu ${nama} dibuat lewat Darurat`, isiKlinis: true });
+  return t.id;
 }
