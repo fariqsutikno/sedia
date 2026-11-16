@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { execSync } from "node:child_process";
 import { masukSebagai } from "./bantu";
-import { AKURASI, isiPerkiraan, kosongkanPerkiraan } from "./dataPerkiraan";
+import { AKURASI, ALASAN_AI, ALASAN_DASAR_AWAL, isiPerkiraan, kosongkanPerkiraan } from "./dataPerkiraan";
 
 test.beforeAll(() => { execSync("pnpm seed", { stdio: "pipe" }); });
 test.afterAll(kosongkanPerkiraan);
@@ -24,6 +24,28 @@ test.describe("dengan data worker", () => {
     await expect(page.getByText(AKURASI.diDalam)).toBeVisible();
     const teks = await page.locator("main").innerText();
     for (const s of ["Angka contoh", "glm", "snaive", "LightGBM"]) expect(teks).not.toContain(s);
+  });
+
+  test("Perkiraan: lencana mode dan popover ⓘ", async ({ page }) => {
+    await masukSebagai(page, "wisnu");
+    await page.goto("/perkiraan");
+    const kasus = [{ tab: 0, lencana: "✦ AI", teks: ALASAN_AI }, { tab: 1, lencana: "Dasar", teks: ALASAN_DASAR_AWAL }];
+    for (const { tab, lencana, teks } of kasus) {
+      await page.locator(".tabs a").nth(tab).click();
+      await expect(page.locator(".tabs a.on")).toHaveCount(1);
+      await expect(page.locator(".lencana")).toHaveText(lencana);
+      const tombolInfo = page.locator(".mode-info");
+      await expect(tombolInfo).toHaveAttribute("aria-expanded", "false");
+      await tombolInfo.click();
+      await expect(tombolInfo).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".mode-pop")).toHaveText(teks);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".mode-pop")).toHaveCount(0);
+      await tombolInfo.click();
+      await expect(page.locator(".mode-pop")).toBeVisible();
+      await page.locator("h1, h2").first().click();
+      await expect(page.locator(".mode-pop")).toHaveCount(0);
+    }
   });
 
   test("Perkiraan: ganti tab mengganti kalimat", async ({ page }) => {

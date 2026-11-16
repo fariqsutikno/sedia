@@ -1,8 +1,9 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { db, type Tx } from "../../db";
-import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan, type tahapPerkiraan } from "../../db/schema/ai";
+import { aggKunjunganMingguan, backtest, faktorKelompok, modelRegistry, perkiraan, type tahapPerkiraan } from "../../db/schema/ai";
 import { kelompokPenyakit } from "../../db/schema/obat";
 import { GalatSedia } from "../galat";
+import { bacaMode, type ModePerkiraan } from "./mode";
 
 export type Tahap = (typeof tahapPerkiraan.enumValues)[number];
 /** Backtest window behind the accuracy card; mirrors worker backtest.N_ORIGIN_KARTU. */
@@ -11,6 +12,7 @@ export type Perkiraan = {
   kelompok: { id: string; nama: string }[];
   dipilih: string;
   tahap: Tahap;
+  mode: ModePerkiraan;
   bulanData: number;
   nyata: { minggu: string; jumlah: number | null }[];
   ramalan: { minggu: string; angka: number; bawah: number; atas: number }[];
@@ -48,9 +50,11 @@ export async function bacaPerkiraan(klinikId: string, kelompokId: string | undef
   const agg = await conn.select().from(aggKunjunganMingguan).where(milik(aggKunjunganMingguan)).orderBy(asc(aggKunjunganMingguan.minggu));
   const [fk] = await conn.select().from(faktorKelompok).where(milik(faktorKelompok));
   const hasil = await conn.select().from(perkiraan).where(milik(perkiraan)).orderBy(asc(perkiraan.h));
+  const [terdaftar] = await conn.select({ metrics: modelRegistry.metrics }).from(modelRegistry)
+    .where(and(milik(modelRegistry), eq(modelRegistry.dipilih, true))).orderBy(desc(modelRegistry.versi)).limit(1);
 
   const dasar = {
-    kelompok: tabs, dipilih,
+    kelompok: tabs, dipilih, mode: bacaMode(terdaftar?.metrics, agg.length),
     bulanData: agg.length === 0 ? 0 : bulanDariRentang(agg[0].minggu, agg.at(-1)!.minggu),
     nyata: agg.slice(-MINGGU_NYATA).map((a) => ({ minggu: a.minggu, jumlah: a.jumlah })),
     faktor: fk ? Number(fk.faktor) : 1, alasan: fk?.alasan ?? "",

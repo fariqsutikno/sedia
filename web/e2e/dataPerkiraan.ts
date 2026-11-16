@@ -1,6 +1,6 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { db } from "../src/db";
-import { aggKunjunganMingguan, backtest, faktorKelompok, perkiraan } from "../src/db/schema/ai";
+import { aggKunjunganMingguan, backtest, faktorKelompok, modelRegistry, perkiraan } from "../src/db/schema/ai";
 import { kelompokPenyakit } from "../src/db/schema/obat";
 import { pengguna } from "../src/db/schema/orang";
 
@@ -14,10 +14,15 @@ async function klinikWisnu() {
   return wisnu.klinikId;
 }
 
-const TABEL = [perkiraan, backtest, faktorKelompok, aggKunjunganMingguan] as const;
+const TABEL = [perkiraan, backtest, faktorKelompok, aggKunjunganMingguan, modelRegistry] as const;
 // Ids of the rows this helper inserted; cleanup removes only these, never real worker output.
 const dimasukkan = new Map<(typeof TABEL)[number], string[]>(TABEL.map((t) => [t, []]));
 const catat = (t: (typeof TABEL)[number], rows: { id: string }[]) => dimasukkan.get(t)!.push(...rows.map((r) => r.id));
+
+/** Mode text as the worker writes it (worker tampilan.mode_perkiraan). Kelompok 0 is AI, the rest Dasar. */
+export const ALASAN_AI = "Terbukti lebih tepat dari cara dasar (galat 11% vs 23%).";
+export const ALASAN_DASAR_AWAL = "Data baru 20 minggu. Untuk kelompok ini, perkiraan AI belum terbukti lebih tepat daripada rata-rata, jadi SEDIA memakai rata-rata dulu. AI aktif otomatis begitu terbukti lebih tepat.";
+const MODE = (ai: boolean) => ai ? { mode: "AI", alasan: ALASAN_AI } : { mode: "Dasar", alasan: ALASAN_DASAR_AWAL };
 
 export async function kosongkanPerkiraan() {
   for (const [t, ids] of dimasukkan) {
@@ -31,7 +36,8 @@ export async function isiPerkiraan() {
   await kosongkanPerkiraan();
   const k = await klinikWisnu();
   const kelompok = await db.select({ id: kelompokPenyakit.id }).from(kelompokPenyakit)
-    .where(and(eq(kelompokPenyakit.klinikId, k), eq(kelompokPenyakit.aktif, true)));
+    .where(and(eq(kelompokPenyakit.klinikId, k), eq(kelompokPenyakit.aktif, true)))
+    .orderBy(asc(kelompokPenyakit.urutan), asc(kelompokPenyakit.createdAt), asc(kelompokPenyakit.id)); // same order as the page tabs
   for (const [g, { id }] of kelompok.entries()) {
     catat(aggKunjunganMingguan, await db.insert(aggKunjunganMingguan).values(Array.from({ length: 20 }, (_, i) =>
       ({ klinikId: k, kelompokId: id, minggu: senin(i), jumlah: 30 + i + 3 * g, hariBuka: 6, outlier: false }))).returning({ id: aggKunjunganMingguan.id }));
@@ -42,6 +48,10 @@ export async function isiPerkiraan() {
       { ...dasar, model: "glm", wape: "0.2", cakupanRentang: "0.8", wapeH112: "0.11", cakupanH112: 10, dipilih: true },
       { ...dasar, model: "snaive", wape: "0.3", cakupanRentang: "0.8", wapeH112: "0.23", cakupanH112: 8, dipilih: false },
     ]).returning({ id: backtest.id }));
+    catat(modelRegistry, await db.insert(modelRegistry).values({
+      klinikId: k, kelompokId: id, modelKode: g === 0 ? "glm" : "ma", params: {}, trainedAt: new Date(), dataFrom: senin(0), dataTo: senin(19),
+      dataHash: "x", metrics: { wape: 0.11, cakupan: 10, mode: MODE(g === 0) }, dipilih: true, versi: 1,
+    }).returning({ id: modelRegistry.id }));
     catat(faktorKelompok, await db.insert(faktorKelompok).values({
       klinikId: k, kelompokId: id, faktor: g % 2 ? "1.2" : "1", alasan: `Alasan ${g}`, tahap: "Perkiraan SEDIA", dihitungPada: new Date(),
     }).returning({ id: faktorKelompok.id }));
