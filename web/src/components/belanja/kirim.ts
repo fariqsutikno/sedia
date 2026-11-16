@@ -4,19 +4,22 @@ export type HasilAksi = { ok: true; berkasId: string; tahap: string | null; suda
 const tokenCsrf = () => document.cookie.split("; ").find((c) => /^(__Host-)?sedia_csrf=/.test(c))?.split("=")[1] ?? "";
 const PESAN_GAGAL = "Terjadi masalah di sistem. Coba lagi sebentar lagi.";
 
-/** `id` = "baru" untuk aksi yang membuat berkas. Badan memakai kunci snake_case. */
-export async function kirimAksi(id: string, aksi: string, badan: object = {}): Promise<HasilAksi> {
+/** POST JSON ke API sendiri; galat server dikembalikan sebagai pesan untuk dialog. Aksi non-berkas (Anggaran) tidak mengembalikan berkas_id. */
+export async function kirimKe(url: string, badan: object): Promise<HasilAksi> {
   try {
-    const r = await fetch(`/api/v1/belanja/${id}/${aksi}`, {
+    const r = await fetch(url, {
       method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": tokenCsrf() }, body: JSON.stringify(badan),
     });
     const isi = await r.json().catch(() => null);
-    if (r.ok) return { ok: true, berkasId: isi.berkas_id, tahap: isi.tahap, sudahAda: isi.sudah_ada };
+    if (r.ok) return { ok: true, berkasId: isi.berkas_id ?? "", tahap: isi.tahap ?? null, sudahAda: isi.sudah_ada ?? false };
     return { ok: false, pesan: isi?.error?.pesan ?? PESAN_GAGAL };
   } catch {
     return { ok: false, pesan: PESAN_GAGAL };
   }
 }
+
+/** `id` = "baru" untuk aksi yang membuat berkas. Badan memakai kunci snake_case. */
+export const kirimAksi = (id: string, aksi: string, badan: object = {}): Promise<HasilAksi> => kirimKe(`/api/v1/belanja/${id}/${aksi}`, badan);
 
 export const KEJADIAN_TOAST = "belanja-toast";
 /** Satu toast pada satu waktu; yang lama diganti (belanja.md §3.0). */

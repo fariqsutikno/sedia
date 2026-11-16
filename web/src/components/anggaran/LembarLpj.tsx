@@ -1,0 +1,82 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { rp } from "../../lib/format";
+import { bulanPenuh, tglLengkap } from "../../lib/tanggal";
+import { toast } from "../belanja/kirim";
+import { serahkanLpj } from "./DialogUang";
+import type { rekapBulanKas } from "../../lib/rumus/anggaran";
+
+const PENERIMA_BAWAAN = "Atasan UKK dan yayasan";
+
+export type DataLembar = {
+  bulan: number; tahun: number; klinikNama: string; perawatNama: string | null; keuanganNama: string; hari: string;
+  rekap: ReturnType<typeof rekapBulanKas>; jumlahNota: number; tanpaFoto: number; anggaran: number; terpakaiSd: number;
+  diserahkan: { diserahkanPada: string; kepada: string } | null; tutupHref: string;
+};
+
+/** Lembar LPJ (anggaran.md §5.5): kertas siap cetak; tombol Cetak memakai cetak browser (bisa simpan PDF). */
+export function LembarLpj({ d }: { d: DataLembar }) {
+  const router = useRouter();
+  const [kepada, setKepada] = useState(PENERIMA_BAWAAN);
+  const [tanggal, setTanggal] = useState(d.hari);
+  const [galat, setGalat] = useState<string | null>(null);
+  const [sibuk, setSibuk] = useState(false);
+  const nama = bulanPenuh(d.bulan);
+
+  async function tandai() {
+    setSibuk(true);
+    const h = await serahkanLpj(d.bulan, tanggal, kepada);
+    setSibuk(false);
+    if (!h.ok) { setGalat(h.pesan); return; }
+    toast(`LPJ ${nama} ditandai diserahkan kepada ${kepada}.`);
+    router.push(d.tutupHref);
+    router.refresh();
+  }
+
+  return (
+    <div className="modal-bg">
+      <div className="modal ag-lpj" role="dialog" aria-modal="true" aria-label={`LPJ ${nama} ${d.tahun}`}>
+        <div className="between"><h2>LPJ {nama} {d.tahun}</h2>
+          {d.diserahkan ? <span className="chip c-ok">Diserahkan {tglLengkap(d.diserahkan.diserahkanPada)}</span> : <span className="chip c-warn">Belum diserahkan</span>}</div>
+        {!d.diserahkan && (
+          <div className="ai"><div className="lbl">✦ SEDIA memeriksa</div>
+            <div className="small">{d.jumlahNota} nota bulan ini{d.tanpaFoto ? `; ${d.tanpaFoto} belum berfoto (foto nota belum tersimpan di versi ini)` : ", semua berfoto"}.</div></div>
+        )}
+        <article className="lpj-kertas">
+          <header><b>UNIT KESEHATAN KAMPUS</b><div>{d.klinikNama}</div></header>
+          <h3>LAPORAN PERTANGGUNGJAWABAN BELANJA OBAT</h3>
+          <p className="r">Bulan {nama} {d.tahun}</p>
+          <p>Kepada Yth. Atasan UKK dan Yayasan</p>
+          <table><tbody>
+            <tr><td>Saldo awal bulan</td><td className="r">{rp(d.rekap.saldoAwal)}</td></tr>
+            <tr><td>Dana masuk dari pusat</td><td className="r">{rp(d.rekap.masuk)}</td></tr>
+            <tr><td>Belanja obat ({d.jumlahNota} nota)</td><td className="r">{rp(d.rekap.keluar)}</td></tr>
+            <tr><td><b>Saldo akhir bulan</b></td><td className="r"><b>{rp(d.rekap.saldoAkhir)}</b></td></tr>
+          </tbody></table>
+          <h4>Rincian belanja</h4>
+          <table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Tempat · nota</th><th className="r">Nilai</th></tr></thead>
+            <tbody>{d.rekap.rincianKeluar.map((b, i) => <tr key={i}><td>{tglLengkap(b.tanggal)}</td><td>{b.ket}</td><td>{b.sub}</td><td className="r">{rp(b.keluar)}</td></tr>)}
+              {!d.rekap.rincianKeluar.length && <tr><td colSpan={4} className="muted">Tidak ada belanja bulan ini.</td></tr>}</tbody></table>
+          <p>Anggaran {d.tahun} {rp(d.anggaran)} · terpakai s.d. {nama} {rp(d.terpakaiSd)} · sisa {rp(d.anggaran - d.terpakaiSd)}.</p>
+          <div className="ttd">
+            <div>Mengetahui,<br />Perawat UKK<br /><br /><br /><b>{d.perawatNama ?? "—"}</b></div>
+            <div>{d.diserahkan ? tglLengkap(d.diserahkan.diserahkanPada) : tglLengkap(d.hari)}<br />Keuangan kampus<br /><br /><br /><b>{d.keuanganNama}</b></div>
+          </div>
+        </article>
+        {!d.diserahkan && (
+          <div className="row">
+            <div className="field"><label htmlFor="lpj-kepada">Diserahkan kepada</label><input id="lpj-kepada" type="text" value={kepada} onChange={(e) => setKepada(e.target.value)} /></div>
+            <div className="field"><label htmlFor="lpj-tgl">Tanggal</label><input id="lpj-tgl" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} /></div>
+          </div>
+        )}
+        {galat && <p className="note n-bad" role="alert">{galat}</p>}
+        <div className="row bl-dialog-aksi">
+          <button type="button" className="btn" onClick={() => router.push(d.tutupHref)}>Tutup</button>
+          <button type="button" className="btn" onClick={() => window.print()}>Cetak</button>
+          {!d.diserahkan && <button type="button" className="btn pri" disabled={sibuk} onClick={tandai}>Tandai sudah diserahkan</button>}
+        </div>
+      </div>
+    </div>
+  );
+}

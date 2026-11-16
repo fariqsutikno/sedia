@@ -55,7 +55,7 @@ test("Laila: tambah mahasiswi, galat validasi muncul sebelum Simpan aktif, NIM k
   await expect(dialog.getByText("Pilih Tidak ada atau isi obatnya.")).toBeVisible();
 
   await dialog.getByRole("group", { name: "Alergi obat" }).getByLabel("Tidak ada").check();
-  await dialog.getByRole("group", { name: "Kondisi kronis" }).getByLabel("Ada").check();
+  await dialog.getByRole("group", { name: "Kondisi kronis" }).getByLabel("Ada", { exact: true }).check();
   await dialog.getByPlaceholder("pisahkan dengan koma").fill("Asma ringan");
   await dialog.getByLabel(/^Nama wali/).fill("Ibu Halimah");
   await dialog.getByLabel("No. HP / WhatsApp wali").fill("0813-4400-2000");

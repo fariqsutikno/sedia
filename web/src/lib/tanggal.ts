@@ -19,3 +19,12 @@ export const bulanTahun = (iso: string): string => {
   const [tahun, bulan] = iso.split("-");
   return `${BULAN_PENUH[Number(bulan) - 1]} ${tahun}`;
 };
+
+/** "12 Jan 2026" dari YYYY-MM-DD. */
+export function tglLengkap(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${BULAN[m - 1]} ${y}`;
+}
+/** Nama bulan dari nomor 1-12. */
+export const bulanPendek = (bulan: number): string => BULAN[bulan - 1];
+export const bulanPenuh = (bulan: number): string => BULAN_PENUH[bulan - 1];
