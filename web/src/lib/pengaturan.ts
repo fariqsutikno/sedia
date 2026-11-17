@@ -1,0 +1,77 @@
+// Daftar bagian Pengaturan, pemilik, nilai bawaan, dan aturan isian (docs/prd-ukk/halaman/pengaturan.md §3, §5, §8). Tanpa akses data.
+import { ATURAN_PAKAI, TINDAKAN_BAKU, TUJUAN_RUJUKAN } from "./acuanPemeriksaan";
+import { TARIF_AWAL } from "./acuanBiaya";
+
+export type Pemilik = "perawat" | "keuangan" | "peran";
+export type IdBagian = "batas" | "periode" | "jasa" | "wakil" | "rujukan" | "aturan" | "paket" | "tindakan" | "bhp" | "antre" | "kalender" | "ukk" | "pengguna" | "setup" | "impor" | "ekspor";
+export type Bagian = { id: IdBagian; grup: string; judul: string; pemilik: Pemilik; ket: string; kata: string; tersedia: boolean };
+
+export const BAGIAN: readonly Bagian[] = [
+  { id: "batas", grup: "Uang", judul: "Batas persetujuan belanja", pemilik: "keuangan", ket: "Di atas batas, talangan perlu disetujui dulu.", kata: "talangan limit plafon rupiah setuju", tersedia: true },
+  { id: "periode", grup: "Uang", judul: "Periode anggaran", pemilik: "keuangan", ket: "Tahun anggaran dan LPJ bulanan mengikuti ini.", kata: "tahun anggaran januari desember lpj", tersedia: false },
+  { id: "jasa", grup: "Uang", judul: "Tarif acuan jasa perawat", pemilik: "keuangan", ket: "Hanya memo LPJ, bukan beban.", kata: "tarif jasa perawat memo lpj nilai layanan gratis", tersedia: true },
+  { id: "wakil", grup: "Pemeriksaan", judul: "Diambilkan teman", pemilik: "perawat", ket: "Yang sakit tidak diperiksa, jadi dibatasi.", kata: "wakil diwakilkan obat bebas jumlah maksimal", tersedia: true },
+  { id: "rujukan", grup: "Pemeriksaan", judul: "Tujuan rujukan", pemilik: "perawat", ket: "Muncul di surat rujukan.", kata: "rujuk puskesmas rs klinik igd", tersedia: true },
+  { id: "aturan", grup: "Pemeriksaan", judul: "Pilihan aturan pakai", pemilik: "perawat", ket: "Pilihan cepat di kartu obat.", kata: "dosis 3x1 sesudah makan", tersedia: true },
+  { id: "paket", grup: "Pemeriksaan", judul: "Saran obat per penyakit", pemilik: "perawat", ket: "Pindah ke Katalog.", kata: "paket sedia icd resep", tersedia: true },
+  { id: "tindakan", grup: "Pemeriksaan", judul: "Pilihan tindakan", pemilik: "perawat", ket: "Tombol cepat di form periksa.", kata: "kompres nebulizer rawat luka", tersedia: true },
+  { id: "bhp", grup: "Pemeriksaan", judul: "Bahan habis pakai per tindakan", pemilik: "perawat", ket: "Biaya layanan tiap tindakan; dipakai Biaya pelayanan.", kata: "bhp biaya layanan kasa kapas plester alkohol strip gula darah tindakan", tersedia: true },
+  { id: "antre", grup: "Antrean & TV", judul: "Cara antre & layar TV", pemilik: "perawat", ket: "Berlaku di kios dan layar TV.", kata: "antrian nomor kios pindai ktm tv teks berjalan", tersedia: false },
+  { id: "kalender", grup: "Kalender", judul: "Kalender akademik & Hijriah", pemilik: "keuangan", ket: "Dipakai perkiraan kunjungan dan tanggal surat.", kata: "semester uas libur ramadhan hijriah tanggal", tersedia: true },
+  { id: "ukk", grup: "UKK & akses", judul: "Data UKK & kop surat", pemilik: "keuangan", ket: "Muncul di surat, laporan, dan LPJ.", kata: "nama alamat kop penanda tangan ttd npwp", tersedia: true },
+  { id: "pengguna", grup: "UKK & akses", judul: "Pengguna & hak", pemilik: "keuangan", ket: "Siapa boleh mengerjakan apa.", kata: "peran akses perawat keuangan", tersedia: false },
+  { id: "setup", grup: "Data & setup awal", judul: "Setup awal", pemilik: "peran", ket: "Tujuh langkah menyiapkan SEDIA. Boleh dilewati dulu.", kata: "wizard langkah mulai pertama kali awal", tersedia: false },
+  { id: "impor", grup: "Data & setup awal", judul: "Impor Excel/CSV", pemilik: "peran", ket: "Kolom dicocokkan, hasilnya dilihat dulu sebelum diterapkan.", kata: "impor excel csv unggah file mahasiswi pegawai stok batch katalog pemasok kolom bentrok", tersedia: true },
+  { id: "ekspor", grup: "Data & setup awal", judul: "Ekspor & cadangan", pemilik: "peran", ket: "Ekspor dan cadangan data.", kata: "ekspor unduh cadangan backup excel csv", tersedia: false },
+];
+export const cariBagian = (id: string): Bagian | undefined => BAGIAN.find((b) => b.id === id);
+export const NAMA_PEMILIK: Record<Pemilik, { tanda: string; kelas: string }> = {
+  perawat: { tanda: "Diatur perawat", kelas: "c-ok" }, keuangan: { tanda: "Diatur keuangan", kelas: "c-info" }, peran: { tanda: "Sesuai peran", kelas: "c-ok" },
+};
+
+/** Bagian berversi menyimpan riwayat (semua yang punya nilai di tabel pengaturan). */
+export const KUNCI_TERSIMPAN = ["wakil", "rujukan", "aturan", "tindakan", "bhp", "jasa", "ukk"] as const;
+export type KunciTersimpan = (typeof KUNCI_TERSIMPAN)[number];
+
+export type PengaturanPeriksa = { aturan: string[]; tindakan: string[]; rujukan: string[]; maksWakil: number };
+export const WAKIL_MIN = 1;
+export const WAKIL_MAKS = 20;
+export const WAKIL_AWAL = 6;
+export type NilaiPengaturan = {
+  wakil: { maks: number }; rujukan: string[]; aturan: string[]; tindakan: string[];
+  bhp: Record<string, number>; jasa: { dasar: number; tindakan: Record<string, number> };
+  ukk: { nama: string; alamat: string; npwp: string };
+};
+/** Nilai bawaan ukk diambil dari baris klinik, bukan dari kode. */
+export const NILAI_BAWAAN: NilaiPengaturan = {
+  ukk: { nama: "", alamat: "", npwp: "" },
+  wakil: { maks: WAKIL_AWAL }, rujukan: [...TUJUAN_RUJUKAN], aturan: [...ATURAN_PAKAI], tindakan: [...TINDAKAN_BAKU],
+  bhp: { ...TARIF_AWAL.bhp }, jasa: { dasar: TARIF_AWAL.jasaDasar, tindakan: { ...TARIF_AWAL.jasaTindakan } },
+};
+
+/** Daftar pilihan: pangkas; kosong atau sudah ada (sama persis) diabaikan (§5.2). */
+export function tambahPilihan(daftar: readonly string[], teks: string): string[] {
+  const t = teks.trim();
+  return !t || daftar.includes(t) ? [...daftar] : [...daftar, t];
+}
+export const buangPilihan = (daftar: readonly string[], teks: string): string[] => daftar.filter((x) => x !== teks);
+/** Tarif: angka ≥ 0, bulat; tak sah jadi 0. */
+export const nilaiTarif = (v: unknown): number => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : 0; };
+export const wakilSah = (v: unknown): number | null => (typeof v === "number" && Number.isInteger(v) && v >= WAKIL_MIN && v <= WAKIL_MAKS ? v : null);
+
+const NPWP_PENDEK = 15;
+const NPWP_PANJANG = 16;
+export const npwpSah = (angka: string): boolean => /^\d+$/.test(angka) && (angka.length === NPWP_PENDEK || angka.length === NPWP_PANJANG);
+/** 15 angka: XX.XXX.XXX.X-XXX.XXX; 16 angka: XXXX XXXX XXXX XXXX. Selain itu apa adanya. */
+export function formatNpwp(angka: string): string {
+  const a = angka.replace(/\D/g, "");
+  if (a.length === NPWP_PENDEK) return a.replace(/^(\d{2})(\d{3})(\d{3})(\d)(\d{3})(\d{3})$/, "$1.$2.$3.$4-$5.$6");
+  if (a.length === NPWP_PANJANG) return a.replace(/(\d{4})(?=\d)/g, "$1 ");
+  return a;
+}
+
+/** Pencarian bagian: cocok pada grup + judul + kata cari + keterangan (huruf kecil). */
+export function cocokBagian(b: Bagian, kata: string): boolean {
+  const k = kata.trim().toLowerCase();
+  return !k || `${b.grup} ${b.judul} ${b.kata} ${b.ket}`.toLowerCase().includes(k);
+}

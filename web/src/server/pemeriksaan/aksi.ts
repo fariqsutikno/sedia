@@ -6,6 +6,7 @@ import { Masukan } from "../belanja/masukan";
 import { levelCukup, type IzinPenuh } from "../auth/izin";
 import { GalatSedia } from "../galat";
 import * as a from "./antrean";
+import { bacaNilai } from "../pengaturan/baca";
 import { bacaDraf, selesaikan, simpanDraf } from "./kunjungan";
 
 export type SesiPemeriksaan = Pelaku & { izin: IzinPenuh };
@@ -22,6 +23,7 @@ export async function kerjakanAksiPemeriksaan(conn: typeof db, s: SesiPemeriksaa
   const p: Pelaku = { klinikId: s.klinikId, penggunaId: s.penggunaId };
   return conn.transaction(async (trx) => {
     const tx = trx as unknown as Tx;
+    const aturan = await bacaNilai(tx, s.klinikId);
     const id = TANPA_ANTREAN.includes(aksi) ? "" : m.uuid("antrean_id");
     let hasil: a.Antrean | undefined;
     switch (aksi) {
@@ -46,9 +48,9 @@ export async function kerjakanAksiPemeriksaan(conn: typeof db, s: SesiPemeriksaa
       }
       case "panggil": hasil = await a.panggil(tx, p, id, sekarang); break;
       case "lewati": await a.lewati(tx, p, id); break;
-      case "jeda": await simpanDraf(tx, p, id, bacaDraf(m)); await a.jeda(tx, p, id); break;
+      case "jeda": await simpanDraf(tx, p, id, bacaDraf(m, aturan.aturan)); await a.jeda(tx, p, id); break;
       case "batal": await a.batalkan(tx, p, id, m.pilihan("alasan", ALASAN_BATAL)); break;
-      case "selesai": await selesaikan(tx, p, id, bacaDraf(m), sekarang); break;
+      case "selesai": await selesaikan(tx, p, id, bacaDraf(m, aturan.aturan), sekarang, aturan.wakil.maks); break;
     }
     return { antreanId: hasil?.id ?? id, nomor: hasil ? formatNomor(hasil.seri, hasil.urut) : "" };
   });

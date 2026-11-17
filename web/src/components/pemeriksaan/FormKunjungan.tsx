@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ALASAN_BATAL, CHIP_KELUHAN, KODE_PENYAKIT, TUJUAN_RUJUKAN } from "../../lib/acuanPemeriksaan";
+import { ALASAN_BATAL, CHIP_KELUHAN, KODE_PENYAKIT } from "../../lib/acuanPemeriksaan";
 import { alergiKena, keluhanBerat, peringatanVital, tambahKata, urutkanKode } from "../../lib/rumus/pemeriksaan";
 import { HARI_SURAT_MAKS } from "../../db/schema/pasien";
 import type { Aktif, BarisAntre, DrafTampil, ObatPilih } from "../../server/pemeriksaan/halaman";
@@ -10,6 +10,7 @@ import { toast } from "../belanja/kirim";
 import { useBukaLaci } from "../shell/LaciProfil";
 import { kirimPeriksa } from "./kirim";
 import { bisaLanjut } from "../../lib/rumus/pemeriksaan";
+import type { PengaturanPeriksa } from "../../lib/pengaturan";
 import type { SuratData } from "../../server/pemeriksaan/surat";
 import { ringkasVital } from "../../lib/rumus/pemeriksaan";
 import { DialogSurat } from "./DialogSurat";
@@ -23,7 +24,7 @@ const HASIL_WAKIL = [["cukup", "Cukup obat", "Diantar teman ke kamar"], ["datang
 const HASIL = [["kembali", "Kembali beraktivitas", "Kuliah/asrama seperti biasa"], ["istirahat", "Istirahat di asrama", "Dengan surat keterangan untuk dosen"], ["rujuk", "Dirujuk", "Ke puskesmas, klinik, atau RS"]] as const;
 
 /** Kartu kunjungan (pemeriksaan.md §3.5–3.11): empat bagian dan bilah aksi. Isian dipegang di sini; Jeda dan Selesai mengirim semuanya. */
-export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif: Aktif; katalog: ObatPilih[]; berikut: BarisAntre | null; namaPerawat: string }) {
+export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan }: { aktif: Aktif; katalog: ObatPilih[]; berikut: BarisAntre | null; namaPerawat: string; pengaturan: PengaturanPeriksa }) {
   const router = useRouter();
   const [draf, setDraf] = useState<DrafTampil>(aktif.draf);
   const [lain, setLain] = useState(false);
@@ -45,7 +46,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif:
   const badan = () => ({
     antrean_id: aktif.id, vital: draf.vital, keluhan: draf.keluhan, kode: draf.kode,
     obat: draf.obat.map((o) => ({ obat_id: o.obatId, jumlah: o.jumlah, aturan: o.aturan })), tindakan: draf.tindakan, catatan: draf.catatan,
-    hasil: draf.hasil, hari_surat: draf.hariSurat, rujuk_tujuan: draf.rujukTujuan || TUJUAN_RUJUKAN[0], alasan_rujuk: draf.alasanRujuk, kabari_wali: draf.kabariWali,
+    hasil: draf.hasil, hari_surat: draf.hariSurat, rujuk_tujuan: draf.rujukTujuan || (pengaturan.rujukan[0] ?? ""), alasan_rujuk: draf.alasanRujuk, kabari_wali: draf.kabariWali,
   });
 
   async function jalankan(aksi: string, extra: object, pesan: string) {
@@ -78,7 +79,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif:
     const sekarang = new Date();
     setSurat({
       jenis, nomor: null, kode: null, tanggal: sekarang.toLocaleDateString("en-CA", { timeZone: ZONA_KLINIK }), jam: sekarang.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK }).replace(":", "."),
-      hari: jenis === "SK" ? draf.hariSurat : null, penyakit: utama ? `${utama.nama} (${utama.kode})` : null, tujuan: draf.rujukTujuan || TUJUAN_RUJUKAN[0], alasan: draf.alasanRujuk,
+      hari: jenis === "SK" ? draf.hariSurat : null, penyakit: utama ? `${utama.nama} (${utama.kode})` : null, tujuan: draf.rujukTujuan || (pengaturan.rujukan[0] ?? ""), alasan: draf.alasanRujuk,
       orang: { nama: orang.nama, nomorIdentitas: orang.nomorIdentitas, jenis: orang.jenis, unit: orang.unit, angkatan: orang.angkatan, kamar: [orang.asrama, orang.kamar].filter(Boolean).join(" ") || null,
         tempatTglLahir: [orang.tempatLahir, orang.tanggalLahir].filter(Boolean).join(", "), alamat: orang.alamat ?? "", alergi: orang.alergi },
       keluhan: draf.keluhan, vital: ringkasVital(draf.vital),
@@ -116,7 +117,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif:
       {peringatan.length > 0 && <p className="note n-bad" role="alert">{peringatan.join(" · ")}</p>}</>}
 
       <h3>2 · Keluhan dan penyakit <span className="small muted">boleh lebih dari satu</span></h3>
-      {!wakil && bisaLanjut(aktif.terakhir) && <Lanjutan terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} />}
+      {!wakil && bisaLanjut(aktif.terakhir) && <Lanjutan terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} aturan={pengaturan.aturan} />}
       <div className="field"><label htmlFor="pm-keluhan">{wakil ? "Keluhan menurut cerita teman" : "Keluhan, dengan kata-kata mahasiswi"}</label>
         <textarea id="pm-keluhan" rows={2} placeholder="mis. demam sejak semalam, batuk, tenggorokan sakit" value={draf.keluhan} onChange={(e) => ubah({ keluhan: e.target.value })} /></div>
       {wakil && keluhanBerat(draf.keluhan) && <p className="note n-bad" role="alert">Keluhan terdengar berat. Minta yang sakit datang sendiri, atau minta musyrifah menengok ke kamar.</p>}
@@ -144,7 +145,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif:
       </div>
 
       <h3>3 · Obat dan tindakan <span className="small muted">keduanya boleh diisi bersamaan</span></h3>
-      <ObatTindakan draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} diwakilkan={wakil} />
+      <ObatTindakan draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} diwakilkan={wakil} aturan={pengaturan.aturan} tindakanBaku={pengaturan.tindakan} maksWakil={pengaturan.maksWakil} />
 
       <h3>4 · Hasil kunjungan</h3>
       <div className="pm-hasilk" role="radiogroup" aria-label="Hasil kunjungan">
@@ -163,7 +164,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif:
       {draf.hasil === "rujuk" && (
         <div className="pm-duakol">
           <div className="field"><label htmlFor="pm-tujuan">Tujuan</label>
-            <select id="pm-tujuan" value={draf.rujukTujuan || TUJUAN_RUJUKAN[0]} onChange={(e) => ubah({ rujukTujuan: e.target.value })}>{TUJUAN_RUJUKAN.map((t) => <option key={t}>{t}</option>)}</select></div>
+            <select id="pm-tujuan" value={draf.rujukTujuan || (pengaturan.rujukan[0] ?? "")} onChange={(e) => ubah({ rujukTujuan: e.target.value })}>{pengaturan.rujukan.map((t) => <option key={t}>{t}</option>)}</select></div>
           <div className="field"><label htmlFor="pm-alasan">Alasan (wajib)</label>
             <input id="pm-alasan" placeholder="mis. demam 3 hari, suhu 39,5" value={draf.alasanRujuk} onChange={(e) => ubah({ alasanRujuk: e.target.value })} /></div>
         </div>

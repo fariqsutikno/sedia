@@ -127,6 +127,13 @@
       "when": 1794909733675,
       "tag": "0017_status_ukk",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794912825047,
+      "tag": "0018_pengaturan",
+      "breakpoints": true
     }
   ]
 }

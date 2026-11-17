@@ -53,6 +53,12 @@ export class Masukan {
   objek(kunci: string): Masukan {
     return Masukan.dari(this.isi[kunci]);
   }
+  /** Objek berisi nilai bebas (mis. tarif per tindakan); nilai dikembalikan mentah untuk divalidasi pemanggil. */
+  peta(kunci: string): [string, unknown][] {
+    const v = this.isi[kunci];
+    if (!v || typeof v !== "object" || Array.isArray(v) || Object.keys(v).length > MAKS_BARIS) throw tidakSah();
+    return Object.entries(v);
+  }
   teksDaftar(kunci: string): string[] {
     const v = this.isi[kunci];
     if (!Array.isArray(v) || v.length > MAKS_BARIS || v.some((x) => typeof x !== "string" || x.length > MAKS_TEKS)) throw tidakSah();

@@ -13,6 +13,7 @@ import { Masukan } from "../belanja/masukan";
 import * as a from "./antrean";
 import { bacaDraf, selesaikan, simpanDraf, type Draf } from "./kunjungan";
 import { bacaHalamanPemeriksaan } from "./halaman";
+import { ATURAN_PAKAI } from "../../lib/acuanPemeriksaan";
 
 const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
 const tdb = drizzle(client);
@@ -134,8 +135,8 @@ describe("selesai", () => {
 describe("bacaDraf", () => {
   const badan = { vital: { suhu: "38" }, keluhan: " batuk ", kode: ["J06.9"], obat: [], tindakan: ["Kompres"], catatan: "", hasil: "istirahat", hari_surat: 2, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false };
   it("membaca_isi_valid_dan_menolak_hasil_asing", () => {
-    expect(bacaDraf(Masukan.dari(badan))).toMatchObject({ keluhan: "batuk", hariSurat: 2, vital: { suhu: "38" } });
-    expect(() => bacaDraf(Masukan.dari({ ...badan, hasil: "asing" }))).toThrow();
+    expect(bacaDraf(Masukan.dari(badan), ATURAN_PAKAI)).toMatchObject({ keluhan: "batuk", hariSurat: 2, vital: { suhu: "38" } });
+    expect(() => bacaDraf(Masukan.dari({ ...badan, hasil: "asing" }), ATURAN_PAKAI)).toThrow();
   });
 });
 
@@ -236,7 +237,7 @@ describe("keamanan: batas klinik dan isian", () => {
     const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
     await a.panggil(tx, p, id, SEKARANG);
     await expect(simpanDraf(tx, p, id, draf({ obat: [{ obatId: asing.o.id, jumlah: 1, aturan: "3×1 sesudah makan" }] }))).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
-    expect(() => bacaDraf(Masukan.dari({ vital: {}, keluhan: "", kode: ["BUKAN"], obat: [], tindakan: [], catatan: "", hasil: "kembali", hari_surat: 1, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false }))).toThrow();
+    expect(() => bacaDraf(Masukan.dari({ vital: {}, keluhan: "", kode: ["BUKAN"], obat: [], tindakan: [], catatan: "", hasil: "kembali", hari_surat: 1, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false }), ATURAN_PAKAI)).toThrow();
   }));
 
   it("nomor_wa_dinormalkan_dan_yang_aneh_ditolak", () => {

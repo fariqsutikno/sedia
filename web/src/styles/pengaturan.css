@@ -1,0 +1,33 @@
+/* Halaman Pengaturan (pengaturan.md §2). Titik pindah HP halaman ini 800px. */
+.pg-cari{margin:-8px 0 16px}
+.pg-cari input{width:100%;max-width:560px;min-height:48px;border-radius:14px}
+.pg-lay{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
+.pg-nav{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.pg-nav h3{margin:0 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted)}
+.pg-nav a{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);min-height:40px}
+.pg-nav a:hover{background:var(--surface-200)}
+.pg-nav a.on{background:var(--primary-tint);color:var(--primary-ink);font-weight:700}
+.pg-konten{min-width:0;display:flex;flex-direction:column;gap:12px}
+.pg-kembali{display:none;align-self:flex-start}
+mark{background:#FFF2B3;border-radius:3px}
+.pg-kunci{background:var(--surface-200);border-radius:var(--radius-md);padding:8px 12px;font-size:13px}
+.pg-biru{color:var(--primary-ink);font-weight:700;font-size:13px}
+.pg-kuning{color:var(--warning)}
+.pg-jejak{border-top:1px dashed var(--line);padding-top:8px;margin-top:12px}
+.pg-pil{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pg-pilitem{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 6px 4px 12px}
+.pg-pilitem button{border:0;background:var(--surface-200);border-radius:50%;width:24px;height:24px;cursor:pointer}
+.pg-sempit input{max-width:260px}
+.pg-angka{max-width:140px;text-align:right}
+.pg-form{display:flex;flex-direction:column;gap:12px;max-width:560px}
+.pg-tambah{margin-top:8px}
+.pg-kop{max-width:420px;width:100%;border:1px solid var(--line);border-radius:6px}
+.pg-versi{margin-top:12px}
+@media (max-width:800px){
+  .pg-lay{grid-template-columns:1fr}
+  .pg-nav{position:static}
+  .pg-konten{display:none}
+  .pg-isi .pg-nav{display:none}
+  .pg-isi .pg-konten{display:flex}
+  .pg-isi .pg-kembali{display:inline-flex}
+}

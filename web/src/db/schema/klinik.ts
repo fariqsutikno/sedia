@@ -23,4 +23,6 @@ export const klinik = pgTable("klinik", {
   profilFasilitas: profilFasilitas("profil_fasilitas").notNull(),
   modeData: modeData("mode_data").notNull().default("contoh"),
   statusUkk: statusUkk("status_ukk").notNull().default("buka"),
+  /** Hanya angka, 15 atau 16 digit (Pengaturan › Data UKK). */
+  npwp: text("npwp"),
 });

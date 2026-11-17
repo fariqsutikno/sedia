@@ -28,7 +28,6 @@ export const KODE_PENYAKIT: readonly KodePenyakit[] = [
 
 export const CHIP_KELUHAN = ["demam", "batuk", "pilek", "pusing", "nyeri haid", "maag", "diare", "gatal", "luka", "mual"] as const;
 export const ATURAN_PAKAI = ["3×1 sesudah makan", "2×1 sesudah makan", "1×1 malam", "bila perlu, maks 3×1", "oles 2×sehari"] as const;
-export const ATURAN_OLES = ATURAN_PAKAI[4];
 export const ATURAN_BAWAAN = ATURAN_PAKAI[0];
 export const TINDAKAN_BAKU = ["Kompres", "Rawat luka", "Nebulizer", "Cek gula darah", "Cek tensi ulang", "Istirahat di ruang UKK", "Edukasi"] as const;
 export const TUJUAN_RUJUKAN = ["Puskesmas Sumbersari", "Klinik Pratama Al-Huda", "RS Citra Husada", "IGD RSD dr. Soebandi"] as const;
@@ -62,4 +61,5 @@ export const PENGGANTI_FUNGSI: Record<string, readonly string[]> = {
 
 export const SATUAN_OLES = "tube";
 /** Aturan awal obat yang baru ditambahkan: krim dioles, selain itu tablet sesudah makan. */
-export const aturanAwal = (satuan: string): (typeof ATURAN_PAKAI)[number] => (satuan === SATUAN_OLES ? ATURAN_OLES : ATURAN_BAWAAN);
+/** Aturan awal dari daftar pilihan yang berlaku: krim (tube) → pilihan "oles…" bila ada, selain itu pilihan pertama. */
+export const aturanAwal = (satuan: string, aturan: readonly string[]): string => (satuan === SATUAN_OLES ? aturan.find((x) => x.startsWith("oles")) : undefined) ?? aturan[0] ?? ATURAN_BAWAAN;

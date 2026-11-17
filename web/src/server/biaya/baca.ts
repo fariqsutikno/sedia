@@ -2,7 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { db, Tx } from "../../db";
 import { batch, mutasiStok, obat, kelompokPenyakit } from "../../db/schema/obat";
 import { kunjungan, pasien } from "../../db/schema/pasien";
-import { DAFTAR_TARIF, type Penanggung } from "../../lib/acuanBiaya";
+import type { Penanggung } from "../../lib/acuanBiaya";
 import { rp, rpJt } from "../../lib/format";
 import {
   biayaLayanan, kelompokUtama, MIN_SEL_KEUANGAN, perKelompokObat, perPenanggung, perkiraanBiaya, ringkasBiaya, susunTemuan, tabelSilang, type BarisBiaya, type Temuan,
@@ -12,6 +12,7 @@ import { tambahHari } from "../../lib/tanggal";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { levelCukup } from "../auth/izin";
 import type { SesiAktif } from "../auth/sesi";
+import { daftarTarif } from "../pengaturan/baca";
 import { bacaStokObat } from "../stok/baca";
 import { bacaHalamanAnggaran } from "../uang/halaman";
 
@@ -93,7 +94,8 @@ export async function bacaBiaya(conn: Conn, s: SesiAktif, sekarang: Date, period
   const lihatKlinis = levelCukup(s.izin.pasien, "lihat");
   const awalIni = awalBulan(hari);
   const lalu = bulanLalu(hari);
-  const [barisPeriode, barisBulan, barisLalu, rusak, stok, h] = await Promise.all([
+  const [tarif, barisPeriode, barisBulan, barisLalu, rusak, stok, h] = await Promise.all([
+    daftarTarif(conn, s.klinikId),
     bacaBaris(conn, s.klinikId, periodeMinta.dari, periodeMinta.sampai, lihatKlinis),
     bacaBaris(conn, s.klinikId, awalIni, hari, false),
     bacaBaris(conn, s.klinikId, lalu.dari, lalu.sampai, false),
@@ -101,9 +103,9 @@ export async function bacaBiaya(conn: Conn, s: SesiAktif, sekarang: Date, period
     bacaStokObat(s.klinikId, sekarang, conn),
     bacaHalamanAnggaran(conn, s.klinikId, s.klinikNama, sekarang),
   ]);
-  const ringkas = ringkasBiaya(barisPeriode, DAFTAR_TARIF);
-  const ringkasBulan = ringkasBiaya(barisBulan, DAFTAR_TARIF);
-  const ringkasLalu = ringkasBiaya(barisLalu, DAFTAR_TARIF);
+  const ringkas = ringkasBiaya(barisPeriode, tarif);
+  const ringkasBulan = ringkasBiaya(barisBulan, tarif);
+  const ringkasLalu = ringkasBiaya(barisLalu, tarif);
   const silang = tabelSilang(barisPeriode);
   const kelompok = perKelompokObat(barisPeriode);
   const kelompokBulan = perKelompokObat(barisBulan);
@@ -130,10 +132,10 @@ export async function bacaBiaya(conn: Conn, s: SesiAktif, sekarang: Date, period
   });
 
   return {
-    hari, periode: periodeMinta, lihatKlinis, lihatAnggaran: !lihatKlinis, baris: barisPeriode, ringkas, penanggung: perPenanggung(barisPeriode, DAFTAR_TARIF), kelompok, silang,
+    hari, periode: periodeMinta, lihatKlinis, lihatAnggaran: !lihatKlinis, baris: barisPeriode, ringkas, penanggung: perPenanggung(barisPeriode, tarif), kelompok, silang,
     // Keuangan: sel dengan kurang dari 5 kunjungan disembunyikan (privasi); Perawat melihat semua.
     sembunyi: (k, p) => { const n = silang.baris.find((x) => x.kelompok === k)?.sel[p].n ?? 0; return !lihatKlinis && n > 0 && n < MIN_SEL_KEUANGAN; },
-    layananPer: (r) => biayaLayanan(r, DAFTAR_TARIF), rusak, sisa, adaAnggaran, bulan, tahun, perkiraan, temuan,
+    layananPer: (r) => biayaLayanan(r, tarif), rusak, sisa, adaAnggaran, bulan, tahun, perkiraan, temuan,
     utang: belumDiganti.map((t) => ({ id: t.id, berkasId: t.berkasId, notaId: t.notaId, nomor: t.nomorNota ?? t.berkasNo, ket: t.judul, tempat: t.tempatBeli, nilai: t.nilai, pembayar: t.pembayar })),
     lpj: { belanja: h.belanjaPerBulan[bulan - 1], obat: ringkasBulan.obat, layanan: ringkasBulan.layanan, rusak, persediaanAkhir: nilaiPersediaan, jasa: ringkasBulan.jasa, n: ringkasBulan.n },
   };
