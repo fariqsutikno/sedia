@@ -18,6 +18,9 @@ type Conn = Tx | typeof db;
 export const isiObat = (o: { zatAktif: string | null; kekuatan: string | null; bentuk: string | null }) =>
   [o.zatAktif, o.kekuatan, o.bentuk].filter(Boolean).join(" ");
 
+/** Hampir habis menurut ROP (keputusan pemilik): ada pemakaian dan stok tersedia ≤ titik pesan. Satu aturan untuk Beranda dan Laporan. */
+export const hampirHabis = (o: Pick<StokObat, "harian" | "stok" | "titikPesan">): boolean => o.harian > 0 && o.stok <= o.titikPesan;
+
 export const BATCH_TERSEDIA = ["SIAP_PAKAI", "PERLU_DIPAKAI_DULU"] as const;
 
 const HARI_DASAR = 90;

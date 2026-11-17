@@ -17,7 +17,7 @@ import { levelCukup } from "../auth/izin";
 import type { SesiAktif } from "../auth/sesi";
 import { daftarBerkas } from "../belanja/baca";
 import { bacaMenunggu, type BarisAntre } from "../pemeriksaan/halaman";
-import { bacaStokObat } from "../stok/baca";
+import { bacaStokObat, hampirHabis } from "../stok/baca";
 import { bacaHalamanAnggaran } from "../uang/halaman";
 
 type Conn = Tx | typeof db;
@@ -87,7 +87,7 @@ async function bagianKlinis(conn: Conn, s: SesiAktif, sekarang: Date, hari: stri
     const n = selisihHari(hari, b.tenggat!);
     tugas.push({ id: `tenggat-${b.id}`, ikon: "kalender", peringatan: true, judul: `Ajukan “${b.judul}” ke keuangan`, ket: tenggatTeks(n, b.tenggat!), tombol: "Siapkan belanja", href: "/belanja" });
   }
-  const hampir = stok.filter((o) => o.harian > 0 && o.stok <= o.titikPesan).sort((a, b) => a.hariCukup - b.hariCukup);
+  const hampir = stok.filter(hampirHabis).sort((a, b) => a.hariCukup - b.hariCukup);
   if (hampir.length) {
     const gawat = hampir[0];
     tugas.push({

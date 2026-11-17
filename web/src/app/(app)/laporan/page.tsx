@@ -1,0 +1,209 @@
+import Link from "next/link";
+import { db } from "../../../db";
+import { BatangMendatar, KolomBulan, KolomKelompok } from "../../../components/laporan/Grafik";
+import { Pratinjau } from "../../../components/laporan/Pratinjau";
+import { UnduhCsv } from "../../../components/laporan/UnduhCsv";
+import { Hero } from "../../../components/shell/Hero";
+import { rp } from "../../../lib/format";
+import { MIN_SEL_KEUANGAN } from "../../../lib/rumus/biaya";
+import {
+  bedaTeks, daftarPeriode, JENIS_PERIODE, namaPenyakit, nomorLaporan, pembandingOtomatis, persenDari, petakanPertanyaan, saringKelompokKecil, selisih, TEMPLAT, type JenisPeriode, type KunciTemplat,
+} from "../../../lib/rumus/laporan";
+import { hariIni } from "../../../lib/rumus/stok";
+import { bulanPenuh, bulanPendek } from "../../../lib/tanggal";
+import { ZONA_KLINIK } from "../../../lib/zona";
+import { levelCukup } from "../../../server/auth/izin";
+import { wajibHalaman } from "../../../server/auth/halaman";
+import { bacaBiaya } from "../../../server/biaya/baca";
+import { keadaanStok, kunjunganPerBulan, obatKeluar, rekapRentang } from "../../../server/laporan/baca";
+import { bacaHalamanAnggaran } from "../../../server/uang/halaman";
+import "../../../styles/belanja.css";
+import "../../../styles/laporan.css";
+
+type Param = Record<string, string | string[] | undefined>;
+const TAB = [["kunjungan", "Kunjungan & penyakit"], ["obat", "Obat & stok"], ["lpj", "Pertanggungjawaban"]] as const;
+const JENIS_LABEL: Record<JenisPeriode, string> = { bulan: "Bulan", triwulan: "Triwulan", tahun: "Tahun" };
+const PENYAKIT_RINGKAS = 5;
+const PENYAKIT_PENUH = 10;
+const OBAT_GRAFIK = 8;
+const OBAT_RINGKAS = 6;
+const NAMA_HAMPIR_HABIS = 4; // nama obat yang disebut di kartu Keadaan stok
+const BULAN_PER_TAHUN = 12;
+const BULAN_PER_TRIWULAN = 3;
+const PANJANG_TAHUN = 4;
+const AWAL_BULAN = 5;
+const AKHIR_BULAN = 7;
+const jamFormat = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ZONA_KLINIK });
+
+const Tabel = ({ kepala, baris }: { kepala: string[]; baris: (string | number)[][] }) => (
+    <div className="tbl geser"><table><thead><tr>{kepala.map((k) => <th key={k}>{k}</th>)}</tr></thead><tbody>{baris.map((b, i) => <tr key={i}>{b.map((c, j) => <td key={j} className={j > 1 ? "r" : ""}>{typeof c === "number" ? c.toLocaleString("id-ID") : c}</td>)}</tr>)}</tbody></table></div>
+);
+
+export default async function LaporanHalaman({ searchParams }: { searchParams: Promise<Param> }) {
+  const sesi = await wajibHalaman("laporan");
+  const sp = await searchParams;
+  const satu = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ""; };
+  const sekarang = new Date();
+  const hari = hariIni(sekarang);
+  const tahun = Number(hari.slice(0, PANJANG_TAHUN));
+  const bulanIni = Number(hari.slice(AWAL_BULAN, AKHIR_BULAN));
+  const keuangan = levelCukup(sesi.izin.persetujuan_pesanan, "setujui");
+  const lihatKlinis = levelCukup(sesi.izin.pasien, "lihat");
+  const sembunyiKecil = lihatKlinis ? null : MIN_SEL_KEUANGAN;
+
+  const jenis = (JENIS_PERIODE as readonly string[]).includes(satu("jenis")) ? (satu("jenis") as JenisPeriode) : "bulan";
+  const daftar = daftarPeriode(jenis, tahun, bulanIni);
+  const awalIndeks = jenis === "bulan" ? bulanIni : jenis === "triwulan" ? Math.ceil(bulanIni / BULAN_PER_TRIWULAN) : 1;
+  const periode = daftar.find((p) => p.indeks === Number(satu("p"))) ?? daftar.find((p) => p.indeks === awalIndeks) ?? daftar[0];
+  const pilihBanding = jenis === "tahun" ? undefined : daftar.find((p) => p.indeks === Number(satu("b")) && p.indeks !== periode.indeks);
+  const banding = pilihBanding ?? pembandingOtomatis(periode, bulanIni);
+  const tab = (TAB.some(([k]) => k === satu("tab")) && (satu("tab") !== "lpj" || keuangan) ? satu("tab") : "kunjungan") as (typeof TAB)[number][0];
+  const tampilTabel = satu("tampil") === "tabel";
+  const sepuluh = satu("sepuluh") === "1";
+  const pertanyaan = satu("q").trim();
+
+  const awalBulan = `${hari.slice(0, AKHIR_BULAN)}-01`;
+  const [rIni, rBanding, perBulan, perBulanLalu, obatIni, obatBanding, stok, biaya, anggaran] = await Promise.all([
+    rekapRentang(db, sesi.klinikId, periode.dari, periode.sampai), rekapRentang(db, sesi.klinikId, banding.dari, banding.sampai),
+    kunjunganPerBulan(db, sesi.klinikId, tahun), kunjunganPerBulan(db, sesi.klinikId, tahun - 1),
+    obatKeluar(db, sesi.klinikId, periode.dari, periode.sampai), obatKeluar(db, sesi.klinikId, banding.dari, banding.sampai),
+    keadaanStok(db, sesi.klinikId, sekarang), bacaBiaya(db, sesi, sekarang, { dari: awalBulan, sampai: hari }),
+    keuangan ? bacaHalamanAnggaran(db, sesi.klinikId, sesi.klinikNama, sekarang) : null,
+  ]);
+
+  const href = (o: Record<string, string>) => `/laporan?${new URLSearchParams(Object.entries({ jenis, p: String(periode.indeks), b: pilihBanding ? String(pilihBanding.indeks) : "", tab, tampil: satu("tampil"), q: pertanyaan, ...o }).filter(([, v]) => v)).toString()}`;
+  const penyakit = saringKelompokKecil(rIni.penyakit, sembunyiKecil);
+  const penyakitBanding = saringKelompokKecil(rBanding.penyakit, sembunyiKecil);
+  const teratas = penyakit.find((p) => p.kode !== "—");
+  const nilaiIni = obatIni.reduce((n, o) => n + o.nilai, 0);
+  const nilaiBanding = obatBanding.reduce((n, o) => n + o.nilai, 0);
+  const bandingTeks = bedaTeks(rIni.n, rBanding.n);
+  const jam = jamFormat.format(sekarang).replace(":", ".");
+  const bulanAkhir = periode.bulan.at(-1) ?? bulanIni;
+  const nomor = (j: "kunjungan" | "obat" | "tanya") => nomorLaporan(periode.tahun, bulanAkhir, j);
+  const tahunIniBulan = Array.from({ length: BULAN_PER_TAHUN }, (_, i) => i < bulanIni ? perBulan[i] : 0);
+  const kotak = [["Kunjungan", rIni.n, rBanding.n], ["Surat istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]] as const;
+  const namaTeratas = teratas ? namaPenyakit(teratas.kode) : null;
+
+  // Tanya laporan: templat dari kata kunci (aturan); angka dari server.
+  const petakan = pertanyaan ? petakanPertanyaan(pertanyaan) : null;
+  const sortirJumlah = [...obatIni].sort((a, b) => b.jumlah - a.jumlah).slice(0, OBAT_GRAFIK);
+  const templat: Record<KunciTemplat, { kalimat: string; kepala: string[]; baris: (string | number)[][]; grafik: React.ReactNode }> = {
+    penyakit: {
+      kalimat: namaTeratas && teratas ? `${namaTeratas} paling banyak (${teratas.kasus} kasus dari ${rIni.n} kunjungan).` : "Belum ada kunjungan berkode pada periode ini.",
+      kepala: ["Kode", "Penyakit", "Kasus", "%"], baris: penyakit.slice(0, PENYAKIT_PENUH).map((p) => [p.kode, p.kode === "—" ? "Lainnya (kurang dari 5 kasus)" : namaPenyakit(p.kode), p.kasus, `${persenDari(p.kasus, rIni.n)}%`]),
+      grafik: <BatangMendatar aria="10 besar penyakit" baris={penyakit.slice(0, PENYAKIT_PENUH).map((p) => ({ label: p.kode === "—" ? "Lainnya" : namaPenyakit(p.kode), nilai: p.kasus, teks: `${p.kasus} kasus` }))} />,
+    },
+    obat: {
+      kalimat: sortirJumlah[0] ? `${sortirJumlah[0].nama} paling banyak keluar (${sortirJumlah[0].jumlah} ${sortirJumlah[0].satuan}).` : "Belum ada obat keluar pada periode ini.",
+      kepala: ["Obat", "Keluar", "Satuan", "Nilai (Rp)"], baris: sortirJumlah.map((o) => [o.nama, o.jumlah, o.satuan, o.nilai]),
+      grafik: <BatangMendatar aria="Obat paling banyak keluar" baris={sortirJumlah.map((o) => ({ label: o.nama, nilai: o.jumlah, teks: `${o.jumlah} ${o.satuan}` }))} />,
+    },
+    surat: {
+      kalimat: `${rIni.istirahat} surat istirahat (${rIni.hariIstirahat} hari) dan ${rIni.rujuk} rujukan dari ${rIni.n} kunjungan.`,
+      kepala: ["Jenis", periode.nama, banding.nama], baris: [["Surat istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]],
+      grafik: <KolomKelompok aria="Surat istirahat, rujukan, diwakilkan" kelompok={["Istirahat", "Dirujuk", "Diwakilkan"]} seri={[{ nama: "Periode ini", nilai: [rIni.istirahat, rIni.rujuk, rIni.diwakilkan] }, { nama: "Pembanding", nilai: [rBanding.istirahat, rBanding.rujuk, rBanding.diwakilkan] }]} />,
+    },
+    tren: {
+      kalimat: (() => { const a = tahunIniBulan.slice(0, bulanIni).reduce((s, n) => s + n, 0); const b = perBulanLalu.slice(0, bulanIni).reduce((s, n) => s + n, 0); const t = bedaTeks(a, b); return `Jan–${bulanPendek(bulanIni)} ${tahun}: ${a.toLocaleString("id-ID")} kunjungan${t ? `, ${t} ${tahun - 1}` : `. Belum ada data ${tahun - 1} untuk dibandingkan`}.`; })(),
+      kepala: ["Bulan", String(tahun), String(tahun - 1)], baris: Array.from({ length: bulanIni }, (_, i) => [bulanPendek(i + 1), tahunIniBulan[i], perBulanLalu[i]]),
+      grafik: <KolomKelompok aria="Kunjungan per bulan" kelompok={Array.from({ length: bulanIni }, (_, i) => bulanPendek(i + 1))} seri={[{ nama: String(tahun), nilai: tahunIniBulan.slice(0, bulanIni) }, { nama: String(tahun - 1), nilai: perBulanLalu.slice(0, bulanIni) }]} />,
+    },
+  };
+  const hasilTanya = petakan && "kunci" in petakan ? { kunci: petakan.kunci, judul: TEMPLAT.find((t) => t.kunci === petakan.kunci)!.judul, ...templat[petakan.kunci] } : null;
+
+  const pratinjau = (jenisKertas: "kunjungan" | "obat" | "tanya") => (
+    <Pratinjau nomor={nomor(jenisKertas)} judul={jenisKertas === "kunjungan" ? "LAPORAN KUNJUNGAN DAN PENYAKIT" : jenisKertas === "obat" ? "LAPORAN PEMAKAIAN OBAT DAN STOK" : `LAPORAN ${(hasilTanya?.judul ?? "").toUpperCase()}`} periode={periode.nama}
+      tanggal={hari} jam={jam} penerimaAwal="Atasan UKK dan Yayasan" mengetahui={keuangan ? sesi.nama : "Keuangan kampus"} perawat={lihatKlinis ? sesi.nama : "Perawat UKK"}>
+      {jenisKertas === "kunjungan" && <><Tabel kepala={["", periode.nama, banding.nama]} baris={[["Jumlah kunjungan", rIni.n, rBanding.n], ["Surat keterangan istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Kunjungan diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]]} />
+        <b>Sepuluh penyakit terbanyak</b><Tabel kepala={["Kode ICD-10", "Penyakit", "Kasus", "%"]} baris={templat.penyakit.baris} /></>}
+      {jenisKertas === "obat" && <><p>Obat terpakai {rp(nilaiIni)} untuk {rIni.n} kunjungan ({banding.nama}: {rp(nilaiBanding)}).</p>
+        <Tabel kepala={["Obat", "Keluar", "Nilai"]} baris={obatIni.slice(0, OBAT_GRAFIK).map((o) => [o.nama, `${o.jumlah} ${o.satuan}`, rp(o.nilai)])} />
+        <b>Keadaan stok per {hari}</b><Tabel kepala={["", ""]} baris={[["Nilai stok", rp(stok.nilai)], ["Hampir habis", stok.hampirHabis.join(", ") || "tidak ada"], ["Lewat ED (dikarantina)", `${stok.lewatEd.batch} batch · ${rp(stok.lewatEd.nilai)}`]]} /></>}
+      {jenisKertas === "tanya" && hasilTanya && <><p>{hasilTanya.kalimat}</p><Tabel kepala={hasilTanya.kepala} baris={hasilTanya.baris} /></>}
+    </Pratinjau>
+  );
+
+  return (
+    <div className="lp-halaman">
+      <Hero judul="Laporan" kalimat="Kunjungan, penyakit, dan obat · dari catatan pemeriksaan dan stok"
+        aksi={keuangan ? <Link className="btn lp-kuning" href="/anggaran">LPJ belum diserahkan ›</Link> : undefined} />
+      <form className="card lp-per" method="get" aria-label="Periode">
+        <span className="seg" role="group" aria-label="Jenis periode">{JENIS_PERIODE.map((j) => <Link key={j} href={`/laporan?jenis=${j}&tab=${tab}`} className={jenis === j ? "on" : ""} aria-current={jenis === j}>{JENIS_LABEL[j]}</Link>)}</span>
+        <input type="hidden" name="jenis" value={jenis} /><input type="hidden" name="tab" value={tab} />
+        <select name="p" defaultValue={periode.indeks} aria-label="Pilih periode">{daftar.map((p) => <option key={p.indeks} value={p.indeks}>{p.nama}</option>)}</select>
+        <span className="small muted">dibanding</span>
+        <select name="b" defaultValue={pilihBanding?.indeks ?? ""} disabled={jenis === "tahun"} aria-label="Bandingkan dengan">
+          <option value="">{jenis === "tahun" ? banding.nama : "Periode sebelumnya"}</option>{jenis !== "tahun" && daftar.filter((p) => p.indeks !== periode.indeks).map((p) => <option key={p.indeks} value={p.indeks}>{p.nama}</option>)}</select>
+        <button className="btn sm">Terapkan</button>
+      </form>
+      <form className="card ai lp-tanya" method="get" aria-label="Tanya laporan"><b className="small">✦ Tanya laporan</b>
+        <input type="hidden" name="jenis" value={jenis} /><input type="hidden" name="p" value={periode.indeks} /><input type="hidden" name="tab" value={tab} />
+        <input type="search" name="q" defaultValue={pertanyaan} aria-label="Pertanyaan laporan" placeholder="mis. obat paling banyak keluar bulan ini" /><button className="btn pri">Buat laporan</button>
+        <div className="row">{TEMPLAT.map((t) => <Link key={t.kunci} className="btn sm" href={href({ q: t.judul })}>{t.judul}</Link>)}<span className="small muted">Dihitung di server UKK; data tidak dikirim keluar.</span></div>
+      </form>
+      {petakan && "tolak" in petakan && (
+        <section className="card" aria-label="Hasil tanya laporan"><div className="between"><span>{petakan.tolak === "orang" ? <><b>Tidak bisa dijawab.</b> <span className="muted">Laporan tidak menyebut nama atau kamar supaya tidak menunjuk orang.</span></>
+          : <><b>Belum bisa dijawab.</b> <span className="muted">SEDIA baru bisa menjawab soal penyakit, obat keluar, surat & rujukan, dan kunjungan per bulan.</span></>}</span><Link className="btn sm" href={href({ q: "" })} aria-label="Tutup hasil">✕ Tutup</Link></div></section>
+      )}
+      {hasilTanya && (
+        <div className="lp-gb">
+          <section className="card" aria-label="Hasil tanya laporan">
+            <div className="between"><h2>{hasilTanya.judul} <span className="chip c-ai">✦ SEDIA</span></h2><Link className="btn sm" href={href({ q: "" })} aria-label="Tutup hasil">✕ Tutup</Link></div>
+            <div className="note ai">{hasilTanya.kalimat} <span className="small muted">Bisa keliru, keputusan tetap pada Anda.</span></div>
+            <div className="between"><span className="seg" role="group" aria-label="Tampilkan sebagai"><Link href={href({ tampil: "grafik" })} className={!tampilTabel ? "on" : ""}>Grafik</Link><Link href={href({ tampil: "tabel" })} className={tampilTabel ? "on" : ""}>Tabel</Link></span>
+              {tampilTabel && <UnduhCsv nama={hasilTanya.kunci} kepala={hasilTanya.kepala} baris={hasilTanya.baris} />}</div>
+            {tampilTabel ? <Tabel kepala={hasilTanya.kepala} baris={hasilTanya.baris} /> : hasilTanya.grafik}
+            <p className="small muted">{hasilTanya.kunci === "tren" ? `Jan–${bulanPendek(bulanIni)} ${tahun}` : periode.nama} · dokumen berkop di samping.</p>
+          </section>
+          {pratinjau("tanya")}
+        </div>
+      )}
+      <div className="tabs" role="tablist">{TAB.filter(([k]) => k !== "lpj" || keuangan).map(([k, label]) => <Link key={k} href={href({ tab: k })} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}</Link>)}</div>
+
+      {tab === "kunjungan" && (
+        <div className="lp-gb"><div className="lp-kolom">
+          <section className="card" aria-label="Kunjungan & penyakit"><div className="between"><h2>Kunjungan & penyakit</h2><span className="chip c-info">{periode.nama}</span></div>
+            <p className="lp-kesimpulan"><b>{rIni.n} kunjungan</b>{bandingTeks ? `, ${bandingTeks} ${banding.nama} (${rBanding.n})` : ` pada ${periode.nama}; belum ada data ${banding.nama} untuk dibandingkan`}.{namaTeratas && teratas ? <> Terbanyak <b>{namaTeratas}</b> ({persenDari(teratas.kasus, rIni.n)}%).</> : null}</p>
+            <div className="lp-angka">{kotak.map(([label, a, b]) => { const s = selisih(a, b); return <div key={label}><span className="small muted">{label}</span><b>{a.toLocaleString("id-ID")}</b><span className={`small lp-${s.arah}`}>{s.teks}</span></div>; })}</div>
+            <p className="small muted">Selisih dibanding {banding.nama}. Diwakilkan = obat diambilkan teman.</p>
+            <KolomBulan ini={tahunIniBulan} lalu={perBulanLalu} dipilih={periode.bulan} banding={banding.tahun === tahun ? banding.bulan : []} tahun={tahun} tampilAngka={periode.bulan.length <= BULAN_PER_TRIWULAN} />
+            <p className="small muted">Arahkan ke batang untuk angka {tahun - 1}.</p></section>
+          <section className="card ai" aria-label="SEDIA ✦"><b className="small">SEDIA ✦</b><p>{namaTeratas ? `${namaTeratas} paling banyak. ` : ""}Rujukan {rIni.rujuk}. Bisa salah; cek angka di tabel.</p></section>
+          <section className="card" aria-label="Penyakit terbanyak"><div className="between"><h2>Penyakit terbanyak</h2><span className="small muted">kode penyakit utama (ICD-10)</span></div>
+            {penyakit.length ? <BatangMendatar aria="Penyakit terbanyak" baris={penyakit.slice(0, sepuluh ? PENYAKIT_PENUH : PENYAKIT_RINGKAS).map((p) => ({ label: p.kode === "—" ? "Lainnya" : `${namaPenyakit(p.kode)} ${p.kode}`, nilai: p.kasus, teks: `${p.kasus} · ${persenDari(p.kasus, rIni.n)}%` }))} /> : <p className="small muted">Belum ada kunjungan berkode pada periode ini.</p>}
+            <Link className="btn sm" href={href({ sepuluh: sepuluh ? "" : "1" })}>{sepuluh ? "5 besar saja" : "Lihat 10 besar"}</Link>
+            <details><summary>Lihat sebagai tabel, dengan {banding.nama}</summary>
+              <Tabel kepala={["Kode", "Penyakit", "Kasus", banding.nama, "Selisih"]} baris={penyakit.slice(0, PENYAKIT_PENUH).map((p) => { const lalu = penyakitBanding.find((x) => x.kode === p.kode)?.kasus ?? 0; return [p.kode, p.kode === "—" ? "Lainnya" : namaPenyakit(p.kode), p.kasus, lalu, selisih(p.kasus, lalu).teks]; })} /></details>
+            <p className="small muted">Tanpa nama dan tanpa kamar, supaya tidak menunjuk orang.{!lihatKlinis && ` Penyakit dengan kurang dari ${MIN_SEL_KEUANGAN} kasus digabung.`}</p></section>
+        </div>{pratinjau("kunjungan")}</div>
+      )}
+
+      {tab === "obat" && (
+        <div className="lp-gb"><div className="lp-kolom">
+          <section className="card" aria-label="Pemakaian obat"><div className="between"><h2>Pemakaian obat</h2><span className="chip c-info">{periode.nama}</span></div>
+            <p className="lp-kesimpulan">Obat terpakai senilai <b>{rp(nilaiIni)}</b>{bedaTeks(nilaiIni, nilaiBanding) ? `, ${bedaTeks(nilaiIni, nilaiBanding)} ${banding.nama}` : ""}.{rIni.n > 0 && <> Rata-rata <b>{rp(nilaiIni / rIni.n)} per kunjungan</b>.</>}</p>
+            {obatIni.length ? <BatangMendatar aria="Pemakaian obat menurut nilai" baris={obatIni.slice(0, OBAT_RINGKAS).map((o) => ({ label: o.nama, nilai: o.nilai, teks: rp(o.nilai) }))} /> : <p className="small muted">Belum ada obat keluar pada periode ini.</p>}
+            <details><summary>Lihat sebagai tabel</summary><Tabel kepala={["Obat", "Keluar", "Nilai", banding.nama]} baris={obatIni.slice(0, OBAT_GRAFIK).map((o) => [o.nama, `${o.jumlah} ${o.satuan}`, rp(o.nilai), rp(obatBanding.find((x) => x.nama === o.nama)?.nilai ?? 0)])} /></details>
+            <p className="small muted">Nilai = jumlah keluar × harga beli batch. Ini pemakaian, bukan belanja; belanja ada di Anggaran & kas.</p></section>
+          <section className="card" aria-label="Keadaan stok"><div className="between"><h2>Keadaan stok</h2><span className="small muted">hari ini</span></div>
+            <div className="tbl"><table><tbody><tr><td>Nilai stok di lemari</td><td className="r"><b>{rp(stok.nilai)}</b></td></tr><tr><td>Hampir habis</td><td className="r"><span className="chip c-warn">{stok.hampirHabis.length} obat</span></td></tr>
+              <tr><td>Lewat ED, dikarantina</td><td className="r">{stok.lewatEd.batch} batch · {rp(stok.lewatEd.nilai)}</td></tr><tr><td>Opname terakhir</td><td className="r muted">belum ada opname</td></tr></tbody></table></div>
+            <p className="small muted">Hampir habis: {stok.hampirHabis.slice(0, NAMA_HAMPIR_HABIS).join(", ") || "tidak ada"}. <Link href="/stok">Buka Stok ›</Link></p></section>
+          <section className="card" aria-label="Biaya pelayanan"><div className="between"><h2>Biaya pelayanan</h2><span className="small muted">{bulanPenuh(bulanIni)} berjalan</span></div>
+            <div className="tbl"><table><tbody><tr><td><b>Biaya obat</b></td><td className="r"><b>{rp(biaya.lpj.obat)}</b></td></tr><tr><td>Biaya layanan (bahan habis pakai)</td><td className="r">{rp(biaya.lpj.layanan)}</td></tr>
+              <tr><td>Obat rusak/kedaluwarsa</td><td className="r">{rp(biaya.lpj.rusak)}</td></tr><tr><td>Nilai persediaan akhir</td><td className="r">{rp(biaya.lpj.persediaanAkhir)}</td></tr><tr><td><i>Nilai jasa perawat (memo)</i></td><td className="r"><i>{rp(biaya.lpj.jasa)}</i></td></tr></tbody></table></div>
+            <p className="small muted">{biaya.lpj.n} pelayanan gratis. <Link href="/biaya">Rincian biaya ›</Link></p></section>
+        </div>{pratinjau("obat")}</div>
+      )}
+
+      {tab === "lpj" && anggaran && (
+        <section className="card" aria-label="Pertanggungjawaban dana"><div className="between"><h2>Pertanggungjawaban dana</h2></div>
+          <p className="small muted">LPJ bulanan untuk atasan UKK dan yayasan disusun di Anggaran & kas dari buku kas dan nota, supaya angkanya satu sumber.</p>
+          <div className="tbl"><table><tbody>{Array.from({ length: Math.max(0, anggaran.bulanBerjalan - 1) }, (_, i) => anggaran.bulanBerjalan - 1 - i).map((b) => (
+            <tr key={b}><td><b>{bulanPendek(b)} {anggaran.tahun}</b></td><td className="r">{anggaran.lpj[b] ? <span className="chip c-ok">Diserahkan</span> : <span className="chip c-warn">Belum diserahkan</span>}</td></tr>))}</tbody></table></div>
+          <Link className="btn pri" href="/anggaran">Buka LPJ di Anggaran & kas ›</Link></section>
+      )}
+    </div>
+  );
+}
