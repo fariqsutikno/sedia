@@ -112,3 +112,27 @@ test("Antre & TV: judul dan teks berjalan tampil di layar TV; Pengguna & hak ter
   await expect(hak.getByRole("cell", { name: "Memeriksa & menulis surat · Keuangan" })).toHaveText("—");
   await expect(hak.getByRole("cell", { name: "Memeriksa & menulis surat · Perawat" })).toHaveText("✓");
 });
+
+test("Ekspor & Setup awal: hak per berkas, CSV aman, setup dari data", async ({ page }) => {
+  await masukSebagai(page, "laila", "/pengaturan?bagian=setup");
+  await expect(page.getByText(/^\d dari 7 siap$/)).toBeVisible();
+  await page.goto("/pengaturan?bagian=ekspor");
+  const kartu = page.getByRole("region", { name: "Ekspor & cadangan" });
+  await expect(kartu.getByRole("link", { name: "Ekspor" })).toHaveCount(7); // enam berkas dan Catatan aktivitas (klinik contoh tidak berbatas rupiah)
+  const mhs = await page.request.get("/api/v1/ekspor/mhs");
+  expect(mhs.status()).toBe(200);
+  expect(mhs.headers()["content-disposition"]).toMatch(/mahasiswi-pegawai-\d{4}-\d{2}-\d{2}\.csv/);
+  expect(await mhs.text()).toContain("Nomor identitas");
+  expect(await (await page.request.get("/api/v1/ekspor/stok")).text()).toContain("Harga beli"); // pembatasan rupiah diuji di tes unit (model lembaga)
+  expect((await page.request.get("/api/v1/ekspor/tidak-ada")).status()).toBe(404);
+
+  await page.context().clearCookies();
+  await masukSebagai(page, "wisnu", "/pengaturan?bagian=ekspor");
+  expect((await page.request.get("/api/v1/ekspor/mhs")).status()).toBe(403); // data kesehatan bukan untuk Keuangan
+  expect((await page.request.get("/api/v1/ekspor/kunjungan")).status()).toBe(403);
+  const nota = await page.request.get("/api/v1/ekspor/belanja");
+  expect(nota.status()).toBe(200);
+  expect(await nota.text()).toContain("Nilai");
+  await page.goto("/aktivitas?q=Ekspor");
+  await expect(page.getByText("Ekspor Belanja & nota").first()).toBeVisible();
+});

@@ -6,7 +6,9 @@ import { tglLengkap } from "../../lib/tanggal";
 import type { Jejak, VersiTampil } from "../../server/pengaturan/baca";
 import { BatasTalangan } from "../belanja/AksiUang";
 import { HAK } from "../../lib/pengaturan";
+import { DATASET } from "../../server/ekspor/ekspor";
 import type { DataPengguna } from "../../server/pengaturan/pengguna";
+import type { LangkahSetup } from "../../server/pengaturan/setup";
 import { DaftarPilihan, FormAntre, FormKalender, FormTarif, FormUkk, FormWakil } from "./FormPengaturan";
 
 const KOP_LEBAR = 420;
@@ -34,7 +36,7 @@ export function RiwayatVersi({ versi }: { versi: VersiTampil[] }) {
 
 type Isi = {
   nilai: import("../../lib/pengaturan").NilaiPengaturan; kalender: { id: string; nama: string; mulai: string; selesai: string }[]; batasTalangan: number | null;
-  boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string;
+  boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string; setup?: LangkahSetup[]; eksporKesehatan: boolean; eksporRupiah: boolean;
 };
 function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
   const { nilai, boleh } = i;
@@ -62,6 +64,28 @@ function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
           <tbody>{HAK.map((h) => <tr key={h.judul}><td>{h.judul}</td>{i.pengguna!.peran.map((p) => <td key={p.id} aria-label={`${h.judul} · ${p.nama}`}>{h.dipegang(p.izin) ? "✓" : "—"}</td>)}</tr>)}</tbody></table></div>
         <p className="small muted">Satu hak sebaiknya dipegang satu orang, dan menyetujui sebaiknya tidak di orang yang sama dengan yang mengajukan. Mengubah hak dan mengatur ulang sandi belum bisa dari sini.</p>
       </div>) : null;
+    case "setup": return i.setup ? (
+      <div>
+        <p><b>{i.setup.filter((l) => l.siap).length} dari {i.setup.length} siap</b> <span className="small muted">Dihitung dari data yang sudah ada. Boleh dikerjakan urutan apa saja.</span></p>
+        <progress max={i.setup.length} value={i.setup.filter((l) => l.siap).length} aria-label="Kemajuan setup" className="pg-bar" />
+        {i.setup.map((l) => (
+          <div key={l.no} className="between kt-rw"><span><b>{l.no}. {l.judul}</b> <span className={`chip ${l.siap ? "c-ok" : "c-warn"}`}>{l.siap ? "Siap" : "Belum"}</span><div className="small muted">{l.ket}</div></span>
+            <Link className="btn sm" href={l.href}>{l.tombol}</Link></div>
+        ))}
+      </div>) : null;
+    case "ekspor": return (
+      <div>
+        <p className="small muted">Berkas CSV (UTF-8) yang dibuka langsung di Excel. Setiap unduhan tercatat atas nama Anda.</p>
+        {DATASET.map((d) => {
+          const terkunci = (d.kesehatan && !i.eksporKesehatan) || (d.uang && !i.eksporRupiah);
+          return (
+            <div key={d.id} className="between kt-rw"><span><b>{d.nama}</b>{d.kesehatan && <> <span className="chip c-neu">data kesehatan</span></>}<div className="small muted">{terkunci ? (d.kesehatan ? "Hanya pemegang hak ekspor data kesehatan." : "Hanya yang boleh melihat rupiah.") : d.ket}</div></span>
+              {terkunci ? <button type="button" className="btn sm" disabled>Ekspor</button> : <a className="btn sm" href={`/api/v1/ekspor/${d.id}`} download>Ekspor</a>}</div>
+          );
+        })}
+        <div className="between kt-rw"><span><b>Catatan aktivitas</b><div className="small muted">{i.eksporKesehatan ? "Semua perubahan, siapa dan kapan." : "Rincian kesehatan disembunyikan."}</div></span><a className="btn sm" href="/api/v1/aktivitas/ekspor" download>Ekspor</a></div>
+        <p className="small muted">Cadangan lengkap satu berkas, Kas, dan Biaya pelayanan belum tersedia di sini.</p>
+      </div>);
     case "kalender": return <FormKalender kegiatan={i.kalender} boleh={boleh} />;
     case "ukk": return (<><FormUkk nama={nilai.ukk.nama} alamat={nilai.ukk.alamat} npwp={nilai.ukk.npwp} boleh={boleh} />
       <h3>Kop surat</h3><Image src="/kop-stdi.png" alt="Kop surat" width={KOP_LEBAR} height={KOP_TINGGI} className="pg-kop" unoptimized /></>);

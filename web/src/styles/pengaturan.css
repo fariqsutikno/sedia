@@ -32,3 +32,4 @@ mark{background:#FFF2B3;border-radius:3px}
   .pg-isi .pg-kembali{display:inline-flex}
 }
 .pg-cara{border:0;padding:0;display:flex;flex-direction:column;gap:8px}.pg-cara label{display:block;border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px}
+.pg-bar{width:100%;height:8px;accent-color:var(--primary);margin:6px 0 10px}

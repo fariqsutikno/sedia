@@ -21,9 +21,9 @@ export const BAGIAN: readonly Bagian[] = [
   { id: "kalender", grup: "Kalender", judul: "Kalender akademik & Hijriah", pemilik: "keuangan", ket: "Dipakai perkiraan kunjungan dan tanggal surat.", kata: "semester uas libur ramadhan hijriah tanggal", tersedia: true },
   { id: "ukk", grup: "UKK & akses", judul: "Data UKK & kop surat", pemilik: "keuangan", ket: "Muncul di surat, laporan, dan LPJ.", kata: "nama alamat kop penanda tangan ttd npwp", tersedia: true },
   { id: "pengguna", grup: "UKK & akses", judul: "Pengguna & hak", pemilik: "keuangan", ket: "Siapa boleh mengerjakan apa.", kata: "peran akses perawat keuangan hak pengguna", tersedia: true },
-  { id: "setup", grup: "Data & setup awal", judul: "Setup awal", pemilik: "peran", ket: "Tujuh langkah menyiapkan SEDIA. Boleh dilewati dulu.", kata: "wizard langkah mulai pertama kali awal", tersedia: false },
+  { id: "setup", grup: "Data & setup awal", judul: "Setup awal", pemilik: "peran", ket: "Tujuh langkah menyiapkan SEDIA. Boleh dilewati dulu.", kata: "wizard langkah mulai pertama kali awal", tersedia: true },
   { id: "impor", grup: "Data & setup awal", judul: "Impor Excel/CSV", pemilik: "peran", ket: "Kolom dicocokkan, hasilnya dilihat dulu sebelum diterapkan.", kata: "impor excel csv unggah file mahasiswi pegawai stok batch katalog pemasok kolom bentrok", tersedia: true },
-  { id: "ekspor", grup: "Data & setup awal", judul: "Ekspor & cadangan", pemilik: "peran", ket: "Ekspor dan cadangan data.", kata: "ekspor unduh cadangan backup excel csv", tersedia: false },
+  { id: "ekspor", grup: "Data & setup awal", judul: "Ekspor & cadangan", pemilik: "peran", ket: "Ekspor dan cadangan data.", kata: "ekspor unduh cadangan backup excel csv", tersedia: true },
 ];
 export const cariBagian = (id: string): Bagian | undefined => BAGIAN.find((b) => b.id === id);
 export const NAMA_PEMILIK: Record<Pemilik, { tanda: string; kelas: string }> = {

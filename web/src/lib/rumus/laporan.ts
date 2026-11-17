@@ -94,9 +94,11 @@ export function petakanPertanyaan(pertanyaan: string): HasilPetakan {
   return { tolak: "tak_dikenal" };
 }
 
-/** CSV untuk Excel: BOM UTF-8, titik koma, tiap sel dalam kutip ganda, kutip dalam sel digandakan. */
+/** CSV untuk Excel: BOM UTF-8, titik koma, tiap sel dalam kutip ganda, kutip dalam sel digandakan.
+ * Teks yang diawali = + - @ (atau tab/CR) diberi ' di depan supaya Excel tidak menjalankannya sebagai rumus (CSV injection). */
 export function keCsv(kepala: readonly string[], baris: readonly (readonly (string | number)[])[]): string {
-  const sel = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const aman = (v: string | number) => (typeof v === "string" && /^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+  const sel = (v: string | number) => `"${String(aman(v)).replace(/"/g, '""')}"`;
   return `﻿${[kepala, ...baris].map((r) => r.map(sel).join(";")).join("\r\n")}`;
 }
 export const nomorLaporan = (tahun: number, bulanAkhir: number, jenis: keyof typeof NOMOR_DOKUMEN): string => `LP-UKK/${tahun}/${DUA(bulanAkhir)}/${NOMOR_DOKUMEN[jenis]}`;
