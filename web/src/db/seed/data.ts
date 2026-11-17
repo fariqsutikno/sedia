@@ -52,7 +52,7 @@ export const PAKET_BAWAAN: Record<string, PaketBawaan> = {
     nama: "Keuangan",
     halaman: ["beranda", "stok", "belanja", "anggaran", "biaya", "perkiraan", "laporan", "katalog", "aktivitas", "pengaturan"],
     menuHp: ["beranda", "belanja", "anggaran", "laporan"],
-    izin: { stok: "lihat", pesanan: "lihat", laporan: "lihat", persetujuan_pesanan: "setujui" },
+    izin: { stok: "lihat", pesanan: "lihat", laporan: "lihat", persetujuan_pesanan: "setujui", selisih_stok: "setujui" },
   },
 };
 

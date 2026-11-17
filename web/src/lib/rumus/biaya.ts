@@ -101,11 +101,11 @@ export type Temuan = { tingkat: Tingkat; judul: string; ket: string; aksi?: { la
 const URUT_TINGKAT: Record<Tingkat, number> = { tindak: 0, perhatikan: 1, baik: 2 };
 const kecil = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-/** B10 (temuan 1–5 dan 7; temuan 6 menunggu opname bulanan). `rp` dan `rpJt` memformat rupiah. */
+/** B10 temuan 1–7. `selisihPersediaan` null = belum ada opname bulan lalu untuk dicocokkan. `rp` dan `rpJt` memformat rupiah. */
 export function susunTemuan(m: {
   sisaAkhir: number; adaAnggaran: boolean; utang: { total: number; n: number }; rata: number; rataLalu: number | null;
   cukupHari: number | null; nilaiPersediaan: number; rusak: number; kelompokTerbesar: { kelompok: string; persen: number } | null;
-  rp: (n: number) => string; rpJt: (n: number) => string;
+  selisihPersediaan?: number | null; rp: (n: number) => string; rpJt: (n: number) => string;
 }): Temuan[] {
   const t: Temuan[] = [];
   if (m.adaAnggaran) {
@@ -127,6 +127,9 @@ export function susunTemuan(m: {
     else t.push({ tingkat: "baik", judul: `Persediaan ±${m.cukupHari} hari`, ket: `Cukup sampai belanja berikutnya (nilai ${m.rp(m.nilaiPersediaan)}).` });
   }
   if (m.rusak > 0) t.push({ tingkat: "perhatikan", judul: `Obat terbuang ${m.rp(m.rusak)}`, ket: "Ada obat yang dimusnahkan bulan ini. Beli obat yang jarang keluar dalam jumlah kecil tapi lebih sering.", aksi: { label: "Buka Stok", href: "/stok" } });
+  if (m.selisihPersediaan != null && selisihBermakna(m.selisihPersediaan)) {
+    t.push({ tingkat: "perhatikan", judul: `Selisih persediaan ${m.rp(m.selisihPersediaan)}`, ket: "Ada barang keluar yang belum tercatat. Dicek saat opname berikutnya.", aksi: { label: "Lihat cek cocok", href: "/biaya?tab=lpj" } });
+  }
   if (m.kelompokTerbesar && m.kelompokTerbesar.persen / PERSEN > BATAS_KELOMPOK_BESAR) {
     t.push({ tingkat: "perhatikan", judul: `${m.kelompokTerbesar.kelompok} = ${m.kelompokTerbesar.persen}% biaya obat`, ket: "Kelompok ini paling menentukan biaya. Bandingkan harga per tempat beli sebelum belanja.", aksi: { label: "Bandingkan harga", href: "/katalog?tab=pemasok" } });
   }

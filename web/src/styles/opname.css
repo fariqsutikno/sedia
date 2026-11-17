@@ -1,0 +1,43 @@
+/* Tab Opname dan Riwayat opname di halaman Stok (stok.md §3.5–3.7). Token dari sedia.css. */
+.op-kartu .seg{margin:8px 0}
+.op-kartu .seg button.on{background:var(--primary-tint);color:var(--primary-ink);font-weight:700}
+.op-kemajuan{margin:8px 0 12px}
+.op-kemajuan progress{width:100%;height:8px;accent-color:var(--primary)}
+.op-kuning{color:var(--warning)}
+.op-isi{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.op-daftar input{width:100%;margin-bottom:8px}
+.op-daftar ul{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.op-daftar li>button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-0);padding:8px 10px;cursor:pointer;min-height:44px}
+.op-daftar li>button.on{border-color:var(--primary);background:var(--primary-tint)}
+.op-daftar li>button span{display:flex;flex-direction:column}
+.op-titik{width:10px;height:10px;border-radius:50%;flex:none}
+.op-titik.belum{background:var(--surface-200)}.op-titik.cocok{background:var(--success)}.op-titik.beda{background:var(--warning)}
+.op-lembar{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.op-lembar h3{font-size:20px;margin:0}
+.op-besar{font-size:40px;line-height:1.1;font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+.op-pencacah{display:flex;gap:8px;align-items:center;margin:4px 0}
+.op-pencacah input{width:96px;text-align:center;font-size:24px;min-height:48px;font-variant-numeric:tabular-nums}
+.op-pencacah .btn{min-width:48px;min-height:48px;justify-content:center;font-size:22px}
+.op-alasan{text-align:left;align-self:stretch;display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.op-alasan input{width:100%}
+.op-nav{justify-content:center;margin-top:12px;flex-wrap:wrap}
+.op-bilah{position:sticky;bottom:0;background:var(--surface-0);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+.op-selesai{max-width:640px}
+.op-selesai .op-kotak{background:var(--primary-tint);border-radius:var(--radius-md);padding:10px 12px;margin:12px 0}
+.op-riwayat{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+.op-riwayat .op-daftar-kartu{display:flex;flex-direction:column;gap:8px}
+.op-kartu-riwayat{text-align:left;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-0);padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;color:inherit}
+.op-kartu-riwayat[aria-current="true"]{border-color:var(--primary)}
+.op-detail{position:sticky;top:12px}
+.op-alur{display:flex;gap:12px;margin:12px 0}
+.op-alur div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:13px}
+.op-alur i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--surface-200);color:var(--ink-muted)}
+.op-alur i.ok{background:var(--success-tint);color:var(--success)}.op-alur i.tunggu{background:var(--warning-tint);color:var(--warning)}
+.op-selisih{border-radius:var(--radius-md);padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:2px}
+.op-selisih.kurang{background:var(--danger-tint)}.op-selisih.lebih{background:var(--primary-tint)}
+@media (max-width:760px){
+  .op-isi,.op-riwayat{grid-template-columns:1fr}
+  .op-daftar ul{max-height:240px}
+  .op-detail{position:static}
+  .op-bilah .btn{flex:1;justify-content:center}
+}

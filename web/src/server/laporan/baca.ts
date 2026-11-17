@@ -4,7 +4,8 @@ import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { antrean, kunjungan } from "../../db/schema/pasien";
 import { rekapKunjungan, type BarisKunjungan, type RekapKunjungan } from "../../lib/rumus/laporan";
 import { ZONA_KLINIK } from "../../lib/zona";
-import { bacaStokObat, hampirHabis } from "../stok/baca";
+import { bacaStokObat, hampirHabis, nilaiStok } from "../stok/baca";
+import { opnameTerakhir } from "../stok/opname";
 
 type Conn = Tx | typeof db;
 const BULAN_PER_TAHUN = 12;
@@ -41,16 +42,16 @@ export async function obatKeluar(conn: Conn, klinikId: string, dari: string, sam
   return rows.map((r) => ({ nama: r.nama, satuan: r.satuan, jumlah: Number(r.jumlah), nilai: Number(r.nilai) }));
 }
 
-export type KeadaanStok = { nilai: number; hampirHabis: string[]; lewatEd: { batch: number; nilai: number } };
+export type KeadaanStok = { nilai: number; hampirHabis: string[]; lewatEd: { batch: number; nilai: number }; opname: { tanggal: string; selisih: number; nilai: number } | null };
 /** Stok hidup hari ini: nilai di lemari, obat hampir habis (ROP), batch lewat ED yang masih berisi. */
 export async function keadaanStok(conn: Conn, klinikId: string, sekarang: Date): Promise<KeadaanStok> {
-  const stok = await bacaStokObat(klinikId, sekarang, conn);
+  const [stok, opname] = await Promise.all([bacaStokObat(klinikId, sekarang, conn), opnameTerakhir(conn, klinikId)]);
   const [lewat] = await conn.select({ banyak: sql<number>`count(*)::int`, nilai: sql<string>`coalesce(sum(s.isi * ${HARGA}), 0)` })
     .from(batch).innerJoin(obat, eq(obat.id, batch.obatId))
     .innerJoin(sql`(select batch_id, sum(jumlah) as isi from mutasi_stok group by batch_id having sum(jumlah) > 0) s`, sql`s.batch_id = ${batch.id}`)
     .where(and(eq(batch.klinikId, klinikId), eq(batch.status, "KEDALUWARSA")));
   return {
-    nilai: stok.reduce((n, o) => n + o.batches.reduce((m, b) => m + b.jumlah * b.hargaBeli, 0), 0),
-    hampirHabis: stok.filter(hampirHabis).map((o) => o.nama), lewatEd: { batch: lewat.banyak, nilai: Number(lewat.nilai) },
+    nilai: nilaiStok(stok),
+    hampirHabis: stok.filter(hampirHabis).map((o) => o.nama), lewatEd: { batch: lewat.banyak, nilai: Number(lewat.nilai) }, opname,
   };
 }

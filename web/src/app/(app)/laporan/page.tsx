@@ -10,7 +10,8 @@ import {
   bedaTeks, daftarPeriode, JENIS_PERIODE, namaPenyakit, nomorLaporan, pembandingOtomatis, persenDari, petakanPertanyaan, saringKelompokKecil, selisih, TEMPLAT, type JenisPeriode, type KunciTemplat,
 } from "../../../lib/rumus/laporan";
 import { hariIni } from "../../../lib/rumus/stok";
-import { bulanPenuh, bulanPendek } from "../../../lib/tanggal";
+import { bulanPenuh, bulanPendek, tglLengkap } from "../../../lib/tanggal";
+import { rpBertanda } from "../../../lib/rumus/opname";
 import { ZONA_KLINIK } from "../../../lib/zona";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
@@ -188,7 +189,7 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
             <p className="small muted">Nilai = jumlah keluar × harga beli batch. Ini pemakaian, bukan belanja; belanja ada di Anggaran & kas.</p></section>
           <section className="card" aria-label="Keadaan stok"><div className="between"><h2>Keadaan stok</h2><span className="small muted">hari ini</span></div>
             <div className="tbl"><table><tbody><tr><td>Nilai stok di lemari</td><td className="r"><b>{rp(stok.nilai)}</b></td></tr><tr><td>Hampir habis</td><td className="r"><span className="chip c-warn">{stok.hampirHabis.length} obat</span></td></tr>
-              <tr><td>Lewat ED, dikarantina</td><td className="r">{stok.lewatEd.batch} batch · {rp(stok.lewatEd.nilai)}</td></tr><tr><td>Opname terakhir</td><td className="r muted">belum ada opname</td></tr></tbody></table></div>
+              <tr><td>Lewat ED, dikarantina</td><td className="r">{stok.lewatEd.batch} batch · {rp(stok.lewatEd.nilai)}</td></tr><tr><td>Opname terakhir</td>{stok.opname ? <td className="r">{tglLengkap(stok.opname.tanggal)} · {stok.opname.selisih ? `${stok.opname.selisih} selisih · ${rpBertanda(stok.opname.nilai)}` : "semua cocok"}</td> : <td className="r muted">belum ada opname</td>}</tr></tbody></table></div>
             <p className="small muted">Hampir habis: {stok.hampirHabis.slice(0, NAMA_HAMPIR_HABIS).join(", ") || "tidak ada"}. <Link href="/stok">Buka Stok ›</Link></p></section>
           <section className="card" aria-label="Biaya pelayanan"><div className="between"><h2>Biaya pelayanan</h2><span className="small muted">{bulanPenuh(bulanIni)} berjalan</span></div>
             <div className="tbl"><table><tbody><tr><td><b>Biaya obat</b></td><td className="r"><b>{rp(biaya.lpj.obat)}</b></td></tr><tr><td>Biaya layanan (bahan habis pakai)</td><td className="r">{rp(biaya.lpj.layanan)}</td></tr>

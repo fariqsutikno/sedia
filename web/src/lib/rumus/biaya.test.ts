@@ -42,6 +42,9 @@ describe("biaya", () => {
     expect(t.map((x) => x.tingkat)).toEqual(["tindak", "tindak", "perhatikan", "perhatikan", "perhatikan"]);
     expect(kalimatTemuan(t)).toBe("2 perlu ditindak, 3 perlu diperhatikan, 0 baik. Paling dulu: anggaran bisa kurang.");
     const sehat = susunTemuan({ sisaAkhir: 5, adaAnggaran: true, utang: { total: 0, n: 0 }, rata: 4000, rataLalu: 4000, cukupHari: 30, nilaiPersediaan: 9, rusak: 0, kelompokTerbesar: null, rp, rpJt: rp });
+    const bedaStok = susunTemuan({ sisaAkhir: 5, adaAnggaran: true, utang: { total: 0, n: 0 }, rata: 4000, rataLalu: 4000, cukupHari: 30, nilaiPersediaan: 9, rusak: 0, kelompokTerbesar: null, selisihPersediaan: -6200, rp, rpJt: rp });
+    expect(bedaStok.find((x) => x.judul.startsWith("Selisih persediaan"))).toMatchObject({ tingkat: "perhatikan", aksi: { href: "/biaya?tab=lpj" } });
+    expect(sehat.some((x) => x.judul.startsWith("Selisih persediaan"))).toBe(false);
     expect(kalimatTemuan(sehat)).toBe("0 perlu diperhatikan, 3 baik. Keuangan UKK sehat.");
   });
 });

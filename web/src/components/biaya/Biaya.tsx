@@ -2,6 +2,7 @@ import Link from "next/link";
 import { NAMA_PENANGGUNG, PENANGGUNG } from "../../lib/acuanBiaya";
 import { rp, rpJt } from "../../lib/format";
 import { kalimatTemuan, PER_HALAMAN } from "../../lib/rumus/biaya";
+import { rpBertanda } from "../../lib/rumus/opname";
 import { bulanPenuh, tglLengkap } from "../../lib/tanggal";
 import type { Biaya } from "../../server/biaya/baca";
 import { GantiTalangan } from "../belanja/AksiUang";
@@ -131,6 +132,24 @@ export function TabKunjungan({ b, q, penanggung, hal, periodeTeks, ringkasHref }
   );
 }
 
+function CekCocok({ b }: { b: Biaya }) {
+  const c = b.cek;
+  if (!c) return <p className="small muted">Cek cocok persediaan tersedia setelah ada opname bulan lalu yang disetujui. Buka Stok › Opname.</p>;
+  return (
+    <>
+      <h3>Cek cocok persediaan</h3>
+      <div className="tbl"><table><tbody>
+        <tr><td>Persediaan awal bulan (opname terakhir)</td><td className="r">{rp(c.awal)}</td></tr>
+        <tr><td>Persediaan menurut catatan <span className="small muted">(awal + belanja − obat terpakai − rusak)</span></td><td className="r">{rp(c.menurutCatatan)}</td></tr>
+        <tr><td>Persediaan di lemari (stok)</td><td className="r">{rp(c.diLemari)}</td></tr>
+      </tbody></table></div>
+      {c.bermakna
+        ? <p className="small" style={{ color: "var(--warning)", fontWeight: 700 }}>Selisih {rpBertanda(c.selisih)}: {c.selisih < 0 ? "ada barang keluar yang belum tercatat" : "stok lebih banyak dari catatan"}. Dicek saat opname berikutnya.</p>
+        : <p className="small muted">Cocok: belanja, pemakaian, dan stok sejalan.</p>}
+    </>
+  );
+}
+
 export function TabLpj({ b }: { b: Biaya }) {
   const l = b.lpj;
   return (
@@ -142,7 +161,7 @@ export function TabLpj({ b }: { b: Biaya }) {
         <tr><td>Nilai persediaan akhir (obat)</td><td className="r">{rp(l.persediaanAkhir)}</td></tr><tr><td><i>Nilai jasa perawat (memo)</i></td><td className="r"><i>{rp(l.jasa)}</i></td></tr>
       </tbody></table></div>
       <p className="small muted">Kalimat di LPJ: “Selama {bulanPenuh(b.bulan)}, UKK memberikan {l.n} pelayanan gratis senilai {rp(l.obat + l.layanan + l.jasa)} (obat, bahan, dan jasa perawat).”</p>
-      <p className="small muted">Cek cocok persediaan (selisih belanja, pemakaian, dan stok) menyusul bersama opname bulanan.</p>
+      <CekCocok b={b} />
       {b.lihatAnggaran && <Link className="btn sm" href="/anggaran">Buka LPJ di Anggaran ›</Link>}
     </section>
   );

@@ -21,6 +21,10 @@ export const isiObat = (o: { zatAktif: string | null; kekuatan: string | null; b
 /** Hampir habis menurut ROP (keputusan pemilik): ada pemakaian dan stok tersedia ≤ titik pesan. Satu aturan untuk Beranda dan Laporan. */
 export const hampirHabis = (o: Pick<StokObat, "harian" | "stok" | "titikPesan">): boolean => o.harian > 0 && o.stok <= o.titikPesan;
 
+/** Nilai stok tersedia = Σ jumlah × harga beli batch. Satu hitungan untuk Biaya, Laporan, dan opname. */
+export const nilaiStok = (stok: readonly Pick<StokObat, "batches">[]): number =>
+  stok.reduce((n, o) => n + o.batches.reduce((m, b) => m + b.jumlah * b.hargaBeli, 0), 0);
+
 export const BATCH_TERSEDIA = ["SIAP_PAKAI", "PERLU_DIPAKAI_DULU"] as const;
 
 const HARI_DASAR = 90;

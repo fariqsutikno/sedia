@@ -134,6 +134,13 @@
       "when": 1794912825047,
       "tag": "0018_pengaturan",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794920390686,
+      "tag": "0019_opname",
+      "breakpoints": true
     }
   ]
 }

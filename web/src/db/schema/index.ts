@@ -8,3 +8,4 @@ export * from "./uang";
 export * from "./pasien";
 export * from "./belanja";
 export * from "./pengaturan";
+export * from "./opname";
