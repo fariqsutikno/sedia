@@ -112,18 +112,20 @@ describe("privasi Keuangan", () => {
     expect(lihat.klinis).toBeUndefined();
     const json = JSON.stringify(keWire(lihat));
     for (const rahasia of ["Zatrahasia", "Zatbaru", "Kronisrahasia", "Z99.9", "Keluhanrahasia", "alergi", "golongan_darah", "riwayat", "klinis"]) expect(json).not.toContain(rahasia);
-    expect(lihat.versi.map((v) => v.blok)).toEqual(["diri"]); // versi Kesehatan tidak ikut
-    expect(lihat).toMatchObject({ nama: "Aisyah Rahmawati", wali: [{ nama: "Halimah" }] });
+    // Data pribadi (alamat, wali, HP, lahir) juga tidak ikut: hanya identitas dasar.
+    expect(lihat).toMatchObject({ nama: "Aisyah Rahmawati", alamat: null, hp: null, tanggalLahir: null, wali: [], versi: [] });
+    expect(json).not.toContain("Halimah");
+    expect(json).not.toContain("Jl. Baru 9");
 
     const perawat = await bacaProfil(p, nim, tx);
     expect(perawat.klinis).toMatchObject({ alergi: ["Zatrahasia", "Zatbaru"], golonganDarah: "AB", riwayat: [{ kodePenyakit: ["Z99.9"] }] });
     expect(perawat.versi.map((v) => v.blok).sort()).toEqual(["diri", "kesehatan"]);
   }));
 
-  it("keuangan_boleh_ubah_data_diri_dan_wali_tapi_tidak_kesehatan_atau_status", () => dalamTx(async (tx, p, keuangan) => {
+  it("keuangan_tidak_boleh_ubah_data_pribadi_kesehatan_atau_status", () => dalamTx(async (tx, p, keuangan) => {
     const nim = await tambah(tx, p);
-    expect(await ubahBlok(keuangan, nim, "diri", { alamat: "Jl. Mawar 2" }, SEKARANG, tx)).toEqual({ berubah: true });
-    expect(await ubahBlok(keuangan, nim, "wali", { wali: [{ hubungan: "Ayah", nama: "Slamet", hp: "0813-4400-2000", setujuDikabari: true }] }, SEKARANG, tx)).toEqual({ berubah: true });
+    await expect(ubahBlok(keuangan, nim, "diri", { alamat: "Jl. Mawar 2" }, SEKARANG, tx)).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+    await expect(ubahBlok(keuangan, nim, "wali", { wali: [{ hubungan: "Ayah", nama: "Slamet", hp: "0813-4400-2000", setujuDikabari: true }] }, SEKARANG, tx)).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
     await expect(ubahBlok(keuangan, nim, "kesehatan", { alergi: [] }, SEKARANG, tx)).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
     await expect(ubahStatus(keuangan, nim, "alumni", "lulus", SEKARANG, tx)).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
   }));

@@ -52,7 +52,7 @@ export function nilaiBlok(blok: Blok, i: InputMahasiswi): Record<string, string>
  * Wali tidak bisa dihapus (tabel wali menolak DELETE): daftar baru ditulis menimpa baris menurut urutan, dan tidak boleh lebih pendek.
  */
 export async function ubahBlok(sesi: SesiMahasiswi, nomor: string, blok: Blok, bagian: Partial<InputMahasiswi>, sekarang: Date, conn: Conn = db): Promise<Gagal | { berubah: boolean }> {
-  if (blok === "kesehatan") perluKlinis(sesi, "kerjakan");
+  perluKlinis(sesi, "kerjakan"); // semua blok memuat data pribadi (PDP): hanya pemegang hak data pasien
   return (conn as typeof db).transaction(async (tx) => {
     const lama = await cariPasienByNomor(sesi.klinikId, nomor, tx);
     if (!lama) throw new GalatSedia("TIDAK_DITEMUKAN");

@@ -5,9 +5,9 @@ import { GalatSedia } from "../galat";
 export type SesiMahasiswi = Pick<SesiAktif, "klinikId" | "penggunaId" | "izin">;
 
 /**
- * Hak halaman Mahasiswi. Data kesehatan dan semua tindakan klinis memakai izin `pasien` (Perawat: kerjakan).
- * Data diri dan kontak wali boleh dibaca dan diubah semua pengguna masuk, termasuk Keuangan lewat laci (mahasiswi.md §3.6, §4);
- * itu keputusan yang masih terbuka di §13.3, jadi dipusatkan di sini supaya mudah diubah.
+ * Hak halaman Mahasiswi. Data pribadi (alamat, tanggal lahir, HP, kontak wali), data kesehatan, dan semua tindakan memakai izin `pasien`
+ * (Perawat: kerjakan). Pengguna lain, mis. Keuangan, hanya menerima nomor, nama, jenis, unit, angkatan, dan status (keputusan pemilik soal PDP,
+ * menggantikan mahasiswi.md §13.3).
  */
 export const bolehKlinis = (s: SesiMahasiswi, minimal: Level = "lihat"): boolean => levelCukup(s.izin.pasien, minimal);
 

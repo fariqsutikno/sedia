@@ -110,7 +110,7 @@ test("Laila: profil di laci, ubah data diri tercatat sebagai versi, ubah status 
   await expect(laci.getByRole("button", { name: "Mulai kunjungan" })).toBeDisabled();
 });
 
-test("Wisnu (Keuangan): tidak punya menu Mahasiswi dan API profil tidak memuat data kesehatan", async ({ page }) => {
+test("Wisnu (Keuangan): tidak punya menu Mahasiswi dan API profil hanya identitas dasar", async ({ page }) => {
   await masukSebagai(page, "wisnu");
   await expect(page.getByRole("link", { name: "Mahasiswi" })).toHaveCount(0);
   await page.goto("/mahasiswi");
@@ -119,6 +119,6 @@ test("Wisnu (Keuangan): tidak punya menu Mahasiswi dan API profil tidak memuat d
   const r = await page.request.get(`/api/v1/mahasiswi/${NIM_CONTOH}`);
   expect(r.status()).toBe(200);
   const badan = await r.text();
-  expect(JSON.parse(badan)).toMatchObject({ nama: "Aisyah Rahmawati", wali: expect.any(Array) });
+  expect(JSON.parse(badan)).toMatchObject({ nama: "Aisyah Rahmawati", alamat: null, hp: null, wali: [] });
   for (const kunci of ["klinis", "alergi", "kondisi_kronis", "golongan_darah", "riwayat", "Parasetamol"]) expect(badan).not.toContain(kunci);
 });

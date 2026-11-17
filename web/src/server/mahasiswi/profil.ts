@@ -59,6 +59,8 @@ export async function bacaProfil(sesi: SesiMahasiswi, nomor: string, conn: Conn 
     wali: p.wali.map(({ urutan, hubungan, nama, hp, setujuDikabari }) => ({ urutan, hubungan, nama, hp, setujuDikabari })),
     kurang: kurangApa({ jenis: p.jenis, alamat: p.alamat, adaWali: p.wali.length > 0 }), versi,
   };
+  // Tanpa hak data pasien: identitas dasar saja. Data pribadi dan versi perubahannya tidak ikut sama sekali.
+  if (!klinis) return { ...profil, asrama: null, kamar: null, tanggalLahir: null, tempatLahir: null, alamat: null, hp: null, wali: [], kurang: [], versi: [] };
   if (!klinis) return profil;
 
   const riwayat = await conn.select({
