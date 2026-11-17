@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "../../../db";
+import { PerluDicek } from "../../../components/aktivitas/PerluDicek";
 import { Hero } from "../../../components/shell/Hero";
 import { KUNCI_JENIS, LABEL_JENIS, LABEL_RENTANG, RENTANG_CEPAT, rentangCepat, SEMBUNYI_RINCIAN, type KunciJenis, type RentangCepat } from "../../../lib/aktivitas";
 import { hariIni } from "../../../lib/rumus/stok";
@@ -8,6 +9,7 @@ import { ZONA_KLINIK } from "../../../lib/zona";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaAktivitas, type BarisAktivitas } from "../../../server/aktivitas/baca";
+import { bacaPerluDicek } from "../../../server/aktivitas/pola";
 import "../../../styles/belanja.css";
 import "../../../styles/aktivitas.css";
 
@@ -31,6 +33,14 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
   const jenis: KunciJenis | "" = (KUNCI_JENIS as readonly string[]).includes(satu("jenis")) ? (satu("jenis") as KunciJenis) : "";
   const s = { q: satu("q").trim(), orang: satu("orang"), jenis, dari: satu("dari"), sampai: satu("sampai") };
   const lihatKlinis = levelCukup(sesi.izin.pasien, "lihat");
+  // Pola uang dan stok diperiksa Keuangan (hak yang sama dengan menyetujui selisih stok).
+  const cek = levelCukup(sesi.izin.selisih_stok, "setujui") ? await bacaPerluDicek(db, sesi.klinikId, new Date()) : null;
+  const tabCek = !!cek && satu("tab") === "cek";
+  const tabBar = (
+    <div className="tabs" role="tablist"><Link href="/aktivitas" role="tab" aria-selected={!tabCek} className={tabCek ? "" : "on"}>Semua catatan</Link>
+      {cek && <Link href="/aktivitas?tab=cek" role="tab" aria-selected={tabCek} className={tabCek ? "on" : ""}>Perlu dicek ✦{cek.belum.length > 0 && <> <span className="cnt">{cek.belum.length}</span></>}</Link>}</div>
+  );
+  if (cek && tabCek) return <div className="ak-halaman"><Hero judul="Catatan aktivitas" kalimat="Siapa mengubah apa, kapan, dari apa menjadi apa. Catatan tidak bisa dihapus atau diubah." />{tabBar}<PerluDicek hasil={cek} /></div>;
   const { total, baris, orang } = await bacaAktivitas(db, sesi.klinikId, lihatKlinis, s);
   const tabel = satu("tampil") === "tabel";
   const filterAktif = [s.orang, s.jenis, s.dari || s.sampai].filter(Boolean).length;
@@ -45,7 +55,7 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
   return (
     <div className="ak-halaman">
       <Hero judul="Catatan aktivitas" kalimat="Siapa mengubah apa, kapan, dari apa menjadi apa. Catatan tidak bisa dihapus atau diubah." />
-      <div className="tabs" role="tablist"><Link href="/aktivitas" role="tab" aria-selected="true" className="on">Semua catatan</Link></div>
+      {tabBar}
       <form method="get" className="ak-alat" aria-label="Cari dan saring">
         <input type="hidden" name="tampil" value={satu("tampil")} /><input type="hidden" name="filter" value={bukaPanel ? "1" : ""} />
         <input type="search" name="q" defaultValue={s.q} aria-label="Cari" placeholder="Cari isi catatan… (mis. PB-2611, Parasetamol)" />

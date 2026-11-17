@@ -9,3 +9,4 @@ export * from "./pasien";
 export * from "./belanja";
 export * from "./pengaturan";
 export * from "./opname";
+export * from "./penandaan";
