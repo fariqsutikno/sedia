@@ -1,0 +1,24 @@
+/* Halaman Catatan aktivitas (aktivitas.md §2). */
+.ak-alat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ak-alat input[type=search]{flex:1 1 320px;min-height:44px}
+.ak-panel{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.ak-rentang{grid-column:1/-1}
+.ak-hari{margin:16px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted)}
+.ak-linimasa{padding:6px 12px}
+.ak-entri{display:grid;grid-template-columns:52px 28px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.ak-entri:first-child{border-top:0}
+.ak-jam{font-size:12px;font-weight:700}
+.ak-avatar{width:28px;height:28px;border-radius:50%;background:var(--primary-tint);color:var(--primary-ink);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ak-avatar.sedia{background:var(--accent-tint);color:var(--accent)}
+.ak-label{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px}
+.ak-abu{background:#ECEFF2;color:#5B6875}.ak-kuning{background:#FFF2D9;color:#8A5300}.ak-biru{background:#E6F0FF;color:#1553B8}
+.ak-waktu{white-space:nowrap;font-size:12px}
+.ak-tabel{padding:0}
+.ak-kosong{text-align:center;padding:24px}
+.seg a{display:inline-flex;align-items:center;padding:6px 12px;min-height:36px;text-decoration:none;color:inherit;border-left:1px solid var(--line-strong)}
+.seg a:first-child{border-left:0}
+.seg a.on{background:var(--primary-tint);color:var(--primary-ink);font-weight:700}
+.tabs a{padding:8px 12px;border-bottom:2px solid transparent;text-decoration:none;color:var(--ink-muted)}
+.tabs a.on{color:var(--primary-ink);border-bottom-color:var(--primary)}
+.geser{overflow-x:auto}
+@media (max-width:800px){.ak-panel{grid-template-columns:1fr 1fr}.ak-tabel thead{display:none}.ak-tabel tr{display:grid;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line)}.ak-tabel td{border:0;padding:0}}
