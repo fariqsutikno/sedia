@@ -3,7 +3,7 @@ import type { db, Tx } from "../../db";
 import { klinik } from "../../db/schema/klinik";
 import { pengaturan, pengaturanVersi } from "../../db/schema/pengaturan";
 import {
-  cariBagian, KUNCI_TERSIMPAN, nilaiTarif, npwpSah, wakilSah, type KunciTersimpan, type NilaiPengaturan, type Pemilik,
+  CARA_ANTRE, cariBagian, KUNCI_TERSIMPAN, MAKS_TEKS_JALAN, TAMPIL_TV, nilaiTarif, npwpSah, wakilSah, type KunciTersimpan, type NilaiPengaturan, type Pemilik,
 } from "../../lib/pengaturan";
 import { rp } from "../../lib/format";
 import { hariIni } from "../../lib/rumus/stok";
@@ -60,6 +60,12 @@ const BACA: Record<KunciTersimpan, (m: Masukan, lama: NilaiPengaturan) => Baca> 
     const dasar = nilaiTarif(m.mentah("dasar"));
     const tindakan = petaTarif(m, "tindakan");
     return { baru: { dasar, tindakan }, aksi: "Versi baru tarif jasa", ringkas: () => (dasar !== lama.jasa.dasar ? `Tarif jasa per kunjungan: ${rp(lama.jasa.dasar)} → ${rp(dasar)}` : `Tarif jasa ${diffPeta(lama.jasa.tindakan, tindakan)}`) };
+  },
+  antre: (m, lama) => {
+    const baru = { cara: m.pilihan("cara", CARA_ANTRE), judulTv: m.teks("judul_tv", { kosong: true }).trim(), tampil: m.pilihan("tampil", TAMPIL_TV), teksJalan: m.teks("teks_jalan", { kosong: true }).trim() };
+    if (baru.judulTv.length > MAKS_TEKS || baru.teksJalan.length > MAKS_TEKS_JALAN) throw new GalatSedia("DATA_TIDAK_SAH");
+    const a = lama.antre;
+    return { baru, aksi: "Ubah cara antre & layar TV", ringkas: () => [baru.cara !== a.cara && `Cara: ${a.cara} → ${baru.cara}`, baru.judulTv !== a.judulTv && `Judul TV: ${a.judulTv || "—"} → ${baru.judulTv || "—"}`, baru.tampil !== a.tampil && `Tampil: ${a.tampil} → ${baru.tampil}`, baru.teksJalan !== a.teksJalan && "Teks berjalan diubah"].filter(Boolean).join("; ") };
   },
   ukk: (m, lama) => {
     const nama = m.teks("nama").trim();

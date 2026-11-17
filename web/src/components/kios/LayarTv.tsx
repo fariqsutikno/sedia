@@ -11,7 +11,7 @@ const SEGAR_MS = 3000;
 const DURASI_KEDIP_MS = 3000;
 const JEDA_JAM_MS = 10_000;
 const GILIR_INFO_MS = 8000;
-const INFO: readonly (readonly [string, string])[] = [
+const INFO_TETAP: readonly (readonly [string, string])[] = [
   ["Jam buka", "Senin–Kamis 07.30–15.00 · Jumat 07.30–11.00"], ["Darurat", "Di luar jam buka: hubungi musyrifah asrama"],
   ["Kesehatan", "Minum air putih minimal 8 gelas sehari"], ["Kesehatan", "Demam lebih dari 3 hari? Segera periksa"],
   ["Antrean", "Dipanggil 2 kali tidak datang → dilewati"], ["Surat", "Surat keterangan sakit bisa dicek keasliannya lewat QR"],
@@ -46,9 +46,11 @@ export function LayarTv({ awal }: { awal: Layar }) {
     return () => clearInterval(t);
   }, []);
   useEffect(() => { const t = setInterval(() => setSekarang(new Date()), JEDA_JAM_MS); return () => clearInterval(t); }, []);
-  useEffect(() => { const t = setInterval(() => setGiliran((i) => (i + 1) % INFO.length), GILIR_INFO_MS); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => setGiliran((i) => i + 1), GILIR_INFO_MS); return () => clearInterval(t); }, []);
 
+  const daftarInfo = d.teksJalan ? [["Info", d.teksJalan] as const, ...INFO_TETAP] : INFO_TETAP;
   const kini = d.dipanggil;
+  const masuk = d.cara === "masuk";
   return (
     <div className="tv-latar">
       <div className="tv-kanvas" style={{ transform: `scale(${skala})` }}>
@@ -56,14 +58,14 @@ export function LayarTv({ awal }: { awal: Layar }) {
           <div className="tv-jam"><b>{jamTeks(sekarang)}</b><span>{tanggalTeks(sekarang)}</span><span>{hijriah(sekarang, ZONA_KLINIK)}</span></div></header>
         <main className="tv-isi">
           <section className={`tv-kini${kini?.darurat ? " tv-darurat" : ""}${kedip ? " tv-kedip" : ""}`} aria-label="Nomor dipanggil">
-            <span className="tv-label">{kini ? "Nomor dipanggil" : "Belum ada panggilan"}</span><b className="tv-nomor">{kini?.nomor ?? "—"}</b>{kini && <span className="tv-kapsul">silakan ke Ruang Periksa</span>}</section>
+            <span className="tv-label">{masuk ? "Tanpa nomor antrean" : kini ? "Nomor dipanggil" : "Belum ada panggilan"}</span><b className="tv-nomor">{masuk ? "Silakan masuk" : kini?.nomor ?? "—"}</b>{kini && !masuk && <span className="tv-kapsul">{kini.inisial ? `${kini.inisial} · ` : ""}silakan ke Ruang Periksa</span>}</section>
           <div className="tv-kanan">
             <section className="tv-kartu" aria-label="Berikutnya"><h2>Berikutnya</h2>
-              {d.berikutnya.length ? d.berikutnya.map((b, i) => <div key={b.nomor} className={`tv-baris${b.darurat ? " tv-merah" : i === 0 ? " tv-pertama" : ""}`}><b>{b.nomor}</b>{b.darurat && <span>darurat</span>}</div>) : <div className="tv-baris">Tidak ada</div>}</section>
+              {d.berikutnya.length ? d.berikutnya.map((b, i) => <div key={b.nomor} className={`tv-baris${b.darurat ? " tv-merah" : i === 0 ? " tv-pertama" : ""}`}><b>{b.nomor}</b>{b.inisial && <span>{b.inisial}</span>}{b.darurat && <span>darurat</span>}</div>) : <div className="tv-baris">Tidak ada</div>}</section>
             <section className="tv-kartu tv-angka"><div><b>{d.menunggu}</b><span>masih menunggu</span></div><div><b>±{d.menunggu * MENIT_PER_ORANG}</b><span>menit tunggu</span></div></section>
           </div>
         </main>
-        <footer className="tv-bawah"><span className="tv-tag">{INFO[giliran][0]}</span><span className="tv-info" key={giliran}>{INFO[giliran][1]}</span><small>Layar ini hanya menampilkan nomor</small></footer>
+        <footer className="tv-bawah"><span className="tv-tag">{daftarInfo[giliran % daftarInfo.length][0]}</span><span className="tv-info" key={giliran}>{daftarInfo[giliran % daftarInfo.length][1]}</span><small>Layar ini hanya menampilkan nomor</small></footer>
       </div>
     </div>
   );

@@ -87,3 +87,28 @@ test("Keuangan: kalender (validasi), NPWP, tarif jasa; bagian perawat terkunci",
   await expect(page.getByText("Hanya perawat yang bisa mengubah bagian ini.")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Tambah tujuan" })).toHaveCount(0);
 });
+
+test("Antre & TV: judul dan teks berjalan tampil di layar TV; Pengguna & hak terbaca", async ({ page }) => {
+  await masukSebagai(page, "laila", "/pengaturan?bagian=antre");
+  const kartu = page.getByRole("region", { name: "Cara antre & layar TV" });
+  await kartu.getByLabel("Judul di TV").fill("UKK Uji Putri");
+  await kartu.getByLabel("Teks berjalan").fill("Sabar ya, giliranmu segera tiba.");
+  await kartu.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.locator(".toast")).toHaveText("Tersimpan. Tercatat di Catatan aktivitas.");
+  await page.goto("/antrean-tv");
+  await expect(page.getByText("UKK Uji Putri")).toBeVisible();
+  await expect(page.getByText("Sabar ya, giliranmu segera tiba.")).toBeVisible();
+
+  await page.goto("/pengaturan?bagian=antre");
+  await kartu.getByLabel("Judul di TV").fill("");
+  await kartu.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.locator(".toast")).toHaveText("Tersimpan. Tercatat di Catatan aktivitas.");
+
+  await page.context().clearCookies();
+  await masukSebagai(page, "wisnu", "/pengaturan?bagian=pengguna");
+  const hak = page.getByRole("region", { name: "Pengguna & hak" });
+  await expect(hak.getByText("Anda")).toBeVisible();
+  await expect(hak.getByRole("cell", { name: "Menyetujui selisih opname · Keuangan" })).toHaveText("✓");
+  await expect(hak.getByRole("cell", { name: "Memeriksa & menulis surat · Keuangan" })).toHaveText("—");
+  await expect(hak.getByRole("cell", { name: "Memeriksa & menulis surat · Perawat" })).toHaveText("✓");
+});

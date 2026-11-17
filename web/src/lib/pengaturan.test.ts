@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BAGIAN, buangPilihan, cocokBagian, formatNpwp, nilaiTarif, npwpSah, tambahPilihan, wakilSah } from "./pengaturan";
+import { KUNCI_IZIN, type IzinPenuh } from "../server/auth/izin";
+import { BAGIAN, buangPilihan, cocokBagian, formatNpwp, HAK, inisialNama, nilaiTarif, npwpSah, tambahPilihan, wakilSah } from "./pengaturan";
 
 describe("pengaturan", () => {
   it("enam belas bagian dalam enam grup", () => {
@@ -29,5 +30,21 @@ describe("pengaturan", () => {
     expect(cocokBagian(rujukan, "puskesmas")).toBe(true);
     expect(cocokBagian(rujukan, "talangan")).toBe(false);
     expect(cocokBagian(rujukan, "")).toBe(true);
+  });
+});
+
+describe("hak peran dan inisial TV", () => {
+  it("hak dibaca dari izin, bukan dari nama peran", () => {
+    const izin = (o: object) => ({ ...Object.fromEntries(KUNCI_IZIN.map((k) => [k, "none"])), ...o }) as IzinPenuh;
+    const perawat = izin({ pemeriksaan: "kerjakan", stok: "kerjakan", opname: "kerjakan", laporan: "lihat" });
+    const keuangan = izin({ selisih_stok: "setujui", persetujuan_pesanan: "setujui", laporan: "lihat" });
+    const pegang = (i: IzinPenuh) => HAK.filter((h) => h.dipegang(i)).map((h) => h.judul);
+    expect(pegang(perawat)).toEqual(["Memeriksa & menulis surat", "Stok & opname (menghitung)", "Laporan (melihat)"]);
+    expect(pegang(keuangan)).toEqual(["Menyetujui selisih opname", "Menyetujui belanja & mengganti talangan", "Laporan (melihat)"]);
+  });
+  it("inisial dua huruf dari dua kata pertama", () => {
+    expect(inisialNama("Aisyah Rahmawati Putri")).toBe("AR");
+    expect(inisialNama("  budi ")).toBe("B");
+    expect(inisialNama("")).toBe("");
   });
 });

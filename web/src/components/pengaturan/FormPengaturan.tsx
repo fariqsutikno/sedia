@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { formatNpwp, nilaiTarif, tambahPilihan, buangPilihan, WAKIL_MAKS, WAKIL_MIN } from "../../lib/pengaturan";
+import { MAKS_TEKS_JALAN, formatNpwp, nilaiTarif, type Antre, tambahPilihan, buangPilihan, WAKIL_MAKS, WAKIL_MIN } from "../../lib/pengaturan";
 import { tglLengkap } from "../../lib/tanggal";
 import { toast } from "../belanja/kirim";
 import { Toast } from "../belanja/Toast";
@@ -126,5 +126,24 @@ export function FormKalender({ kegiatan, boleh }: { kegiatan: { id: string; nama
       )}
       <Toast />
     </div>
+  );
+}
+
+/** Cara antre, judul TV, apa yang tampil saat dipanggil, teks berjalan. Simpan saat tombol ditekan. */
+export function FormAntre({ nilai, boleh }: { nilai: Antre; boleh: boolean }) {
+  const simpan = usePenyimpan();
+  const [f, setF] = useState(nilai);
+  return (
+    <form className="pg-form" onSubmit={(e) => { e.preventDefault(); void simpan("/api/v1/pengaturan/antre", { cara: f.cara, judul_tv: f.judulTv, tampil: f.tampil, teks_jalan: f.teksJalan }); }}>
+      <fieldset disabled={!boleh} className="pg-cara"><legend><b>Cara antre</b></legend>
+        <label><input type="radio" name="ca" checked={f.cara === "masuk"} onChange={() => setF({ ...f, cara: "masuk" })} /> <b>Langsung masuk</b> <span className="small muted">Perawat memindai KTM saat mahasiswi masuk. Tidak ada nomor dipanggil.</span></label>
+        <label><input type="radio" name="ca" checked={f.cara === "nomor"} onChange={() => setF({ ...f, cara: "nomor" })} /> <b>Ambil nomor di depan</b> <span className="small muted">Mahasiswi memindai KTM di kios, dapat nomor A-08. Dipanggil lewat TV.</span></label></fieldset>
+      <div className="field"><label htmlFor="pg-judul-tv">Judul di TV</label><input id="pg-judul-tv" value={f.judulTv} disabled={!boleh} maxLength={120} placeholder="Kosong = nama UKK" onChange={(e) => setF({ ...f, judulTv: e.target.value })} /></div>
+      <div className="field"><label htmlFor="pg-tampil">Yang tampil saat dipanggil</label>
+        <select id="pg-tampil" value={f.tampil} disabled={!boleh} onChange={(e) => setF({ ...f, tampil: e.target.value as Antre["tampil"] })}><option value="nomor">Nomor saja</option><option value="inisial">Nomor + inisial</option></select></div>
+      <div className="field"><label htmlFor="pg-teks">Teks berjalan</label><textarea id="pg-teks" rows={2} value={f.teksJalan} disabled={!boleh} maxLength={MAKS_TEKS_JALAN} onChange={(e) => setF({ ...f, teksJalan: e.target.value })} /></div>
+      <p className="small muted">Nama lengkap dan keluhan tidak pernah tampil di TV. Inisial hanya dua huruf dan hanya bila dipilih.</p>
+      {boleh && <button className="btn pri sm">Simpan</button>}<Toast />
+    </form>
   );
 }

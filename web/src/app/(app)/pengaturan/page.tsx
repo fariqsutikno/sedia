@@ -7,6 +7,7 @@ import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaBatasTalangan } from "../../../server/belanja/nota";
 import { bacaJejak, bacaNilai, bacaVersi } from "../../../server/pengaturan/baca";
+import { bacaPengguna } from "../../../server/pengaturan/pengguna";
 import { daftarKalender } from "../../../server/pengaturan/kalender";
 import { bolehMengubah } from "../../../server/pengaturan/simpan";
 import "../../../styles/belanja.css";
@@ -21,8 +22,9 @@ export default async function Pengaturan({ searchParams }: { searchParams: Promi
   const kata = satu("q");
   const hasil = BAGIAN.filter((b) => cocokBagian(b, kata));
   const dipilih = hasil.find((b) => b.id === satu("bagian")) ?? hasil[0];
-  const [nilai, versi, jejak, kalender, batas] = await Promise.all([
+  const [nilai, versi, jejak, kalender, batas, pengguna] = await Promise.all([
     bacaNilai(db, sesi.klinikId), bacaVersi(db, sesi.klinikId), bacaJejak(db, sesi.klinikId), daftarKalender(db, sesi.klinikId), bacaBatasTalangan(db, sesi.klinikId),
+    dipilih?.id === "pengguna" ? bacaPengguna(db, sesi.klinikId) : undefined,
   ]);
   const grup = [...new Set(hasil.map((b) => b.grup))];
   const href = (id: string) => `/pengaturan?bagian=${id}${kata ? `&q=${encodeURIComponent(kata)}` : ""}`;
@@ -43,7 +45,7 @@ export default async function Pengaturan({ searchParams }: { searchParams: Promi
           <Link className="pg-kembali btn sm" href="/pengaturan">‹ Semua pengaturan</Link>
           {dipilih ? (
             <KartuBagian b={dipilih} kata={kata} namaPemilik={PEMILIK_NAMA[dipilih.pemilik]}
-              i={{ nilai, kalender: kalender.map((k) => ({ id: k.id, nama: k.nama, mulai: k.mulai, selesai: k.selesai })), batasTalangan: batas, boleh: bolehMengubah(sesi.izin, dipilih.pemilik), bolehImpor: levelCukup(sesi.izin.pasien, "kerjakan") }}
+              i={{ nilai, kalender: kalender.map((k) => ({ id: k.id, nama: k.nama, mulai: k.mulai, selesai: k.selesai })), batasTalangan: batas, boleh: bolehMengubah(sesi.izin, dipilih.pemilik), bolehImpor: levelCukup(sesi.izin.pasien, "kerjakan"), pengguna, penggunaId: sesi.penggunaId }}
               versi={versi[dipilih.id as KunciTersimpan]} jejak={jejak[dipilih.id]} />
           ) : <section className="card"><p className="muted">Tidak ada pengaturan berisi “{kata}”.</p></section>}
         </div>

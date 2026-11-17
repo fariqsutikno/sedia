@@ -9,6 +9,8 @@ import { antrean as antreanTabel } from "../../db/schema/pasien";
 import { tambahPasien } from "../pasien/pasien";
 import * as a from "../pemeriksaan/antrean";
 import { ambilDiKios, cariUntukKios, jumlahMenunggu } from "./kios";
+import { KUNCI_IZIN, type IzinPenuh } from "../auth/izin";
+import { simpanBagian } from "../pengaturan/simpan";
 import { bacaLayar } from "./layar";
 
 const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
@@ -69,5 +71,22 @@ describe("kios dan layar", () => {
     await a.panggil(tx, p, ant.id, SEKARANG);
     expect((await bacaLayar(tx, k, SEKARANG)).dipanggil).toEqual({ nomor: "W-01", darurat: false, kali: 1 });
     expect(await jumlahMenunggu(tx, k, SEKARANG)).toBe(0);
+  }));
+
+  it("pengaturan_antre_judul_inisial_teks_dan_cara_masuk_menutup_kios", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const izin = { ...Object.fromEntries(KUNCI_IZIN.map((x) => [x, "none"])), pemeriksaan: "kerjakan" } as IzinPenuh;
+    const m = await orang(tx, k, u, "7");
+    await ambilDiKios(tx, p, { pasienId: m.id, keperluan: "Berobat" }, SEKARANG);
+    const simpan = (badan: object) => simpanBagian(tx as never, { ...p, izin }, "antre", badan, SEKARANG);
+    await simpan({ cara: "nomor", judul_tv: "UKK Putri", tampil: "inisial", teks_jalan: "Tenang ya" });
+    const [ant] = await tx.select().from(antreanTabel).where(eq(antreanTabel.klinikId, k));
+    await a.panggil(tx, p, ant.id, SEKARANG);
+    const layar = await bacaLayar(tx, k, SEKARANG);
+    expect(layar).toMatchObject({ unit: "UKK Putri", teksJalan: "Tenang ya", cara: "nomor", dipanggil: { nomor: "A-01", inisial: "M7" } });
+    expect(JSON.stringify(layar)).not.toContain("Mhs 7"); // hanya dua huruf, bukan nama
+    await expect(simpan({ cara: "asing", judul_tv: "", tampil: "nomor", teks_jalan: "" })).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
+    await simpan({ cara: "masuk", judul_tv: "", tampil: "nomor", teks_jalan: "" });
+    await expect(ambilDiKios(tx, p, { pasienId: m.id, keperluan: "Kontrol" }, SEKARANG)).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
   }));
 });

@@ -4,6 +4,7 @@ import { antrean, pasien } from "../../db/schema/pasien";
 import { formatNim } from "../../lib/mahasiswi/identitas";
 import { formatNomor } from "../../lib/rumus/pemeriksaan";
 import { hariIni } from "../../lib/rumus/stok";
+import { bacaNilai } from "../pengaturan/baca";
 import { GalatSedia } from "../galat";
 import type { Pelaku } from "../belanja/dasar";
 import { ambilNomor, SERI_BIASA, SERI_DARURAT, SERI_WAKIL, type Antrean } from "../pemeriksaan/antrean";
@@ -44,6 +45,7 @@ export async function cariUntukKios(conn: Conn, klinikId: string, nim: string, s
  * Orang yang sudah punya nomor aktif hari ini mendapat nomornya yang lama (sudahAda).
  */
 export async function ambilDiKios(tx: Tx, p: Pelaku, m: { pasienId: string; keperluan: string; pengambilId?: string }, sekarang: Date): Promise<NomorTampil> {
+  if ((await bacaNilai(tx, p.klinikId)).antre.cara === "masuk") throw new GalatSedia("DATA_TIDAK_SAH"); // cara "Langsung masuk": kios tidak dipakai
   const wakil = !!m.pengambilId;
   if (!wakil && !(KEPERLUAN_KIOS as readonly string[]).includes(m.keperluan)) throw new GalatSedia("DATA_TIDAK_SAH");
   const seri = wakil ? SERI_WAKIL : m.keperluan === "Darurat" ? SERI_DARURAT : SERI_BIASA;

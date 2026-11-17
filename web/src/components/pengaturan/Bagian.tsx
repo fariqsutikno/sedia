@@ -5,7 +5,9 @@ import { rp } from "../../lib/format";
 import { tglLengkap } from "../../lib/tanggal";
 import type { Jejak, VersiTampil } from "../../server/pengaturan/baca";
 import { BatasTalangan } from "../belanja/AksiUang";
-import { DaftarPilihan, FormKalender, FormTarif, FormUkk, FormWakil } from "./FormPengaturan";
+import { HAK } from "../../lib/pengaturan";
+import type { DataPengguna } from "../../server/pengaturan/pengguna";
+import { DaftarPilihan, FormAntre, FormKalender, FormTarif, FormUkk, FormWakil } from "./FormPengaturan";
 
 const KOP_LEBAR = 420;
 const KOP_TINGGI = 594; // rasio kop-stdi.png 1414:2000
@@ -32,7 +34,7 @@ export function RiwayatVersi({ versi }: { versi: VersiTampil[] }) {
 
 type Isi = {
   nilai: import("../../lib/pengaturan").NilaiPengaturan; kalender: { id: string; nama: string; mulai: string; selesai: string }[]; batasTalangan: number | null;
-  boleh: boolean; bolehImpor: boolean;
+  boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string;
 };
 function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
   const { nilai, boleh } = i;
@@ -50,6 +52,16 @@ function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
     case "jasa": return (<><FormTarif kunci="jasa" tindakan={nilai.tindakan} nilai={nilai.jasa.tindakan} dasar={nilai.jasa.dasar} boleh={boleh} />
       <p className="small muted">Nilai jasa = memo di LPJ (“layanan senilai Rp X diberikan gratis”). Gaji perawat dibayar terpisah; bukan beban.</p>
       <p className="pg-biru">Mengubah = membuat versi baru, berlaku mulai hari ini. Kunjungan sebelumnya tetap memakai tarif lama.</p></>);
+    case "antre": return <FormAntre nilai={nilai.antre} boleh={boleh} />;
+    case "pengguna": return i.pengguna ? (
+      <div>
+        <h3>Pengguna</h3>
+        {i.pengguna.pengguna.map((o) => <div key={o.id} className="between kt-rw"><span><b>{o.nama}</b>{o.id === i.penggunaId && <span className="small muted"> · Anda</span>}<div className="small muted">{o.peran}{o.aktif ? "" : " · nonaktif"}</div></span></div>)}
+        <h3>Hak tiap peran</h3>
+        <div className="tbl geser"><table><thead><tr><th>Hak</th>{i.pengguna.peran.map((p) => <th key={p.id}>{p.nama}</th>)}</tr></thead>
+          <tbody>{HAK.map((h) => <tr key={h.judul}><td>{h.judul}</td>{i.pengguna!.peran.map((p) => <td key={p.id} aria-label={`${h.judul} · ${p.nama}`}>{h.dipegang(p.izin) ? "✓" : "—"}</td>)}</tr>)}</tbody></table></div>
+        <p className="small muted">Satu hak sebaiknya dipegang satu orang, dan menyetujui sebaiknya tidak di orang yang sama dengan yang mengajukan. Mengubah hak dan mengatur ulang sandi belum bisa dari sini.</p>
+      </div>) : null;
     case "kalender": return <FormKalender kegiatan={i.kalender} boleh={boleh} />;
     case "ukk": return (<><FormUkk nama={nilai.ukk.nama} alamat={nilai.ukk.alamat} npwp={nilai.ukk.npwp} boleh={boleh} />
       <h3>Kop surat</h3><Image src="/kop-stdi.png" alt="Kop surat" width={KOP_LEBAR} height={KOP_TINGGI} className="pg-kop" unoptimized /></>);
