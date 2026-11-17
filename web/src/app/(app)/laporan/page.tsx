@@ -7,7 +7,7 @@ import { Hero } from "../../../components/shell/Hero";
 import { rp } from "../../../lib/format";
 import { MIN_SEL_KEUANGAN } from "../../../lib/rumus/biaya";
 import {
-  bedaTeks, daftarPeriode, JENIS_PERIODE, namaPenyakit, nomorLaporan, pembandingOtomatis, persenDari, petakanPertanyaan, saringKelompokKecil, selisih, TEMPLAT, type JenisPeriode, type KunciTemplat,
+  bedaTeks, daftarPeriode, JENIS_PERIODE, nomorLaporan, pembandingOtomatis, persenDari, petakanPertanyaan, saringKelompokKecil, selisih, TEMPLAT, type JenisPeriode, type KunciTemplat,
 } from "../../../lib/rumus/laporan";
 import { hariIni } from "../../../lib/rumus/stok";
 import { bulanPenuh, bulanPendek, tglLengkap } from "../../../lib/tanggal";
@@ -16,6 +16,7 @@ import { ZONA_KLINIK } from "../../../lib/zona";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaBiaya } from "../../../server/biaya/baca";
+import { namaPenyakit as namaPenyakitKlinik } from "../../../server/katalog/penyakit";
 import { keadaanStok, kunjunganPerBulan, obatKeluar, rekapRentang } from "../../../server/laporan/baca";
 import { bacaHalamanAnggaran } from "../../../server/uang/halaman";
 import "../../../styles/belanja.css";
@@ -75,6 +76,8 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   const href = (o: Record<string, string>) => `/laporan?${new URLSearchParams(Object.entries({ jenis, p: String(periode.indeks), b: pilihBanding ? String(pilihBanding.indeks) : "", tab, tampil: satu("tampil"), q: pertanyaan, ...o }).filter(([, v]) => v)).toString()}`;
   const penyakit = saringKelompokKecil(rIni.penyakit, sembunyiKecil);
   const penyakitBanding = saringKelompokKecil(rBanding.penyakit, sembunyiKecil);
+  const namaKode = await namaPenyakitKlinik(db, sesi.klinikId, [...penyakit, ...penyakitBanding].map((p) => p.kode));
+  const namaPenyakit = (kode: string) => namaKode.get(kode) ?? kode;
   const teratas = penyakit.find((p) => p.kode !== "—");
   const nilaiIni = obatIni.reduce((n, o) => n + o.nilai, 0);
   const nilaiBanding = obatBanding.reduce((n, o) => n + o.nilai, 0);

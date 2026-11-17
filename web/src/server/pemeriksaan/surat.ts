@@ -6,7 +6,7 @@ import { obat } from "../../db/schema/obat";
 import { pengguna } from "../../db/schema/orang";
 import { kunjungan, kunjunganObat, pasien, suratKunjungan } from "../../db/schema/pasien";
 import { ZONA_KLINIK } from "../../lib/zona";
-import { KODE_PENYAKIT } from "../../lib/acuanPemeriksaan";
+import { namaPenyakit } from "../katalog/penyakit";
 import { formatNomorSurat, namaSamar, ringkasVital, type JenisSurat, type Vital } from "../../lib/rumus/pemeriksaan";
 import { hariIni } from "../../lib/rumus/stok";
 import type { Pelaku } from "../belanja/dasar";
@@ -44,10 +44,11 @@ export async function bacaSurat(conn: Conn, klinikId: string, kunjunganId: strin
   if (!s) return null;
   const daftarObat = await conn.select({ nama: obat.nama, jumlah: kunjunganObat.jumlah }).from(kunjunganObat).innerJoin(obat, eq(obat.id, kunjunganObat.obatId)).where(eq(kunjunganObat.kunjunganId, kunjunganId));
   const { k, o } = s;
-  const utama = KODE_PENYAKIT.find((x) => x.kode === k.kodePenyakit?.[0]);
+  const kodeUtama = k.kodePenyakit?.[0];
+  const namaUtama = kodeUtama ? (await namaPenyakit(conn, klinikId, [kodeUtama])).get(kodeUtama) : undefined;
   return {
     jenis: s.s.jenis, nomor: s.s.nomor, kode: s.s.kodeCek, tanggal: hariIni(s.s.terbit), jam: jamPendek(s.s.terbit), hari: k.hariSurat,
-    penyakit: utama ? `${utama.nama} (${utama.kode})` : null, tujuan: k.rujukTujuan ?? "", alasan: k.alasanRujuk ?? "",
+    penyakit: kodeUtama && namaUtama ? `${namaUtama} (${kodeUtama})` : null, tujuan: k.rujukTujuan ?? "", alasan: k.alasanRujuk ?? "",
     orang: {
       nama: o.nama, nomorIdentitas: o.nomorIdentitas, jenis: o.jenis, unit: o.unit, angkatan: o.angkatan, kamar: [o.asrama, o.kamar].filter(Boolean).join(" ") || null,
       tempatTglLahir: [o.tempatLahir, o.tanggalLahir].filter(Boolean).join(", "), alamat: o.alamat ?? "", alergi: o.alergi ?? [],

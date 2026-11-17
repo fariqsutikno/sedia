@@ -4,7 +4,7 @@ import { kalenderKejadian } from "../../db/schema/ai";
 import { berkasBelanja } from "../../db/schema/belanja";
 import { klinik } from "../../db/schema/klinik";
 import { antrean, kunjungan } from "../../db/schema/pasien";
-import { PAKET_OBAT } from "../../lib/acuanPemeriksaan";
+import { bacaAcuanPenyakit } from "../katalog/penyakit";
 import { rp, rpJt } from "../../lib/format";
 import { jatahPerBulan, perkirakanSisaTahun } from "../../lib/rumus/anggaran";
 import {
@@ -98,6 +98,7 @@ async function bagianKlinis(conn: Conn, s: SesiAktif, sekarang: Date, hari: stri
   const dekat = stok.flatMap((o) => o.batches.map((b) => ({ o, b, hari: hariKeEd(b.ed, sekarang) }))).filter((x) => x.hari >= 0 && x.hari <= BATAS_ED_HARI).sort((a, b) => a.hari - b.hari)[0];
   if (dekat) tugas.push({ id: "pakai-dulu", ikon: "kalender", peringatan: true, judul: `Pakai dulu ${dekat.o.nama}`, ket: `Kedaluwarsa ${dekat.hari} hari lagi · ${dekat.b.jumlah} ${dekat.o.satuan}`, tombol: "Lihat stok", href: "/stok" });
 
+  const acuan = await bacaAcuanPenyakit(conn, s.klinikId, sekarang);
   const perJam = new Map<number, number>();
   const jamPer = new Map<number, number>();
   for (const r of riwayat) perJam.set(jamKlinik(r.mulai), (perJam.get(jamKlinik(r.mulai)) ?? 0) + 1);
@@ -119,7 +120,7 @@ async function bagianKlinis(conn: Conn, s: SesiAktif, sekarang: Date, hari: stri
       { label: "Rata-rata periksa", ikon: "jam", angka: durasi.length ? `${Math.round(durasi.reduce((a, b) => a + b, 0) / durasi.length)} mnt` : "—" },
       { label: "Surat istirahat", ikon: "surat", angka: String(selesai.filter((r) => r.hasil === "istirahat").length) },
     ],
-    ai: { kalimat: kalimatPerawat(jamPuncak(perJam), naik, PAKET_OBAT[KODE_BATUK_PILEK].map((p) => namaPendekObat(p.nama))), href: "/perkiraan" },
+    ai: { kalimat: kalimatPerawat(jamPuncak(perJam), naik, (acuan.paket[KODE_BATUK_PILEK] ?? []).map((p) => namaPendekObat(p.nama))), href: "/perkiraan" },
   };
 }
 

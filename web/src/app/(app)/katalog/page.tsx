@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { db } from "../../../db";
-import { FormObat, FormPemasok } from "../../../components/katalog/FormKatalog";
+import { FormObat, FormPemasok, FormPenyakit } from "../../../components/katalog/FormKatalog";
 import { ProfilObatView, ProfilPemasokView, ProfilPenyakitView } from "../../../components/katalog/Profil";
 import { Hero } from "../../../components/shell/Hero";
 import { rp } from "../../../lib/format";
 import { cocokKata, NAMA_GOLONGAN, NAMA_JENIS, PER_TAMPIL, type JenisPemasok } from "../../../lib/katalog";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
-import { daftarObatKatalog, daftarPemasokKatalog, daftarPenyakit, profilObat, profilPemasok } from "../../../server/katalog/baca";
+import { daftarObatKatalog, daftarPemasokKatalog, daftarPenyakit, profilObat, profilPemasok, riwayat } from "../../../server/katalog/baca";
 import "../../../styles/belanja.css";
 import "../../../styles/katalog.css";
 
@@ -15,7 +15,7 @@ const TAB = [["penyakit", "Penyakit"], ["obat", "Obat"], ["pemasok", "Pemasok"]]
 type Tab = (typeof TAB)[number][0];
 const PLACEHOLDER: Record<Tab, string> = { penyakit: "Cari nama, kode ICD-10, atau keluhan…", obat: "Cari nama obat atau isi zat…", pemasok: "Cari apotek, PBF, atau obat…" };
 const JUDUL: Record<Tab, string> = { penyakit: "Paling sering di UKK", obat: "Obat di lemari", pemasok: "Tempat beli" };
-const TAMBAH: Record<Tab, string> = { penyakit: "", obat: "+ Tambah obat", pemasok: "+ Tambah tempat beli" };
+const TAMBAH: Record<Tab, string> = { penyakit: "+ Tambah penyakit", obat: "+ Tambah obat", pemasok: "+ Tambah tempat beli" };
 const PAKET_KARTU = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,15 +35,17 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
   const [penyakit, obat, pemasok] = await Promise.all([daftarPenyakit(db, sesi.klinikId, sekarang), daftarObatKatalog(db, sesi.klinikId, sekarang), daftarPemasokKatalog(db, sesi.klinikId)]);
   const aktifObat = obat.filter((o) => o.aktif);
   const aktifPemasok = pemasok.filter((p) => p.aktif);
-  const jumlah: Record<Tab, number> = { penyakit: penyakit.length, obat: aktifObat.length, pemasok: aktifPemasok.length };
-  const adaArsip = tab === "obat" ? obat.some((o) => !o.aktif) : tab === "pemasok" ? pemasok.some((p) => !p.aktif) : false;
+  const jumlah: Record<Tab, number> = { penyakit: penyakit.filter((p) => p.aktif).length, obat: aktifObat.length, pemasok: aktifPemasok.length };
+  const adaArsip = tab === "obat" ? obat.some((o) => !o.aktif) : tab === "pemasok" ? pemasok.some((p) => !p.aktif) : penyakit.some((p) => !p.aktif);
 
-  const sumber = tab === "obat" ? obat.filter((o) => o.aktif !== arsip) : tab === "pemasok" ? pemasok.filter((p) => p.aktif !== arsip) : penyakit;
-  const cocok = q ? sumber.filter((x) => ("kode" in x ? cocokKata(q, x.kode, x.nama, x.medis, ...x.paket) : "isi" in x ? cocokKata(q, x.nama, x.isi) : cocokKata(q, x.nama, x.alamat, x.jenis))) : sumber;
+  const sumber = tab === "obat" ? obat.filter((o) => o.aktif !== arsip) : tab === "pemasok" ? pemasok.filter((p) => p.aktif !== arsip) : penyakit.filter((p) => p.aktif !== arsip);
+  const cocok = q ? sumber.filter((x) => ("kode" in x ? cocokKata(q, x.kode, x.nama, x.medis, x.pemicu, ...x.paketTeks) : "isi" in x ? cocokKata(q, x.nama, x.isi) : cocokKata(q, x.nama, x.alamat, x.jenis))) : sumber;
   const tampil = q || semua ? cocok : cocok.slice(0, PER_TAMPIL);
 
   const adaPilih = tab === "penyakit" ? penyakit.find((k) => k.kode === pilih) : UUID.test(pilih) ? pilih : null;
-  const panel = satu("tambah") === "1" && boleh && tab !== "penyakit" ? "tambah" : adaPilih ? "profil" : null;
+  const panel = satu("tambah") === "1" && boleh ? "tambah" : adaPilih ? "profil" : null;
+  const obatPaket = aktifObat.filter((o) => o.golongan !== "keras").map((o) => ({ id: o.id, nama: o.nama, satuan: o.satuan }));
+  const riwayatPenyakit = panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih ? await riwayat(db, sesi.klinikId, "penyakit", adaPilih.id) : [];
   const [pObat, pPemasok] = await Promise.all([
     panel === "profil" && tab === "obat" ? profilObat(db, sesi.klinikId, pilih, sekarang) : null,
     panel === "profil" && tab === "pemasok" ? profilPemasok(db, sesi.klinikId, pilih) : null,
@@ -64,7 +66,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
               const id = "kode" in x ? x.kode : x.id;
               return (
                 <Link key={id} href={href({ pilih: id, tambah: "" })} className={`kt-kartu${pilih === id ? " on" : ""}`}>
-                  {"kode" in x ? <><div className="between"><b>{x.nama}</b><span className="chip c-neu">{x.kode}</span></div><div className="small muted">{x.medis} · ±{x.perBulan}/bulan</div><div className="chips">{x.paket.slice(0, PAKET_KARTU).map((p) => <span key={p} className="chip c-info">{p}</span>)}</div></>
+                  {"kode" in x ? <><div className="between"><b>{x.nama}</b><span className="chip c-neu">{x.kode}</span></div><div className="small muted">{x.medis} · ±{x.perBulan}/bulan</div><div className="chips">{x.paketTeks.slice(0, PAKET_KARTU).map((p) => <span key={p} className="chip c-info">{p}</span>)}</div></>
                     : "isi" in x ? <><div className="between"><b>{x.nama}</b><span className={`chip ${x.golongan === "keras" ? "c-bad" : x.golongan === "bebas" ? "c-ok" : "c-info"}`}>{x.golongan === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[x.golongan]}</span></div><div className="small muted">{x.isi || "—"}</div><div className="between small"><span>Stok <b>{x.stok}</b> {x.satuan}</span><span>{x.harga ? rp(x.harga) : "—"}</span></div></>
                     : <><div className="between"><b>{x.nama}</b><span className={`chip ${x.jenis === "pbf" ? "c-warn" : "c-info"}`}>{NAMA_JENIS[x.jenis as JenisPemasok]}</span></div><div className="small muted">{x.alamat ?? "—"}</div><div className="small">{x.lamaKirim === null ? "—" : x.lamaKirim === 0 ? "hari itu" : `±${x.lamaKirim} hari`} · {x.nObat} obat langganan</div></>}
                 </Link>
@@ -77,9 +79,9 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
         {panel && (
           <aside className="kt-panel" aria-label="Profil">
             <Link className="btn sm" href={href({ pilih: "", tambah: "" })}>✕ Tutup</Link>
-            {panel === "tambah" && <section className="card"><h2>{tab === "obat" ? "Obat baru" : "Tempat beli baru"}</h2>
-              {tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "" }} />}</section>}
-            {panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih && <ProfilPenyakitView k={adaPilih} />}
+            {panel === "tambah" && <section className="card"><h2>{tab === "obat" ? "Obat baru" : tab === "penyakit" ? "Penyakit baru" : "Tempat beli baru"}</h2>
+              {tab === "penyakit" ? <FormPenyakit baru obat={obatPaket} awal={{ kode: "", nama: "", medis: "", pemicu: "", paket: [] }} /> : tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "" }} />}</section>}
+            {panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih && <ProfilPenyakitView k={adaPilih} boleh={boleh} obat={obatPaket} riwayat={riwayatPenyakit} />}
             {pObat && <ProfilObatView p={pObat} boleh={boleh} />}
             {pPemasok && <ProfilPemasokView p={pPemasok} boleh={boleh} />}
             {panel === "profil" && tab !== "penyakit" && !pObat && !pPemasok && <section className="card"><p className="muted">Data tidak ditemukan.</p></section>}

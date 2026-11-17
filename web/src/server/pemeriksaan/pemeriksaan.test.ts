@@ -7,6 +7,7 @@ import type { Tx } from "../../db";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { pengguna } from "../../db/schema/orang";
 import { antrean, kunjungan } from "../../db/schema/pasien";
+import { isiPenyakitBawaan } from "../katalog/penyakit";
 import { tambahPasien } from "../pasien/pasien";
 import { catatMutasi } from "../stok/mutasi";
 import { Masukan } from "../belanja/masukan";
@@ -26,6 +27,7 @@ async function dalamTx(fn: (tx: Tx, k: string, u: string) => Promise<void>) {
   await tdb.transaction(async (trx) => {
     const tx = trx as unknown as Tx;
     const [u] = await tx.insert(pengguna).values({ klinikId: k, nama: "Ns. Laila", username: "laila", passwordHash: "x" }).returning();
+    await isiPenyakitBawaan(tx, k);
     await fn(tx, k, u.id);
     throw new Rollback();
   }).catch((e) => { if (!(e instanceof Rollback)) throw e; });
@@ -237,7 +239,7 @@ describe("keamanan: batas klinik dan isian", () => {
     const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
     await a.panggil(tx, p, id, SEKARANG);
     await expect(simpanDraf(tx, p, id, draf({ obat: [{ obatId: asing.o.id, jumlah: 1, aturan: "3×1 sesudah makan" }] }))).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
-    expect(() => bacaDraf(Masukan.dari({ vital: {}, keluhan: "", kode: ["BUKAN"], obat: [], tindakan: [], catatan: "", hasil: "kembali", hari_surat: 1, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false }), ATURAN_PAKAI)).toThrow();
+    await expect(simpanDraf(tx, p, id, draf({ kode: ["BUKAN"] }))).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" }); // kode harus ada di Katalog
   }));
 
   it("nomor_wa_dinormalkan_dan_yang_aneh_ditolak", () => {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { aturanAwal, KODE_PENYAKIT } from "../../lib/acuanPemeriksaan";
+import { aturanAwal, type AcuanPenyakit } from "../../lib/acuanPemeriksaan";
 import { alergiKena, batasJumlah, cariPengganti, saranPaket, type Pengganti } from "../../lib/rumus/pemeriksaan";
 import type { DrafTampil, ObatPilih } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
@@ -12,10 +12,10 @@ const JUMLAH_BAWAAN = 6;
 const PENGGANTI_MAKS = 2;
 const JUMLAH_MINIMAL = 1;
 
-type Props = { draf: DrafTampil; ubah: (p: Partial<DrafTampil>) => void; katalog: ObatPilih[]; alergi: string[]; diwakilkan: boolean; aturan: string[]; tindakanBaku: string[]; maksWakil: number };
+type Props = { acuan: AcuanPenyakit; draf: DrafTampil; ubah: (p: Partial<DrafTampil>) => void; katalog: ObatPilih[]; alergi: string[]; diwakilkan: boolean; aturan: string[]; tindakanBaku: string[]; maksWakil: number };
 
 /** ③ Obat dan tindakan (pemeriksaan.md §3.8). Saran paket dan pengganti menyusul di irisan 2. */
-export function ObatTindakan({ draf, ubah, katalog, alergi, diwakilkan, aturan, tindakanBaku, maksWakil }: Props) {
+export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, aturan, tindakanBaku, maksWakil }: Props) {
   const syarat = { diwakilkan, maksWakil };
   const terkunci = (o: ObatPilih) => (diwakilkan ? o.golongan !== "bebas" : o.golongan === "keras");
   const [cari, setCari] = useState("");
@@ -35,8 +35,8 @@ export function ObatTindakan({ draf, ubah, katalog, alergi, diwakilkan, aturan, 
     setLain("");
   };
   const kartu = draf.obat.map((b) => katalog.find((o) => o.id === b.obatId)).filter((o): o is ObatPilih => !!o);
-  const { saran, kenaAlergi } = saranPaket(draf.kode, katalog, alergi, kartu, syarat);
-  const namaKode = draf.kode.map((k) => KODE_PENYAKIT.find((x) => x.kode === k)?.nama).filter(Boolean).join(" + ");
+  const { saran, kenaAlergi } = saranPaket(acuan.paket, draf.kode, katalog, alergi, kartu, syarat);
+  const namaKode = draf.kode.map((k) => acuan.nama[k]).filter(Boolean).join(" + ");
   const pakaiPaket = () => ubah({ obat: [...draf.obat, ...saran.map((x) => ({ obatId: x.obat.id, jumlah: x.jumlah, aturan: aturanAwal(x.obat.satuan, aturan) }))] });
   const ganti = (lama: ObatPilih, p: ObatPilih, jumlah: number) => {
     ubah({ obat: draf.obat.map((b) => (b.obatId === lama.id ? { ...b, obatId: p.id, jumlah: Math.max(JUMLAH_MINIMAL, batasJumlah(Math.min(jumlah, p.stok), syarat)) } : b)) });

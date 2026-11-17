@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ACUAN_BAWAAN } from "../acuanPemeriksaan";
 import { alergiKena, formatNomor, menitMenunggu, peringatanVital, tambahKata, tanpaAwalan, urutkanKode } from "./pemeriksaan";
 
 describe("pemeriksaan", () => {
@@ -18,9 +19,9 @@ describe("pemeriksaan", () => {
     expect(peringatanVital({ suhu: "36,8", tensi: "110/70" })).toEqual([]);
   });
   it("kode: kecocokan keluhan didahulukan, lalu kunjungan per bulan", () => {
-    expect(urutkanKode("").map((x) => x.kode.kode).slice(0, 2)).toEqual(["J06.9", "K30"]);
-    expect(urutkanKode("pusing sakit kepala")[0].kode.kode).toBe("R51");
-    expect(urutkanKode("", "R69")).toHaveLength(1);
+    expect(urutkanKode(ACUAN_BAWAAN.penyakit, "").map((x) => x.kode.kode).slice(0, 2)).toEqual(["J06.9", "K30"]);
+    expect(urutkanKode(ACUAN_BAWAAN.penyakit, "pusing sakit kepala")[0].kode.kode).toBe("R51");
+    expect(urutkanKode(ACUAN_BAWAAN.penyakit, "", "R69")).toHaveLength(1);
   });
   it("chip dan alergi", () => {
     expect(tambahKata("", "demam")).toBe("demam");
@@ -37,18 +38,18 @@ const KATALOG = [ob("Parasetamol 500 mg", "para", 900), ob("Ambroksol 30 mg", "a
 
 describe("saran paket", () => {
   it("gabung per kode, lewati yang sudah di kartu", () => {
-    const { saran } = saranPaket(["J06.9"], KATALOG, [], []);
+    const { saran } = saranPaket(ACUAN_BAWAAN.paket, ["J06.9"], KATALOG, [], []);
     expect(saran.map((s) => [s.obat.nama, s.jumlah])).toEqual([["Parasetamol 500 mg", 10], ["Ambroksol 30 mg", 10]]);
-    expect(saranPaket(["J06.9"], KATALOG, [], [KATALOG[0]]).saran).toHaveLength(1);
+    expect(saranPaket(ACUAN_BAWAAN.paket, ["J06.9"], KATALOG, [], [KATALOG[0]]).saran).toHaveLength(1);
   });
   it("stok kurang: isi sama dipakai, tanpa itu stok disebut", () => {
-    const s = saranPaket(["T78.4"], KATALOG, [], []).saran[0];
+    const s = saranPaket(ACUAN_BAWAAN.paket, ["T78.4"], KATALOG, [], []).saran[0];
     expect([s.obat.nama, s.catatan]).toEqual(["Ozen 10 mg", "isi sama, stok Setirizin kurang"]);
-    const tanpa = saranPaket(["T78.4"], KATALOG.filter((o) => o.nama !== "Ozen 10 mg"), [], []).saran[0];
+    const tanpa = saranPaket(ACUAN_BAWAAN.paket, ["T78.4"], KATALOG.filter((o) => o.nama !== "Ozen 10 mg"), [], []).saran[0];
     expect([tanpa.obat.nama, tanpa.catatan]).toEqual(["Setirizin 10 mg", "stok 3"]);
   });
   it("alergi: tidak disarankan, pengganti fungsi ditawarkan", () => {
-    const { saran, kenaAlergi } = saranPaket(["J06.9"], KATALOG, ["Parasetamol"], []);
+    const { saran, kenaAlergi } = saranPaket(ACUAN_BAWAAN.paket, ["J06.9"], KATALOG, ["Parasetamol"], []);
     expect(saran.map((s) => s.obat.nama)).toEqual(["Ambroksol 30 mg"]);
     expect(kenaAlergi[0]).toMatchObject({ nama: "Parasetamol 500 mg", alergi: "Parasetamol", pengganti: [] });
   });

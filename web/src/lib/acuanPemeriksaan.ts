@@ -1,7 +1,11 @@
-// Data acuan halaman Pemeriksaan (docs/prd-ukk/halaman/pemeriksaan.md §7.2). Satu sumber; pindah ke Katalog/Pengaturan bila sudah ada tabelnya.
+// Data acuan halaman Pemeriksaan (docs/prd-ukk/halaman/pemeriksaan.md §7.2). Daftar penyakit dan paket sekarang ada di basis data (Katalog);
+// KODE_PENYAKIT dan PAKET_OBAT di sini hanya isi awal klinik baru (seed, setup awal) dan bahan tes.
 
 export type KodePenyakit = { kode: string; nama: string; medis: string; pemicu: string; perBulan: number };
 export const KODE_BELUM_PASTI = "R69";
+export type PaketObat = Record<string, readonly { nama: string; jumlah: number }[]>;
+/** Penyakit yang dipakai Pemeriksaan, dibaca dari Katalog: `penyakit` aktif untuk ubin, `nama` semua (termasuk arsip) untuk menampilkan kode lama. */
+export type AcuanPenyakit = { penyakit: readonly KodePenyakit[]; nama: Readonly<Record<string, string>>; paket: PaketObat };
 
 export const KODE_PENYAKIT: readonly KodePenyakit[] = [
   { kode: "J06.9", nama: "Batuk pilek", medis: "ISPA", pemicu: "batuk pilek flu hidung meler tenggorokan demam", perBulan: 41 },
@@ -34,7 +38,7 @@ export const TUJUAN_RUJUKAN = ["Puskesmas Sumbersari", "Klinik Pratama Al-Huda",
 export const ALASAN_BATAL = ["Salah pilih orang", "Mahasiswi pergi sebelum diperiksa", "Tercatat dua kali"] as const;
 
 /** Paket obat tetap per kode penyakit, memakai nama obat di katalog (pemeriksaan.md §7.2). Kode lain: tanpa paket. */
-export const PAKET_OBAT: Record<string, readonly { nama: string; jumlah: number }[]> = {
+export const PAKET_OBAT: PaketObat = {
   "J06.9": [{ nama: "Parasetamol 500 mg", jumlah: 10 }, { nama: "Ambroksol 30 mg", jumlah: 10 }],
   K30: [{ nama: "Antasida doen", jumlah: 10 }],
   "N94.6": [{ nama: "Ibuprofen 400 mg", jumlah: 6 }],
@@ -63,3 +67,6 @@ export const SATUAN_OLES = "tube";
 /** Aturan awal obat yang baru ditambahkan: krim dioles, selain itu tablet sesudah makan. */
 /** Aturan awal dari daftar pilihan yang berlaku: krim (tube) → pilihan "oles…" bila ada, selain itu pilihan pertama. */
 export const aturanAwal = (satuan: string, aturan: readonly string[]): string => (satuan === SATUAN_OLES ? aturan.find((x) => x.startsWith("oles")) : undefined) ?? aturan[0] ?? ATURAN_BAWAAN;
+
+/** Acuan bawaan untuk tes; klinik sungguhan membacanya dari basis data. */
+export const ACUAN_BAWAAN: AcuanPenyakit = { penyakit: KODE_PENYAKIT, nama: Object.fromEntries(KODE_PENYAKIT.map((k) => [k.kode, k.nama])), paket: PAKET_OBAT };

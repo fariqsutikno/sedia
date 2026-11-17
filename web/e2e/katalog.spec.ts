@@ -57,3 +57,38 @@ test("Keuangan: membaca saja, tanpa tombol tambah, ubah, arsip; API menolak", as
   const r = await page.request.post("/api/v1/katalog/obat/tambah", { headers: { "X-CSRF-Token": csrf, Origin: "http://localhost:3100" }, ["data"]: { nama: "X", satuan: "tablet", golongan: "bebas" } });
   expect(r.status()).toBe(403);
 });
+
+test("Penyakit: Perawat menambah, mengubah kata pemicu dan paket, mengarsipkan; Keuangan hanya membaca", async ({ page }) => {
+  await masukSebagai(page, "laila", "/katalog?tab=penyakit");
+  await expect(page.getByText("Batuk pilek").first()).toBeVisible();
+  await page.getByRole("link", { name: "+ Tambah penyakit" }).click();
+  await page.getByLabel("Kode ICD-10").fill("z99.9");
+  await page.getByLabel("Nama di UKK").fill("Penyakit uji");
+  await page.getByLabel("Nama medis").fill("Uji medis");
+  await page.getByLabel("Kata keluhan pemicu").fill("uji coba");
+  await page.getByLabel("Tambah obat ke paket").selectOption({ label: "Parasetamol 500 mg" });
+  await page.getByRole("button", { name: "Tambah penyakit", exact: true }).click();
+  await expect(page).toHaveURL(/pilih=Z99\.9/);
+  await expect(page.getByRole("heading", { name: "Penyakit uji" })).toBeVisible();
+  await expect(page.getByText("uji", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^6 tablet$/)).toBeVisible();
+
+  await page.getByText("Ubah penyakit").click();
+  await page.getByLabel("Jumlah Parasetamol 500 mg").fill("4");
+  await page.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.getByText(/^4 tablet$/)).toBeVisible();
+  await expect(page.getByText(/Paket saran obat: Parasetamol 500 mg 6 → Parasetamol 500 mg 4/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Arsipkan" }).click();
+  await expect(page.getByText("Diarsipkan").first()).toBeVisible();
+  await page.goto("/katalog?tab=penyakit");
+  await expect(page.getByText("Penyakit uji")).toHaveCount(0);
+  await page.goto("/katalog?tab=penyakit&arsip=1");
+  await expect(page.getByText("Penyakit uji")).toBeVisible();
+
+  await page.context().clearCookies();
+  await masukSebagai(page, "wisnu", "/katalog?tab=penyakit&pilih=J06.9");
+  await expect(page.getByRole("heading", { name: "Batuk pilek" })).toBeVisible();
+  await expect(page.getByText("Ubah penyakit")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "+ Tambah penyakit" })).toHaveCount(0);
+});

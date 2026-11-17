@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { aturanAwal, KODE_PENYAKIT } from "../../lib/acuanPemeriksaan";
+import { aturanAwal } from "../../lib/acuanPemeriksaan";
 import { alergiKena, kapanLalu, KONDISI } from "../../lib/rumus/pemeriksaan";
 import { tglPendek } from "../../lib/tanggal";
 import type { DrafTampil, ObatPilih, TerakhirBerobat } from "../../server/pemeriksaan/halaman";
@@ -8,18 +8,17 @@ import { toast } from "../belanja/kirim";
 import { ZONA_KLINIK } from "../../lib/zona";
 
 type Pilihan = { mode: "belum" | "baru" | "lanjut"; kondisi: (typeof KONDISI)[number] | null };
-const NAMA_KODE = Object.fromEntries(KODE_PENYAKIT.map((k) => [k.kode, k.nama]));
 const HASIL_TEKS: Record<string, string> = { kembali: "kembali beraktivitas", istirahat: "istirahat", rujuk: "dirujuk", cukup: "cukup obat", datang: "diminta datang" };
 
 /** Kotak Lanjutan (pemeriksaan.md §3.9, §8.5): kunjungan terakhir berkode paling lama 30 hari. Jawaban hanya mengisi kode, keluhan, dan obat. */
-export function Lanjutan({ terakhir, draf, ubah, katalog, alergi, aturan }: {
-  terakhir: TerakhirBerobat; draf: DrafTampil; ubah: (p: Partial<DrafTampil>) => void; katalog: ObatPilih[]; alergi: string[]; aturan: string[];
+export function Lanjutan({ namaKode, terakhir, draf, ubah, katalog, alergi, aturan }: {
+  namaKode: Readonly<Record<string, string>>; terakhir: TerakhirBerobat; draf: DrafTampil; ubah: (p: Partial<DrafTampil>) => void; katalog: ObatPilih[]; alergi: string[]; aturan: string[];
 }) {
   const [pilih, setPilih] = useState<Pilihan>({ mode: "belum", kondisi: null });
   const tgl = tglPendek(new Date(terakhir.tanggal).toLocaleDateString("en-CA", { timeZone: ZONA_KLINIK }));
   const kapan = kapanLalu(terakhir.hariLalu, tgl);
   const utama = terakhir.kode[0];
-  const namaPenyakit = NAMA_KODE[utama] ?? utama;
+  const namaPenyakit = namaKode[utama] ?? utama;
   const obatLalu = terakhir.obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ") || "Tidak ada";
   const ringkas = <><b>{namaPenyakit}</b> ({utama}) · {obatLalu} · {terakhir.hasil ? HASIL_TEKS[terakhir.hasil] : "kembali beraktivitas"}</>;
   const sudahAda = new Set(draf.obat.map((o) => o.obatId));

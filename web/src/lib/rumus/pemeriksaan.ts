@@ -1,5 +1,5 @@
 // Hitungan halaman Pemeriksaan (docs/prd-ukk/halaman/pemeriksaan.md §8). Tanpa akses data.
-import { KODE_PENYAKIT, PAKET_OBAT, PENGGANTI_FUNGSI, type KodePenyakit } from "../acuanPemeriksaan";
+import { PENGGANTI_FUNGSI, type KodePenyakit, type PaketObat } from "../acuanPemeriksaan";
 
 const MS_PER_MENIT = 60_000;
 const MENUNGGU_MINIMAL_MENIT = 1;
@@ -43,9 +43,9 @@ export const skorKode = (keluhan: string, k: KodePenyakit): number => {
 };
 
 /** Urut ubin: skor turun, lalu kunjungan per bulan turun. Penyaring cocok pada kode, nama, nama medis, atau kata pemicu. */
-export function urutkanKode(keluhan: string, saring = ""): { kode: KodePenyakit; skor: number }[] {
+export function urutkanKode(penyakit: readonly KodePenyakit[], keluhan: string, saring = ""): { kode: KodePenyakit; skor: number }[] {
   const s = saring.trim().toLowerCase();
-  return KODE_PENYAKIT
+  return penyakit
     .filter((k) => !s || `${k.kode} ${k.nama} ${k.medis} ${k.pemicu}`.toLowerCase().includes(s))
     .map((kode) => ({ kode, skor: skorKode(keluhan, kode) }))
     .sort((a, b) => b.skor - a.skor || b.kode.perBulan - a.kode.perBulan);
@@ -83,9 +83,9 @@ export function cariPengganti(o: ObatKatalog, katalog: readonly ObatKatalog[], a
 }
 
 /** Paket semua kode terpilih, digabung menurut isi zat (jumlah terbesar), tanpa yang sudah di kartu, obat keras, atau kena alergi. */
-export function saranPaket(kode: readonly string[], katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: readonly ObatKatalog[], s: Syarat = {}): { saran: Saran[]; kenaAlergi: ObatKenaAlergi[] } {
+export function saranPaket(paket: PaketObat, kode: readonly string[], katalog: readonly ObatKatalog[], alergi: readonly string[], kartu: readonly ObatKatalog[], s: Syarat = {}): { saran: Saran[]; kenaAlergi: ObatKenaAlergi[] } {
   const gabung = new Map<string, { obat: ObatKatalog; jumlah: number }>();
-  for (const k of kode) for (const { nama, jumlah } of PAKET_OBAT[k] ?? []) {
+  for (const k of kode) for (const { nama, jumlah } of paket[k] ?? []) {
     const obat = katalog.find((x) => x.nama === nama);
     if (!obat) continue;
     const ada = gabung.get(obat.isi);

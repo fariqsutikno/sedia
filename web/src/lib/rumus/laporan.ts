@@ -1,5 +1,4 @@
 // Hitungan Laporan (docs/prd-ukk/halaman/laporan.md §8). Tanpa akses data. Bulan 1-12.
-import { KODE_PENYAKIT } from "../acuanPemeriksaan";
 import { bulanPenuh, bulanPendek } from "../tanggal";
 
 const BULAN_PER_TAHUN = 12;
@@ -65,7 +64,6 @@ export function rekapKunjungan(baris: readonly BarisKunjungan[]): RekapKunjungan
     penyakit: [...peta].map(([kode, kasus]) => ({ kode, kasus })).sort((a, b) => b.kasus - a.kasus || a.kode.localeCompare(b.kode)),
   };
 }
-export const namaPenyakit = (kode: string): string => KODE_PENYAKIT.find((k) => k.kode === kode)?.nama ?? kode;
 export const persenDari = (bagian: number, total: number): number => (total > 0 ? Math.round((bagian / total) * PERSEN) : 0);
 
 /**

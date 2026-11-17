@@ -7,13 +7,14 @@ import { catatAktivitas } from "../audit/catat";
 import { levelCukup, type IzinPenuh } from "../auth/izin";
 import { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
+import { kerjakanPenyakit } from "./ubahPenyakit";
 
 export type SesiKatalog = { klinikId: string; penggunaId: string; izin: IzinPenuh };
 const MAKS_NAMA = 120;
 const MAKS_BULAT = 1_000_000_000;
 const MAKS_LAMA_KIRIM_HARI = 60;
 const tolak = (pesan: string) => new GalatSedia("KATALOG_TIDAK_SAH", { pesan });
-const JENIS_NAMA = ["obat", "pemasok"] as const;
+const JENIS_NAMA = ["obat", "pemasok", "penyakit"] as const;
 const AKSI = ["tambah", "ubah", "arsip", "pulihkan"] as const;
 
 type Perubahan = { label: string; lama: string; baru: string };
@@ -22,14 +23,14 @@ const beda = (label: string, lama: unknown, baru: unknown, tampil: (v: unknown) 
 
 const teksOpsional = (m: Masukan, k: string): string | null => { const t = bersihTeks(m.teksOpsional(k) ?? ""); return t || null; };
 
-/** Obat dan pemasok: hanya pemegang hak stok-kerjakan (Perawat) yang mengubah; Keuangan membaca saja. Tiap perubahan tercatat. */
+/** Obat, pemasok, dan penyakit: hanya pemegang hak stok-kerjakan (Perawat) yang mengubah; Keuangan membaca saja. Tiap perubahan tercatat. */
 export async function kerjakanKatalog(conn: typeof db, s: SesiKatalog, jenis: string, aksi: string, badan: unknown): Promise<{ id: string }> {
   if (!(JENIS_NAMA as readonly string[]).includes(jenis) || !(AKSI as readonly string[]).includes(aksi)) throw new GalatSedia("TIDAK_DITEMUKAN");
   if (!levelCukup(s.izin.stok, "kerjakan")) throw new GalatSedia("TIDAK_ADA_IZIN");
   const m = Masukan.dari(badan ?? {});
   return conn.transaction(async (trx) => {
     const tx = trx as unknown as Tx;
-    return jenis === "obat" ? kerjakanObat(tx, s, aksi, m) : kerjakanPemasok(tx, s, aksi, m);
+    return jenis === "obat" ? kerjakanObat(tx, s, aksi, m) : jenis === "penyakit" ? kerjakanPenyakit(tx, s, aksi, m) : kerjakanPemasok(tx, s, aksi, m);
   });
 }
 

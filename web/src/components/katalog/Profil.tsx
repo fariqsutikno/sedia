@@ -4,7 +4,7 @@ import { edBulanTahun, formatHp, NAMA_GOLONGAN, NAMA_JENIS, tautanWa, type Golon
 import { hariCukupTeks } from "../../lib/rumus/beranda";
 import { tglLengkap } from "../../lib/tanggal";
 import type { KartuPenyakit, Perubahan, ProfilObat, ProfilPemasok } from "../../server/katalog/baca";
-import { FormObat, FormPemasok, TombolArsip } from "./FormKatalog";
+import { FormObat, FormPemasok, FormPenyakit, TombolArsip, type ObatPaket } from "./FormKatalog";
 
 const WAKTU = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const TAG_GOLONGAN: Record<GolonganObat, string> = { bebas: "c-ok", bebas_terbatas: "c-info", keras: "c-bad" };
@@ -70,14 +70,20 @@ export function ProfilPemasokView({ p, boleh }: { p: ProfilPemasok; boleh: boole
   );
 }
 
-export function ProfilPenyakitView({ k }: { k: KartuPenyakit }) {
+export function ProfilPenyakitView({ k, boleh, obat, riwayat }: { k: KartuPenyakit; boleh: boolean; obat: ObatPaket[]; riwayat: Perubahan[] }) {
+  const kata = k.pemicu.split(" ").filter(Boolean);
   return (
     <section className="card" aria-label={`Profil ${k.nama}`}>
       <h2>{k.nama}</h2><p className="small muted">{k.kode} · {k.medis}</p>
-      <section><h3>Paket saran obat</h3><p className="small muted">Muncul sebagai saran SEDIA ✦ di Pemeriksaan.</p>
-        {k.paket.length ? k.paket.map((x) => <div key={x}>{x}</div>) : <p className="note">Belum ada paket. Perawat memilih obat sendiri.</p>}</section>
+      {!k.aktif && <div className="chips"><span className="chip c-warn">Diarsipkan</span></div>}
+      <section><h3>✦ SEDIA Kata keluhan pemicu</h3><p className="small muted">Kalau keluhan memuat kata ini, penyakit ini disarankan paling depan di Pemeriksaan.</p>
+        {kata.length ? <div className="chips">{kata.map((x) => <span key={x} className="chip c-neu">{x}</span>)}</div> : <p className="small muted">Belum ada.</p>}</section>
+      <section><h3>Paket saran obat</h3><p className="small muted">Muncul sebagai saran SEDIA ✦ di Pemeriksaan. Diatur di sini saja.</p>
+        {k.paket.length ? k.paket.map((x) => <div key={x.obatId} className="between"><Link href={`/katalog?tab=obat&pilih=${x.obatId}`}>{x.nama}</Link><span>{x.jumlah} {x.satuan}{x.golongan === "keras" ? " 🔒 tidak disarankan" : ""}</span></div>) : <p className="note">Belum ada paket. Perawat memilih obat sendiri.</p>}</section>
       <section><h3>Kunjungan</h3><div className="chips"><span className="chip c-info">±{k.perBulan} kunjungan/bulan</span></div></section>
-      <p className="small muted">Daftar penyakit dan paket saat ini baku (ICD-10 dari kamus UKK); mengubahnya menyusul.</p>
+      {boleh && k.aktif && <details><summary>Ubah penyakit</summary><FormPenyakit obat={obat} awal={{ id: k.id, kode: k.kode, nama: k.nama, medis: k.medis, pemicu: k.pemicu, paket: k.paket.map((x) => ({ obatId: x.obatId, jumlah: x.jumlah })) }} /></details>}
+      <Riwayat daftar={riwayat} />
+      {boleh && <TombolArsip jenis="penyakit" id={k.id} aktif={k.aktif} />}
     </section>
   );
 }

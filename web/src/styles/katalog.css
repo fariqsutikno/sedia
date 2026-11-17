@@ -18,3 +18,4 @@
 .tabs a.on{color:var(--primary-ink);border-bottom-color:var(--primary)}
 .tabs{overflow-x:auto;flex-wrap:nowrap}
 @media (max-width:1000px){.kt-dengan-panel .kt-lay{grid-template-columns:1fr}}
+.kt-paket{padding:4px 0;gap:8px}.kt-paket input{width:72px}

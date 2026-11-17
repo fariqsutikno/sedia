@@ -1,3 +1,4 @@
+import { isiPenyakitBawaan } from "../katalog/penyakit";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, describe, expect, it } from "vitest";
@@ -22,6 +23,7 @@ async function dalamTx(fn: (tx: Tx, k: string, u: string) => Promise<void>) {
   await tdb.transaction(async (trx) => {
     const tx = trx as unknown as Tx;
     const [u] = await tx.insert(pengguna).values({ klinikId: k, nama: "Ns. Laila", username: "laila", passwordHash: "x" }).returning();
+    await isiPenyakitBawaan(tx, k);
     await fn(tx, k, u.id);
     throw new Rollback();
   }).catch((e) => { if (!(e instanceof Rollback)) throw e; });

@@ -2,7 +2,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Tx } from "../../db";
 import { obat } from "../../db/schema/obat";
 import { antrean, HARI_SURAT_MAKS, kunjungan, kunjunganObat, pasien } from "../../db/schema/pasien";
-import { KODE_PENYAKIT } from "../../lib/acuanPemeriksaan";
+import { kodeAktif } from "../katalog/penyakit";
 import { alergiKena, BATAS_WAKIL, formatNomor, type Vital } from "../../lib/rumus/pemeriksaan";
 import { catatAktivitas } from "../audit/catat";
 import { jejakUbah, type Pelaku } from "../belanja/dasar";
@@ -23,20 +23,19 @@ export type Draf = {
   rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
 };
 
-const kodeSah = (kode: string[]): string[] => {
-  if (kode.some((c) => !KODE_SAH.has(c))) throw new GalatSedia("DATA_TIDAK_SAH");
-  return [...new Set(kode)];
-};
+/** Kode ada di Katalog dan masih aktif (penyakit yang diarsipkan tidak bisa dipilih untuk kunjungan baru). */
+async function pastikanKodeSah(tx: Tx, klinikId: string, kode: readonly string[]): Promise<void> {
+  const sah = await kodeAktif(tx, klinikId);
+  if (kode.some((c) => !sah.has(c))) throw new GalatSedia("DATA_TIDAK_SAH");
+}
 
 /** Isian kunjungan dari badan permintaan (snake_case). Bentuk salah → DATA_TIDAK_SAH. */
-const KODE_SAH = new Set(KODE_PENYAKIT.map((k) => k.kode));
-
 export function bacaDraf(m: Masukan, aturanSah: readonly string[]): Draf {
   const v = m.objek("vital");
   const vital: Vital = {};
   for (const k of VITAL_KUNCI) { const t = v.teksOpsional(k)?.trim(); if (t) vital[k] = t; }
   return {
-    vital, keluhan: m.teks("keluhan", { kosong: true }).trim(), kode: kodeSah(m.teksDaftar("kode")),
+    vital, keluhan: m.teks("keluhan", { kosong: true }).trim(), kode: [...new Set(m.teksDaftar("kode"))],
     obat: m.daftar("obat", (o) => ({ obatId: o.uuid("obat_id"), jumlah: o.bulat("jumlah"), aturan: o.pilihan("aturan", aturanSah) })),
     tindakan: m.teksDaftar("tindakan"), catatan: m.teks("catatan", { kosong: true }),
     hasil: m.pilihan("hasil", SEMUA_HASIL), hariSurat: m.bulat("hari_surat"),
@@ -53,6 +52,7 @@ const kunjunganAktif = async (tx: Tx, klinikId: string, antreanId: string) => {
 /** Menyimpan isian apa adanya (Jeda). Baris obat diganti seluruhnya. */
 export async function simpanDraf(tx: Tx, p: Pelaku, antreanId: string, d: Draf): Promise<typeof kunjungan.$inferSelect> {
   const k = await kunjunganAktif(tx, p.klinikId, antreanId);
+  await pastikanKodeSah(tx, p.klinikId, d.kode.filter((c) => !k.kodePenyakit?.includes(c))); // kode lama dari draf yang sama tetap boleh
   // Obat dari isian pengguna: wajib milik klinik ini (kunci asing obat tidak membawa klinik).
   const ids = [...new Set(d.obat.map((o) => o.obatId))];
   if (ids.length) {
@@ -71,7 +71,8 @@ export async function simpanDraf(tx: Tx, p: Pelaku, antreanId: string, d: Draf):
 
 /** §4.3: periksa dulu, lalu stok keluar (ED terdekat dulu), kunjungan dan antrean selesai, semua dalam satu transaksi. */
 export async function selesaikan(tx: Tx, p: Pelaku, antreanId: string, d: Draf, sekarang: Date, maksWakil = BATAS_WAKIL): Promise<void> {
-  if (!d.kode.length || d.kode.some((c) => !KODE_SAH.has(c))) throw tolak('Pilih minimal satu penyakit (boleh "Belum pasti").');
+  if (!d.kode.length) throw tolak('Pilih minimal satu penyakit (boleh "Belum pasti").');
+  await pastikanKodeSah(tx, p.klinikId, d.kode).catch(() => { throw tolak('Pilih minimal satu penyakit (boleh "Belum pasti").'); });
   if (d.hasil === "istirahat" && (d.hariSurat < 1 || d.hariSurat > HARI_SURAT_MAKS)) throw new GalatSedia("DATA_TIDAK_SAH");
   if (d.hasil === "rujuk" && !d.alasanRujuk) throw tolak("Tulis alasan rujukan dulu.");
   const [a] = await tx.select().from(antrean).where(and(eq(antrean.id, antreanId), eq(antrean.klinikId, p.klinikId), eq(antrean.status, "dipanggil"))).for("update");
