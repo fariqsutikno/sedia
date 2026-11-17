@@ -47,12 +47,22 @@ const DRAF_KOSONG: DrafTampil = {
   vital: {}, keluhan: "", kode: [], obat: [], tindakan: [], catatan: "", hasil: "kembali", hariSurat: 1, rujukTujuan: "", alasanRujuk: "", kabariWali: false,
 };
 
+const barisAntre = (sekarang: Date) => ({ a, ...o }: { a: typeof antrean.$inferSelect } & Omit<OrangAntre, "alergi" | "kronis"> & { alergi: string[] | null; kronis: string[] | null }): BarisAntre =>
+  ({ id: a.id, nomor: formatNomor(a.seri, a.urut), seri: a.seri, keperluan: a.keperluan, menit: menitMenunggu(a.jamDaftar, sekarang), orang: dariOrang(o) });
+
+/** Nomor yang masih menunggu hari ini, urut antrean (kartu Antrean di Beranda). */
+export async function bacaMenunggu(conn: Conn, klinikId: string, sekarang: Date): Promise<BarisAntre[]> {
+  const rows = await conn.select({ a: antrean, ...kolomOrang }).from(antrean).innerJoin(pasien, eq(pasien.id, antrean.pasienId))
+    .where(and(eq(antrean.klinikId, klinikId), eq(antrean.tanggal, hariIni(sekarang)), eq(antrean.status, "menunggu"))).orderBy(asc(antrean.posisi));
+  return rows.map(barisAntre(sekarang));
+}
+
 export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekarang: Date): Promise<HalamanPemeriksaan> {
   const tanggal = hariIni(sekarang);
   const antre = await conn.select({ a: antrean, ...kolomOrang }).from(antrean).innerJoin(pasien, eq(pasien.id, antrean.pasienId))
     .where(and(eq(antrean.klinikId, klinikId), eq(antrean.tanggal, tanggal), inArray(antrean.status, ["menunggu", "dipanggil", "dilewati"])))
     .orderBy(asc(antrean.posisi));
-  const baris = ({ a, ...o }: (typeof antre)[number]): BarisAntre => ({ id: a.id, nomor: formatNomor(a.seri, a.urut), seri: a.seri, keperluan: a.keperluan, menit: menitMenunggu(a.jamDaftar, sekarang), orang: dariOrang(o) });
+  const baris = barisAntre(sekarang);
 
   const selesaiHariIni = await conn.select({ k: kunjungan, a: antrean, nama: pasien.nama, nomorIdentitas: pasien.nomorIdentitas, jenis: pasien.jenis }).from(kunjungan)
     .innerJoin(antrean, eq(antrean.id, kunjungan.antreanId)).innerJoin(pasien, eq(pasien.id, kunjungan.pasienId))

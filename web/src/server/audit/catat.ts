@@ -8,7 +8,7 @@ export type JenisAktivitas =
   | "Nomor dokumen" | "Harga" | "Tarif" | "Aturan penjamin" | "Persetujuan" | "Stok opname"
   | "Karantina" | "Retur" | "Diskon" | "Rekening" | "Masuk/keluar" | "Ekspor data"
   | "Pemusnahan" | "Keluar ruang periksa" | "Status batch" | "Data contoh"
-  | "Belanja" | "Anggaran" | "Dana masuk" | "Talangan" | "LPJ" | "Data pasien" | "Kunjungan";
+  | "Belanja" | "Anggaran" | "Dana masuk" | "Talangan" | "LPJ" | "Data pasien" | "Kunjungan" | "Status UKK";
 
 export async function catatAktivitas(tx: Tx, a: {
   klinikId: string; penggunaId: string | null; jenis: JenisAktivitas; objekJenis: string; objekId: string | null;

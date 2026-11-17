@@ -1,0 +1,80 @@
+import Link from "next/link";
+import { tinggiBatang } from "../../lib/rumus/beranda";
+import type { Beranda } from "../../server/beranda/baca";
+import { IkonBeranda } from "./ikonBeranda";
+
+const CEPAT_KLINIS = [["Pindai KTM", "ktm", "/pemeriksaan"], ["Panggil berikutnya", "panggil", "/pemeriksaan"], ["Kunjungan darurat", "darurat", "/pemeriksaan"],
+  ["Cek obat & pengganti", "obat", "/katalog?tab=obat"], ["Susun usulan belanja", "kotak", "/belanja"], ["Buka laporan", "grafik", "/laporan"]] as const;
+const CEPAT_KEUANGAN = [["Catat nota", "nota", "/belanja"], ["Anggaran terpakai", "dompet", "/anggaran"], ["Ganti talangan", "tangan", "/belanja"],
+  ["Buka laporan", "grafik", "/laporan"], ["Perkiraan anggaran", "kalender", "/anggaran"], ["Ketepatan SEDIA", "cek", "/perkiraan"]] as const;
+
+/** Kerjakan sekarang. Tugas pertama menonjol hanya bila `menonjol` (Keuangan); Perawat memakai kartu Antrean untuk yang utama. */
+export function KerjakanSekarang({ tugas, menonjol }: { tugas: Beranda["tugas"]; menonjol: boolean }) {
+  return (
+    <section className="card" aria-label="Kerjakan sekarang">
+      <div className="between"><h2>Kerjakan sekarang</h2><span className="chip c-info">{tugas.length}</span></div>
+      {tugas.map((t, i) => (
+        <div key={t.id} className={`br-tugas${menonjol && i === 0 ? " br-utama" : ""}`}>
+          <span className={`br-ikon${t.peringatan ? " warn" : ""}`}><IkonBeranda nama={t.ikon} /></span>
+          <div className="br-tugas-isi"><b>{t.judul}</b><div className="small">{t.ket}</div></div>
+          <Link className={`btn sm${menonjol && i === 0 ? "" : " pri"}`} href={t.href}>{t.tombol}</Link>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export function TugasCepat({ klinis }: { klinis: boolean }) {
+  return (
+    <section className="card" aria-label="Tugas cepat"><h2>Tugas cepat</h2>
+      <div className="br-cepat">{(klinis ? CEPAT_KLINIS : CEPAT_KEUANGAN).map(([label, ikon, href]) => (
+        <Link key={label} href={href}><IkonBeranda nama={ikon} ukuran={28} /><span>{label}</span></Link>
+      ))}</div>
+    </section>
+  );
+}
+
+export function HariIni({ angka, perJam, jamKini }: { angka: Beranda["angka"]; perJam: Beranda["perJam"]; jamKini: number }) {
+  const maks = Math.max(0, ...perJam.map((p) => p.n));
+  return (
+    <section className="card" aria-label="Hari ini"><h2>Hari ini</h2>
+      <div className="br-angka">{angka.map((a) => (
+        <div key={a.label}><div className="small muted"><IkonBeranda nama={a.ikon} ukuran={16} /> {a.label}</div><b>{a.angka}</b>
+          {a.persen !== undefined && <><div className="br-bar"><i className={a.rendah ? "warn" : ""} style={{ width: `${a.persen}%` }} /></div><span className="small muted">{a.persen}% tersisa</span></>}</div>
+      ))}</div>
+      {perJam.length > 0 && (
+        <div role="img" aria-label={`Kunjungan per jam: ${perJam.filter((p) => p.n > 0).map((p) => `jam ${p.jam} ${p.n}`).join(", ") || "belum ada"}`}>
+          <b className="small">Kunjungan per jam</b>
+          <div className="br-jam">{perJam.map((p) => (
+            <div key={p.jam}><span className="small">{p.n || ""}</span>
+              <i className={p.jam < jamKini ? "isi" : p.jam === jamKini ? "kini" : "depan"} style={{ height: tinggiBatang(p.n, maks) }} /><span className="small muted">{String(p.jam).padStart(2, "0")}</span></div>
+          ))}</div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function KartuAiBeranda({ ai }: { ai: Beranda["ai"] }) {
+  return (
+    <section className="card ai" aria-label="SEDIA ✦"><b className="small">SEDIA ✦</b><p>{ai.kalimat}</p><Link className="btn sm" href={ai.href}>Lihat selengkapnya ›</Link></section>
+  );
+}
+
+export function Menunggu({ daftar }: { daftar: Beranda["menunggu"] }) {
+  return (
+    <section className="card" aria-label="Menunggu orang lain"><h2>Menunggu orang lain</h2>
+      {daftar.length ? daftar.map((m) => <div key={m.id} className="br-tugas"><span className="br-ikon ok"><IkonBeranda nama="jam" /></span><div className="br-tugas-isi"><b>{m.judul}</b><div className="small muted">{m.ket}</div></div></div>)
+        : <p className="muted">Tidak ada yang sedang ditunggu.</p>}
+    </section>
+  );
+}
+
+export function AkanDatang({ daftar }: { daftar: Beranda["akanDatang"] }) {
+  return (
+    <section className="card" aria-label="Akan datang"><h2>Akan datang</h2>
+      {daftar.length ? daftar.map((a) => <div key={a.id} className="br-tugas"><span className="br-tgl"><b>{a.tanggal}</b><small>{a.bulan}</small></span><div className="br-tugas-isi"><b>{a.judul}</b></div></div>)
+        : <p className="muted">Belum ada kejadian di kalender.</p>}
+    </section>
+  );
+}

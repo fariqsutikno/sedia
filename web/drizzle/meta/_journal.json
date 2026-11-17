@@ -120,6 +120,13 @@
       "when": 1794886947859,
       "tag": "0016_surat_kode_cek",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794909733675,
+      "tag": "0017_status_ukk",
+      "breakpoints": true
     }
   ]
 }

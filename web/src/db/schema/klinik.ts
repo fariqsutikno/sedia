@@ -3,6 +3,8 @@ import { kolomJejak } from "../kolom";
 
 export const profilFasilitas = pgEnum("profil_fasilitas", ["klinik_pratama", "ukk", "pos_perawat"]);
 export const modeData = pgEnum("mode_data", ["contoh", "asli"]);
+/** Status buka/istirahat/tutup UKK; dibaca Layar TV dan Kios, diubah dari Beranda. */
+export const statusUkk = pgEnum("status_ukk", ["buka", "istirahat", "tutup"]);
 export const modelLayanan = pgEnum("model_layanan", ["umum", "campuran", "lembaga"]);
 
 // klinik_id of a klinik row = its own id (set by the app on insert).
@@ -20,4 +22,5 @@ export const klinik = pgTable("klinik", {
   zonaWaktu: text("zona_waktu").notNull().default("Asia/Jakarta"),
   profilFasilitas: profilFasilitas("profil_fasilitas").notNull(),
   modeData: modeData("mode_data").notNull().default("contoh"),
+  statusUkk: statusUkk("status_ukk").notNull().default("buka"),
 });
