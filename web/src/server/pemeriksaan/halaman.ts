@@ -15,6 +15,7 @@ const MS_PER_HARI = 86_400_000;
 export type OrangAntre = {
   pasienId: string; nama: string; nomorIdentitas: string; jenis: "mahasiswi" | "pegawai" | "tamu"; unit: string;
   angkatan: number | null; kamar: string | null; alergi: string[]; kronis: string[];
+  asrama: string | null; tempatLahir: string | null; tanggalLahir: string | null; alamat: string | null;
 };
 export type BarisAntre = { id: string; nomor: string; seri: string; keperluan: string; menit: number; orang: OrangAntre };
 export type BarisSelesai = { id: string; nomor: string; nama: string; nomorIdentitas: string; jenis: OrangAntre["jenis"]; jam: string; kode: string[]; surat: boolean; rujuk: boolean };
@@ -37,6 +38,7 @@ const waktuKunjungan = sql`coalesce(${kunjungan.selesai}, ${kunjungan.mulai})`;
 const kolomOrang = {
   pasienId: pasien.id, nama: pasien.nama, nomorIdentitas: pasien.nomorIdentitas, jenis: pasien.jenis, unit: pasien.unit,
   angkatan: pasien.angkatan, kamar: pasien.kamar, alergi: pasien.alergi, kronis: pasien.kondisiKronis,
+  asrama: pasien.asrama, tempatLahir: pasien.tempatLahir, tanggalLahir: pasien.tanggalLahir, alamat: pasien.alamat,
 };
 const dariOrang = (o: Omit<OrangAntre, "alergi" | "kronis"> & { alergi: string[] | null; kronis: string[] | null }): OrangAntre =>
   ({ ...o, alergi: o.alergi ?? [], kronis: o.kronis ?? [] });

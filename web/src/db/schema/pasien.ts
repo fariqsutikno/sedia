@@ -109,6 +109,20 @@ export const antrean = pgTable("antrean", {
   check("antrean_urut_positif", sql`${t.urut} >= 1`),
 ]);
 
+export const jenisSurat = pgEnum("jenis_surat", ["SK", "RJ"]);
+
+/** Surat yang diterbitkan saat kunjungan selesai: SK istirahat, RJ rujukan. Nomor urut per jenis per bulan; tidak bisa diubah atau dihapus. */
+export const suratKunjungan = pgTable("surat_kunjungan", {
+  ...kolomJejak(),
+  kunjunganId: uuid("kunjungan_id").notNull().references(() => kunjungan.id),
+  jenis: jenisSurat("jenis").notNull(),
+  nomor: text("nomor").notNull(),
+  terbit: timestamp("terbit", { withTimezone: true }).notNull(),
+}, (t) => [
+  unique("surat_kunjungan_uniq").on(t.kunjunganId, t.jenis),
+  unique("surat_nomor_uniq").on(t.klinikId, t.nomor),
+]);
+
 export const kunjunganObat = pgTable("kunjungan_obat", {
   ...kolomJejak(),
   kunjunganId: uuid("kunjungan_id").notNull().references(() => kunjungan.id),

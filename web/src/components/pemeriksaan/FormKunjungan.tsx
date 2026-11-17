@@ -10,6 +10,9 @@ import { toast } from "../belanja/kirim";
 import { useBukaLaci } from "../shell/LaciProfil";
 import { kirimPeriksa } from "./kirim";
 import { bisaLanjut } from "../../lib/rumus/pemeriksaan";
+import type { SuratData } from "../../server/pemeriksaan/surat";
+import { ringkasVital } from "../../lib/rumus/pemeriksaan";
+import { DialogSurat } from "./DialogSurat";
 import { Lanjutan } from "./Lanjutan";
 import { ObatTindakan } from "./ObatTindakan";
 
@@ -20,12 +23,13 @@ const HASIL_WAKIL = [["cukup", "Cukup obat", "Diantar teman ke kamar"], ["datang
 const HASIL = [["kembali", "Kembali beraktivitas", "Kuliah/asrama seperti biasa"], ["istirahat", "Istirahat di asrama", "Dengan surat keterangan untuk dosen"], ["rujuk", "Dirujuk", "Ke puskesmas, klinik, atau RS"]] as const;
 
 /** Kartu kunjungan (pemeriksaan.md §3.5–3.11): empat bagian dan bilah aksi. Isian dipegang di sini; Jeda dan Selesai mengirim semuanya. */
-export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katalog: ObatPilih[]; berikut: BarisAntre | null }) {
+export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif: Aktif; katalog: ObatPilih[]; berikut: BarisAntre | null; namaPerawat: string }) {
   const router = useRouter();
   const [draf, setDraf] = useState<DrafTampil>(aktif.draf);
   const [lain, setLain] = useState(false);
   const [saring, setSaring] = useState("");
   const [batal, setBatal] = useState(false);
+  const [surat, setSurat] = useState<SuratData | null>(null);
   const [sibuk, setSibuk] = useState(false);
   const kotakKode = useRef<HTMLDivElement>(null);
   const { orang } = aktif;
@@ -69,6 +73,18 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
   }, []);
 
   const pilihKode = (k: string) => ubah({ kode: draf.kode.includes(k) ? draf.kode.filter((x) => x !== k) : [...draf.kode, k] });
+  const lihatSurat = (jenis: "SK" | "RJ") => {
+    const utama = KODE_PENYAKIT.find((k) => k.kode === draf.kode[0]);
+    const sekarang = new Date();
+    setSurat({
+      jenis, nomor: null, tanggal: sekarang.toLocaleDateString("en-CA", { timeZone: ZONA_KLINIK }), jam: sekarang.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK }).replace(":", "."),
+      hari: jenis === "SK" ? draf.hariSurat : null, penyakit: utama ? `${utama.nama} (${utama.kode})` : null, tujuan: draf.rujukTujuan || TUJUAN_RUJUKAN[0], alasan: draf.alasanRujuk,
+      orang: { nama: orang.nama, nomorIdentitas: orang.nomorIdentitas, jenis: orang.jenis, unit: orang.unit, angkatan: orang.angkatan, kamar: [orang.asrama, orang.kamar].filter(Boolean).join(" ") || null,
+        tempatTglLahir: [orang.tempatLahir, orang.tanggalLahir].filter(Boolean).join(", "), alamat: orang.alamat ?? "", alergi: orang.alergi },
+      keluhan: draf.keluhan, vital: ringkasVital(draf.vital),
+      penanganan: [draf.obat.map((b) => `${katalog.find((o) => o.id === b.obatId)?.nama ?? ""} ${b.jumlah}`).join(", "), draf.tindakan.join(", ")].filter(Boolean).join("; "), perawat: namaPerawat, qr: null,
+    });
+  };
   const ringkas = [draf.kode.length ? draf.kode.map((k) => NAMA_KODE[k]).join(", ") : "penyakit belum dipilih", draf.obat.length ? `${draf.obat.length} obat` : "", draf.tindakan.length ? `${draf.tindakan.length} tindakan` : ""].filter(Boolean).join(" · ");
   const inisial = orang.nama.split(" ").slice(0, 2).map((x) => x[0]).join("");
 
@@ -141,7 +157,8 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
         <div className="row"><span>Surat istirahat</span>
           <button type="button" className="btn sm" aria-label="Kurangi hari" onClick={() => ubah({ hariSurat: Math.max(1, draf.hariSurat - 1) })}>−</button>
           <b>{draf.hariSurat}</b>
-          <button type="button" className="btn sm" aria-label="Tambah hari" onClick={() => ubah({ hariSurat: Math.min(HARI_SURAT_MAKS, draf.hariSurat + 1) })}>+</button><span>hari</span></div>
+          <button type="button" className="btn sm" aria-label="Tambah hari" onClick={() => ubah({ hariSurat: Math.min(HARI_SURAT_MAKS, draf.hariSurat + 1) })}>+</button><span>hari</span>
+          <button type="button" className="btn sm" onClick={() => lihatSurat("SK")}>Lihat surat</button></div>
       )}
       {draf.hasil === "rujuk" && (
         <div className="pm-duakol">
@@ -151,6 +168,7 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
             <input id="pm-alasan" placeholder="mis. demam 3 hari, suhu 39,5" value={draf.alasanRujuk} onChange={(e) => ubah({ alasanRujuk: e.target.value })} /></div>
         </div>
       )}
+      {draf.hasil === "rujuk" && <button type="button" className="btn sm" onClick={() => lihatSurat("RJ")}>Lihat surat rujukan</button>}
       {draf.hasil === "rujuk" && bisaWali && (
         <label className="row"><input type="checkbox" checked={draf.kabariWali} onChange={(e) => ubah({ kabariWali: e.target.checked })} />
           <span>Kabari wali ({aktif.wali.length ? aktif.wali.map((w) => `${w.hubungan} ${w.nama}`).join(", ") : "belum ada kontak"})</span>
@@ -164,6 +182,7 @@ export function FormKunjungan({ aktif, katalog, berikut }: { aktif: Aktif; katal
           <button type="button" className="btn pri" disabled={sibuk} onClick={selesai}>{berikut ? `Selesai & panggil ${berikut.nomor}` : "Selesai"}</button></span>
       </div>
 
+      {surat && <DialogSurat pratinjau={surat} tutup={() => setSurat(null)} />}
       {batal && (
         <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label="Batalkan kunjungan">
           <h2>Batalkan kunjungan?</h2><p className="muted">Isian dibuang. Alasan tercatat di Catatan aktivitas.</p>

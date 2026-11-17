@@ -57,3 +57,14 @@ describe("saran paket", () => {
     expect(p.map((x) => [x.obat.nama, x.isiSama])).toEqual([["Ozen 10 mg", true], ["Klorfeniramin (CTM) 4 mg", false]]);
   });
 });
+
+import { formatNomorSurat, namaSamar, ringkasVital } from "./pemeriksaan";
+describe("surat", () => {
+  it("nomor, nama samar, ringkas vital", () => {
+    expect(formatNomorSurat("SK", "2026-11", 43)).toBe("SK-UKK/2026/11/0043");
+    expect(formatNomorSurat("RJ", "2026-01", 1)).toBe("RJ-UKK/2026/01/0001");
+    expect(namaSamar("Khadijah Fadilah")).toBe("Kha***");
+    expect(ringkasVital({ suhu: "38", tensi: "120/80" })).toBe("Suhu 38 · Tensi 120/80");
+    expect(ringkasVital({})).toBe("");
+  });
+});

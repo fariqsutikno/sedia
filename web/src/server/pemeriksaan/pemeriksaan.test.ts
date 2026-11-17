@@ -175,3 +175,33 @@ describe("darurat dan diwakilkan", () => {
     expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).selesai).toHaveLength(1);
   }));
 });
+
+import { suratKunjungan } from "../../db/schema/pasien";
+import { bacaSurat, cekSurat } from "./surat";
+
+describe("surat", () => {
+  it("istirahat_dan_rujuk_dapat_nomor_berurut_per_jenis_dan_bisa_dibaca_ulang", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const nomor: string[] = [];
+    for (const [nim, hasil] of [["1", "istirahat"], ["2", "istirahat"], ["3", "rujuk"]] as const) {
+      const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, nim)).id, SEKARANG);
+      await a.panggil(tx, p, id, SEKARANG);
+      await selesaikan(tx, p, id, draf({ hasil, hariSurat: 2, alasanRujuk: "demam 3 hari", rujukTujuan: "RS Citra Husada" }), SEKARANG);
+    }
+    for (const s of await tx.select().from(suratKunjungan).where(eq(suratKunjungan.klinikId, k)).orderBy(suratKunjungan.nomor)) nomor.push(s.nomor);
+    expect(nomor).toEqual(["RJ-UKK/2026/11/0001", "SK-UKK/2026/11/0001", "SK-UKK/2026/11/0002"]);
+    const [kj] = await tx.select().from(kunjungan).where(and(eq(kunjungan.klinikId, k), eq(kunjungan.hasil, "rujuk")));
+    const surat = await bacaSurat(tx, k, kj.id, "https://sedia.test");
+    expect(surat).toMatchObject({ jenis: "RJ", nomor: "RJ-UKK/2026/11/0001", tujuan: "RS Citra Husada", alasan: "demam 3 hari" });
+    expect(surat?.qr).toContain("<svg");
+  }));
+
+  it("kunjungan_biasa_atau_diwakilkan_tanpa_surat", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    await selesaikan(tx, p, id, draf(), SEKARANG);
+    expect(await tx.select().from(suratKunjungan).where(eq(suratKunjungan.klinikId, k))).toHaveLength(0);
+    expect(await cekSurat("SK-UKK/2099/01/9999", tx)).toBeNull();
+  }));
+});

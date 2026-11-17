@@ -8,6 +8,7 @@ import { catatAktivitas } from "../audit/catat";
 import { jejakUbah, type Pelaku } from "../belanja/dasar";
 import type { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
+import { terbitkanSurat } from "./surat";
 import { keluarkanFefo } from "./stokKeluar";
 
 export const HASIL_BIASA = ["kembali", "istirahat", "rujuk"] as const;
@@ -79,6 +80,8 @@ export async function selesaikan(tx: Tx, p: Pelaku, antreanId: string, d: Draf, 
   const k = await simpanDraf(tx, p, antreanId, wakil ? { ...d, vital: {} } : d);
   for (const o of d.obat) await keluarkanFefo(tx, p, k.id, o.obatId, o.jumlah, sekarang);
   await tx.update(kunjungan).set({ status: "selesai", selesai: sekarang, perawatId: p.penggunaId, ...jejakUbah(kunjungan, p.penggunaId) }).where(eq(kunjungan.id, k.id));
+  if (d.hasil === "istirahat") await terbitkanSurat(tx, p, k.id, "SK", sekarang);
+  if (d.hasil === "rujuk") await terbitkanSurat(tx, p, k.id, "RJ", sekarang);
   await tx.update(antrean).set({ status: "selesai", ...jejakUbah(antrean, p.penggunaId) }).where(eq(antrean.id, a.id));
   await catatAktivitas(tx, { klinikId: p.klinikId, penggunaId: p.penggunaId, jenis: "Kunjungan", objekJenis: "kunjungan", objekId: k.id, apa: `Kunjungan ${formatNomor(a.seri, a.urut)} selesai`, isiKlinis: true });
 }

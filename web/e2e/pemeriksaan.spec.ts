@@ -36,6 +36,11 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await saran.getByRole("button", { name: "Tambahkan" }).click();
   await expect(kunjungan.getByLabel("Aturan pakai")).toHaveCount(2);
   await kunjungan.getByRole("radio", { name: /Istirahat di asrama/ }).click();
+  await kunjungan.getByRole("button", { name: "Lihat surat", exact: true }).click();
+  const pratinjau = page.getByRole("dialog", { name: "Pratinjau surat istirahat" });
+  await expect(pratinjau).toContainText("SURAT KETERANGAN ISTIRAHAT");
+  await expect(pratinjau.getByRole("button", { name: "Cetak" })).toBeDisabled(); // nomor diberikan saat Selesai
+  await pratinjau.getByRole("button", { name: "Tutup" }).click();
 
   // Jeda menyimpan isian; dipanggil lagi, isian kembali.
   await kunjungan.getByRole("button", { name: "Jeda" }).click();
@@ -48,6 +53,19 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await expect(page.getByRole("heading", { name: "Antrean kosong" })).toBeVisible();
   await page.getByRole("tab", { name: /Selesai/ }).click();
   await expect(page.getByText("Khadijah Fadilah", { exact: true })).toBeVisible();
+
+  // Surat terbit dengan nomor dan QR; halaman cek keaslian terbuka tanpa masuk.
+  await page.getByRole("button", { name: "Cetak ulang surat" }).click();
+  const surat = page.getByRole("dialog", { name: "Surat" });
+  const nomor = (await surat.getByText(/^No\. SK-UKK\//).textContent())!.replace("No. ", "");
+  await expect(surat.locator("svg")).toBeVisible();
+  await expect(surat.getByRole("button", { name: "Cetak" })).toBeEnabled();
+  await surat.getByRole("button", { name: "Tutup" }).click();
+  const anonim = await page.context().browser()!.newContext({ baseURL: "http://localhost:3100" });
+  const cek = await anonim.newPage();
+  await cek.goto(`/cek/${nomor}`);
+  await expect(cek.getByText("ASLI · a.n. Kha***")).toBeVisible();
+  await anonim.close();
 });
 
 test("Saran: obat yang kena alergi tidak disarankan, tanpa pengganti bila yang ada obat keras; Lanjutan kunjungan kemarin", async ({ page }) => {

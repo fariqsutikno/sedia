@@ -28,3 +28,10 @@ export function tglLengkap(iso: string): string {
 /** Nama bulan dari nomor 1-12. */
 export const bulanPendek = (bulan: number): string => BULAN[bulan - 1];
 export const bulanPenuh = (bulan: number): string => BULAN_PENUH[bulan - 1];
+
+const HARI_PENUH = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+/** "Senin, 9 November 2026" dari YYYY-MM-DD. */
+export function tglPanjang(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${HARI_PENUH[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}, ${d} ${BULAN_PENUH[m - 1]} ${y}`;
+}

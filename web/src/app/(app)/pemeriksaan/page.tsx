@@ -27,7 +27,7 @@ export default async function Pemeriksaan() {
         aksi={<CariPeriksa menunggu={h.menunggu.length} sedang={sedang?.nomor ?? null} />} />
       <div className="pm-grid">
         <PanelAntrean menunggu={h.menunggu} dilewati={h.dilewati} selesai={h.selesai} sedang={sedang} namaKode={NAMA_KODE} />
-        {sedang ? <FormKunjungan key={sedang.id} aktif={sedang} katalog={h.obat} berikut={berikut} />
+        {sedang ? <FormKunjungan key={sedang.id} aktif={sedang} katalog={h.obat} berikut={berikut} namaPerawat={sesi.nama} />
           : <PanggilBerikutnya berikut={berikut} />}
       </div>
       <Toast />

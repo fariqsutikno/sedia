@@ -113,3 +113,17 @@ export const bisaLanjut = (t: { hariLalu: number; kode: readonly string[] } | nu
 /** "kemarin" bila selisih ≤ 1 hari; selain itu "{tanggal}, {n} hari lalu". */
 export const kapanLalu = (hariLalu: number, tanggal: string): string => (hariLalu <= 1 ? "kemarin" : `${tanggal}, ${hariLalu} hari lalu`);
 export const KONDISI = ["Membaik", "Sama saja", "Memburuk"] as const;
+
+// Surat (§3.14, §8.9)
+const AWALAN_SURAT = { SK: "SK-UKK", RJ: "RJ-UKK" } as const;
+export type JenisSurat = keyof typeof AWALAN_SURAT;
+const DIGIT_URUT_SURAT = 4;
+/** `SK-UKK/2026/11/0043`; periode "2026-11". */
+export const formatNomorSurat = (jenis: JenisSurat, periode: string, urut: number): string =>
+  `${AWALAN_SURAT[jenis]}/${periode.replace("-", "/")}/${String(urut).padStart(DIGIT_URUT_SURAT, "0")}`;
+const VITAL_LABEL: [keyof Vital, string][] = [["suhu", "Suhu"], ["tensi", "Tensi"], ["nadi", "Nadi"], ["napas", "Napas"], ["spo2", "SpO₂"], ["gds", "Gula darah"], ["bb", "Berat"], ["nyeri", "Nyeri"]];
+/** "Suhu 38 · Tensi 120/80" dari isian yang terisi; kosong bila tidak diukur. */
+export const ringkasVital = (v: Vital): string => VITAL_LABEL.filter(([k]) => v[k]).map(([k, l]) => `${l} ${v[k]}`).join(" · ");
+/** Nama disamarkan di halaman cek keaslian: tiga huruf pertama lalu ***. */
+const HURUF_AWAL_TERLIHAT = 3;
+export const namaSamar = (nama: string): string => `${nama.trim().slice(0, HURUF_AWAL_TERLIHAT)}***`;
