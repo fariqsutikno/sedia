@@ -164,7 +164,7 @@ th{background:var(--primary-tint);color:var(--primary-ink);font-weight:700}
 body.show-slots [data-slot]{outline:2px dashed #F5B83D;outline-offset:2px}
 body.show-slots .slot::after{content:attr(data-slot) " · " attr(data-size);position:absolute;left:0;right:0;bottom:-18px;font:500 10px/14px var(--mono);color:#8A5300;text-align:center;white-space:nowrap}
 body.show-slots .slot{margin-bottom:18px}
-@media (max-width:700px){.ph{padding:16px}.hero{padding:16px}.hero .slot{display:none}}
+@media (max-width:700px){.ph{padding:16px}.hero{padding:16px;flex-wrap:wrap}.hero>.row{flex:1 1 100%;min-width:0;flex-wrap:wrap}.hero .slot{display:none}}
 
 .fbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
 .fbar input[type=search]{flex:1 1 220px;max-width:360px}
