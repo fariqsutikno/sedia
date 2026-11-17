@@ -55,16 +55,20 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await expect(page.getByText("Khadijah Fadilah", { exact: true })).toBeVisible();
 
   // Surat terbit dengan nomor dan QR; halaman cek keaslian terbuka tanpa masuk.
+  const respons = page.waitForResponse(/\/pemeriksaan\/surat\//);
   await page.getByRole("button", { name: "Cetak ulang surat" }).click();
   const surat = page.getByRole("dialog", { name: "Surat" });
-  const nomor = (await surat.getByText(/^No\. SK-UKK\//).textContent())!.replace("No. ", "");
   await expect(surat.locator("svg")).toBeVisible();
   await expect(surat.getByRole("button", { name: "Cetak" })).toBeEnabled();
+  const kode = (await respons.then((r) => r.json())).surat.kode as string;
   await surat.getByRole("button", { name: "Tutup" }).click();
   const anonim = await page.context().browser()!.newContext({ baseURL: "http://localhost:3100" });
   const cek = await anonim.newPage();
-  await cek.goto(`/cek/${nomor}`);
-  await expect(cek.getByText("ASLI · a.n. Kha***")).toBeVisible();
+  await cek.goto(`/cek/${kode}`);
+  await expect(cek.getByText(/^ASLI · SK-UKK\/\d{4}\/\d{2}\/\d{4} · a\.n\. Kha\*\*\*/)).toBeVisible();
+  // Nomor surat berurutan bukan alamat publik: menebak nomor tidak menemukan apa pun.
+  await cek.goto("/cek/SK-UKK-2026-11-0001");
+  await expect(cek.getByText("Tidak ditemukan.")).toBeVisible();
   await anonim.close();
 });
 
@@ -130,8 +134,8 @@ test("Darurat tamu, diambilkan teman, dan Pindai KTM", async ({ page }) => {
   await page.getByRole("button", { name: "Diambilkan teman" }).first().click();
   const wakil = page.getByRole("dialog", { name: "Obat diambilkan teman" });
   await expect(wakil).toContainText("Khadijah Fadilah");
-  await wakil.getByRole("searchbox", { name: "Cari yang mengambil" }).fill("1000");
-  await wakil.getByRole("button", { name: /Aisyah Rahmawati/ }).first().click();
+  await wakil.getByRole("searchbox", { name: "Cari yang mengambil" }).fill("1037");
+  await wakil.getByRole("button", { name: /Fatimah Husna/ }).first().click();
   await wakil.getByRole("button", { name: "Mulai" }).click();
   await expect(kunjungan.getByText("DIWAKILKAN", { exact: true })).toBeVisible();
   await expect(kunjungan.getByLabel("Suhu °C")).toHaveCount(0);

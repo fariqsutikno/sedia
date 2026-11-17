@@ -16,7 +16,7 @@ const LEBAR_QR_PX = 256;
 const TARGET_CEK = "/cek/";
 
 export type SuratData = {
-  jenis: JenisSurat; nomor: string | null; tanggal: string; jam: string; hari: number | null; penyakit: string | null; tujuan: string; alasan: string;
+  jenis: JenisSurat; nomor: string | null; kode: string | null; tanggal: string; jam: string; hari: number | null; penyakit: string | null; tujuan: string; alasan: string;
   orang: { nama: string; nomorIdentitas: string; jenis: "mahasiswi" | "pegawai" | "tamu"; unit: string; angkatan: number | null; kamar: string | null; tempatTglLahir: string; alamat: string; alergi: string[] };
   keluhan: string; vital: string; penanganan: string; perawat: string; qr: string | null;
 };
@@ -46,7 +46,7 @@ export async function bacaSurat(conn: Conn, klinikId: string, kunjunganId: strin
   const { k, o } = s;
   const utama = KODE_PENYAKIT.find((x) => x.kode === k.kodePenyakit?.[0]);
   return {
-    jenis: s.s.jenis, nomor: s.s.nomor, tanggal: hariIni(s.s.terbit), jam: jamPendek(s.s.terbit), hari: k.hariSurat,
+    jenis: s.s.jenis, nomor: s.s.nomor, kode: s.s.kodeCek, tanggal: hariIni(s.s.terbit), jam: jamPendek(s.s.terbit), hari: k.hariSurat,
     penyakit: utama ? `${utama.nama} (${utama.kode})` : null, tujuan: k.rujukTujuan ?? "", alasan: k.alasanRujuk ?? "",
     orang: {
       nama: o.nama, nomorIdentitas: o.nomorIdentitas, jenis: o.jenis, unit: o.unit, angkatan: o.angkatan, kamar: [o.asrama, o.kamar].filter(Boolean).join(" ") || null,
@@ -54,14 +54,14 @@ export async function bacaSurat(conn: Conn, klinikId: string, kunjunganId: strin
     },
     keluhan: k.keluhan ?? "", vital: ringkasVital((k.vital as Vital | null) ?? {}),
     penanganan: [daftarObat.map((d) => `${d.nama} ${Number(d.jumlah)}`).join(", "), (k.tindakan ?? []).join(", ")].filter(Boolean).join("; "),
-    perawat: s.perawat ?? "", qr: await QRCode.toString(`${asal}${TARGET_CEK}${s.s.nomor}`, { type: "svg", width: LEBAR_QR_PX, errorCorrectionLevel: "M", margin: 0 }),
+    perawat: s.perawat ?? "", qr: await QRCode.toString(`${asal}${TARGET_CEK}${s.s.kodeCek}`, { type: "svg", width: LEBAR_QR_PX, errorCorrectionLevel: "M", margin: 0 }),
   };
 }
 
 /** Untuk halaman publik cek keaslian: tanpa isi klinis, nama disamarkan. */
-export async function cekSurat(nomor: string, conn: Conn = db): Promise<{ nama: string; terbit: string } | null> {
-  const [r] = await conn.select({ nama: pasien.nama, terbit: suratKunjungan.terbit }).from(suratKunjungan)
+export async function cekSurat(kode: string, conn: Conn = db): Promise<{ nomor: string; nama: string; terbit: string } | null> {
+  const [r] = await conn.select({ nomor: suratKunjungan.nomor, nama: pasien.nama, terbit: suratKunjungan.terbit }).from(suratKunjungan)
     .innerJoin(kunjungan, eq(kunjungan.id, suratKunjungan.kunjunganId)).innerJoin(pasien, eq(pasien.id, kunjungan.pasienId))
-    .where(eq(suratKunjungan.nomor, nomor));
-  return r ? { nama: namaSamar(r.nama), terbit: hariIni(r.terbit) } : null;
+    .where(eq(suratKunjungan.kodeCek, kode));
+  return r ? { nomor: r.nomor, nama: namaSamar(r.nama), terbit: hariIni(r.terbit) } : null;
 }

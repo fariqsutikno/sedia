@@ -117,10 +117,13 @@ export const suratKunjungan = pgTable("surat_kunjungan", {
   kunjunganId: uuid("kunjungan_id").notNull().references(() => kunjungan.id),
   jenis: jenisSurat("jenis").notNull(),
   nomor: text("nomor").notNull(),
+  /** Kode acak (122 bit) di QR; nomor surat berurutan sehingga tidak boleh jadi alamat publik. */
+  kodeCek: text("kode_cek").notNull().default(sql`replace(gen_random_uuid()::text, '-', '')`),
   terbit: timestamp("terbit", { withTimezone: true }).notNull(),
 }, (t) => [
   unique("surat_kunjungan_uniq").on(t.kunjunganId, t.jenis),
   unique("surat_nomor_uniq").on(t.klinikId, t.nomor),
+  unique("surat_kode_cek_uniq").on(t.kodeCek),
 ]);
 
 export const kunjunganObat = pgTable("kunjungan_obat", {

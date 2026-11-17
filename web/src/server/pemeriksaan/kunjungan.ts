@@ -23,13 +23,20 @@ export type Draf = {
   rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
 };
 
+const kodeSah = (kode: string[]): string[] => {
+  if (kode.some((c) => !KODE_SAH.has(c))) throw new GalatSedia("DATA_TIDAK_SAH");
+  return [...new Set(kode)];
+};
+
 /** Isian kunjungan dari badan permintaan (snake_case). Bentuk salah → DATA_TIDAK_SAH. */
+const KODE_SAH = new Set(KODE_PENYAKIT.map((k) => k.kode));
+
 export function bacaDraf(m: Masukan): Draf {
   const v = m.objek("vital");
   const vital: Vital = {};
   for (const k of VITAL_KUNCI) { const t = v.teksOpsional(k)?.trim(); if (t) vital[k] = t; }
   return {
-    vital, keluhan: m.teks("keluhan", { kosong: true }).trim(), kode: m.teksDaftar("kode"),
+    vital, keluhan: m.teks("keluhan", { kosong: true }).trim(), kode: kodeSah(m.teksDaftar("kode")),
     obat: m.daftar("obat", (o) => ({ obatId: o.uuid("obat_id"), jumlah: o.bulat("jumlah"), aturan: o.pilihan("aturan", ATURAN_PAKAI) })),
     tindakan: m.teksDaftar("tindakan"), catatan: m.teks("catatan", { kosong: true }),
     hasil: m.pilihan("hasil", SEMUA_HASIL), hariSurat: m.bulat("hari_surat"),
@@ -46,6 +53,12 @@ const kunjunganAktif = async (tx: Tx, klinikId: string, antreanId: string) => {
 /** Menyimpan isian apa adanya (Jeda). Baris obat diganti seluruhnya. */
 export async function simpanDraf(tx: Tx, p: Pelaku, antreanId: string, d: Draf): Promise<typeof kunjungan.$inferSelect> {
   const k = await kunjunganAktif(tx, p.klinikId, antreanId);
+  // Obat dari isian pengguna: wajib milik klinik ini (kunci asing obat tidak membawa klinik).
+  const ids = [...new Set(d.obat.map((o) => o.obatId))];
+  if (ids.length) {
+    const ada = await tx.select({ id: obat.id }).from(obat).where(and(eq(obat.klinikId, p.klinikId), inArray(obat.id, ids)));
+    if (ada.length !== ids.length || ids.length !== d.obat.length) throw new GalatSedia("DATA_TIDAK_SAH");
+  }
   const [baru] = await tx.update(kunjungan).set({
     vital: d.vital, keluhan: d.keluhan, kodePenyakit: d.kode, tindakan: d.tindakan, catatan: d.catatan, hasil: d.hasil,
     hariSurat: d.hasil === "istirahat" ? d.hariSurat : null, rujukTujuan: d.hasil === "rujuk" ? d.rujukTujuan : null,
@@ -55,8 +68,6 @@ export async function simpanDraf(tx: Tx, p: Pelaku, antreanId: string, d: Draf):
   if (d.obat.length) await tx.insert(kunjunganObat).values(d.obat.map((o) => ({ klinikId: p.klinikId, kunjunganId: k.id, obatId: o.obatId, jumlah: String(o.jumlah), aturan: o.aturan, createdBy: p.penggunaId })));
   return baru;
 }
-
-const KODE_SAH = new Set(KODE_PENYAKIT.map((k) => k.kode));
 
 /** §4.3: periksa dulu, lalu stok keluar (ED terdekat dulu), kunjungan dan antrean selesai, semua dalam satu transaksi. */
 export async function selesaikan(tx: Tx, p: Pelaku, antreanId: string, d: Draf, sekarang: Date): Promise<void> {

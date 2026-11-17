@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { BarisAntre, BarisSelesai } from "../../server/pemeriksaan/halaman";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { toast } from "../belanja/kirim";
+import { kirimKabari } from "./kirimWali";
 import { useBukaLaci } from "../shell/LaciProfil";
 import { DialogSurat } from "./DialogSurat";
 import { kirimPeriksa } from "./kirim";
@@ -26,6 +27,12 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
   const [suratId, setSuratId] = useState<string | null>(null);
   const teratas = menunggu[0];
 
+  async function kabariWali(kunjunganId: string) {
+    const h = await kirimKabari(`/api/v1/pemeriksaan/kabari/${kunjunganId}`, {});
+    if (!h.ok) { toast(h.pesan); return; }
+    window.open(h.tautan, "_blank", "noopener,noreferrer");
+    toast(`WhatsApp ke ${h.wali} dibuka. Kirim pesannya dari sana.`);
+  }
   async function kerjakan(aksi: string, id: string, pesan?: string) {
     if (await kirimPeriksa(aksi, { antrean_id: id })) { if (pesan) toast(pesan); router.refresh(); }
   }
@@ -55,7 +62,8 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
       {tab === "selesai" && selesai.map((s) => (
         <div key={s.id} className="pm-baris"><span className="pm-ok" aria-hidden>✓</span>
           <button type="button" className="pm-baris-isi" disabled={s.jenis === "tamu"} onClick={() => buka?.({ jenis: "orang", id: s.nomorIdentitas, nama: s.nama })}><span><b>{s.nama}</b><span className="small muted pm-blok">{jamPendek(s.jam)} · {s.kode.map((c) => namaKode[c] ?? c).join(", ")}{s.surat ? " · surat" : ""}{s.rujuk ? " · dirujuk" : ""}</span></span></button>
-          {(s.surat || s.rujuk) && <button type="button" className="btn sm" onClick={() => setSuratId(s.id)}>Cetak ulang surat</button>}</div>
+          {(s.surat || s.rujuk) && <button type="button" className="btn sm" onClick={() => setSuratId(s.id)}>Cetak ulang surat</button>}
+          {s.kabari && <button type="button" className="btn sm" onClick={() => kabariWali(s.id)}>Kabari wali (WhatsApp)</button>}</div>
       ))}
       {tab === "dilewati" && (dilewati.length ? dilewati.map((b) => (
         <div key={b.id} className="pm-baris"><span><b>{b.nomor}</b> {b.orang.nama}<span className="small muted pm-blok">dipanggil 2×, tidak datang</span></span>

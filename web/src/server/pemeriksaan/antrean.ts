@@ -37,6 +37,10 @@ async function urutBerikut(tx: Tx, klinikId: string, tanggal: string, seri: stri
 /** Memberi nomor di akhir antrean. Orang yang masih antre hari ini mendapat nomornya yang lama. */
 export async function daftarkan(tx: Tx, p: Pelaku, pasienId: string, sekarang: Date, o: { seri?: string; diambilOleh?: string } = {}): Promise<Antrean> {
   const seri = o.seri ?? SERI_BIASA;
+  if (o.diambilOleh) {
+    const [teman] = await tx.select({ id: pasien.id }).from(pasien).where(and(eq(pasien.id, o.diambilOleh), eq(pasien.klinikId, p.klinikId), eq(pasien.jenis, "mahasiswi"), eq(pasien.status, "aktif")));
+    if (!teman) throw new GalatSedia("TIDAK_DITEMUKAN");
+  }
   const tanggal = hariIni(sekarang);
   const [orang] = await tx.select({ id: pasien.id, status: pasien.status }).from(pasien).where(and(eq(pasien.id, pasienId), eq(pasien.klinikId, p.klinikId)));
   if (!orang || orang.status !== "aktif") throw new GalatSedia("TIDAK_DITEMUKAN");

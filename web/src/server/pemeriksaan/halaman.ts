@@ -18,7 +18,7 @@ export type OrangAntre = {
   asrama: string | null; tempatLahir: string | null; tanggalLahir: string | null; alamat: string | null;
 };
 export type BarisAntre = { id: string; nomor: string; seri: string; keperluan: string; menit: number; orang: OrangAntre };
-export type BarisSelesai = { id: string; nomor: string; nama: string; nomorIdentitas: string; jenis: OrangAntre["jenis"]; jam: string; kode: string[]; surat: boolean; rujuk: boolean };
+export type BarisSelesai = { id: string; nomor: string; nama: string; nomorIdentitas: string; jenis: OrangAntre["jenis"]; jam: string; kode: string[]; surat: boolean; rujuk: boolean; kabari: boolean };
 export type TerakhirBerobat = {
   tanggal: string; hariLalu: number; kode: string[]; obat: { obatId: string; nama: string; jumlah: number }[]; hasil: string | null; hariSurat: number | null;
 };
@@ -69,7 +69,7 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
     menunggu: antre.filter((r) => r.a.status === "menunggu").map(baris),
     dilewati: antre.filter((r) => r.a.status === "dilewati").map(baris),
     selesai: selesaiHariIni.map(({ k, a, nama, nomorIdentitas, jenis }) => ({
-      id: k.id, nomor: formatNomor(a.seri, a.urut), nama, nomorIdentitas, jenis, jam: k.selesai!.toISOString(), kode: k.kodePenyakit ?? [], surat: k.hasil === "istirahat", rujuk: k.hasil === "rujuk",
+      id: k.id, nomor: formatNomor(a.seri, a.urut), nama, nomorIdentitas, jenis, jam: k.selesai!.toISOString(), kode: k.kodePenyakit ?? [], surat: k.hasil === "istirahat", rujuk: k.hasil === "rujuk", kabari: k.hasil === "rujuk" && !!k.kabariWali,
     })),
     obat: daftarObat.map((o) => ({ id: o.id, nama: o.nama, isi: isiObat(o), satuan: o.satuanJual, golongan: o.golonganObat, stok: stok.get(o.id) ?? 0 })),
   };

@@ -12,7 +12,8 @@ export function LembarSurat({ s }: { s: SuratData }) {
   const akhir = s.hari ? tglPanjang(tambahHari(s.tanggal, s.hari - 1)) : tgl;
   return (
     <article className="sj-kertas" aria-label={istirahat ? "Surat keterangan istirahat" : "Surat rujukan"}>
-      <header><b>UNIT KESEHATAN KAMPUS</b><div className="small">Asrama Putri</div></header>
+      <div className="sj-unit">UNIT KESEHATAN KAMPUS<span>Asrama Putri</span></div>
+      <div className="sj-isi">
       <h3>{istirahat ? "SURAT KETERANGAN ISTIRAHAT" : "SURAT RUJUKAN"}</h3>
       <p className="sj-no">No. {s.nomor ?? `${istirahat ? "SK" : "RJ"}-UKK/… (diberikan saat Selesai)`}</p>
       {istirahat ? <p>Yang bertanda tangan di bawah ini, perawat Unit Kesehatan Kampus STDI Imam Syafi&apos;i Jember, menerangkan bahwa:</p>
@@ -36,11 +37,12 @@ export function LembarSurat({ s }: { s: SuratData }) {
         </>
       )}
       <footer>
-        <div className="sj-qr">{s.qr ? <div dangerouslySetInnerHTML={{ __html: s.qr }} /> : <div className="sj-qr-kosong">QR</div>}<span className="small">Pindai untuk cek keaslian</span></div>
+        <div className="sj-qr">{s.qr ? <div dangerouslySetInnerHTML={{ __html: s.qr }} /> : <div className="sj-qr-kosong">QR</div>}<span>Pindai untuk cek keaslian</span></div>
         <div className="sj-ttd"><div>Jember, {tgl}</div><div>Perawat UKK,</div>
-          <div className="sj-kotak">✓ Ditandatangani secara elektronik<br /><span className="small">{tgl}, {s.jam} WIB</span></div>
-          <u>{s.perawat}</u><div className="small">Perawat Unit Kesehatan Kampus</div></div>
+          <div className="sj-kotak">✓ Ditandatangani secara elektronik<br /><span>{tgl}, {s.jam} WIB</span></div>
+          <u>{s.perawat}</u><div>Perawat Unit Kesehatan Kampus</div></div>
       </footer>
+      </div>
     </article>
   );
 }

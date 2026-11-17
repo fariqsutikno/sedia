@@ -77,7 +77,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat }: { aktif:
     const utama = KODE_PENYAKIT.find((k) => k.kode === draf.kode[0]);
     const sekarang = new Date();
     setSurat({
-      jenis, nomor: null, tanggal: sekarang.toLocaleDateString("en-CA", { timeZone: ZONA_KLINIK }), jam: sekarang.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK }).replace(":", "."),
+      jenis, nomor: null, kode: null, tanggal: sekarang.toLocaleDateString("en-CA", { timeZone: ZONA_KLINIK }), jam: sekarang.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK }).replace(":", "."),
       hari: jenis === "SK" ? draf.hariSurat : null, penyakit: utama ? `${utama.nama} (${utama.kode})` : null, tujuan: draf.rujukTujuan || TUJUAN_RUJUKAN[0], alasan: draf.alasanRujuk,
       orang: { nama: orang.nama, nomorIdentitas: orang.nomorIdentitas, jenis: orang.jenis, unit: orang.unit, angkatan: orang.angkatan, kamar: [orang.asrama, orang.kamar].filter(Boolean).join(" ") || null,
         tempatTglLahir: [orang.tempatLahir, orang.tanggalLahir].filter(Boolean).join(", "), alamat: orang.alamat ?? "", alergi: orang.alergi },

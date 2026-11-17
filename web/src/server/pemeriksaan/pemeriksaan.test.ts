@@ -205,3 +205,44 @@ describe("surat", () => {
     expect(await cekSurat("SK-UKK/2099/01/9999", tx)).toBeNull();
   }));
 });
+
+import { nomorWa, tautanKabariWali } from "./kabari";
+import { wali as tabelWali } from "../../db/schema/pasien";
+
+describe("keamanan: batas klinik dan isian", () => {
+  it("klinik_lain_tidak_bisa_membaca_surat_antrean_atau_kabari", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const lain = { klinikId: crypto.randomUUID(), penggunaId: u };
+    const mhs = await orang(tx, k, u, "1");
+    await tx.insert(tabelWali).values({ klinikId: k, pasienId: mhs.id, urutan: 1, hubungan: "Ibu", nama: "Halimah", hp: "0812-3301-1011", setujuDikabari: true });
+    const { id } = await a.daftarkan(tx, p, mhs.id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    await selesaikan(tx, p, id, draf({ hasil: "rujuk", alasanRujuk: "demam", rujukTujuan: "RS Citra Husada", kabariWali: true }), SEKARANG);
+    const [kj] = await tx.select().from(kunjungan).where(eq(kunjungan.klinikId, k));
+    expect(await bacaSurat(tx, lain.klinikId, kj.id, "https://x")).toBeNull();
+    await expect(tautanKabariWali(tx, lain, kj.id)).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN" });
+    await expect(a.panggil(tx, lain, id, SEKARANG)).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN" });
+    await expect(a.daftarkan(tx, lain, mhs.id, SEKARANG)).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN" });
+    // klinik sendiri: tautan WhatsApp tanpa keluhan atau penyakit
+    const w = await tautanKabariWali(tx, p, kj.id);
+    expect(w.tautan).toMatch(/^https:\/\/wa\.me\/6281233011011\?text=/);
+    expect(decodeURIComponent(w.tautan)).toContain("dirujuk ke RS Citra Husada");
+    expect(decodeURIComponent(w.tautan)).not.toMatch(/batuk|demam|J06/i);
+  }));
+
+  it("jeda_menolak_obat_milik_klinik_lain_dan_kode_asing", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const asing = await obatDenganBatch(tx, crypto.randomUUID());
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    await expect(simpanDraf(tx, p, id, draf({ obat: [{ obatId: asing.o.id, jumlah: 1, aturan: "3×1 sesudah makan" }] }))).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
+    expect(() => bacaDraf(Masukan.dari({ vital: {}, keluhan: "", kode: ["BUKAN"], obat: [], tindakan: [], catatan: "", hasil: "kembali", hari_surat: 1, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false }))).toThrow();
+  }));
+
+  it("nomor_wa_dinormalkan_dan_yang_aneh_ditolak", () => {
+    expect(nomorWa("0812-3301-1011")).toBe("6281233011011");
+    expect(nomorWa("+62 812 3301 1011")).toBe("6281233011011");
+    expect(nomorWa("12345")).toBeNull();
+    expect(nomorWa("0812abc")).toBeNull();
+  });
+});
