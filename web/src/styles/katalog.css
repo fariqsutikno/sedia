@@ -1,0 +1,20 @@
+/* Halaman Katalog (katalog.md §2). Profil dibuka di panel kanan (laptop) atau di bawah daftar (HP). */
+.kt-cari{margin:-8px 0 16px}
+.kt-cari input{width:100%;max-width:560px;min-height:48px;border-radius:14px}
+.kt-lay{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.kt-dengan-panel .kt-lay{grid-template-columns:minmax(0,1fr) minmax(0,480px)}
+.kt-kisi{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:12px 0}
+.kt-kartu{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-md);text-decoration:none;color:var(--ink);background:#fff}
+.kt-kartu:hover{background:var(--primary-tint)}
+.kt-kartu.on{border:2px solid var(--primary)}
+.kt-panel{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kt-panel h3{margin:12px 0 4px;font-size:15px}
+.kt-form{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.kt-dua{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kt-rw{padding:6px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.kt-murah td{background:var(--success-tint)}
+.kt-arsip{border-top:1px dashed var(--line);margin-top:12px;padding-top:8px}
+.tabs a{padding:8px 12px;border-bottom:2px solid transparent;text-decoration:none;color:var(--ink-muted);white-space:nowrap}
+.tabs a.on{color:var(--primary-ink);border-bottom-color:var(--primary)}
+.tabs{overflow-x:auto;flex-wrap:nowrap}
+@media (max-width:1000px){.kt-dengan-panel .kt-lay{grid-template-columns:1fr}}

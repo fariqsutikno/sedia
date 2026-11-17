@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { db } from "../../../db";
+import { FormObat, FormPemasok } from "../../../components/katalog/FormKatalog";
+import { ProfilObatView, ProfilPemasokView, ProfilPenyakitView } from "../../../components/katalog/Profil";
+import { Hero } from "../../../components/shell/Hero";
+import { rp } from "../../../lib/format";
+import { cocokKata, NAMA_GOLONGAN, NAMA_JENIS, PER_TAMPIL, type JenisPemasok } from "../../../lib/katalog";
+import { levelCukup } from "../../../server/auth/izin";
+import { wajibHalaman } from "../../../server/auth/halaman";
+import { daftarObatKatalog, daftarPemasokKatalog, daftarPenyakit, profilObat, profilPemasok } from "../../../server/katalog/baca";
+import "../../../styles/belanja.css";
+import "../../../styles/katalog.css";
+
+const TAB = [["penyakit", "Penyakit"], ["obat", "Obat"], ["pemasok", "Pemasok"]] as const;
+type Tab = (typeof TAB)[number][0];
+const PLACEHOLDER: Record<Tab, string> = { penyakit: "Cari nama, kode ICD-10, atau keluhan…", obat: "Cari nama obat atau isi zat…", pemasok: "Cari apotek, PBF, atau obat…" };
+const JUDUL: Record<Tab, string> = { penyakit: "Paling sering di UKK", obat: "Obat di lemari", pemasok: "Tempat beli" };
+const TAMBAH: Record<Tab, string> = { penyakit: "", obat: "+ Tambah obat", pemasok: "+ Tambah tempat beli" };
+const PAKET_KARTU = 3;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function Katalog({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sesi = await wajibHalaman("katalog");
+  const sp = await searchParams;
+  const satu = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ""; };
+  const tab: Tab = TAB.some(([k]) => k === satu("tab")) ? (satu("tab") as Tab) : "penyakit";
+  const q = satu("q").trim();
+  const semua = satu("semua") === "1";
+  const arsip = satu("arsip") === "1";
+  const pilih = satu("pilih");
+  const boleh = levelCukup(sesi.izin.stok, "kerjakan");
+  const sekarang = new Date();
+  const href = (o: Record<string, string>) => `/katalog?${new URLSearchParams(Object.entries({ tab, q, semua: satu("semua"), arsip: satu("arsip"), ...o }).filter(([, v]) => v)).toString()}`;
+
+  const [penyakit, obat, pemasok] = await Promise.all([daftarPenyakit(db, sesi.klinikId, sekarang), daftarObatKatalog(db, sesi.klinikId, sekarang), daftarPemasokKatalog(db, sesi.klinikId)]);
+  const aktifObat = obat.filter((o) => o.aktif);
+  const aktifPemasok = pemasok.filter((p) => p.aktif);
+  const jumlah: Record<Tab, number> = { penyakit: penyakit.length, obat: aktifObat.length, pemasok: aktifPemasok.length };
+  const adaArsip = tab === "obat" ? obat.some((o) => !o.aktif) : tab === "pemasok" ? pemasok.some((p) => !p.aktif) : false;
+
+  const sumber = tab === "obat" ? obat.filter((o) => o.aktif !== arsip) : tab === "pemasok" ? pemasok.filter((p) => p.aktif !== arsip) : penyakit;
+  const cocok = q ? sumber.filter((x) => ("kode" in x ? cocokKata(q, x.kode, x.nama, x.medis, ...x.paket) : "isi" in x ? cocokKata(q, x.nama, x.isi) : cocokKata(q, x.nama, x.alamat, x.jenis))) : sumber;
+  const tampil = q || semua ? cocok : cocok.slice(0, PER_TAMPIL);
+
+  const adaPilih = tab === "penyakit" ? penyakit.find((k) => k.kode === pilih) : UUID.test(pilih) ? pilih : null;
+  const panel = satu("tambah") === "1" && boleh && tab !== "penyakit" ? "tambah" : adaPilih ? "profil" : null;
+  const [pObat, pPemasok] = await Promise.all([
+    panel === "profil" && tab === "obat" ? profilObat(db, sesi.klinikId, pilih, sekarang) : null,
+    panel === "profil" && tab === "pemasok" ? profilPemasok(db, sesi.klinikId, pilih) : null,
+  ]);
+
+  return (
+    <div className={`kt-halaman${panel ? " kt-dengan-panel" : ""}`}>
+      <Hero judul="Katalog" kalimat="Penyakit, obat, dan tempat beli. Ubah lewat ikon pensil; setiap perubahan tercatat." />
+      <div className="tabs" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={`/katalog?tab=${k}`} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label} <span className="chip c-neu">{jumlah[k]}</span></Link>)}</div>
+      <form method="get" className="kt-cari"><input type="hidden" name="tab" value={tab} /><input type="search" name="q" defaultValue={q} aria-label="Cari" placeholder={PLACEHOLDER[tab]} /></form>
+      <div className="kt-lay">
+        <section className="card" id="daftar" aria-label={JUDUL[tab]}>
+          {arsip && <p className="note">Diarsipkan: tidak muncul di Pemeriksaan, Stok, dan Belanja. Bisa dipulihkan.</p>}
+          <div className="between"><h2>{q ? `${cocok.length} hasil untuk “${q}”` : JUDUL[tab]}</h2>
+            {boleh && TAMBAH[tab] && <Link className="btn pri sm" href={href({ tambah: "1", pilih: "" })}>{TAMBAH[tab]}</Link>}</div>
+          {tampil.length ? (
+            <div className="kt-kisi">{tampil.map((x) => {
+              const id = "kode" in x ? x.kode : x.id;
+              return (
+                <Link key={id} href={href({ pilih: id, tambah: "" })} className={`kt-kartu${pilih === id ? " on" : ""}`}>
+                  {"kode" in x ? <><div className="between"><b>{x.nama}</b><span className="chip c-neu">{x.kode}</span></div><div className="small muted">{x.medis} · ±{x.perBulan}/bulan</div><div className="chips">{x.paket.slice(0, PAKET_KARTU).map((p) => <span key={p} className="chip c-info">{p}</span>)}</div></>
+                    : "isi" in x ? <><div className="between"><b>{x.nama}</b><span className={`chip ${x.golongan === "keras" ? "c-bad" : x.golongan === "bebas" ? "c-ok" : "c-info"}`}>{x.golongan === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[x.golongan]}</span></div><div className="small muted">{x.isi || "—"}</div><div className="between small"><span>Stok <b>{x.stok}</b> {x.satuan}</span><span>{x.harga ? rp(x.harga) : "—"}</span></div></>
+                    : <><div className="between"><b>{x.nama}</b><span className={`chip ${x.jenis === "pbf" ? "c-warn" : "c-info"}`}>{NAMA_JENIS[x.jenis as JenisPemasok]}</span></div><div className="small muted">{x.alamat ?? "—"}</div><div className="small">{x.lamaKirim === null ? "—" : x.lamaKirim === 0 ? "hari itu" : `±${x.lamaKirim} hari`} · {x.nObat} obat langganan</div></>}
+                </Link>
+              );
+            })}</div>
+          ) : <p className="note">Tidak ada. Cek ejaan atau nama dagang.</p>}
+          {!q && cocok.length > PER_TAMPIL && <Link className="btn sm" href={href({ semua: semua ? "" : "1" })}>{semua ? "Tampilkan yang sering saja" : `Tampilkan semua (${cocok.length})`}</Link>}
+          {adaArsip && <Link className="btn ghost sm" href={href({ arsip: arsip ? "" : "1", semua: "" })}>{arsip ? "← Kembali ke yang aktif" : "Lihat yang diarsipkan"}</Link>}
+        </section>
+        {panel && (
+          <aside className="kt-panel" aria-label="Profil">
+            <Link className="btn sm" href={href({ pilih: "", tambah: "" })}>✕ Tutup</Link>
+            {panel === "tambah" && <section className="card"><h2>{tab === "obat" ? "Obat baru" : "Tempat beli baru"}</h2>
+              {tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "" }} />}</section>}
+            {panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih && <ProfilPenyakitView k={adaPilih} />}
+            {pObat && <ProfilObatView p={pObat} boleh={boleh} />}
+            {pPemasok && <ProfilPemasokView p={pPemasok} boleh={boleh} />}
+            {panel === "profil" && tab !== "penyakit" && !pObat && !pPemasok && <section className="card"><p className="muted">Data tidak ditemukan.</p></section>}
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}
