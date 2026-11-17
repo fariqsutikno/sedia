@@ -1,4 +1,4 @@
-import { and, eq, inArray, min, sql } from "drizzle-orm";
+import { and, eq, inArray, min, ne, sql } from "drizzle-orm";
 import type { Tx } from "../../db";
 import { nomorDokumen } from "../../db/schema/audit";
 import { antrean, kunjungan, pasien } from "../../db/schema/pasien";
@@ -34,23 +34,44 @@ async function urutBerikut(tx: Tx, klinikId: string, tanggal: string, seri: stri
   return r.terakhir;
 }
 
-/** Memberi nomor di akhir antrean. Orang yang masih antre hari ini mendapat nomornya yang lama. */
-export async function daftarkan(tx: Tx, p: Pelaku, pasienId: string, sekarang: Date, o: { seri?: string; diambilOleh?: string } = {}): Promise<Antrean> {
+/** Nomor yang diterima: baris antrean dan apakah baru dibuat (false = orang itu sudah punya nomor aktif hari ini). */
+export type HasilNomor = { antrean: Antrean; baru: boolean };
+type OpsiNomor = { seri?: string; diambilOleh?: string; keperluan?: string };
+
+/**
+ * Memberi nomor di akhir antrean (seri D disisipkan sebelum nomor biasa pertama, setelah D lain). Orang yang masih antre hari ini
+ * mendapat nomornya yang lama; atomik per orang dan per hari lewat kunci antrean_nomor_uniq dan penomoran bertingkat.
+ */
+export async function ambilNomor(tx: Tx, p: Pelaku, pasienId: string, sekarang: Date, o: OpsiNomor = {}): Promise<HasilNomor> {
   const seri = o.seri ?? SERI_BIASA;
   if (o.diambilOleh) {
     const [teman] = await tx.select({ id: pasien.id }).from(pasien).where(and(eq(pasien.id, o.diambilOleh), eq(pasien.klinikId, p.klinikId), eq(pasien.jenis, "mahasiswi"), eq(pasien.status, "aktif")));
     if (!teman) throw new GalatSedia("TIDAK_DITEMUKAN");
   }
   const tanggal = hariIni(sekarang);
-  const [orang] = await tx.select({ id: pasien.id, status: pasien.status }).from(pasien).where(and(eq(pasien.id, pasienId), eq(pasien.klinikId, p.klinikId)));
+  const [orang] = await tx.select({ id: pasien.id, status: pasien.status }).from(pasien).where(and(eq(pasien.id, pasienId), eq(pasien.klinikId, p.klinikId))).for("update");
   if (!orang || orang.status !== "aktif") throw new GalatSedia("TIDAK_DITEMUKAN");
   const [ada] = await tx.select().from(antrean).where(and(eq(antrean.klinikId, p.klinikId), eq(antrean.tanggal, tanggal), eq(antrean.pasienId, pasienId), inArray(antrean.status, [...MASIH_ANTRE])));
-  if (ada) return ada;
+  if (ada) return { antrean: ada, baru: false };
   const urut = await urutBerikut(tx, p.klinikId, tanggal, seri);
+  let posisi = urut;
+  if (seri === SERI_DARURAT) {
+    // Sebelum nomor biasa pertama yang menunggu; nomor biasa bergeser satu supaya D lebih dulu tetap lebih dulu.
+    const [depan] = await tx.select({ p: min(antrean.posisi) }).from(antrean).where(and(eq(antrean.klinikId, p.klinikId), eq(antrean.tanggal, tanggal), eq(antrean.status, "menunggu"), ne(antrean.seri, SERI_DARURAT)));
+    if (depan?.p !== null && depan?.p !== undefined) {
+      posisi = depan.p;
+      await tx.update(antrean).set({ posisi: sql`${antrean.posisi} + 1` }).where(and(eq(antrean.klinikId, p.klinikId), eq(antrean.tanggal, tanggal), eq(antrean.status, "menunggu"), ne(antrean.seri, SERI_DARURAT)));
+    }
+  }
   const [baru] = await tx.insert(antrean).values({
-    klinikId: p.klinikId, tanggal, seri, urut, pasienId, keperluan: KEPERLUAN[seri], jamDaftar: sekarang, posisi: urut, diambilOleh: o.diambilOleh, createdBy: p.penggunaId,
+    klinikId: p.klinikId, tanggal, seri, urut, pasienId, keperluan: o.keperluan ?? KEPERLUAN[seri], jamDaftar: sekarang, posisi, diambilOleh: o.diambilOleh, createdBy: p.penggunaId,
   }).returning();
-  return baru;
+  return { antrean: baru, baru: true };
+}
+
+/** Nomor di akhir antrean untuk orang itu (nomor lama bila masih antre). */
+export async function daftarkan(tx: Tx, p: Pelaku, pasienId: string, sekarang: Date, o: { seri?: string; diambilOleh?: string } = {}): Promise<Antrean> {
+  return (await ambilNomor(tx, p, pasienId, sekarang, o)).antrean;
 }
 
 /** Memanggil: yang sedang diperiksa dijeda dulu (kembali ke depan antrean). Kunjungan jeda dilanjutkan; selain itu dibuat baru. */

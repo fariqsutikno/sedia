@@ -1,0 +1,31 @@
+/* Layar TV antrean (antrean-tv.md §2): kanvas 1920×1080, titik asal kiri atas, diskalakan lewat transform. */
+html,body{height:100%;margin:0;background:#0B1F3F;overflow:hidden}
+.tv-latar{width:100vw;height:100vh;overflow:hidden}
+.tv-kanvas{width:1920px;height:1080px;transform-origin:0 0;background:#EDF4FF;color:#14233A;padding:40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:32px;font-family:Manrope,system-ui,sans-serif}
+.tv-atas{display:flex;justify-content:space-between;align-items:flex-start}
+.tv-atas b{font-size:34px;font-weight:800}
+.tv-jam{display:flex;flex-direction:column;align-items:flex-end;color:#516178;font-size:24px}
+.tv-jam b{font-size:64px;color:#14233A;font-variant-numeric:tabular-nums}
+.tv-isi{flex:1;display:grid;grid-template-columns:1.35fr 1fr;gap:32px;min-height:0}
+.tv-kini{border-radius:36px;color:#fff;background:linear-gradient(135deg,#1F6FEB,#2D8CF0 55%,#2FA8F5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.tv-darurat{background:linear-gradient(135deg,#B3261E,#D9443A)}
+.tv-label{font-size:40px}
+.tv-nomor{font-size:300px;line-height:300px;font-weight:800}
+.tv-kapsul{font-size:52px;background:rgba(255,255,255,.2);border-radius:999px;padding:8px 40px}
+.tv-kedip{animation:tv-kedip 1s ease-in-out 3}
+@keyframes tv-kedip{50%{filter:brightness(1.25);transform:scale(1.015)}}
+.tv-kanan{display:flex;flex-direction:column;gap:32px;min-height:0}
+.tv-kartu{background:#fff;border-radius:28px;padding:28px 32px;flex:1}
+.tv-kartu h2{margin:0 0 12px;font-size:30px;color:#516178}
+.tv-baris{display:flex;justify-content:space-between;align-items:center;font-size:36px;padding:6px 20px;border-radius:16px;background:#E6F0FF;color:#1553B8;margin:6px 0}
+.tv-baris b{font-size:52px}
+.tv-baris span{font-size:24px}
+.tv-pertama{background:linear-gradient(90deg,#2FA8F5,#1F6FEB);color:#fff}
+.tv-merah{background:#FCE8E6;color:#B3261E}
+.tv-angka{display:flex;justify-content:space-around;align-items:center;text-align:center;flex:0 0 auto}
+.tv-angka b{display:block;font-size:72px}.tv-angka span{font-size:26px;color:#516178}
+.tv-bawah{display:flex;align-items:center;gap:24px;min-height:96px;background:#fff;border-radius:28px;padding:0 32px;font-size:34px;font-weight:700}
+.tv-tag{font-size:22px;background:#E6F0FF;color:#1553B8;border-radius:999px;padding:6px 20px}
+.tv-info{flex:1;animation:tv-masuk .4s ease}
+@keyframes tv-masuk{from{opacity:0}to{opacity:1}}
+.tv-bawah small{font-size:20px;color:#516178;font-weight:400}

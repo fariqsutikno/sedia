@@ -1,9 +1,11 @@
-import { Hero } from "../../components/shell/Hero";
-import { cariHalaman } from "../../lib/halaman";
+import { db } from "../../db";
+import { LayarTv } from "../../components/kios/LayarTv";
 import { wajibHalaman } from "../../server/auth/halaman";
+import { bacaLayar } from "../../server/kios/layar";
+import "../../styles/tv.css";
 
-// Public screen: outside the (app) frame on purpose, no menu or top bar.
+// Layar publik di luar kerangka: hanya nomor (konsep §8). Tidak ada nama, NIM, kamar, atau keluhan di data yang dikirim.
 export default async function Layar() {
-  await wajibHalaman("antrean-tv");
-  return <main style={{ padding: 16 }}><Hero judul={cariHalaman("antrean-tv")!.label} kalimat="Halaman ini belum dibangun." /></main>;
+  const sesi = await wajibHalaman("antrean-tv");
+  return <LayarTv awal={await bacaLayar(db, sesi.klinikId, new Date())} />;
 }

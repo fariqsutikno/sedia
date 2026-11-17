@@ -1,9 +1,13 @@
-import { Hero } from "../../components/shell/Hero";
-import { cariHalaman } from "../../lib/halaman";
+import { db } from "../../db";
+import { Kios } from "../../components/kios/Kios";
+import { levelCukup } from "../../server/auth/izin";
 import { wajibHalaman } from "../../server/auth/halaman";
+import { jumlahMenunggu } from "../../server/kios/kios";
+import "../../styles/kios.css";
 
-// Public screen: outside the (app) frame on purpose, no menu or top bar.
+// Layar publik di luar kerangka (tanpa menu). Perangkat kios masuk dengan akun yang berhak mengerjakan pemeriksaan.
 export default async function Layar() {
-  await wajibHalaman("kios");
-  return <main style={{ padding: 16 }}><Hero judul={cariHalaman("kios")!.label} kalimat="Halaman ini belum dibangun." /></main>;
+  const sesi = await wajibHalaman("kios");
+  if (!levelCukup(sesi.izin.pemeriksaan, "kerjakan")) return <main className="ks-kanvas"><p>Akun ini belum boleh mengoperasikan kios.</p></main>;
+  return <Kios unit={sesi.klinikNama} menunggu={await jumlahMenunggu(db, sesi.klinikId, new Date())} />;
 }
