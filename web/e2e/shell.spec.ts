@@ -68,7 +68,7 @@ test("HP 390 px: menu samping hilang, menu bawah 4 + Menu, lembar menu lengkap",
   await lembar.getByRole("link", { name: "Biaya pelayanan" }).click();
   await expect(page).toHaveURL(/\/biaya$/);
   await expect(lembar).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Biaya pelayanan" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Biaya pelayanan" })).toBeVisible();
 });
 
 test("HP 390 px: menu bawah Keuangan", async ({ page }) => {

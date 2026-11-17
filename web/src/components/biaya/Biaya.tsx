@@ -1,0 +1,149 @@
+import Link from "next/link";
+import { NAMA_PENANGGUNG, PENANGGUNG } from "../../lib/acuanBiaya";
+import { rp, rpJt } from "../../lib/format";
+import { kalimatTemuan, PER_HALAMAN } from "../../lib/rumus/biaya";
+import { bulanPenuh, tglLengkap } from "../../lib/tanggal";
+import type { Biaya } from "../../server/biaya/baca";
+import { GantiTalangan } from "../belanja/AksiUang";
+
+const PENUH = 100;
+const persenBatang = (nilai: number, maks: number) => (maks > 0 ? (nilai / maks) * PENUH : 0);
+const rentang = (a: number, b: number, f: (n: number) => string) => `${f(a)}–${f(b)}`;
+const Kotak = ({ label, nilai }: { label: string; nilai: string }) => <div className="bi-kotak"><span className="small muted">{label}</span><b>{nilai}</b></div>;
+const Sel = ({ n }: { n: number }) => (n > 0 ? <>{rp(n)}</> : <span className="muted">—</span>);
+
+export function KartuBiaya({ b, periodeTeks }: { b: Biaya; periodeTeks: string }) {
+  const { ringkas, penanggung, kelompok } = b;
+  const terbesar = Math.max(0, ...kelompok.map((k) => k.biaya));
+  return (
+    <section className="card" aria-label="Biaya pelayanan">
+      <div className="between"><h2>Biaya pelayanan</h2><span className="small muted">{periodeTeks} · {ringkas.n} kunjungan</span></div>
+      <p className="small muted">Gratis bagi mahasiswi & pegawai; ini biaya yang ditanggung kampus, bukan uang keluar.</p>
+      <div className="bi-kotak-baris">
+        <Kotak label="Biaya obat" nilai={rp(ringkas.obat)} /><Kotak label="Biaya layanan (BHP)" nilai={rp(ringkas.layanan)} />
+        <Kotak label="Obat rusak/kedaluwarsa" nilai={rp(b.rusak)} /><Kotak label="Rata-rata per kunjungan" nilai={rp(ringkas.rata)} />
+      </div>
+      <p className="bi-memo"><b>Nilai jasa perawat (memo):</b> {rp(ringkas.jasa)} · layanan senilai ini diberikan gratis. Bukan beban; gaji dibayar terpisah.</p>
+      <h3>Per penanggung</h3>
+      <div className="tbl"><table><thead><tr><th>Penanggung</th><th className="r">Kunjungan</th><th className="r">Biaya obat + layanan</th></tr></thead>
+        <tbody>{PENANGGUNG.map((p) => <tr key={p}><td>{NAMA_PENANGGUNG[p]}</td><td className="r">{penanggung[p].n}</td><td className="r">{rp(penanggung[p].biaya)}</td></tr>)}</tbody></table></div>
+      <h3>Biaya obat per kelompok obat</h3>
+      {kelompok.length ? kelompok.map((k) => (
+        <div key={k.kelompok} className="bi-batang"><span className="small">{k.kelompok}</span><span className="bi-bar"><i style={{ width: `${persenBatang(k.biaya, terbesar)}%` }} /></span><b className="small">{rp(k.biaya)}</b></div>
+      )) : <p className="small muted">Belum ada pemakaian obat pada periode ini.</p>}
+    </section>
+  );
+}
+
+export function TabelSilang({ b, periodeTeks }: { b: Biaya; periodeTeks: string }) {
+  const { silang } = b;
+  return (
+    <section className="card" aria-label="Tabel silang biaya obat">
+      <div className="between"><h2>Tabel silang biaya obat</h2><span className="small muted">{periodeTeks}</span></div>
+      {!b.lihatKlinis && <p className="small muted">Sel yang berisi kurang dari 5 kunjungan disembunyikan.</p>}
+      <div className="tbl geser"><table><thead><tr><th>Kelompok obat</th>{PENANGGUNG.map((p) => <th key={p} className="r">{NAMA_PENANGGUNG[p]}</th>)}<th className="r">Total</th></tr></thead>
+        <tbody>
+          {silang.baris.map((r) => (
+            <tr key={r.kelompok}><td>{r.kelompok}</td>{PENANGGUNG.map((p) => <td key={p} className="r">{b.sembunyi(r.kelompok, p) ? <span className="muted" title="Kurang dari 5 kunjungan">·</span> : <Sel n={r.sel[p].biaya} />}</td>)}<td className="r">{rp(r.total)}</td></tr>
+          ))}
+          <tr><td><b>Total</b></td>{PENANGGUNG.map((p) => <td key={p} className="r"><b>{rp(silang.total[p])}</b></td>)}<td className="r"><b>{rp(silang.jumlah)}</b></td></tr>
+        </tbody></table></div>
+    </section>
+  );
+}
+
+export function KartuPerkiraan({ b }: { b: Biaya }) {
+  const [bawah, atas] = b.perkiraan.total;
+  return (
+    <section className="card" aria-label="Perkiraan biaya">
+      <div className="between"><h2>Perkiraan biaya <span className="chip c-ai">✦ SEDIA</span></h2><span className="small muted">sampai Desember</span></div>
+      <div className="note ai"><b className="small">SEDIA ✦</b><br />Perkiraan biaya pelayanan sampai Desember <b>{rentang(bawah, atas, rpJt)}</b>.
+        {b.lihatAnggaran && b.adaAnggaran && <> Sisa anggaran {rpJt(b.sisa)}: {atas <= b.sisa ? <><b>cukup</b>, masih ada ±{rpJt(b.sisa - atas)} untuk stok awal tahun depan.</> : <><b>bisa kurang</b> bila kunjungan di batas atas.</>}</>}</div>
+      <div className="tbl"><table><thead><tr><th>Bulan</th><th className="r">Kunjungan</th><th className="r">Biaya (rentang)</th></tr></thead>
+        <tbody>
+          {b.perkiraan.baris.map((r, i) => <tr key={r.bulan}><td>{i === 0 ? `Sisa ${bulanPenuh(r.bulan)}` : bulanPenuh(r.bulan)}</td><td className="r">{rentang(r.kunjungan[0], r.kunjungan[1], String)}</td><td className="r">{rentang(r.biaya[0], r.biaya[1], rpJt)}</td></tr>)}
+          {b.lihatAnggaran && b.adaAnggaran && <tr><td><b>Sisa anggaran {b.tahun}</b></td><td /><td className="r"><b>{rpJt(b.sisa)}</b></td></tr>}
+        </tbody></table></div>
+      <p className="small muted">Dari laju kunjungan harian (rata-rata bulan ini dan sepekan terakhir) × biaya rata per kunjungan. Aturan, bukan model; bisa meleset.</p>
+    </section>
+  );
+}
+
+export function KartuUtang({ b }: { b: Biaya }) {
+  const total = b.utang.reduce((n, u) => n + u.nilai, 0);
+  return (
+    <section className="card" id="utang" aria-label="Utang ke perawat">
+      <div className="between"><h2>Utang ke perawat</h2>{total ? <span className="chip c-warn">{rp(total)}</span> : <span className="chip c-ok">Lunas</span>}</div>
+      <p className="small muted">Talangan dicatat sebagai utang kampus ke perawat sampai diganti keuangan.</p>
+      {b.utang.length ? b.utang.map((u) => (
+        <div key={u.id} className="between bi-utang"><div><b>{u.nomor}</b> · {u.ket}<div className="small muted">{u.tempat}</div></div>
+          {b.lihatAnggaran ? <GantiTalangan berkasId={u.berkasId} notaId={u.notaId} nilai={u.nilai} pembayar={u.pembayar} /> : <span className="chip c-warn">Menunggu keuangan</span>}</div>
+      )) : <p className="small muted">Tidak ada utang.</p>}
+    </section>
+  );
+}
+
+export function CekKeuangan({ b }: { b: Biaya }) {
+  const t = b.temuan;
+  const TAG = { tindak: ["c-bad", "Perlu ditindak"], perhatikan: ["c-warn", "Perhatikan"], baik: ["c-ok", "Baik"] } as const;
+  return (
+    <section className="card" aria-label="Cek kesehatan keuangan">
+      <div className="between"><h2>Cek kesehatan keuangan <span className="chip c-ai">✦ SEDIA</span></h2><span className="small muted">{bulanPenuh(b.bulan)}</span></div>
+      <div className="note ai"><b className="small">SEDIA ✦</b><br />{kalimatTemuan(t)}</div>
+      {t.map((x) => (
+        <div key={x.judul} className="between bi-temuan"><div><span className={`chip ${TAG[x.tingkat][0]}`}>{TAG[x.tingkat][1]}</span> <b>{x.judul}</b><div className="small muted">{x.ket}</div></div>
+          {x.aksi && (!x.aksi.hanyaKeuangan || b.lihatAnggaran) && <Link className="btn sm" href={x.aksi.href}>{x.aksi.label}</Link>}</div>
+      ))}
+      <p className="small muted">Dihitung dari angka di halaman ini; bisa meleset. Keputusan tetap di keuangan.</p>
+    </section>
+  );
+}
+
+export function TabKunjungan({ b, q, penanggung, hal, periodeTeks, ringkasHref }: { b: Biaya; q: string; penanggung: string; hal: number; periodeTeks: string; ringkasHref: (o: Record<string, string>) => string }) {
+  const cari = q.trim().toLowerCase();
+  const saring = b.baris.filter((r) => (penanggung === "semua" || r.penanggung === penanggung) && (!cari || r.nomor.toLowerCase().includes(cari) || (b.lihatKlinis && (r.pasien ?? "").toLowerCase().includes(cari)))).reverse();
+  const total = saring.length;
+  const halaman = Math.min(Math.max(1, hal), Math.max(1, Math.ceil(total / PER_HALAMAN)));
+  const tampil = saring.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN);
+  return (
+    <section className="card" aria-label="Baris pelayanan">
+      <div className="between"><h2>Baris pelayanan</h2><span className="small muted">satu baris per kunjungan selesai · tanpa diagnosis{b.lihatKlinis ? "" : " · tanpa nama"}</span></div>
+      <div className="bi-kotak-baris"><Kotak label={`${periodeTeks}${penanggung !== "semua" ? ` · ${NAMA_PENANGGUNG[penanggung as keyof typeof NAMA_PENANGGUNG]}` : ""}`} nilai={`${total} kunjungan`} />
+        <Kotak label="Biaya obat" nilai={rp(saring.reduce((n, r) => n + r.obat.reduce((m, o) => m + o.biaya, 0), 0))} /><Kotak label="Baris" nilai={String(total)} /></div>
+      <form className="row bi-saring" method="get"><input type="hidden" name="tab" value="baris" />
+        <input type="search" name="q" defaultValue={q} aria-label="Cari kunjungan" placeholder={b.lihatKlinis ? "Cari nama atau nomor…" : "Cari nomor kunjungan…"} />
+        <span className="seg">{(["semua", ...PENANGGUNG] as const).map((p) => <Link key={p} href={ringkasHref({ tab: "baris", q, penanggung: p })} className={penanggung === p ? "on" : ""} aria-current={penanggung === p}>{p === "semua" ? "Semua" : p === "tamu" ? "Tamu" : NAMA_PENANGGUNG[p]}</Link>)}</span></form>
+      <div className="tbl geser"><table><thead><tr><th>Kunjungan</th><th>{b.lihatKlinis ? "Pasien" : "Penanggung"}</th><th className="r">Obat</th><th className="r">Layanan</th></tr></thead>
+        <tbody>
+          {tampil.length ? tampil.map((r) => (
+            <tr key={r.id}><td><b>{r.nomor}</b><div className="small muted">{tglLengkap(r.tanggal)} · {r.jam}</div></td>
+              <td>{b.lihatKlinis ? <>{r.pasien}<div className="small muted">{NAMA_PENANGGUNG[r.penanggung]}</div></> : NAMA_PENANGGUNG[r.penanggung]}</td>
+              <td className="r">{rp(r.obat.reduce((n, o) => n + o.biaya, 0))}{b.lihatKlinis && <div className="small muted">{r.obatNama?.length ? r.obatNama.join(", ") : "—"}</div>}</td>
+              <td className="r">{rp(b.layananPer(r))}{b.lihatKlinis && r.tindakan.length > 0 && <div className="small muted">{r.tindakan.join(", ")}</div>}</td></tr>
+          )) : <tr><td colSpan={4} className="muted">Tidak ada.</td></tr>}
+        </tbody></table></div>
+      {total > PER_HALAMAN && (
+        <div className="between"><span className="small muted">{(halaman - 1) * PER_HALAMAN + 1}–{Math.min(total, halaman * PER_HALAMAN)} dari {total}</span>
+          <span className="row">{halaman > 1 ? <Link className="btn sm" href={ringkasHref({ tab: "baris", q, penanggung, hal: String(halaman - 1) })}>‹ Sebelumnya</Link> : <span className="btn sm" aria-disabled>‹ Sebelumnya</span>}
+            {halaman * PER_HALAMAN < total ? <Link className="btn sm" href={ringkasHref({ tab: "baris", q, penanggung, hal: String(halaman + 1) })}>Berikutnya ›</Link> : <span className="btn sm" aria-disabled>Berikutnya ›</span>}</span></div>
+      )}
+    </section>
+  );
+}
+
+export function TabLpj({ b }: { b: Biaya }) {
+  const l = b.lpj;
+  return (
+    <section className="card" aria-label="Tambahan di LPJ">
+      <div className="between"><h2>Tambahan di LPJ {bulanPenuh(b.bulan)}</h2><span className="small muted">baris baru</span></div>
+      <div className="tbl"><table><tbody>
+        <tr><td>Belanja</td><td className="r">{rp(l.belanja)}</td></tr><tr><td>Biaya obat</td><td className="r">{rp(l.obat)}</td></tr>
+        <tr><td>Biaya layanan (BHP)</td><td className="r">{rp(l.layanan)}</td></tr><tr><td>Obat rusak/kedaluwarsa</td><td className="r">{rp(l.rusak)}</td></tr>
+        <tr><td>Nilai persediaan akhir (obat)</td><td className="r">{rp(l.persediaanAkhir)}</td></tr><tr><td><i>Nilai jasa perawat (memo)</i></td><td className="r"><i>{rp(l.jasa)}</i></td></tr>
+      </tbody></table></div>
+      <p className="small muted">Kalimat di LPJ: “Selama {bulanPenuh(b.bulan)}, UKK memberikan {l.n} pelayanan gratis senilai {rp(l.obat + l.layanan + l.jasa)} (obat, bahan, dan jasa perawat).”</p>
+      <p className="small muted">Cek cocok persediaan (selisih belanja, pemakaian, dan stok) menyusul bersama opname bulanan.</p>
+      {b.lihatAnggaran && <Link className="btn sm" href="/anggaran">Buka LPJ di Anggaran ›</Link>}
+    </section>
+  );
+}

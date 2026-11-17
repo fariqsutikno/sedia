@@ -1,0 +1,22 @@
+/* Halaman Biaya pelayanan (biaya.md §2). Token dari sedia.css; kartu dari belanja.css. */
+.bi-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.bi-kolom{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bi-periode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px;padding:10px 16px}
+.bi-kotak-baris{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.bi-kotak{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-md);padding:8px 10px}
+.bi-kotak b{font-size:18px;font-variant-numeric:tabular-nums}
+.bi-memo{border:1px dashed var(--line-strong);border-radius:var(--radius-md);padding:8px 12px;font-size:13px}
+.bi-batang{display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;margin:4px 0}
+.bi-bar{height:10px;border-radius:5px;background:var(--surface-200);overflow:hidden}
+.bi-bar i{display:block;height:100%;background:var(--primary)}
+.bi-utang,.bi-temuan{padding:10px 0;border-top:1px solid var(--line)}
+.bi-saring{margin:8px 0}
+.seg a{display:inline-flex;align-items:center;padding:6px 12px;min-height:36px;text-decoration:none;color:inherit;border-left:1px solid var(--line-strong)}
+.seg a:first-child{border-left:0}
+.seg a.on{background:var(--primary-tint);color:var(--primary-ink);font-weight:700}
+.tabs a{padding:8px 12px;border-bottom:2px solid transparent;text-decoration:none;color:var(--ink-muted);white-space:nowrap}
+.tabs a.on{color:var(--primary-ink);border-bottom-color:var(--primary)}
+.tabs{overflow-x:auto;flex-wrap:nowrap}
+.geser{overflow-x:auto}
+@media (max-width:900px){.bi-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.bi-kotak-baris{grid-template-columns:repeat(2,minmax(0,1fr))}}
