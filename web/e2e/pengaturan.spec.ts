@@ -51,7 +51,7 @@ test("Perawat: navigasi 16 bagian, cari, daftar pilihan, jumlah wakil, tarif BHP
 
   // Bagian milik keuangan: tampil tetapi terkunci.
   await page.goto("/pengaturan?bagian=jasa");
-  await expect(page.getByText("Hanya keuangan yang bisa mengubah bagian ini.")).toBeVisible();
+  await expect(page.getByText("Hanya Wisnu Jatmiko, S.E., M.M. yang bisa mengubah bagian ini.")).toBeVisible();
   await expect(page.getByLabel("Tarif per kunjungan")).toBeDisabled();
   const r = await page.request.post("/api/v1/pengaturan/jasa", {
     headers: { "X-CSRF-Token": (await page.context().cookies()).find((c) => c.name.endsWith("sedia_csrf"))!.value, Origin: "http://localhost:3100" }, ["data"]: { dasar: 1, tindakan: {} },
@@ -84,7 +84,7 @@ test("Keuangan: kalender (validasi), NPWP, tarif jasa; bagian perawat terkunci",
   await expect(npwp).toHaveValue("12.345.678.9-012.345");
 
   await page.goto("/pengaturan?bagian=rujukan");
-  await expect(page.getByText("Hanya perawat yang bisa mengubah bagian ini.")).toBeVisible();
+  await expect(page.getByText("Hanya Ns. Laila Rahmawati, S.Kep. yang bisa mengubah bagian ini.")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Tambah tujuan" })).toHaveCount(0);
 });
 

@@ -38,12 +38,17 @@ type Isi = {
   nilai: import("../../lib/pengaturan").NilaiPengaturan; kalender: { id: string; nama: string; mulai: string; selesai: string }[]; batasTalangan: number | null;
   boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string; setup?: LangkahSetup[]; eksporKesehatan: boolean; eksporRupiah: boolean;
 };
+/** Tanpa hak, pilihan tetap terlihat (mati) dengan yang berlaku bertanda, seperti prototipe. */
+function PilihanBatasBaca({ batas }: { batas: number | null }) {
+  const pilihan = [["Tidak dibatasi", batas === null], [batas === null ? "Perlu persetujuan di atas batas" : `Perlu persetujuan di atas ${rp(batas)}`, batas !== null]] as const;
+  return <fieldset disabled className="pg-cara">{pilihan.map(([label, on]) => <label key={label}><input type="radio" name="batas-baca" checked={on} readOnly /> <b>{label}</b></label>)}</fieldset>;
+}
 function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
   const { nilai, boleh } = i;
   switch (b.id) {
     case "batas": return (
       <div><p>{i.batasTalangan === null ? "Tidak dibatasi: perawat boleh menalangi berapa pun; keuangan tetap mengganti setelah melihat nota." : `Perlu persetujuan di atas ${rp(i.batasTalangan)}: di atas batas, tombol talangan mati dan perawat minta persetujuan dulu.`}</p>
-        {boleh ? <BatasTalangan batas={i.batasTalangan} /> : null}</div>);
+        {boleh ? <BatasTalangan batas={i.batasTalangan} /> : <PilihanBatasBaca batas={i.batasTalangan} />}</div>);
     case "wakil": return <FormWakil maks={nilai.wakil.maks} boleh={boleh} />;
     case "rujukan": return <DaftarPilihan kunci="rujukan" daftar={nilai.rujukan} boleh={boleh} label="Tambah tujuan" />;
     case "aturan": return <DaftarPilihan kunci="aturan" daftar={nilai.aturan} boleh={boleh} label="Tambah aturan pakai" />;
@@ -100,7 +105,7 @@ export function KartuBagian({ b, kata, i, versi, jejak, namaPemilik }: { b: Bagi
   const tersimpan = (KUNCI_TERSIMPAN as readonly string[]).includes(b.id);
   return (
     <section className="card" aria-label={b.judul}>
-      <div className="between"><div><h2><Sorot teks={b.judul} kata={kata} /></h2><p className="small muted"><Sorot teks={b.ket} kata={kata} /></p></div><span className={`tag ${tanda.kelas}`}>{tanda.tanda}</span></div>
+      <div><div className="between"><h2><Sorot teks={b.judul} kata={kata} /></h2><span className={`tag ${tanda.kelas}`}>{tanda.tanda}</span></div><p className="small muted"><Sorot teks={b.ket} kata={kata} /></p></div>
       {!i.boleh && b.pemilik !== "peran" && b.tersedia && <p className="pg-kunci">Hanya {namaPemilik} yang bisa mengubah bagian ini.</p>}
       <IsiBagian b={b} i={i} />
       {tersimpan && versi && <RiwayatVersi versi={versi} />}

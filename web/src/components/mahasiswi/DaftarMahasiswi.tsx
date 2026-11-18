@@ -4,6 +4,7 @@ import "../../styles/mahasiswi.css";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useBukaLaci } from "../shell/LaciProfil";
+import { Hero } from "../shell/Hero";
 import { Ikon } from "../shell/Ikon";
 import { ASRAMA, PRODI } from "../../lib/mahasiswi/identitas";
 import { BARIS_PER_HALAMAN, PARAM_BAWAAN, STATUS_SARING, adaSaring, paramKeQuery, type ParamDaftar, type StatusSaring } from "../../lib/mahasiswi/param";
@@ -90,24 +91,18 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
   return (
     <>
       {node}
-      <div className="hero" style={{ flexDirection: "column", alignItems: "stretch" }}>
-        <div>
-          <h1>{LABEL_FASILITAS.orang}</h1>
-          <p style={{ margin: "4px 0 0" }}>Buku induk: data diri, wali, alergi, riwayat, dan surat. Untuk melayani, buka Pemeriksaan.</p>
+      <Hero judul={LABEL_FASILITAS.orang} kalimat="Buku induk: data diri, wali, alergi, riwayat, dan surat. Untuk melayani, buka Pemeriksaan.">
+        <div className="cari">
+          <Ikon nama="magnifying-glass" ukuran={20} className="ico" />
+          <input ref={cariRef} type="search" aria-label="Cari nama, NIM, atau kamar" placeholder="Cari nama, NIM, atau kamar… (tekan /)" value={teks} onChange={(e) => setTeks(e.target.value)} />
         </div>
-        <div className="row">
-          <div className="srch" style={{ flex: "1 1 280px" }}>
-            <Ikon nama="magnifying-glass" ukuran={16} className="ico" />
-            <input ref={cariRef} type="search" aria-label="Cari nama, NIM, atau kamar" placeholder="Cari nama, NIM, atau kamar… (tekan /)" value={teks} onChange={(e) => setTeks(e.target.value)} style={{ minHeight: 48 }} />
-          </div>
-          <button className="btn" onClick={() => setDialog("pindai")}>Pindai KTM</button>
-          <button className="btn" onClick={() => setDialog("impor")}>Impor data akademik</button>
-          <button className="btn" onClick={() => setDialog("tambah")}>+ Tambah</button>
-        </div>
-        <div className="small">
+        <button className="hbtn" onClick={() => setDialog("pindai")}><Ikon nama="identification" /> Pindai KTM</button>
+        <button className="hbtn" onClick={() => setDialog("impor")}>Impor data akademik</button>
+        <button className="hbtn" onClick={() => setDialog("tambah")}>+ Tambah</button>
+        <div className="sub kecil mhs-sub">
           {angka(ringkasan.aktif)} mahasiswi aktif · {angka(ringkasan.totalPegawai)} pegawai · impor terakhir {ringkasan.imporTerakhir ? tgl.format(new Date(ringkasan.imporTerakhir)) : "belum ada"}
         </div>
-      </div>
+      </Hero>
 
       {mhs && (
         <div className="mhs-ringkas">
@@ -156,8 +151,8 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
                   {baris.map((b) => (
                     <tr key={b.nomor} className="mhs-baris" onClick={() => bukaOrang(b)}>
                       <td data-label="Nama"><button type="button" className="nama-profil" style={{ fontWeight: 700 }} onClick={(e) => { e.stopPropagation(); bukaOrang(b); }}>{b.nama}</button> <Label b={b} /></td>
-                      <td data-label={mhs ? "NIM" : "Kode"} className="num">{b.nomor}</td>
-                      {mhs ? <><td data-label="Kamar">{b.kamar ?? "—"}</td><td data-label="Prodi" className="hp-sembunyi small">{b.unit} · {b.angkatan ?? "—"}</td></> : <td data-label="Unit">{b.unit}</td>}
+                      <td data-label={mhs ? "NIM" : "Kode"} className="small muted">{b.nomor}</td>
+                      {mhs ? <><td data-label="Kamar" className="small">{b.kamar ?? "—"}</td><td data-label="Prodi" className="hp-sembunyi small muted">{b.unit} · {b.angkatan ?? "—"}</td></> : <td data-label="Unit">{b.unit}</td>}
                     </tr>
                   ))}
                 </tbody>

@@ -111,7 +111,7 @@ export function Kios({ unit, menunggu: menungguAwal }: { unit: string; menunggu:
       <section className={`ks-layar${layar === "darurat" ? " ks-darurat" : ""}`} aria-live="polite">
         {layar === "awal" && <>
           <h1>Ambil nomor antrean</h1><div className="ks-pindai">Arahkan KTM ke pemindai</div>
-          <button type="button" className="ks-besar" onClick={() => setLayar("pindai")}>Pindai KTM</button>
+          <button type="button" className="ks-besar pri" onClick={() => setLayar("pindai")}>Pindai KTM</button>
           <button type="button" className="ks-teks" onClick={() => { setNim(""); setTeman(false); setLayar("cari"); }}>KTM tertinggal? Ketik NIM</button>
           <p className="ks-ket">{menunggu} orang menunggu · ±{menunggu * MENIT_PER_ORANG} menit</p></>}
         {layar === "pindai" && <><h1>Memindai…</h1><div className="ks-pindai ks-sapu">KTM</div><p className="ks-ket">Arahkan pemindai ke KTM. Atau <button type="button" className="ks-teks" onClick={() => setLayar("cari")}>ketik NIM</button>.</p></>}

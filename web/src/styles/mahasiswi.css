@@ -1,6 +1,6 @@
 .mhs-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
 .mhs-saring{position:sticky;top:12px}
-.mhs-ringkas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.mhs-ringkas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
 .mhs-kartu{text-align:left;cursor:pointer;font:inherit;color:inherit}
 .mhs-kartu.on{border:2px solid var(--primary);background:var(--primary-tint)}
 .mhs-kartu .metric{display:block}
@@ -25,3 +25,5 @@
 .radio-row label:has(input:checked),.fm-cek:has(input:checked){border-color:var(--primary);background:var(--primary-tint);color:var(--primary-ink);font-weight:600}
 input[type=radio],input[type=checkbox]{accent-color:var(--primary);margin:0}
 .fm-aksi{position:sticky;bottom:-20px;background:var(--surface-0);border-top:1px solid var(--line);padding-top:12px;margin:0 -20px -20px;padding:12px 20px}
+.mhs-sub{flex:1 1 100%}
+.mhs-baris .nama-profil{text-decoration:none}

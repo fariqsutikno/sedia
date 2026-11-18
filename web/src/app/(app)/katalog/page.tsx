@@ -3,6 +3,7 @@ import { db } from "../../../db";
 import { FormObat, FormPemasok, FormPenyakit } from "../../../components/katalog/FormKatalog";
 import { ProfilObatView, ProfilPemasokView, ProfilPenyakitView } from "../../../components/katalog/Profil";
 import { Hero } from "../../../components/shell/Hero";
+import { Ikon } from "../../../components/shell/Ikon";
 import { rp } from "../../../lib/format";
 import { cocokKata, NAMA_GOLONGAN, NAMA_JENIS, PER_TAMPIL, type JenisPemasok } from "../../../lib/katalog";
 import { levelCukup } from "../../../server/auth/izin";
@@ -53,14 +54,16 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
 
   return (
     <div className={`kt-halaman${panel ? " kt-dengan-panel" : ""}`}>
-      <Hero judul="Katalog" kalimat="Penyakit, obat, dan tempat beli. Ubah lewat ikon pensil; setiap perubahan tercatat." />
-      <div className="seg" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={`/katalog?tab=${k}`} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label} <span className="tag t-abu">{jumlah[k]}</span></Link>)}</div>
-      <form method="get" className="kt-cari"><input type="hidden" name="tab" value={tab} /><input type="search" name="q" defaultValue={q} aria-label="Cari" placeholder={PLACEHOLDER[tab]} /></form>
+      <Hero judul="Katalog" kalimat="Penyakit, obat, dan tempat beli. Ubah lewat ikon pensil; setiap perubahan tercatat.">
+        <div className="seg kt-tab" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={`/katalog?tab=${k}`} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}<span className="n">{jumlah[k]}</span></Link>)}</div>
+        <form method="get" className="cari"><input type="hidden" name="tab" value={tab} /><Ikon nama="magnifying-glass" ukuran={20} className="ico" /><input type="search" name="q" defaultValue={q} aria-label="Cari" placeholder={PLACEHOLDER[tab]} /></form>
+      </Hero>
       <div className="kt-lay">
         <section className="card" id="daftar" aria-label={JUDUL[tab]}>
           {arsip && <p className="note">Diarsipkan: tidak muncul di Pemeriksaan, Stok, dan Belanja. Bisa dipulihkan.</p>}
           <div className="between"><h2>{q ? `${cocok.length} hasil untuk “${q}”` : JUDUL[tab]}</h2>
-            {boleh && TAMBAH[tab] && <Link className="btn pri sm" href={href({ tambah: "1", pilih: "" })}>{TAMBAH[tab]}</Link>}</div>
+            <div className="row">{!q && cocok.length > tampil.length && <span className="small muted">{tampil.length} dari {cocok.length}</span>}
+              {boleh && <Link className="btn pri sm" href={href({ tambah: "1", pilih: "" })}>{TAMBAH[tab]}</Link>}</div></div>
           {tampil.length ? (
             <div className="kt-kisi">{tampil.map((x) => {
               const id = "kode" in x ? x.kode : x.id;
@@ -74,7 +77,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
             })}</div>
           ) : <p className="note">Tidak ada. Cek ejaan atau nama dagang.</p>}
           {!q && cocok.length > PER_TAMPIL && <Link className="btn sm" href={href({ semua: semua ? "" : "1" })}>{semua ? "Tampilkan yang sering saja" : `Tampilkan semua (${cocok.length})`}</Link>}
-          {adaArsip && <Link className="btn ghost sm" href={href({ arsip: arsip ? "" : "1", semua: "" })}>{arsip ? "← Kembali ke yang aktif" : "Lihat yang diarsipkan"}</Link>}
+          {adaArsip && <Link className="btn sm" href={href({ arsip: arsip ? "" : "1", semua: "" })}>{arsip ? "← Kembali ke yang aktif" : "Lihat yang diarsipkan"}</Link>}
         </section>
         {panel && (
           <aside className="kt-panel" aria-label="Profil">

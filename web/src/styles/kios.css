@@ -1,15 +1,16 @@
 /* Kios ambil nomor (kios.md §2): sasaran sentuh besar, layar penuh tanpa kerangka. */
 body{background:#EDF4FF}
-.ks-kanvas{max-width:1100px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:20px;font-size:18px;line-height:26px}
+.ks-kanvas{min-height:100vh;max-width:1100px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:20px;font-size:18px;line-height:26px}
+.ks-hero b{font-size:22px;font-weight:800}
 .ks-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#1F6FEB,#2D8CF0 55%,#2FA8F5)}
-.ks-layar{background:#fff;border-radius:28px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;box-shadow:0 8px 24px rgba(20,50,100,.12)}
+.ks-layar{flex:1;justify-content:center;background:#fff;border-radius:28px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;box-shadow:0 8px 24px rgba(20,50,100,.12)}
 .ks-layar h1{margin:0;font-size:40px;line-height:48px}
 .ks-pindai{width:min(100%,360px);aspect-ratio:1.6;border:3px dashed #8FA3BD;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#516178;position:relative;overflow:hidden}
 .ks-sapu::after{content:"";position:absolute;left:0;right:0;height:4px;background:#1F6FEB;animation:ks-sapu 1s linear infinite}
 @keyframes ks-sapu{from{top:0}to{top:100%}}
 .ks-besar{min-height:96px;width:min(100%,520px);border:0;border-radius:24px;background:#E6F0FF;color:#1553B8;font-size:28px;font-weight:800;cursor:pointer}
 .ks-besar.pri{background:linear-gradient(180deg,#2A7CF5,#1F6FEB);color:#fff}
-.ks-teks{min-height:64px;border:0;background:none;color:#1553B8;font-size:20px;font-weight:700;cursor:pointer;text-decoration:underline}
+.ks-teks{min-height:64px;border:0;background:none;color:#1553B8;font-size:20px;font-weight:700;cursor:pointer}
 .ks-ket{color:#516178;margin:0}
 .ks-nim{width:min(100%,420px);height:80px;font-size:40px;letter-spacing:6px;text-align:center;border:2px solid #BFD3F2;border-radius:16px}
 .ks-galat{background:#FCE8E6;color:#B3261E;border-radius:12px;padding:8px 16px;margin:0;font-weight:700}
