@@ -35,7 +35,7 @@ export const ATURAN_PAKAI = ["3×1 sesudah makan", "2×1 sesudah makan", "1×1 m
 export const ATURAN_BAWAAN = ATURAN_PAKAI[0];
 export const TINDAKAN_BAKU = ["Kompres", "Rawat luka", "Nebulizer", "Cek gula darah", "Cek tensi ulang", "Istirahat di ruang UKK", "Edukasi"] as const;
 export const TUJUAN_RUJUKAN = ["Puskesmas Sumbersari", "Klinik Pratama Al-Huda", "RS Citra Husada", "IGD RSD dr. Soebandi"] as const;
-export const ALASAN_BATAL = ["Salah pilih orang", "Mahasiswi pergi sebelum diperiksa", "Tercatat dua kali"] as const;
+export const ALASAN_BATAL = ["Salah pilih orang", "Pasien pergi sebelum diperiksa", "Tercatat dua kali"] as const;
 
 /** Paket obat tetap per kode penyakit, memakai nama obat di katalog (pemeriksaan.md §7.2). Kode lain: tanpa paket. */
 export const PAKET_OBAT: PaketObat = {

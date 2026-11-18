@@ -33,7 +33,7 @@ export async function bacaSetup(conn: Conn, klinikId: string, sekarang: Date): P
   return [
     { no: 1, judul: "Data UKK & kop", siap: !!(nama && alamat && npwp), ket: "Nama, alamat, dan NPWP lembaga muncul di surat, laporan, dan LPJ.", href: "/pengaturan?bagian=ukk", tombol: "Atur Data UKK & kop surat" },
     { no: 2, judul: "Pengguna & peran", siap: orang >= PENGGUNA_MINIMAL, ket: `${orang} pengguna aktif; perlu perawat dan keuangan.`, href: "/pengaturan?bagian=pengguna", tombol: "Lihat Pengguna & hak" },
-    { no: 3, judul: "Mahasiswi & pegawai", siap: mahasiswi > 0, ket: `${mahasiswi} orang di buku induk.`, href: "/mahasiswi", tombol: "Buka Mahasiswi (impor)" },
+    { no: 3, judul: "Data pasien (mahasiswi & pegawai)", siap: mahasiswi > 0, ket: `${mahasiswi} orang di buku induk.`, href: "/mahasiswi", tombol: "Buka Pasien (impor)" },
     { no: 4, judul: "Stok awal per batch", siap: batchAda > 0, ket: `${batchAda} batch bersisa atau berstatus aktif.`, href: "/stok", tombol: "Buka Stok" },
     { no: 5, judul: "Katalog & pemasok", siap: obatAda > 0 && pemasokAda > 0, ket: `${obatAda} obat aktif, ${pemasokAda} tempat beli.`, href: "/katalog", tombol: "Buka Katalog" },
     { no: 6, judul: "Anggaran tahun berjalan", siap: anggaran !== null, ket: anggaran ? `Anggaran ${tahun} sudah ditetapkan.` : `Anggaran ${tahun} belum ditetapkan.`, href: "/anggaran", tombol: "Buka Anggaran" },

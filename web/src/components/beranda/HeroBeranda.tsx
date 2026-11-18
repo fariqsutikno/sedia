@@ -53,7 +53,7 @@ export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: st
       <div className="br-hero-baris">
         <div className="br-cari">
           <input type="search" aria-label="Cari" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder={klinis ? "Cari mahasiswi (nama, NIM, kamar) atau obat…" : "Cari obat…"} />
+            placeholder={klinis ? "Cari pasien (nama, NIM, kamar) atau obat…" : "Cari obat…"} />
           {hasil && (
             <div className="br-hasil" role="listbox">
               <div className="small muted">{hasil.daftar.length + hasil.obat.length ? "Hasil teratas" : "Tidak ada yang cocok"}</div>

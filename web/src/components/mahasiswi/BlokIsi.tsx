@@ -37,7 +37,7 @@ export function BlokData({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
             <Kv k="NIM" v={<span className="num">{p.nomor}</span>} /><Kv k="Angkatan" v={kosong(p.angkatan)} />
             <Kv k="Program studi" v={p.unit} penuh /><Kv k="Asrama" v={kosong(p.asrama)} /><Kv k="Kamar" v={kosong(p.kamar)} />
             <Kv k="Tempat, tanggal lahir" v={p.tempat_lahir || p.tanggal_lahir ? `${p.tempat_lahir ?? "—"}, ${tampilTanggal(p.tanggal_lahir)}` : "—"} penuh />
-            <Kv k="HP mahasiswi" v={kosong(p.hp)} penuh /><Kv k="Alamat rumah" v={kosong(p.alamat)} penuh />
+            <Kv k="HP pasien" v={kosong(p.hp)} penuh /><Kv k="Alamat rumah" v={kosong(p.alamat)} penuh />
           </>}
         </div>
       ) : (
@@ -52,7 +52,7 @@ export function BlokData({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
               <option value="">Tidak tinggal di asrama</option>{ASRAMA.map((a) => <option key={a.huruf}>{a.nama}</option>)}
             </select>
           </Isian>
-          {teks("kamar", "Kamar")}{teks("tanggalLahir", "Tanggal lahir", "date")}{teks("tempatLahir", "Tempat lahir")}{teks("hp", "HP mahasiswi")}
+          {teks("kamar", "Kamar")}{teks("tanggalLahir", "Tanggal lahir", "date")}{teks("tempatLahir", "Tempat lahir")}{teks("hp", "HP pasien")}
           <div style={{ gridColumn: "1 / -1" }}>{teks("alamat", "Alamat rumah")}</div>
         </div>
       )}
@@ -142,7 +142,7 @@ export function BlokWali({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
             </div>
           ))}
           <p className="small" style={setuju ? { color: "var(--ink-muted)" } : { color: "var(--warning)", fontWeight: 700 }}>
-            {setuju ? "Mahasiswi setuju wali dikabari saat dirujuk/darurat." : "Belum ada persetujuan mahasiswi untuk mengabari wali."}
+            {setuju ? "Pasien setuju wali dikabari saat dirujuk/darurat." : "Belum ada persetujuan pasien untuk mengabari wali."}
           </p>
         </>
       ) : (
@@ -161,7 +161,7 @@ export function BlokWali({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
                 <input id={`uw-${i}-n`} type="text" value={w.nama} onChange={(e) => ubahSatu(i, { nama: e.target.value })} onBlur={(e) => ubahSatu(i, { nama: tanpaSapaan(e.target.value) })} />
               </Isian>
               <fieldset className="radio-row" style={{ border: 0, padding: 0, margin: 0 }}>
-                <legend className="small muted">Mahasiswi setuju UKK mengabari wali bila dirujuk atau darurat</legend>
+                <legend className="small muted">Pasien setuju UKK mengabari wali bila dirujuk atau darurat</legend>
                 {[true, false].map((v) => <label key={String(v)}><input type="radio" name={`uw-${i}-s`} checked={w.setujuDikabari === v} onChange={() => ubahSatu(i, { setujuDikabari: v })} /> {v ? "Ya" : "Tidak"}</label>)}
                 {galat[`wali.${i}.setujuDikabari`] && <span className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{galat[`wali.${i}.setujuDikabari`]}</span>}
               </fieldset>

@@ -12,3 +12,16 @@
   .mhs-grid td.hp-sembunyi{display:none}
   .mhs-grid .btn,.mhs-grid .fchip{min-height:44px}
 }
+
+/* Form dialog (Tambah/Ubah): bagian bernomor dalam kotak, isian dua kolom, pilihan ya/tidak sebagai tombol. */
+.fm{display:grid;gap:14px}
+.fm-seksi{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0;display:grid;gap:12px;min-width:0}
+.fm-seksi>legend{padding:0 6px;font-size:14px;font-weight:700;color:var(--ink)}
+.fm-dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fm-tanya{border:0;padding:0;margin:0;display:grid;gap:6px;min-width:0}
+.fm-tanya>legend{padding:0;font-size:12px;font-weight:500;color:var(--ink-muted)}
+.radio-row{gap:8px}
+.radio-row label,.fm-cek{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;background:var(--surface-0);font-size:14px;color:var(--ink)}
+.radio-row label:has(input:checked),.fm-cek:has(input:checked){border-color:var(--primary);background:var(--primary-tint);color:var(--primary-ink);font-weight:600}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary);margin:0}
+.fm-aksi{position:sticky;bottom:-20px;background:var(--surface-0);border-top:1px solid var(--line);padding-top:12px;margin:0 -20px -20px;padding:12px 20px}

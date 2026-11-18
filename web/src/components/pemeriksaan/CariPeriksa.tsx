@@ -70,7 +70,7 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
     <div className="pm-cari-baris">
       <div className="pm-cari">
         <input ref={kotak} type="search" value={q} onChange={(e) => { setQ(e.target.value); setPilih(0); }} onKeyDown={tombol} autoComplete="off" aria-label="Cari"
-          placeholder={darurat ? "Darurat: ketik nama atau NIM, lalu pilih" : "Cari nama, NIM, atau kamar mahasiswi… (tekan /)"} />
+          placeholder={darurat ? "Darurat: ketik nama atau NIM, lalu pilih" : "Cari nama, NIM, atau kamar pasien… (tekan /)"} />
         {hasil && q.trim().length >= CARI_MINIMAL && (
           <div className="pm-hasil" role="listbox">
             <div className="small muted">{hasil.length ? "↑↓ lalu Enter" : "Tidak ditemukan. Coba NIM atau pindai KTM."}</div>
@@ -87,7 +87,7 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
           </div>
         )}
       </div>
-      <button type="button" className="btn" title="Pindai KTM mahasiswi di depan Anda" onClick={() => setDialog("pindai")}>Pindai KTM</button>
+      <button type="button" className="btn" title="Pindai KTM pasien di depan Anda" onClick={() => setDialog("pindai")}>Pindai KTM</button>
       <button type="button" className="btn pm-merah" title="Layani tanpa antre" onClick={() => setDialog("darurat")}>Darurat</button>
 
       {calon && (

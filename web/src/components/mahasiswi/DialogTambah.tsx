@@ -15,7 +15,7 @@ const daftarDari = (teks: string) => [...new Set(teks.split(",").map((s) => s.tr
 type Form = { nim: string; nama: string; tanggalLahir: string; tempatLahir: string; prodi: string; angkatan: string; diAsrama: boolean; asrama: string; kamar: string; alamat: string; hp: string; golonganDarah: string };
 const AWAL: Form = { nim: "", nama: "", tanggalLahir: "", tempatLahir: "", prodi: PRODI[0].nama, angkatan: "", diAsrama: true, asrama: ASRAMA[0].nama, kamar: "", alamat: "", hp: "", golonganDarah: "" };
 
-/** Tambah mahasiswi dengan validasi §8.1 langsung di browser; server memeriksa ulang dengan aturan yang sama. */
+/** Tambah pasien dengan validasi §8.1 langsung di browser; server memeriksa ulang dengan aturan yang sama. */
 export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (nomor: string, nama: string) => void }) {
   const buka = useBukaLaci();
   const [sekarang] = useState(() => new Date());
@@ -85,7 +85,7 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
     </Isian>
   );
   const jawaban = (nama: string, label: string, d: { pilih: Jawab; teks: string }, setD: (v: { pilih: Jawab; teks: string }) => void, k: string, saran?: string[]) => (
-    <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
+    <fieldset className="fm-tanya">
       <legend className="small muted">{label}</legend>
       <div className="radio-row">
         {([["tidak", "Tidak ada"], ["ada", "Ada"]] as const).map(([v, l]) => (
@@ -97,15 +97,14 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
       {tampilGalat(k) && <span className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{tampilGalat(k)}</span>}
     </fieldset>
   );
-  const dua = { display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 10 } as const;
-
+  
   return (
-    <Modal judul="Tambah mahasiswi" tutup={tutup} lebar={640}>
-      <form onSubmit={simpan} noValidate style={{ display: "grid", gap: 14 }}>
+    <Modal judul="Tambah pasien" tutup={tutup} lebar={640}>
+      <form onSubmit={simpan} noValidate className="fm">
         <p className="small muted" style={{ margin: 0 }}>Biasanya lewat impor tiap semester. Ini untuk yang belum ada di data akademik.</p>
 
-        <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10 }}>
-          <legend><b>1 · Identitas</b></legend>
+        <fieldset className="fm-seksi">
+          <legend>1 · Identitas</legend>
           <div className="row" style={{ alignItems: "flex-end" }}>
             <div style={{ flex: 1 }}>{teks("nim", "NIM", { ph: "2026.03.4001", ubah: ubahNim, bantu: "Format tahun masuk.kode prodi.nomor urut. Prodi dan angkatan terisi dari NIM." })}</div>
             <button type="button" className="btn" onClick={() => document.getElementById("t-nim")?.focus()} title="Arahkan pemindai USB ke KTM; kodenya masuk ke kolom NIM">Pindai</button>
@@ -116,10 +115,10 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
             </p>
           )}
           {teks("nama", "Nama lengkap", { bantu: "Tanpa gelar atau sapaan." })}
-          <div style={dua}>
+          <div className="fm-dua">
             {teks("tanggalLahir", "Tanggal lahir", { tipe: "date" })}{teks("tempatLahir", "Tempat lahir (disarankan)")}
           </div>
-          <div style={dua}>
+          <div className="fm-dua">
             <Isian label="Program studi" untuk="t-prodi" galat={tampilGalat("prodi")}>
               <select id="t-prodi" value={f.prodi} onChange={(e) => set("prodi", e.target.value)} onBlur={() => sentuh("prodi")}>{PRODI.map((p) => <option key={p.kode}>{p.nama}</option>)}</select>
             </Isian>
@@ -131,11 +130,11 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
           </div>
         </fieldset>
 
-        <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10 }}>
-          <legend><b>2 · Tempat tinggal</b></legend>
-          <label><input type="checkbox" checked={f.diAsrama} onChange={(e) => set("diAsrama", e.target.checked)} /> Tinggal di asrama</label>
+        <fieldset className="fm-seksi">
+          <legend>2 · Tempat tinggal</legend>
+          <label className="fm-cek"><input type="checkbox" checked={f.diAsrama} onChange={(e) => set("diAsrama", e.target.checked)} /> Tinggal di asrama</label>
           {f.diAsrama && (
-            <div style={dua}>
+            <div className="fm-dua">
               <Isian label="Asrama" untuk="t-asrama" galat={tampilGalat("asrama")}>
                 <select id="t-asrama" value={f.asrama} onChange={(e) => set("asrama", e.target.value)}>{ASRAMA.map((a) => <option key={a.huruf}>{a.nama}</option>)}</select>
               </Isian>
@@ -145,8 +144,8 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
           {teks("alamat", "Alamat asal (disarankan)", { ph: "Jl. …, Kec. …, Kab. …" })}
         </fieldset>
 
-        <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10 }}>
-          <legend><b>3 · Kesehatan</b></legend>
+        <fieldset className="fm-seksi">
+          <legend>3 · Kesehatan</legend>
           {jawaban("alergi", "Alergi obat", alergi, setAlergi, "alergi", DAFTAR_ALERGI)}
           {jawaban("kronis", "Kondisi kronis", kronis, setKronis, "kondisiKronis")}
           <Isian label="Golongan darah (disarankan)" untuk="t-golonganDarah">
@@ -154,10 +153,10 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
           </Isian>
         </fieldset>
 
-        <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 10 }}>
-          <legend><b>4 · Kontak</b></legend>
-          {teks("hp", "HP mahasiswi", { tipe: "tel", ph: "08xx-xxxx-xxxx", ubah: (v) => set("hp", formatHp(v)) })}
-          <div style={dua}>
+        <fieldset className="fm-seksi">
+          <legend>4 · Kontak</legend>
+          {teks("hp", "HP pasien", { tipe: "tel", ph: "08xx-xxxx-xxxx", ubah: (v) => set("hp", formatHp(v)) })}
+          <div className="fm-dua">
             <Isian label="Hubungan wali" untuk="t-wali-hubungan" galat={tampilGalat("wali.0.hubungan")}>
               <select id="t-wali-hubungan" value={wali.hubungan} onChange={(e) => setWali({ ...wali, hubungan: e.target.value })}>{DAFTAR_HUBUNGAN.map((h) => <option key={h}>{h}</option>)}</select>
             </Isian>
@@ -168,8 +167,8 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
           <Isian label="No. HP / WhatsApp wali" untuk="t-wali-hp" galat={tampilGalat("wali.0.hp")}>
             <input id="t-wali-hp" type="tel" placeholder="08xx-xxxx-xxxx" value={wali.hp} onChange={(e) => setWali({ ...wali, hp: formatHp(e.target.value) })} onBlur={() => sentuh("wali.0.hp")} />
           </Isian>
-          <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend className="small muted">Mahasiswi setuju UKK mengabari wali bila dirujuk atau darurat</legend>
+          <fieldset className="fm-tanya">
+            <legend className="small muted">Pasien setuju UKK mengabari wali bila dirujuk atau darurat</legend>
             <div className="radio-row">
               {([["ya", "Ya"], ["tidak", "Tidak"]] as const).map(([v, l]) => <label key={v}><input type="radio" name="setuju" checked={wali.setuju === v} onChange={() => { setWali({ ...wali, setuju: v }); sentuh("wali.0.setujuDikabari"); }} /> {l}</label>)}
             </div>
@@ -178,7 +177,7 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
         </fieldset>
 
         {pesan && <p className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700, margin: 0 }}>{pesan}</p>}
-        <div className="between">
+        <div className="between fm-aksi">
           <span className="small muted">{sah ? "Semua isian wajib sudah sah." : <>Masih {urutan.length} isian belum sah. <button type="button" className="btn sm ghost" onClick={keIsianPertama}>Ke isian pertama</button></>}</span>
           <span className="row"><button type="button" className="btn" onClick={tutup}>Batal</button><button className="btn pri" disabled={!sah || sibuk}>Simpan</button></span>
         </div>

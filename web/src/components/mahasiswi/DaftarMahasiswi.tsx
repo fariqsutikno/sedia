@@ -1,4 +1,5 @@
 "use client";
+import { LABEL_FASILITAS } from "../../lib/fasilitas";
 import "../../styles/mahasiswi.css";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -91,7 +92,7 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
       {node}
       <div className="hero" style={{ flexDirection: "column", alignItems: "stretch" }}>
         <div>
-          <h1>Mahasiswi</h1>
+          <h1>{LABEL_FASILITAS.orang}</h1>
           <p style={{ margin: "4px 0 0" }}>Buku induk: data diri, wali, alergi, riwayat, dan surat. Untuk melayani, buka Pemeriksaan.</p>
         </div>
         <div className="row">
