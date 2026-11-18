@@ -1,31 +1,35 @@
-/* Layar TV antrean (antrean-tv.md §2): kanvas 1920×1080, titik asal kiri atas, diskalakan lewat transform. */
+/* Layar TV antrean (antrean-tv.md §2): kanvas 1920×1080, titik asal kiri atas, diskalakan lewat transform. Ukuran dan grid disalin dari prototipe antrean-tv.html. */
 html,body{height:100%;margin:0;background:#0B1F3F;overflow:hidden}
 .tv-latar{width:100vw;height:100vh;overflow:hidden}
-.tv-kanvas{width:1920px;height:1080px;transform-origin:0 0;background:#EDF4FF;color:#14233A;padding:40px 48px;box-sizing:border-box;display:flex;flex-direction:column;gap:32px;font-family:Manrope,system-ui,sans-serif}
-.tv-atas{display:flex;justify-content:space-between;align-items:flex-start}
-.tv-atas b{font-size:34px;font-weight:800}
-.tv-jam{display:flex;flex-direction:column;align-items:flex-end;color:#516178;font-size:24px}
-.tv-jam b{font-size:64px;color:#14233A;font-variant-numeric:tabular-nums}
-.tv-isi{flex:1;display:grid;grid-template-columns:1.35fr 1fr;gap:32px;min-height:0}
-.tv-kini{border-radius:36px;color:#fff;background:linear-gradient(135deg,#1F6FEB,#2D8CF0 55%,#2FA8F5);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-.tv-darurat{background:linear-gradient(135deg,#B3261E,#D9443A)}
-.tv-label{font-size:40px}
-.tv-nomor{font-size:300px;line-height:300px;font-weight:800}
-.tv-kapsul{font-size:52px;background:rgba(255,255,255,.2);border-radius:999px;padding:8px 40px}
-.tv-kedip{animation:tv-kedip 1s ease-in-out 3}
+.tv-latar *{box-sizing:border-box}
+.tv-kanvas{width:1920px;height:1080px;transform-origin:0 0;background:#EDF4FF;color:#14233A;padding:40px 48px;display:grid;grid-template-rows:auto 1fr auto;gap:32px;font-family:Manrope,system-ui,sans-serif;font-size:16px;line-height:normal}
+.tv-atas{display:flex;justify-content:space-between;align-items:center}
+.tv-unit{font-size:34px;font-weight:800}
+.tv-unit small{display:block;font-size:22px;font-weight:600;color:#516178}
+.tv-jam{text-align:right;display:flex;flex-direction:column;align-items:flex-end;font-size:24px;font-weight:600;color:#516178}
+.tv-jam b{font-size:64px;line-height:64px;font-weight:800;color:#14233A;font-variant-numeric:tabular-nums}
+.tv-isi{display:grid;grid-template-columns:1.35fr 1fr;gap:32px;min-height:0}
+.tv-kini{border-radius:36px;color:#fff;background:linear-gradient(120deg,#1F6FEB,#2D8CF0 55%,#2FA8F5);box-shadow:0 8px 24px rgba(20,50,100,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px}
+.tv-darurat{background:linear-gradient(120deg,#B3261E,#D9443A)}
+.tv-label{font-size:40px;font-weight:700;opacity:.92}
+.tv-nomor{font-size:300px;line-height:300px;font-weight:800;letter-spacing:-6px;font-variant-numeric:tabular-nums;margin:12px 0}
+.tv-kapsul{font-size:52px;font-weight:800;background:rgba(255,255,255,.18);border-radius:999px;padding:8px 40px}
+.tv-kedip{animation:tv-kedip 1s ease 3}
 @keyframes tv-kedip{50%{filter:brightness(1.25);transform:scale(1.015)}}
-.tv-kanan{display:flex;flex-direction:column;gap:32px;min-height:0}
-.tv-kartu{background:#fff;border-radius:28px;padding:28px 32px;flex:1}
-.tv-kartu h2{margin:0 0 12px;font-size:30px;color:#516178}
-.tv-baris{display:flex;justify-content:space-between;align-items:center;font-size:36px;padding:6px 20px;border-radius:16px;background:#E6F0FF;color:#1553B8;margin:6px 0}
-.tv-baris b{font-size:52px}
-.tv-baris span{font-size:24px}
-.tv-pertama{background:linear-gradient(90deg,#2FA8F5,#1F6FEB);color:#fff}
+.tv-kanan{display:grid;grid-template-rows:auto 1fr;gap:24px;min-height:0}
+.tv-kartu{background:#fff;border:1px solid #D6E4F8;border-radius:32px;padding:22px 32px;min-height:0;overflow:hidden}
+.tv-kartu h2{margin:0 0 14px;font-size:30px;line-height:normal;font-weight:700;color:#516178}
+.tv-baris{display:flex;align-items:center;justify-content:space-between;background:#E6F0FF;color:#1553B8;border-radius:20px;padding:4px 28px;margin-top:12px;font-size:52px;line-height:64px;font-weight:800;font-variant-numeric:tabular-nums}
+.tv-baris:first-of-type{margin-top:0}
+.tv-baris small{font-size:26px;font-weight:700;opacity:.8}
+.tv-pertama{background:linear-gradient(135deg,#2FA8F5,#1F6FEB);color:#fff}
 .tv-merah{background:#FCE8E6;color:#B3261E}
-.tv-angka{display:flex;justify-content:space-around;align-items:center;text-align:center;flex:0 0 auto}
-.tv-angka b{display:block;font-size:72px}.tv-angka span{font-size:26px;color:#516178}
-.tv-bawah{display:flex;align-items:center;gap:24px;min-height:96px;background:#fff;border-radius:28px;padding:0 32px;font-size:34px;font-weight:700}
-.tv-tag{font-size:22px;background:#E6F0FF;color:#1553B8;border-radius:999px;padding:6px 20px}
+.tv-kosong{margin:0;padding:48px 0;text-align:center;font-size:36px;font-weight:700;color:#516178}
+.tv-angka{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-content:center}
+.tv-angka b{display:block;font-size:72px;line-height:80px;font-weight:800;color:#14233A}
+.tv-angka span{font-size:26px;font-weight:600;color:#516178}
+.tv-bawah{display:flex;align-items:center;gap:24px;min-height:96px;background:#fff;border:1px solid #D6E4F8;border-radius:28px;padding:22px 32px;font-size:34px;font-weight:700}
+.tv-tag{flex:none;font-size:22px;background:#E6F0FF;color:#1553B8;border-radius:999px;padding:6px 18px}
 .tv-info{flex:1;animation:tv-masuk .4s ease}
 @keyframes tv-masuk{from{opacity:0}to{opacity:1}}
-.tv-bawah small{font-size:20px;color:#516178;font-weight:400}
+.tv-bawah small{flex:none;font-size:20px;color:#516178;font-weight:600}
