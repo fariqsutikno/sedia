@@ -111,7 +111,7 @@ tr:last-child td{border-bottom:0}
 .n-warn{background:var(--warning-tint);color:var(--warning)}.n-bad{background:var(--danger-tint);color:var(--danger)}.n-info{background:var(--primary-tint);color:var(--primary)}
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-size:12px;line-height:18px;font-weight:600;color:var(--ink-muted)}
-input[type=text],input[type=number],input[type=search],input[type=password],input[type=tel],input[type=date],input[type=email],input[type=url],select,textarea{border:1px solid var(--line-2);border-radius:var(--radius-md);padding:0 12px;background:var(--surface-0);min-height:44px;width:100%}
+input:not([type]),input[type=text],input[type=number],input[type=search],input[type=password],input[type=tel],input[type=date],input[type=email],input[type=url],select,textarea{border:1px solid var(--line-2);border-radius:var(--radius-md);padding:0 12px;background:var(--surface-0);min-height:44px;width:100%}
 textarea{padding:10px 12px;min-height:64px;resize:vertical}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
