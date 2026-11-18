@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { db } from "../../../db";
+import { FormSaring } from "../../../components/aktivitas/FormSaring";
 import { PerluDicek } from "../../../components/aktivitas/PerluDicek";
 import { Hero } from "../../../components/shell/Hero";
-import { KUNCI_JENIS, LABEL_JENIS, LABEL_RENTANG, RENTANG_CEPAT, rentangCepat, SEMBUNYI_RINCIAN, type KunciJenis, type RentangCepat } from "../../../lib/aktivitas";
+import { Ikon } from "../../../components/shell/Ikon";
+import { BARIS_PER_MUAT, KUNCI_JENIS, LABEL_JENIS, LABEL_RENTANG, RENTANG_CEPAT, rentangCepat, SEMBUNYI_RINCIAN, type KunciJenis, type RentangCepat } from "../../../lib/aktivitas";
+import { inisialNama, warnaOrang } from "../../../lib/kalimatAktivitas";
 import { hariIni } from "../../../lib/rumus/stok";
 import { tglPanjang } from "../../../lib/tanggal";
 import { ZONA_KLINIK } from "../../../lib/zona";
@@ -17,13 +20,16 @@ const JAM = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit
 const TGL = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK });
 const TANGGAL = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_KLINIK });
 const jam = (d: Date) => JAM.format(d).replace(":", ".");
-const inisial = (nama: string) => (nama === "SEDIA" ? "✦" : nama.replace(/^(Ns\.|Pak|Ibu)\s+/, "").split(" ").slice(0, 2).map((x) => x[0]).join("").toUpperCase());
 
 const Perubahan = ({ b }: { b: BarisAktivitas }) => (
   b.tersembunyi ? <span className="small muted">{SEMBUNYI_RINCIAN}</span>
-    : b.sebelum && b.sebelum !== "—" ? <span><s className="muted">{b.sebelum}</s> <span aria-label="menjadi">→</span> <b>{b.sesudah}</b></span> : <b>{b.sesudah ?? "—"}</b>
+    : !b.sebelum && !b.sesudah ? null
+      : <span className="ak-ubah">{b.sebelum && <><span className="ak-seb">{b.sebelum}</span><span aria-label="menjadi">→</span></>}{b.sesudah && <b>{b.sesudah}</b>}</span>
 );
-const Label = ({ jenis }: { jenis: KunciJenis }) => <span className={`ak-label ak-${LABEL_JENIS[jenis].warna}`}>{LABEL_JENIS[jenis].label}</span>;
+const Label = ({ jenis }: { jenis: KunciJenis }) => { const w = LABEL_JENIS[jenis].warna; return <span className={`tag t-${w === "teal" ? "ai" : w}`}>{LABEL_JENIS[jenis].label}</span>; };
+const Avatar = ({ b }: { b: BarisAktivitas }) => (
+  <span className={`ak-avatar ${b.orangId ? `ak-w${warnaOrang(b.orangId)}` : "sedia"}`} aria-hidden>{b.orangId ? inisialNama(b.orangLengkap) : "✦"}</span>
+);
 
 export default async function Aktivitas({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sesi = await wajibHalaman("aktivitas");
@@ -37,8 +43,8 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
   const cek = levelCukup(sesi.izin.selisih_stok, "setujui") ? await bacaPerluDicek(db, sesi.klinikId, new Date()) : null;
   const tabCek = !!cek && satu("tab") === "cek";
   const tabBar = (
-    <div className="seg" role="tablist"><Link href="/aktivitas" role="tab" aria-selected={!tabCek} className={tabCek ? "" : "on"}>Semua catatan</Link>
-      {cek && <Link href="/aktivitas?tab=cek" role="tab" aria-selected={tabCek} className={tabCek ? "on" : ""}>Perlu dicek ✦{cek.belum.length > 0 && <> <span className="cnt">{cek.belum.length}</span></>}</Link>}</div>
+    <div className="seg ak-tabs" role="tablist"><Link href="/aktivitas" role="tab" aria-selected={!tabCek} className={tabCek ? "" : "on"}>Semua catatan</Link>
+      {cek && <Link href="/aktivitas?tab=cek" role="tab" aria-selected={tabCek} className={tabCek ? "on" : ""}>Perlu dicek ✦{cek.belum.length > 0 && <> <span className="n">{cek.belum.length}</span></>}</Link>}</div>
   );
   if (cek && tabCek) return <div className="ak-halaman"><Hero judul="Catatan aktivitas" kalimat="Siapa mengubah apa, kapan, dari apa menjadi apa. Catatan tidak bisa dihapus atau diubah." />{tabBar}<PerluDicek hasil={cek} /></div>;
   const { total, baris, orang } = await bacaAktivitas(db, sesi.klinikId, lihatKlinis, s);
@@ -49,20 +55,21 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
   const kueri = (o: Record<string, string>) => `/aktivitas?${new URLSearchParams(Object.entries({ ...s, tampil: satu("tampil"), filter: satu("filter"), ...o }).filter(([, v]) => v)).toString()}`;
   const unduh = `/api/v1/aktivitas/ekspor?${new URLSearchParams(Object.entries(s).filter(([, v]) => v)).toString()}`;
 
+  const batas = Math.max(BARIS_PER_MUAT, Number(satu("n")) || 0);
+  const tampil = baris.slice(0, batas);
   const hariBaris = new Map<string, BarisAktivitas[]>();
-  for (const b of baris) { const k = TANGGAL.format(b.waktu); hariBaris.set(k, [...(hariBaris.get(k) ?? []), b]); }
+  for (const b of tampil) { const k = TANGGAL.format(b.waktu); hariBaris.set(k, [...(hariBaris.get(k) ?? []), b]); }
 
   return (
     <div className="ak-halaman">
       <Hero judul="Catatan aktivitas" kalimat="Siapa mengubah apa, kapan, dari apa menjadi apa. Catatan tidak bisa dihapus atau diubah." />
       {tabBar}
-      <form method="get" className="ak-alat" aria-label="Cari dan saring">
+      <FormSaring>
         <input type="hidden" name="tampil" value={satu("tampil")} /><input type="hidden" name="filter" value={bukaPanel ? "1" : ""} />
-        <input type="search" name="q" defaultValue={s.q} aria-label="Cari" placeholder="Cari isi catatan… (mis. PB-2611, Parasetamol)" />
-        <Link className="btn" href={kueri({ filter: bukaPanel ? "" : "1" })} aria-expanded={bukaPanel}>Filter{filterAktif > 0 && <span className="tag t-biru">{filterAktif}</span>}</Link>
+        <div className="cari isi"><Ikon nama="magnifying-glass" className="ico" /><input type="search" name="q" defaultValue={s.q} aria-label="Cari" placeholder="Cari isi catatan… (mis. PB-2611, Parasetamol)" /></div>
+        <Link className="btn" href={kueri({ filter: bukaPanel ? "" : "1" })} aria-expanded={bukaPanel}><Ikon nama="funnel" ukuran={16} />Filter{filterAktif > 0 && <span className="tag t-biru">{filterAktif}</span>}</Link>
         <span className="seg"><Link href={kueri({ tampil: "" })} className={!tabel ? "on" : ""} aria-pressed={!tabel}>Linimasa</Link><Link href={kueri({ tampil: "tabel" })} className={tabel ? "on" : ""} aria-pressed={tabel}>Tabel</Link></span>
-        {baris.length ? <a className="btn" href={unduh}>Ekspor CSV</a> : <span className="btn" aria-disabled>Ekspor CSV</span>}
-        <button className="btn pri">Cari</button>
+        {baris.length > 0 && <a className="btn" href={unduh}>Ekspor CSV</a>}
         {bukaPanel && (
           <div className="card ak-panel">
             <div className="field"><label htmlFor="ak-orang">Orang</label><select id="ak-orang" name="orang" defaultValue={s.orang}><option value="">Semua orang</option>{orang.map((o) => <option key={o.id} value={o.id}>{o.nama}</option>)}<option value="sistem">SEDIA</option></select></div>
@@ -73,19 +80,20 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
               {ada && <Link href="/aktivitas?filter=1">Hapus saringan</Link>}</div>
           </div>
         )}
-      </form>
-      <p className="small muted">{baris.length} dari {total} catatan</p>
+      </FormSaring>
+      <p className="small muted">{tampil.length} dari {ada ? baris.length : total} catatan</p>
       {!baris.length ? <section className="card"><p className="muted ak-kosong">Tidak ada catatan untuk saringan ini.</p></section>
         : tabel ? (
           <section className="card ak-tabel"><div className="tbl geser"><table><thead><tr><th>Waktu</th><th>Oleh</th><th>Jenis</th><th>Apa</th><th>Sebelum → sesudah</th><th>Alasan</th></tr></thead>
-            <tbody>{baris.map((b) => <tr key={b.id}><td className="ak-waktu">{TGL.format(b.waktu)} {jam(b.waktu)}</td><td className="ak-waktu">{b.orang}</td><td><Label jenis={b.jenis} /></td><td>{b.apa}</td><td><Perubahan b={b} /></td><td className="small">{b.alasan || "—"}</td></tr>)}</tbody></table></div></section>
+            <tbody>{tampil.map((b) => <tr key={b.id}><td className="ak-waktu">{TGL.format(b.waktu)} {jam(b.waktu)}</td><td className="ak-waktu">{b.orang}</td><td><Label jenis={b.jenis} /></td><td>{b.apa}</td><td><Perubahan b={b} /></td><td className="small">{b.alasan || "—"}</td></tr>)}</tbody></table></div></section>
         ) : [...hariBaris].map(([tgl, daftar]) => (
           <section key={tgl} aria-label={tgl}><h3 className="ak-hari">{tgl === hari ? "Hari ini · " : ""}{tglPanjang(tgl)}</h3>
             <div className="card ak-linimasa">{daftar.map((b) => (
-              <div key={b.id} className="ak-entri"><span className="ak-jam">{jam(b.waktu)}</span><span className={`ak-avatar${b.orang === "SEDIA" ? " sedia" : ""}`} aria-hidden>{inisial(b.orang)}</span>
+              <div key={b.id} className="ak-entri"><span className="ak-jam">{jam(b.waktu)}</span><Avatar b={b} />
                 <div><div><b>{b.orang}</b> · {b.apa} <Label jenis={b.jenis} /></div><div className="small"><Perubahan b={b} /></div>{b.alasan && <div className="small muted">Alasan: {b.alasan}</div>}</div></div>
             ))}</div></section>
         ))}
+      {baris.length > tampil.length && <div className="ak-lagi"><Link className="btn" href={kueri({ n: String(batas + BARIS_PER_MUAT) })}>Tampilkan lebih banyak</Link></div>}
       <p className="small muted">Salah catat? Buat koreksi baru dari halaman asalnya; catatan lama tetap ada.</p>
     </div>
   );

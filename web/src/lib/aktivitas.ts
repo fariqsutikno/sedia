@@ -22,15 +22,6 @@ const PETA: Record<string, KunciJenis> = {
 export const kunciJenis = (jenis: string): KunciJenis => PETA[jenis] ?? "pengaturan";
 export const jenisTulisDari = (kunci: KunciJenis): string[] => Object.entries(PETA).filter(([, v]) => v === kunci).map(([k]) => k);
 
-/** sebelum/sesudah tersimpan sebagai JSON; tampil sebagai teks. Kosong → "—". */
-export function teksNilai(v: unknown): string {
-  if (v === null || v === undefined || v === "") return "—";
-  if (typeof v === "string") return v;
-  if (Array.isArray(v)) return v.length ? v.map(teksNilai).join(", ") : "—";
-  if (typeof v === "object") return Object.entries(v as Record<string, unknown>).map(([k, x]) => `${k}: ${teksNilai(x)}`).join(", ") || "—";
-  return String(v);
-}
-
 export const RENTANG_CEPAT = ["hari", "7", "30", "semua"] as const;
 export type RentangCepat = (typeof RENTANG_CEPAT)[number];
 export const LABEL_RENTANG: Record<RentangCepat, string> = { hari: "Hari ini", "7": "7 hari", "30": "30 hari", semua: "Semua" };
@@ -44,5 +35,8 @@ export function rentangCepat(r: RentangCepat, hari: string): { dari: string; sam
 export const SEMBUNYI_RINCIAN = "Rincian kesehatan hanya untuk perawat.";
 /** Batas baris yang dimuat satu halaman (tanpa penomoran halaman, PRD §3.5); yang lebih tua tidak ikut sampai saringan menyempit. */
 export const MAKS_BARIS = 1000;
+
+/** Catatan yang tampil per muat; "Tampilkan lebih banyak" menambah sebanyak ini. */
+export const BARIS_PER_MUAT = 20;
 
 export const NAMA_HASIL = { wajar: "Wajar", ditindak: "Sudah ditindak" } as const;

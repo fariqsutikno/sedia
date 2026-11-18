@@ -38,7 +38,7 @@ describe("catatan aktivitas", () => {
     expect((await bacaAktivitas(tx, k, false, { ...KOSONG, q: "Amoksisilin" })).baris).toHaveLength(0);
     expect((await bacaAktivitas(tx, k, true, { ...KOSONG, q: "Amoksisilin" })).baris).toHaveLength(1);
     // Nilai objek tampil sebagai teks; pelaku sistem = SEDIA.
-    expect(keuangan.baris.find((b) => b.jenis === "talangan")).toMatchObject({ orang: "SEDIA", sebelum: "nilai: 100" });
+    expect(keuangan.baris.find((b) => b.jenis === "talangan")).toMatchObject({ orang: "SEDIA", sebelum: "Nilai: Rp 100" });
   }));
 
   it("saringan_orang_jenis_tanggal_dan_ekspor_tercatat", () => dalamTx(async (tx, k, u) => {

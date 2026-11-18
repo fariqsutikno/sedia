@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jenisTulisDari, kunciJenis, rentangCepat, teksNilai } from "./aktivitas";
+import { jenisTulisDari, kunciJenis, rentangCepat } from "./aktivitas";
 
 describe("aktivitas", () => {
   it("pengelompokan jenis", () => {
@@ -8,9 +8,6 @@ describe("aktivitas", () => {
     expect(kunciJenis("Masuk/keluar")).toBe("akses");
     expect(kunciJenis("jenis baru")).toBe("pengaturan");
     expect(jenisTulisDari("opname")).toContain("Stok opname");
-  });
-  it("teks nilai", () => {
-    expect([teksNilai(null), teksNilai("a"), teksNilai({ stok: 5 }), teksNilai(["x", "y"]), teksNilai([])]).toEqual(["—", "a", "stok: 5", "x, y", "—"]);
   });
   it("rentang cepat", () => {
     expect(rentangCepat("hari", "2026-11-09")).toEqual({ dari: "2026-11-09", sampai: "2026-11-09" });

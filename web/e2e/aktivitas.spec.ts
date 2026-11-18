@@ -15,14 +15,13 @@ test("Perawat: linimasa, tabel, cari, saring jenis, ekspor tercatat", async ({ p
   // Masuk tercatat; saring jenis "Masuk & keluar".
   await page.getByRole("link", { name: "Filter" }).click();
   await page.getByLabel("Jenis").selectOption("akses");
-  await page.getByRole("button", { name: "Cari" }).click();
+  await expect(page).toHaveURL(/jenis=akses/);
   await expect(page.getByText(/Laila|laila/).first()).toBeVisible();
   await page.getByRole("link", { name: "Tabel" }).click();
   await expect(page.getByRole("columnheader", { name: "Sebelum → sesudah" })).toBeVisible();
 
   // Cari tanpa hasil.
   await page.getByRole("searchbox", { name: "Cari" }).fill("zzzz-tidak-ada");
-  await page.getByRole("button", { name: "Cari" }).click();
   await expect(page.getByText("Tidak ada catatan untuk saringan ini.")).toBeVisible();
 
   // Ekspor CSV: berkas terunduh dan pengunduhan tercatat.

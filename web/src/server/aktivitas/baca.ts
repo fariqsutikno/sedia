@@ -2,14 +2,15 @@ import { and, count, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import type { db, Tx } from "../../db";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { pengguna } from "../../db/schema/orang";
-import { jenisTulisDari, kunciJenis, MAKS_BARIS, teksNilai, type KunciJenis } from "../../lib/aktivitas";
+import { jenisTulisDari, kunciJenis, MAKS_BARIS, type KunciJenis } from "../../lib/aktivitas";
+import { kalimatPerubahan, rapikanTeks } from "../../lib/kalimatAktivitas";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { catatAktivitas } from "../audit/catat";
 
 type Conn = Tx | typeof db;
 export type Saringan = { q: string; orang: string; jenis: KunciJenis | ""; dari: string; sampai: string };
 export type BarisAktivitas = {
-  id: string; waktu: Date; orangId: string | null; orang: string; jenis: KunciJenis; apa: string; sebelum: string | null; sesudah: string | null; alasan: string | null;
+  id: string; waktu: Date; orangId: string | null; orang: string; orangLengkap: string; jenis: KunciJenis; apa: string; sebelum: string | null; sesudah: string | null; alasan: string | null;
   /** True bila isi klinis disembunyikan dari pembaca ini (hanya Perawat yang melihatnya). */
   tersembunyi: boolean;
 };
@@ -48,9 +49,11 @@ export async function bacaAktivitas(conn: Conn, klinikId: string, lihatKlinis: b
     orang: orang.map((o) => ({ id: o.id, nama: o.nama ?? o.lengkap })),
     baris: rows.map(({ a, nama, lengkap }) => {
       const sembunyi = a.isiKlinis && !lihatKlinis;
+      // Hanya cara tampil: data tersimpan tidak diubah (catatan audit append-only).
+      const ubah = sembunyi ? { sebelum: null, sesudah: null } : kalimatPerubahan(a.sebelum, a.sesudah);
       return {
-        id: a.id, waktu: a.waktu, orangId: a.penggunaId, orang: a.penggunaId ? (nama ?? lengkap ?? "—") : "SEDIA", jenis: kunciJenis(a.jenis),
-        apa: sembunyi ? TEKS_TERSEMBUNYI : a.apa, sebelum: sembunyi ? null : teksNilai(a.sebelum), sesudah: sembunyi ? null : teksNilai(a.sesudah), alasan: sembunyi ? null : a.alasan, tersembunyi: sembunyi,
+        id: a.id, waktu: a.waktu, orangId: a.penggunaId, orang: a.penggunaId ? (nama ?? lengkap ?? "—") : "SEDIA", orangLengkap: lengkap ?? "SEDIA", jenis: kunciJenis(a.jenis),
+        apa: sembunyi ? TEKS_TERSEMBUNYI : rapikanTeks(a.apa), ...ubah, alasan: sembunyi || !a.alasan ? null : rapikanTeks(a.alasan), tersembunyi: sembunyi,
       };
     }),
   };
