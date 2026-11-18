@@ -4,84 +4,46 @@ import { masukSebagai } from "./bantu";
 
 test.beforeAll(() => { execSync("pnpm seed", { stdio: "pipe" }); });
 
-const hariEd = async (page: import("@playwright/test").Page) =>
-  (await page.locator('td[data-label="ED terdekat"]').allTextContents()).map((t) => parseInt(t, 10));
-
-test("t13 Laila: tab ED, urut ED terdekat, Kartu stok", async ({ page }) => {
+test("t13 Laila: filter, cari, panel batch dengan riwayat keluar-masuk", async ({ page }) => {
   await masukSebagai(page, "laila", "/stok");
+  await expect(page.getByRole("heading", { name: "Stok & opname" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Lapor rusak / ED" })).toBeDisabled();
-  await page.getByRole("tab", { name: "ED ≤ 90 hari" }).click();
-  await expect(page).toHaveURL(/tab=ed90/);
-  await page.getByRole("link", { name: "ED terdekat" }).click();
-  await expect(page).toHaveURL(/sort=ed/);
-  await expect(page.getByRole("columnheader", { name: /ED terdekat/ })).toHaveAttribute("aria-sort", "ascending");
-  const hari = await hariEd(page);
-  expect(hari.length).toBeGreaterThan(0);
-  expect(hari.every((h) => h <= 90)).toBe(true);
-  expect(hari[0]).toBe(Math.min(...hari));
-  expect(hari).toEqual([...hari].sort((a, b) => a - b));
+  await expect(page.getByText("Pilih obat untuk melihat batch dan kedaluwarsa.")).toBeVisible();
+  const jumlahChip = async (nama: string) => Number(await page.getByRole("button", { name: new RegExp(`^${nama}`) }).locator("b").innerText());
+  const semua = await jumlahChip("Semua obat");
+  await page.getByRole("button", { name: /^Semua obat/ }).click();
+  await expect(page.locator(".orow")).toHaveCount(semua);
+  await page.getByRole("button", { name: /^Hampir habis/ }).click();
+  await expect(page.locator(".orow")).toHaveCount(await jumlahChip("Hampir habis"));
 
-  const nama = (await page.locator("tbody tr").first().locator("td").first().innerText()).split("\n")[0].trim();
-  const tombol = page.locator("tbody tr").first().getByRole("button", { name: "Kartu stok" });
-  await tombol.click();
-  const dialog = page.getByRole("dialog", { name: `Kartu stok · ${nama}` });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText(/Sisa yang bisa dipakai:/)).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Tutup" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  await expect(tombol).toBeFocused();
-
-  await page.getByRole("link", { name: "ED terdekat" }).click(); // toggles to descending
-  await expect(page.getByRole("columnheader", { name: /ED terdekat/ })).toHaveAttribute("aria-sort", "descending");
-  expect((await hariEd(page))[0]).toBe(Math.max(...hari));
+  await page.locator(".orow").first().click();
+  const panel = page.getByRole("complementary", { name: "Batch obat" });
+  await expect(panel.getByRole("heading", { name: "Batch" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: /Keluar-masuk/ })).toBeVisible();
 });
 
-test("cari: URL menjadi keadaan, simbol dibaca apa adanya, tombol kembali memulihkan tab", async ({ page }) => {
-  await masukSebagai(page, "laila", "/stok");
-  await page.getByLabel("Cari obat…").fill("amok");
-  await expect(page).toHaveURL(/q=amok/);
-  await expect(page.locator("tbody tr").first()).toContainText("Amoksisilin");
-  await page.getByLabel("Cari obat…").fill("_");
-  await expect(page.getByText("Tidak ada obat yang cocok.")).toBeVisible();
-  await page.getByRole("tab", { name: "ED ≤ 90 hari" }).click();
-  await expect(page).toHaveURL(/tab=ed90/);
-  await page.goBack();
-  await expect(page.getByRole("tab", { name: "Semua" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Cari obat…")).toHaveValue("_");
-});
-
-test("cari: spasi di tengah kata tidak hilang saat mengetik pelan", async ({ page }) => {
+test("cari: mencari ke semua obat, simbol dibaca apa adanya", async ({ page }) => {
   await masukSebagai(page, "laila", "/stok");
   const kotak = page.getByLabel("Cari obat…");
-  // Mengetik sebelum hidrasi selesai menghapus isi kotak; ulangi sampai kotak benar-benar hidup.
-  await expect(async () => {
-    await kotak.fill("");
-    await kotak.pressSequentially("asam ");
-    await expect(page).toHaveURL(/q=asam$/, { timeout: 1500 });
-  }).toPass();
-  await page.waitForTimeout(500);
-  await expect(kotak).toHaveValue("asam ");
-  await kotak.pressSequentially("mefenamat", { delay: 30 });
-  await expect(page).toHaveURL(/q=asam\+mefenamat|q=asam%20mefenamat/);
-  await expect(kotak).toHaveValue("asam mefenamat");
-  await expect(page.locator("tbody tr").first()).toContainText("Asam mefenamat");
+  // Mengetik sebelum hidrasi selesai menghapus isi kotak; ulangi sampai tertahan.
+  await expect(async () => { await kotak.fill("amok"); await expect(page.locator(".orow").first()).toContainText("Amoksisilin", { timeout: 1000 }); }).toPass();
+  await expect(page.locator(".orow").first()).toContainText("Amoksisilin");
+  await kotak.fill("_");
+  await expect(page.getByText("Tidak ada obat yang cocok.")).toBeVisible();
+  await kotak.fill("asam mefenamat");
+  await expect(page.locator(".orow").first()).toContainText("Asam mefenamat");
 });
 
-test("Stok desktop: tanpa Urutkan, petunjuk tampil; 390 px: Urutkan tampil, petunjuk tersembunyi, tanpa scroll mendatar", async ({ page }) => {
+test("Stok 390 px: tanpa scroll mendatar, panel batch jadi laci yang bisa ditutup", async ({ page }) => {
   await masukSebagai(page, "laila", "/stok");
-  await expect(page.getByLabel("Urutkan", { exact: true })).toBeHidden();
-  await expect(page.getByText("klik judul kolom untuk mengurutkan")).toBeVisible();
-
   await page.setViewportSize({ width: 390, height: 800 });
-  await expect(page.getByLabel("Urutkan", { exact: true })).toBeVisible();
-  await expect(page.getByText("klik judul kolom untuk mengurutkan")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await page.getByLabel("Urutkan", { exact: true }).selectOption("ed");
-  await expect(page).toHaveURL(/sort=ed/);
-  await page.getByLabel("Arah urutan").selectOption("desc");
-  await expect(page).toHaveURL(/dir=desc/);
-  await expect(page.locator('td[data-label="Obat"]').first()).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Batch obat" })).toBeHidden();
+  await page.locator(".orow").first().click();
+  const laci = page.getByRole("complementary", { name: "Batch obat" });
+  await expect(laci).toBeVisible();
+  await laci.getByRole("button", { name: "Tutup" }).click();
+  await expect(laci).toBeHidden();
 });
 
 test("API stok: galat sesuai katalog", async ({ page, request }) => {
@@ -112,7 +74,7 @@ test("AC-SH-1: Stok tanpa scroll mendatar di 390, 820, 1100, 1440 px", async ({ 
   await masukSebagai(page, "laila", "/stok");
   for (const width of [390, 820, 1100, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect(page.locator("tbody tr").first()).toBeVisible();
+    await expect(page.locator(".orow").first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `lebar ${width}`).toBeLessThanOrEqual(width);
   }
 });

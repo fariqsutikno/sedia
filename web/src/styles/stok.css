@@ -1,0 +1,29 @@
+/* Tab Stok: daftar obat + panel batch (acuan: sedia-prototipe halaman/stok.html). Token dari sedia.css. */
+.stok-tab{max-width:560px;margin-bottom:14px}
+.stok-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+.stok-panel{position:sticky;top:12px}
+.orow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid transparent;border-top-color:var(--line);background:none;border-radius:14px;padding:10px 12px;cursor:pointer}
+.orow:first-child{border-top-color:transparent}
+.orow:hover,.orow.on{background:#F4F8FF;border-color:var(--line)}
+.orow .angka{font-weight:800;font-size:15px}
+.batch{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;display:grid;gap:4px}
+.batch.dulu{border:2px solid var(--primary)}
+.batch.lewat{background:var(--danger-tint);border-color:#F2B8B2}
+.bar{height:6px;border-radius:99px;background:#E1EBFA;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.batch.lewat .bar i{background:var(--danger)}
+.kotak3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kotak3>div{background:#F4F8FF;border-radius:12px;padding:8px 10px}
+.kotak3 b{display:block;font-size:18px;line-height:24px}
+.mini{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.tutup-hp,.tirai{display:none}
+@media (max-width:760px){
+  .orow{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.orow .c3{grid-column:1/-1}.orow .c4{display:none}
+  .stok-grid{grid-template-columns:1fr}
+  /* HP: panel jadi laci dari kanan, hanya saat satu obat dipilih */
+  .stok-panel{display:none}
+  .stok-panel.buka{display:block;position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);z-index:60;overflow:auto;background:#fff;box-shadow:-12px 0 32px rgba(20,50,100,.2);padding:18px}
+  .stok-panel.buka>.card{border:0;box-shadow:none;background:none;padding:0}
+  .tutup-hp{display:inline-flex}
+  .tirai.buka{display:block;position:fixed;inset:0;background:rgba(20,35,58,.35);z-index:59}
+  .kotak3 b{font-size:16px}
+}
