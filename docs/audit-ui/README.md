@@ -213,3 +213,24 @@ Aturan umum: **ikuti prototipe dan utamakan UX**, kecuali bentrok dengan kesepak
 1. **Kalimat peringatan AI**: ikut prototipe, label "SEDIA ✦" saja. Bila `docs/06-ai-spec.md` atau `docs/08-acceptance.md` mewajibkan kalimat itu (kesepakatan sisi AI), tampilkan **sekali** sebagai satu baris kecil di kotak, jangan dobel.
 2. **Kartu stok**: tombol per baris dibuang (ikut prototipe). API `kartu-stok` tetap ada; riwayat masuk–keluar boleh tampil di panel kanan batch bila prototipe memberi tempat.
 3. **Tombol "Terapkan"**: dihapus. Periode langsung berlaku saat diubah (ganti URL).
+
+---
+
+## 6. Hasil perbaikan (T0–T11)
+
+Perbandingan HP (390px) T11: kepala, tab `.seg`, tombol, kartu, dan tabel sudah sejajar prototipe di 14 halaman; tidak ada halaman yang meluber ke samping. Selisih HP yang tersisa: bilah atas produk (judul halaman + titik status + lonceng + avatar) tidak ada di HP prototipe; tabel silang Biaya lebih lebar dari kartu di HP (kolom Total tergulir ke samping, di prototipe membungkus); data dev berbeda dari data contoh prototipe (jumlah dan angka), jadi panjang halaman tidak sama; overlay "N" di potret adalah indikator dev Next, bukan produk. Potret akhir: `tangkapan-sesudah/<halaman>-1440|1920|hp.png`.
+
+Per tugas (selesai / belum bisa, butuh data atau backend / bentrok backend-ML):
+
+- **T0**: komponen prototipe dipindah ke `sedia.css`. T11 menambah: aturan `.hero .seg` kaca satu kali di `sedia.css` (salinan di biaya/katalog/perkiraan dihapus), ikon `trash` di `shell/Ikon.tsx` dipakai Belanja/Draf.
+- **T1** (1bfb4e2) Stok. Belum: chip Lewat ED, golongan-lemari, cari no. batch, tombol karantina/koreksi/lapor.
+- **T2** (14f504f). Kepala kampus tidak punya kolom data.
+- **T3** (570d6e1) Belanja. Pilihan tanggal gabungan: API saran tidak menerima tanggal. Tag "bisa kosong" butuh waktu kirim pemasok. Tanpa WhatsApp dan "Dari mana angka". Draf tidak dikelompokkan.
+- **T4** (69fd992) Anggaran/Biaya. Dua baris batas persetujuan "Belum tersedia". Per kelompok obat memakai biaya terpakai. Tanpa Lihat nota.
+- **T5** (cff0c70). Tanpa tautan cara menghitung per penyakit.
+- **T6** (37be132) Laporan. Penanda tangan keuangan tetap generik.
+- **T7** (f471677) Aktivitas. Kalimat tersimpan tidak diubah (append-only).
+- **T8** (1516db7) Beranda/Pemeriksaan. Tanpa baris Terakhir di kartu Berikutnya, tanpa Ingatkan; form kunjungan belum dibandingkan visual.
+- **T9** (51d1220) Katalog/Pengaturan/Pasien/Kios. Lencana "naik n%" butuh tren per penyakit dari ML. Riwayat versi Batas belum ada. Batas versi aktif masih dialog.
+- **T10** (734d325) Perkiraan. Akar "0 bulan": worker belum dijalankan di dev, bukan bug. Selisih lanjutan: strip 4 kotak, kartu per penyakit + sparkline, grafik 640px, heatmap, "Artinya untuk UKK", "Seberapa tepat", "Cara SEDIA menebak", tata letak dua kolom.
+- **T11**: rapi duplikasi CSS/ikon, lintasan HP, bagian ini.

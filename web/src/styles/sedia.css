@@ -43,6 +43,11 @@ span.seg{display:inline-flex}
 .seg button,.seg a{flex:1;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;font-size:13px;color:var(--ink-muted);cursor:pointer;white-space:nowrap;padding:0 6px}
 .seg .on{background:#fff;color:var(--primary-ink);box-shadow:0 1px 3px rgba(20,50,100,.15)}
 .seg .on-ok{background:var(--success-tint);color:var(--success)}.seg .on-bad{background:var(--danger-tint);color:var(--danger)}.seg .on-warn{background:var(--warning-tint);color:var(--warning)}
+.hero .seg{width:max-content;max-width:100%;overflow-x:auto;background:rgba(255,255,255,.18)}
+.hero .seg a{color:#fff;padding:0 14px;font-size:14px;text-decoration:none}
+.hero .seg a.on{background:#fff;color:var(--primary-ink)}
+.hero .seg .n{background:transparent;color:inherit;opacity:.75;padding:0}
+@media (max-width:700px){.hero .seg{width:100%}}
 .seg .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--primary-tint);color:var(--primary-ink);font-size:11px;line-height:18px;margin-left:4px;padding:0 5px}
 /* filter status: pil dengan lencana angka */
 .chips{display:flex;gap:8px;flex-wrap:wrap}

@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { rp, angka } from "../../lib/format";
 import { KELIPATAN_KEMASAN } from "../../lib/rumus/pesan";
+import { Ikon } from "../shell/Ikon";
 import { NamaProfil } from "../shell/LaciProfil";
 import { DialogAksi, TombolDialog } from "./DialogAksi";
 import { kirimAksi, toast } from "./kirim";
@@ -16,11 +17,6 @@ const MIN_HURUF_CARI = 2;
 const MAKS_HASIL_CARI = 6;
 
 const teksCukup = (hari: number | null) => (hari === null ? "tanpa pemakaian" : hari < 1 ? "habis hari ini" : `cukup ${Math.floor(hari)} hari`);
-
-/** Tong sampah Heroicons (outline); belum ada di shell/Ikon. */
-const IkonSampah = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
-);
 
 function BarisUsulan({ b, berkasId }: { b: BarisDraf; berkasId: string }) {
   const router = useRouter();
@@ -52,7 +48,7 @@ function BarisUsulan({ b, berkasId }: { b: BarisDraf; berkasId: string }) {
         if (!h.ok) { toast(h.pesan); return; }
         toast(`${b.nama} dihapus dari pengajuan.`);
         router.refresh();
-      }}><IkonSampah /></button>
+      }}><Ikon nama="trash" ukuran={18} /></button>
     </div>
   );
 }

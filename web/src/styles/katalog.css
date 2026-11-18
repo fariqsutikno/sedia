@@ -14,11 +14,6 @@
 .kt-arsip{border-top:1px dashed var(--line);margin-top:12px;padding-top:8px}
 @media (max-width:1000px){.kt-dengan-panel .kt-lay{grid-template-columns:1fr}}
 .kt-paket{padding:4px 0;gap:8px}.kt-paket input{width:72px}
-.kt-halaman .hero .seg{background:rgba(255,255,255,.18);max-width:100%;overflow-x:auto}
-.kt-halaman .hero .seg a{color:#fff;padding:0 16px;font-size:14px;text-decoration:none}
-.kt-halaman .hero .seg a.on{background:#fff;color:var(--primary-ink)}
-.kt-halaman .hero .seg .n{background:transparent;color:inherit;opacity:.75;padding:0}
 .kt-tab{flex:0 1 auto}
 .kt-halaman .hero-row .cari{flex-basis:100%}
 .kt-halaman .card>.btn.sm{margin-top:10px;margin-right:8px}
-@media (max-width:700px){.kt-halaman .hero .seg{width:100%}}

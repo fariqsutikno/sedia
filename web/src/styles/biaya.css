@@ -15,9 +15,6 @@
 .bi-saring{margin:8px 0}
 .bi-memo{gap:10px}
 /* tab di kepala: baki kaca di atas biru */
-.hero .seg{width:max-content;background:rgba(255,255,255,.18);max-width:100%;overflow-x:auto}
-.hero .seg a{color:#fff;padding:0 14px;font-size:14px;text-decoration:none}
-.hero .seg a.on{background:#fff;color:var(--primary-ink)}
 .geser{overflow-x:auto}
 @media (max-width:900px){.bi-grid{grid-template-columns:1fr}}
 @media (max-width:560px){.bi-kotak-baris{grid-template-columns:repeat(2,minmax(0,1fr))}}
