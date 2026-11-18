@@ -30,7 +30,7 @@ export type Aktif = BarisAntre & {
   darurat: boolean; pengambil: { nama: string; kamar: string | null } | null; wali: { hubungan: string; nama: string; setuju: boolean }[]; jumlahKunjungan: number; terakhir: TerakhirBerobat | null; draf: DrafTampil };
 export type ObatPilih = { id: string; nama: string; isi: string; satuan: string; golongan: "bebas" | "bebas_terbatas" | "keras"; stok: number };
 export type HalamanPemeriksaan = {
-  hari: string; menunggu: BarisAntre[]; dilewati: BarisAntre[]; selesai: BarisSelesai[]; aktif: Aktif | null; obat: ObatPilih[];
+  hari: string; menunggu: BarisAntre[]; dilewati: BarisAntre[]; selesai: BarisSelesai[]; aktif: Aktif | null; obat: ObatPilih[]; berikutTerakhir: TerakhirBerobat | null;
 };
 
 /** Seed lama punya kunjungan selesai tanpa jam selesai; waktu mulai menggantikan. */
@@ -74,8 +74,10 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
     conn.select().from(obat).where(and(eq(obat.klinikId, klinikId), eq(obat.aktif, true))).orderBy(obat.nama),
     stokPerObat(conn, klinikId, sekarang),
   ]);
+  const pertama = antre.find((r) => r.a.status === "menunggu");
+  const berikutTerakhir = pertama ? (await riwayatSelesai(conn, klinikId, pertama.pasienId, sekarang)).terakhir : null;
   return {
-    hari: tanggal, aktif,
+    hari: tanggal, aktif, berikutTerakhir,
     menunggu: antre.filter((r) => r.a.status === "menunggu").map(baris),
     dilewati: antre.filter((r) => r.a.status === "dilewati").map(baris),
     selesai: selesaiHariIni.map(({ k, a, nama, nomorIdentitas, jenis }) => ({
@@ -85,20 +87,31 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
   };
 }
 
+/** Jumlah kunjungan selesai dan yang terakhir (dengan obatnya) milik satu orang; dipakai kartu kunjungan dan kartu BERIKUTNYA. */
+async function riwayatSelesai(conn: Conn, klinikId: string, pasienId: string, sekarang: Date): Promise<{ jumlah: number; terakhir: TerakhirBerobat | null }> {
+  const lalu = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.pasienId, pasienId), eq(kunjungan.status, "selesai"))).orderBy(desc(waktuKunjungan));
+  const terakhir = lalu[0];
+  if (!terakhir) return { jumlah: 0, terakhir: null };
+  const obatLalu = await conn.select({ obatId: obat.id, nama: obat.nama, jumlah: kunjunganObat.jumlah }).from(kunjunganObat).innerJoin(obat, eq(obat.id, kunjunganObat.obatId)).where(eq(kunjunganObat.kunjunganId, terakhir.id));
+  const waktu = terakhir.selesai ?? terakhir.mulai;
+  return {
+    jumlah: lalu.length,
+    terakhir: {
+      tanggal: waktu.toISOString(), hariLalu: Math.round((Date.parse(hariIni(sekarang)) - Date.parse(hariIni(waktu))) / MS_PER_HARI),
+      kode: terakhir.kodePenyakit ?? [], obat: obatLalu.map((o) => ({ ...o, jumlah: Number(o.jumlah) })), hasil: terakhir.hasil, hariSurat: terakhir.hariSurat,
+    },
+  };
+}
+
 async function bacaAktif(conn: Conn, klinikId: string, b: BarisAntre, diambilOleh: string | null, sekarang: Date): Promise<Aktif> {
   const [ambil] = diambilOleh ? await conn.select({ nama: pasien.nama, kamar: pasien.kamar }).from(pasien).where(eq(pasien.id, diambilOleh)) : [];
   const daftarWali = b.orang.jenis === "mahasiswi" ? await conn.select().from(wali).where(and(eq(wali.klinikId, klinikId), eq(wali.pasienId, b.orang.pasienId))).orderBy(wali.urutan) : [];
   const [k] = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.antreanId, b.id), eq(kunjungan.status, "berjalan")));
-  const lalu = await conn.select().from(kunjungan).where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.pasienId, b.orang.pasienId), eq(kunjungan.status, "selesai"))).orderBy(desc(waktuKunjungan));
+  const riwayat = await riwayatSelesai(conn, klinikId, b.orang.pasienId, sekarang);
   const baris = k ? await conn.select().from(kunjunganObat).where(eq(kunjunganObat.kunjunganId, k.id)).orderBy(kunjunganObat.createdAt) : [];
-  const terakhir = lalu[0];
-  const obatLalu = terakhir ? await conn.select({ obatId: obat.id, nama: obat.nama, jumlah: kunjunganObat.jumlah }).from(kunjunganObat).innerJoin(obat, eq(obat.id, kunjunganObat.obatId)).where(eq(kunjunganObat.kunjunganId, terakhir.id)) : [];
   return {
-    ...b, darurat: k?.darurat ?? false, pengambil: ambil ?? null, wali: daftarWali.map((w) => ({ hubungan: w.hubungan, nama: w.nama, setuju: w.setujuDikabari })), jumlahKunjungan: lalu.length,
-    terakhir: terakhir ? {
-      tanggal: (terakhir.selesai ?? terakhir.mulai).toISOString(), hariLalu: Math.round((Date.parse(hariIni(sekarang)) - Date.parse(hariIni((terakhir.selesai ?? terakhir.mulai)))) / MS_PER_HARI),
-      kode: terakhir.kodePenyakit ?? [], obat: obatLalu.map((o) => ({ ...o, jumlah: Number(o.jumlah) })), hasil: terakhir.hasil, hariSurat: terakhir.hariSurat,
-    } : null,
+    ...b, darurat: k?.darurat ?? false, pengambil: ambil ?? null, wali: daftarWali.map((w) => ({ hubungan: w.hubungan, nama: w.nama, setuju: w.setujuDikabari })), jumlahKunjungan: riwayat.jumlah,
+    terakhir: riwayat.terakhir,
     draf: k ? {
       vital: (k.vital as Vital | null) ?? {}, keluhan: k.keluhan ?? "", kode: k.kodePenyakit ?? [], tindakan: k.tindakan ?? [], catatan: k.catatan ?? "",
       obat: baris.map((o) => ({ obatId: o.obatId, jumlah: Number(o.jumlah), aturan: o.aturan })),

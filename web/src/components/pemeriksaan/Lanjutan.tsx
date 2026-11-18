@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { aturanAwal } from "../../lib/acuanPemeriksaan";
 import { alergiKena, kapanLalu, KONDISI } from "../../lib/rumus/pemeriksaan";
-import { tglPendek } from "../../lib/tanggal";
 import type { DrafTampil, ObatPilih, TerakhirBerobat } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
 import { ZONA_KLINIK } from "../../lib/zona";
@@ -15,7 +14,7 @@ export function Lanjutan({ namaKode, terakhir, draf, ubah, katalog, alergi, atur
   namaKode: Readonly<Record<string, string>>; terakhir: TerakhirBerobat; draf: DrafTampil; ubah: (p: Partial<DrafTampil>) => void; katalog: ObatPilih[]; alergi: string[]; aturan: string[];
 }) {
   const [pilih, setPilih] = useState<Pilihan>({ mode: "belum", kondisi: null });
-  const tgl = tglPendek(new Date(terakhir.tanggal).toLocaleDateString("en-CA", { timeZone: ZONA_KLINIK }));
+  const tgl = new Date(terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK });
   const kapan = kapanLalu(terakhir.hariLalu, tgl);
   const utama = terakhir.kode[0];
   const namaPenyakit = namaKode[utama] ?? utama;

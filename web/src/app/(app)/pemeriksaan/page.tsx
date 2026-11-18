@@ -1,5 +1,6 @@
 import { db } from "../../../db";
 import { CariPeriksa } from "../../../components/pemeriksaan/CariPeriksa";
+import { GridPemeriksaan } from "../../../components/pemeriksaan/GridPemeriksaan";
 import { FormKunjungan } from "../../../components/pemeriksaan/FormKunjungan";
 import { PanelAntrean } from "../../../components/pemeriksaan/PanelAntrean";
 import { PanggilBerikutnya } from "../../../components/pemeriksaan/PanggilBerikutnya";
@@ -27,11 +28,9 @@ export default async function Pemeriksaan() {
       >
         <CariPeriksa menunggu={h.menunggu.length} sedang={sedang?.nomor ?? null} />
       </Hero>
-      <div className="pm-grid">
-        <PanelAntrean menunggu={h.menunggu} dilewati={h.dilewati} selesai={h.selesai} sedang={sedang} namaKode={acuan.nama} />
-        {sedang ? <FormKunjungan key={sedang.id} acuan={acuan} aktif={sedang} katalog={h.obat} berikut={berikut} namaPerawat={sesi.nama} pengaturan={{ aturan: nilai.aturan, tindakan: nilai.tindakan, rujukan: nilai.rujukan, maksWakil: nilai.wakil.maks }} />
-          : <PanggilBerikutnya berikut={berikut} />}
-      </div>
+      <GridPemeriksaan key={sedang?.id ?? "kosong"} jumlahMenunggu={h.menunggu.length} sedang={sedang ? { nomorIdentitas: sedang.orang.nomorIdentitas, nama: sedang.orang.nama, jenis: sedang.orang.jenis } : null}
+        antre={<PanelAntrean menunggu={h.menunggu} dilewati={h.dilewati} selesai={h.selesai} sedang={sedang} namaKode={acuan.nama} />}
+        periksa={sedang ? <FormKunjungan acuan={acuan} aktif={sedang} katalog={h.obat} berikut={berikut} namaPerawat={sesi.nama} pengaturan={{ aturan: nilai.aturan, tindakan: nilai.tindakan, rujukan: nilai.rujukan, maksWakil: nilai.wakil.maks }} /> : <PanggilBerikutnya berikut={berikut} terakhir={h.berikutTerakhir} namaKode={acuan.nama} />} />
       <Toast />
     </>
   );

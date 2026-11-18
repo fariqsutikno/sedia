@@ -12,17 +12,17 @@ function Pilih({ judul, nilai, setNilai, lain, tampilAlergi }: { judul: string; 
   const [q, setQ] = useState("");
   const hasil = (useHasilCari(q) ?? []).filter((h) => h.jenis === "mahasiswi" && h.pasienId !== lain).slice(0, HASIL_TEMAN_MAKS);
   return (
-    <fieldset className="pm-pilih"><legend><b>{judul}</b></legend>
+    <div className="field"><label>{judul}</label>
       {nilai ? (
-        <div className="between"><span><b>{nilai.nama}</b><span className="small muted pm-blok">{nilai.nomorIdentitas} · Kamar {nilai.kamar ?? "—"}{tampilAlergi && nilai.adaAlergi ? " · ada alergi" : ""}</span></span>
-          <button type="button" className="btn sm" onClick={() => setNilai(null)}>Ganti</button></div>
+        <div className="pm-wl"><div className="pm-sp"><span><b>{nilai.nama}</b><br /><span className="small muted">{nilai.nomorIdentitas} · Kamar {nilai.kamar ?? "—"}{tampilAlergi && nilai.adaAlergi && <> · <b className="pm-merah">ada alergi</b></>}</span></span>
+          <button type="button" className="btn sm" onClick={() => setNilai(null)}>Ganti</button></div></div>
       ) : (
         <>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, NIM, atau kamar…" aria-label={`Cari ${judul.toLowerCase()}`} autoComplete="off" />
           {hasil.map((h) => <button key={h.pasienId} type="button" className="pm-teman" onClick={() => setNilai(h)}><span>{h.nama}</span><span className="small muted">{h.nomorIdentitas} · {h.kamar}</span></button>)}
         </>
       )}
-    </fieldset>
+    </div>
   );
 }
 
@@ -37,7 +37,7 @@ export function DialogWakil({ awal, tutup }: { awal: HasilCari | null; tutup: ()
   }
   return (
     <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label="Obat diambilkan teman">
-      <h2>Obat diambilkan teman</h2><p className="muted">Hanya obat bebas, paling banyak 6 per obat, tanpa surat.</p>
+      <h2>Obat diambilkan teman</h2><p className="small muted pm-ket-nol">Hanya obat bebas, paling banyak 6 per obat, tanpa surat.</p>
       <Pilih judul="Yang sakit" nilai={sakit} setNilai={setSakit} lain={pengambil?.pasienId ?? null} tampilAlergi />
       <Pilih judul="Yang mengambil" nilai={pengambil} setNilai={setPengambil} lain={sakit?.pasienId ?? null} tampilAlergi={false} />
       <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={tutup}>Tutup</button>

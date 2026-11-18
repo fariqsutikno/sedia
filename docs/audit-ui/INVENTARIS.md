@@ -1,6 +1,6 @@
 # Inventaris tampilan: prototipe vs aplikasi (daftar kerja)
 
-Dibuat 19 Nov 2026. Ini DAFTAR, belum perbandingan. Sumber daftar prototipe: dibaca dari kode `sedia-prototipe/mockup/halaman/*.html` dan `halaman-baru/*.html` (tiap fungsi penghasil tampilan, dialog, tombol, isian). Sumber daftar aplikasi: `web/src/app/(app)/*` dan `web/src/components/*`.
+Dibuat 19 Nov 2026. Bagian 2 (Pemeriksaan) sudah dibandingkan berdampingan 19 Nov 2026; bagian lain belum. Sumber daftar prototipe: dibaca dari kode `sedia-prototipe/mockup/halaman/*.html` dan `halaman-baru/*.html` (tiap fungsi penghasil tampilan, dialog, tombol, isian). Sumber daftar aplikasi: `web/src/app/(app)/*` dan `web/src/components/*`.
 
 Cara membaca: satu baris = satu keadaan tampilan (halaman, bagian, tab, kartu, dialog, laci, form, keadaan kosong). Untuk tiap baris nanti dibandingkan: warna, margin/jarak, ukuran huruf, urutan, teks, ikon, keadaan hover/aktif/galat, dan HP.
 
@@ -36,29 +36,29 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 ## 2. Pemeriksaan · PROTO pemeriksaan.html · APP `components/pemeriksaan/*`
 - [x] Hero (judul, ringkasan, cari, Pindai KTM, Darurat; ikon scan dan plus)
 - [x] Dropdown hasil cari: baris mahasiswi (Periksa/Panggil Axx + Diambilkan teman), baris pegawai (Datang sendiri), kosong ("Tidak ditemukan")
-- [ ] Dropdown: kepala "Dari 1.248 mahasiswi dan N pegawai" (butuh jumlah total)
-- [~] Panel Antrean: judul, tombol Panggil teratas, kotak SEDANG DIPERIKSA, seg Menunggu/Selesai/Dilewati · APP `PanelAntrean`
-- [ ] Baris Menunggu (nomor, nama, tag alergi, keperluan · menit, Lewati), baris berikutnya bergradien
-- [ ] Tab Selesai (✓, nama, jam · penyakit · surat/dirujuk, buka profil, Cetak ulang surat, Kabari wali)
-- [ ] Tab Dilewati (Panggil lagi)
-- [ ] Panel kanan keadaan BERIKUTNYA (avatar, "A-07 · Nama", keterangan, Panggil, tag alergi, baris "Terakhir …") · APP `PanggilBerikutnya`
-- [ ] Panel kanan keadaan "Antrean kosong"
-- [~] Kartu kunjungan: kepala pasien (avatar, NIM · kamar · prodi, tag alergi/kronis/jumlah kunjungan, Profil & riwayat), baris Terakhir · APP `FormKunjungan`
-- [ ] Pita DIWAKILKAN dan pita DARURAT (+ tamu)
-- [~] Bagian 1 Tanda vital: 4 isian utama, "+ SpO₂, gula darah, berat, skala nyeri" (4 isian tambahan), peringatan suhu ≥38 dll, versi diwakilkan ("tidak diukur")
-- [~] Bagian 2: kotak Lanjutan (3 keadaan: tanya, jawab kondisi, "keluhan baru"), keluhan + chip cepat, Penyakit: kapsul terpilih (Utama, ↑, ×), kotak "Belum dipilih", seg "Saran SEDIA" atau "Urut dari yang paling sering", saring, grid ubin (cocok/terpilih), kosong "Tidak ada yang cocok", peringatan "keluhan terdengar berat" (diwakilkan)
-- [~] Bagian 3 Obat: saran SEDIA (Tambahkan, peringatan alergi + pengganti), cari obat + daftar hasil (golongan, terkunci keras/diwakilkan), kartu obat (stepper, satuan, hapus, aturan pakai), peringatan alergi (Ganti, Hapus), peringatan stok kurang (Beri N saja, Ganti, Masukkan ke usulan belanja), keadaan kosong
-- [~] Bagian 3 Tindakan: tombol baku, tombol terpilih, "Tindakan lain" + Tambah, catatan perawat
-- [~] Bagian 4 Hasil: 3 pilihan (Kembali/Istirahat/Dirujuk), versi diwakilkan 2 pilihan + keterangan, Istirahat (stepper hari + Lihat surat), Dirujuk (Tujuan, Alasan, Lihat surat rujukan, Kabari wali + tag persetujuan)
-- [~] Bilah aksi bawah: Jeda, Batalkan, ringkasan, Selesai & panggil Axx / Selesai (HP: tetap di atas menu bawah)
+- [ ] Dropdown: kepala "Dari 1.248 mahasiswi dan N pegawai" (butuh jumlah total; belum ada di aplikasi, kelas B)
+- [x] Panel Antrean: judul, tombol Panggil teratas, kotak SEDANG DIPERIKSA, seg Menunggu/Selesai/Dilewati · APP `PanelAntrean`
+- [x] Baris Menunggu (nomor, nama, tag alergi, keperluan · menit, Lewati), baris berikutnya bergradien
+- [x] Tab Selesai (✓, nama, jam · penyakit · surat/dirujuk, buka profil, Cetak ulang surat, Kabari wali)
+- [x] Tab Dilewati (Panggil lagi)
+- [x] Panel kanan keadaan BERIKUTNYA (avatar, "A-07 · Nama", keterangan, Panggil, tag alergi, baris "Terakhir …") · APP `PanggilBerikutnya`
+- [x] Panel kanan keadaan "Antrean kosong" (rata kiri seperti prototipe; dicek dari kode, belum dipotret karena antrean dev berisi)
+- [x] Kartu kunjungan: kepala pasien (avatar, NIM · kamar · prodi, tag alergi/kronis/jumlah kunjungan, Profil & riwayat), baris Terakhir · APP `FormKunjungan`
+- [x] Pita DIWAKILKAN dan pita DARURAT (+ tamu)
+- [x] Bagian 1 Tanda vital: 4 isian utama, "+ SpO₂, gula darah, berat, skala nyeri" (4 isian tambahan), peringatan suhu ≥38 dll, versi diwakilkan ("tidak diukur")
+- [x] Bagian 2: kotak Lanjutan (3 keadaan: tanya, jawab kondisi, "keluhan baru"), keluhan + chip cepat, Penyakit: kapsul terpilih (Utama, ↑, ×), kotak "Belum dipilih", seg "Saran SEDIA" atau "Urut dari yang paling sering", saring, grid ubin (cocok/terpilih), kosong "Tidak ada yang cocok", peringatan "keluhan terdengar berat" (diwakilkan)
+- [x] Bagian 3 Obat: saran SEDIA (Tambahkan, peringatan alergi + pengganti), cari obat + daftar hasil (golongan, terkunci keras/diwakilkan), kartu obat (stepper, satuan, hapus, aturan pakai), peringatan alergi (Ganti, Hapus), peringatan stok kurang (Beri N saja, Ganti, Masukkan ke usulan belanja), keadaan kosong
+- [x] Bagian 3 Tindakan: tombol baku, tombol terpilih, "Tindakan lain" + Tambah, catatan perawat
+- [x] Bagian 4 Hasil: 3 pilihan (Kembali/Istirahat/Dirujuk), versi diwakilkan 2 pilihan + keterangan, Istirahat (stepper hari + Lihat surat), Dirujuk (Tujuan, Alasan, Lihat surat rujukan, Kabari wali + tag persetujuan)
+- [x] Bilah aksi bawah: Jeda, Batalkan, ringkasan, Selesai & panggil Axx / Selesai (HP: tetap di atas menu bawah)
 - [x] Dialog "… belum antre" (Masukkan ke antrean, Periksa sekarang, Tutup)
-- [ ] Dialog Pindai KTM (isian kode, Cari; "Coba pindai QR/kamera")
-- [ ] Dialog Kunjungan darurat (Mahasiswi · cari, Pegawai, Tamu · tulis nama, Mulai)
-- [ ] Dialog Obat diambilkan teman (cari teman, hasil, pilih, Mulai)
-- [ ] Dialog Batalkan kunjungan? (daftar alasan)
-- [ ] Dialog Pratinjau surat (istirahat dan rujukan: kertas kop, Cetak, Ganti)
-- [ ] Laci Profil & riwayat dari kunjungan (lihat bagian 3)
-- [ ] HP: seg Antrean/Profil (hpNav) dan susunan satu kolom
+- [~] Dialog Pindai KTM: tata letak dan teks disamakan; kotak kamera dan tombol contoh di prototipe tidak dibangun (aplikasi memakai pemindai USB atau ketik NIM; kelas C)
+- [x] Dialog Kunjungan darurat (Mahasiswi · cari, Pegawai, Tamu · tulis nama, Mulai)
+- [x] Dialog Obat diambilkan teman (cari teman, hasil, pilih, Mulai)
+- [x] Dialog Batalkan kunjungan? (daftar alasan)
+- [~] Dialog Pratinjau surat: kertas kop sama; QR cek keaslian baru muncul setelah surat terbit di aplikasi (kelas C, nomor surat diberikan saat Selesai)
+- [ ] Laci Profil & riwayat dari kunjungan: dibandingkan di bagian 3 (di prototipe laci milik halaman Pasien)
+- [x] HP: seg Antrean/Profil (hpNav) dan susunan satu kolom
 
 ## 3. Pasien (Mahasiswi/Pegawai) · PROTO mahasiswi.html · APP `components/mahasiswi/*`
 - [~] Hero: judul, subjudul, cari, Pindai KTM, Impor data akademik, + Tambah, ringkasan jumlah

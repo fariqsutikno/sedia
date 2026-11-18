@@ -110,6 +110,21 @@ describe("selesai", () => {
     expect(h.obat.find((x) => x.id === o.id)?.stok).toBe(8);
   }));
 
+  it("kartu_BERIKUTNYA_membawa_kunjungan_terakhir_orang_yang_menunggu", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { o, masuk } = await obatDenganBatch(tx, k);
+    await masuk("B1", "2027-12-31", 10);
+    const x = await orang(tx, k, u, "1");
+    const { id } = await a.daftarkan(tx, p, x.id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    await selesaikan(tx, p, id, draf({ obat: [{ obatId: o.id, jumlah: 2, aturan: "3×1 sesudah makan" }] }), SEKARANG);
+    expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).berikutTerakhir).toBeNull(); // tidak ada yang menunggu
+    const lagi = await a.daftarkan(tx, p, x.id, SEKARANG);
+    const h = await bacaHalamanPemeriksaan(tx, k, SEKARANG);
+    expect(h.menunggu[0].id).toBe(lagi.id);
+    expect(h.berikutTerakhir).toMatchObject({ kode: ["J06.9"], obat: [{ nama: "Parasetamol 500 mg", jumlah: 2 }] });
+  }));
+
   it("ditolak_tanpa_kode_alergi_obat_keras_stok_kurang_dan_rujuk_tanpa_alasan", () => dalamTx(async (tx, k, u) => {
     const p = { klinikId: k, penggunaId: u };
     const { o, masuk } = await obatDenganBatch(tx, k, "bebas", "Amoksisilin 500 mg");

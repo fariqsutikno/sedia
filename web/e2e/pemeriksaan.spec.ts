@@ -145,3 +145,19 @@ test("Darurat tamu, diambilkan teman, dan Pindai KTM", async ({ page }) => {
   await kunjungan.getByRole("button", { name: "Batalkan" }).click();
   await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Salah pilih orang" }).click();
 });
+
+test("HP 390 px: seg Antrean / Periksa / Profil memilih satu kolom; di desktop seg tersembunyi", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await masukSebagai(page, "laila", "/pemeriksaan");
+  const bagian = page.getByRole("tablist", { name: "Bagian Pemeriksaan" });
+  const antre = page.locator('section[aria-label="Antrean hari ini"]');
+  await expect(bagian).toBeVisible();
+  await expect(antre).toBeVisible();
+  await bagian.getByRole("tab", { name: "Periksa" }).click();
+  await expect(antre).toBeHidden();
+  await expect(bagian.getByRole("button", { name: "Profil" })).toBeDisabled(); // belum ada yang diperiksa
+  await bagian.getByRole("tab", { name: /Antrean/ }).click();
+  await expect(antre).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(bagian).toBeHidden();
+});

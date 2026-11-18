@@ -107,18 +107,18 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
       {calon && (
         <Lapis><div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label={`${calon.nama} belum antre`}>
           <h2>{calon.nama} belum antre</h2>
-          <p className="muted">{[menunggu ? `Masih ada ${menunggu} orang menunggu` : null, sedang ? `${sedang} sedang diperiksa` : null].filter(Boolean).join(" dan ")}.</p>
+          <p className="small muted pm-ket-nol">{[menunggu ? `Masih ada ${menunggu} orang menunggu` : null, sedang ? `${sedang} sedang diperiksa` : null].filter(Boolean).join(" dan ")}.</p>
           <div className="pm-kolom">
             <button type="button" className="btn pri" onClick={() => mulai(calon, "antre")}>Masukkan ke antrean · urutan ke-{menunggu + 1}</button>
             <button type="button" className="btn" onClick={() => mulai(calon, "sekarang")}>Periksa sekarang{sedang ? " (yang sedang diperiksa dijeda)" : ""}</button>
-            <button type="button" className="btn ghost" onClick={() => setCalon(null)}>Tutup</button>
-          </div>
+            </div>
+          <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={() => setCalon(null)}>Tutup</button></div>
         </div></div></Lapis>
       )}
       {dialog === "pindai" && (
         <Lapis><div className="modal-bg"><form className="modal" role="dialog" aria-modal="true" aria-label="Pindai KTM" onSubmit={pindai}>
           <h2>Pindai KTM</h2>
-          <p className="muted">Arahkan pemindai barcode USB ke KTM atau kartu berobat: kodenya langsung terisi. Bisa juga ketik NIM.</p>
+          <p className="small muted pm-ket-nol">Arahkan pemindai barcode USB ke KTM atau kartu berobat: kodenya langsung terisi. Bisa juga ketik NIM.</p>
           <input autoFocus value={kodePindai} onChange={(e) => setKodePindai(e.target.value)} aria-label="Kode KTM atau NIM" autoComplete="off" />
           <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={() => setDialog(null)}>Tutup</button>
             <button className="btn pri" disabled={!kodePindai.trim()}>Cari</button></div>
@@ -126,15 +126,15 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
       )}
       {dialog === "darurat" && (
         <Lapis><div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label="Kunjungan darurat">
-          <h2 className="pm-merah">Kunjungan darurat</h2><p className="muted">Langsung dilayani, mendahului antrean. Pilih siapa yang datang:</p>
+          <h2 className="pm-merah">Kunjungan darurat</h2><p className="small muted pm-ket-nol">Langsung dilayani, mendahului antrean. Pilih siapa yang datang:</p>
           <div className="pm-kolom">
-            <button type="button" className="btn" onClick={() => { setDialog(null); setDarurat(true); kotak.current?.focus(); toast("Ketik nama atau NIM, lalu pilih."); }}>Cari pasien · nama/NIM nama/NIM</button>
+            <button type="button" className="btn" onClick={() => { setDialog(null); setDarurat(true); kotak.current?.focus(); toast("Ketik nama atau NIM, lalu pilih."); }}>Cari pasien · nama/NIM</button>
             {tamu === null ? <button type="button" className="btn" onClick={() => setTamu("")}>Tamu · tulis nama</button> : (
               <div className="row"><input autoFocus value={tamu} onChange={(e) => setTamu(e.target.value)} aria-label="Nama tamu" placeholder="Nama tamu" />
                 <button type="button" className="btn pri" disabled={!tamu.trim()} onClick={mulaiTamu}>Mulai</button></div>
             )}
-            <button type="button" className="btn ghost" onClick={() => { setDialog(null); setTamu(null); }}>Tutup</button>
-          </div>
+            </div>
+          <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={() => { setDialog(null); setTamu(null); }}>Tutup</button></div>
         </div></div></Lapis>
       )}
       {wakil && <Lapis><DialogWakil awal={wakil.awal} tutup={() => setWakil(null)} /></Lapis>}

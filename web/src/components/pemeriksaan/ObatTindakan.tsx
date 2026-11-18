@@ -52,6 +52,21 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
     <div className="pm-duakol">
       <div>
         <div className="between"><b className="pm-tebal">Obat</b>{draf.obat.length > 0 && <span className="small muted">{draf.obat.length} obat</span>}</div>
+        {(saran.length > 0 || kenaAlergi.length > 0) && (
+          <div className="pm-ai" aria-label="Saran SEDIA">
+            <div className="pm-ai-lbl">✦ SARAN SEDIA untuk {namaKode}</div>
+            {saran.length > 0 && <div className="pm-sp"><span>{saran.map((x) => `${x.obat.nama} ${x.jumlah}`).join(", ")}</span>
+              <button type="button" className="btn sm" onClick={pakaiPaket}>Tambahkan</button></div>}
+            {saran.filter((x) => x.catatan).map((x) => <div key={x.obat.id} className="small muted">{x.obat.nama}: {x.catatan}</div>)}
+            {kenaAlergi.map((x) => (
+              <div key={x.nama} className="pm-peringatan small">⚠ {x.nama} tidak disarankan: alergi {x.alergi}.{" "}
+                {x.pengganti.length ? <>Pengganti: {x.pengganti.slice(0, PENGGANTI_MAKS).map(({ obat: p }) => (
+                  <button key={p.id} type="button" className="btn sm" onClick={() => ubah({ obat: [...draf.obat, { obatId: p.id, jumlah: batasJumlah(Math.min(JUMLAH_BAWAAN, p.stok), syarat), aturan: aturanAwal(p.satuan, aturan) }] })}>+ {p.nama} · stok {p.stok}</button>
+                ))}</> : "Tidak ada pengganti di lemari; cari obat lain atau rujuk."}</div>
+            ))}
+            <span className="small muted">Dari kebiasaan UKK ini. Periksa sebelum memberi.</span>
+          </div>
+        )}
         <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari obat untuk ditambahkan… (mis. para, ambro)" aria-label="Cari obat" autoComplete="off" />
         {cari.trim() && (
           <div className="pm-hasil pm-hasil-obat">
@@ -65,22 +80,6 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
                 </button>
               );
             }) : <p className="note">Tidak ada. Cek ejaan atau nama dagang.</p>}
-          </div>
-        )}
-        {(saran.length > 0 || kenaAlergi.length > 0) && (
-          <div className="card ai pm-saran" aria-label="Saran SEDIA">
-            <b className="small">✦ SARAN SEDIA untuk {namaKode}</b>
-            {saran.map((x) => (
-              <div key={x.obat.id} className="between"><span>{x.obat.nama} {x.jumlah}{x.catatan && <span className="small muted"> ({x.catatan})</span>}</span></div>
-            ))}
-            {saran.length > 0 && <button type="button" className="btn sm acc" onClick={pakaiPaket}>Tambahkan</button>}
-            {kenaAlergi.map((x) => (
-              <div key={x.nama} className="note n-bad">⚠ {x.nama} tidak disarankan: alergi {x.alergi}.{" "}
-                {x.pengganti.length ? <>Pengganti: {x.pengganti.slice(0, PENGGANTI_MAKS).map(({ obat: p }) => (
-                  <button key={p.id} type="button" className="btn sm" onClick={() => ubah({ obat: [...draf.obat, { obatId: p.id, jumlah: batasJumlah(Math.min(JUMLAH_BAWAAN, p.stok), syarat), aturan: aturanAwal(p.satuan, aturan) }] })}>+ {p.nama} · stok {p.stok}</button>
-                ))}</> : "Tidak ada pengganti di lemari; cari obat lain atau rujuk."}</div>
-            ))}
-            <span className="small muted">Dari kebiasaan UKK ini. Periksa sebelum memberi.</span>
           </div>
         )}
         {draf.obat.length === 0 && <p className="pm-ket">Belum ada obat. Boleh kosong bila hanya tindakan atau edukasi.</p>}

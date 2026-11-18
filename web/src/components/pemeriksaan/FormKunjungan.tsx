@@ -13,6 +13,7 @@ import { bisaLanjut } from "../../lib/rumus/pemeriksaan";
 import type { PengaturanPeriksa } from "../../lib/pengaturan";
 import type { SuratData } from "../../server/pemeriksaan/surat";
 import { ringkasVital } from "../../lib/rumus/pemeriksaan";
+import { BarisTerakhir } from "./BarisTerakhir";
 import { DialogSurat } from "./DialogSurat";
 import { Lanjutan } from "./Lanjutan";
 import { ObatTindakan } from "./ObatTindakan";
@@ -107,7 +108,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
           {!tamu && <button type="button" className="btn sm" onClick={() => buka?.({ jenis: "orang", id: orang.nomorIdentitas, nama: orang.nama })}>Profil & riwayat</button>}
         </div>
       </div>
-      {aktif.terakhir && <div className="pm-ket">Terakhir {new Date(aktif.terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}: <b>{aktif.terakhir.kode[0] ? NAMA_KODE[aktif.terakhir.kode[0]] : "—"}</b>{aktif.terakhir.obat.length ? ` · ${aktif.terakhir.obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ")}` : ""}</div>}
+      {aktif.terakhir && <BarisTerakhir terakhir={aktif.terakhir} namaKode={NAMA_KODE} />}
 
       <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">1</span><h3>Tanda vital</h3><span className="small muted">{wakil ? "tidak diukur, yang sakit tidak datang" : "bila perlu, boleh dilewati"}</span></div>
       {!wakil && <><div className="pm-vital">
@@ -195,10 +196,11 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
       {surat && <DialogSurat pratinjau={surat} tutup={() => setSurat(null)} />}
       {batal && (
         <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label="Batalkan kunjungan">
-          <h2>Batalkan kunjungan?</h2><p className="muted">Isian dibuang. Alasan tercatat di Catatan aktivitas.</p>
+          <h2>Batalkan kunjungan?</h2><p className="small muted pm-ket-nol">Isian dibuang. Alasan tercatat di Catatan aktivitas.</p>
           <div className="pm-kolom">{ALASAN_BATAL.map((a) => (
             <button key={a} type="button" className="btn" disabled={sibuk} onClick={async () => { if (await jalankan("batal", { antrean_id: aktif.id, alasan: a }, `Kunjungan dibatalkan: ${a}.`)) setBatal(false); }}>{a}</button>
-          ))}<button type="button" className="btn ghost" onClick={() => setBatal(false)}>Tutup</button></div>
+          ))}</div>
+          <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={() => setBatal(false)}>Tutup</button></div>
         </div></div>
       )}
     </section>

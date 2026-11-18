@@ -62,12 +62,15 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
       )) : <p className="note">Tidak ada yang menunggu.</p>)}
       {tab === "selesai" && selesai.map((s) => (
         <div key={s.id} className="pm-baris"><span className="pm-ok" aria-hidden>✓</span>
-          <button type="button" className="pm-baris-isi" disabled={s.jenis === "tamu"} onClick={() => buka?.({ jenis: "orang", id: s.nomorIdentitas, nama: s.nama })}><span><b>{s.nama}</b><span className="small muted pm-blok">{jamPendek(s.jam)} · {s.kode.map((c) => namaKode[c] ?? c).join(", ")}{s.surat ? " · surat" : ""}{s.rujuk ? " · dirujuk" : ""}</span></span></button>
-          {(s.surat || s.rujuk) && <button type="button" className="btn sm" onClick={() => setSuratId(s.id)}>Cetak ulang surat</button>}
-          {s.kabari && <button type="button" className="btn sm" onClick={() => kabariWali(s.id)}>Kabari wali (WhatsApp)</button>}</div>
+          <div className="pm-selesai-isi">
+            <button type="button" className="pm-baris-isi" disabled={s.jenis === "tamu"} onClick={() => buka?.({ jenis: "orang", id: s.nomorIdentitas, nama: s.nama })}><span><b>{s.nama}</b><span className="small muted pm-blok">{jamPendek(s.jam)} · {s.kode.map((c) => namaKode[c] ?? c).join(", ")}{s.surat ? " · surat" : ""}{s.rujuk ? " · dirujuk" : ""}</span></span></button>
+            {(s.surat || s.rujuk || s.kabari) && <div className="row pm-aksi-baris">
+              {(s.surat || s.rujuk) && <button type="button" className="btn sm" onClick={() => setSuratId(s.id)}>Cetak ulang surat</button>}
+              {s.kabari && <button type="button" className="btn sm" onClick={() => kabariWali(s.id)}>Kabari wali (WhatsApp)</button>}</div>}
+          </div></div>
       ))}
       {tab === "dilewati" && (dilewati.length ? dilewati.map((b) => (
-        <div key={b.id} className="pm-baris"><span><b>{b.nomor}</b> {b.orang.nama}<span className="small muted pm-blok">dipanggil 2×, tidak datang</span></span>
+        <div key={b.id} className="pm-baris"><span><b>{b.nomor}</b> <button type="button" className="nama-profil" onClick={() => buka?.({ jenis: "orang", id: b.orang.nomorIdentitas, nama: b.orang.nama })}>{b.orang.nama}</button><span className="small muted pm-blok">dipanggil 2×, tidak datang</span></span>
           <button type="button" className="btn sm" onClick={() => kerjakan("panggil", b.id, `Memanggil ${b.nomor} · ${b.orang.nama}`)}>Panggil lagi</button></div>
       )) : <p className="note">Tidak ada.</p>)}
       </div>
