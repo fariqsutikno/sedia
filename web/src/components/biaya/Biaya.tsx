@@ -24,13 +24,14 @@ export function KartuBiaya({ b, periodeTeks }: { b: Biaya; periodeTeks: string }
         <Kotak label="Biaya obat" nilai={rp(ringkas.obat)} /><Kotak label="Biaya layanan (BHP)" nilai={rp(ringkas.layanan)} />
         <Kotak label="Obat rusak/kedaluwarsa" nilai={rp(b.rusak)} /><Kotak label="Rata-rata per kunjungan" nilai={rp(ringkas.rata)} />
       </div>
-      <p className="bi-memo"><b>Nilai jasa perawat (memo):</b> {rp(ringkas.jasa)} · layanan senilai ini diberikan gratis. Bukan beban; gaji dibayar terpisah.</p>
+      <div className="bi-memo small between"><span><b>Nilai jasa perawat (memo):</b> {rp(ringkas.jasa)} · layanan senilai ini diberikan gratis. Bukan beban; gaji dibayar terpisah.</span>
+        <Link className="btn sm" href={`/pengaturan?bagian=${b.lihatAnggaran ? "jasa" : "bhp"}`}>Tarif & BHP di Pengaturan ›</Link></div>
       <h3>Per penanggung</h3>
       <div className="tbl"><table><thead><tr><th>Penanggung</th><th className="r">Kunjungan</th><th className="r">Biaya obat + layanan</th></tr></thead>
         <tbody>{PENANGGUNG.map((p) => <tr key={p}><td>{NAMA_PENANGGUNG[p]}</td><td className="r">{penanggung[p].n}</td><td className="r">{rp(penanggung[p].biaya)}</td></tr>)}</tbody></table></div>
       <h3>Biaya obat per kelompok obat</h3>
       {kelompok.length ? kelompok.map((k) => (
-        <div key={k.kelompok} className="bi-batang"><span className="small">{k.kelompok}</span><span className="bi-bar"><i style={{ width: `${persenBatang(k.biaya, terbesar)}%` }} /></span><b className="small">{rp(k.biaya)}</b></div>
+        <div key={k.kelompok} className="bi-batang"><span className="small">{k.kelompok}</span><span className="bi-bar"><i style={{ width: `${persenBatang(k.biaya, terbesar)}%` }} /></span><span className="small muted">{rp(k.biaya)}</span></div>
       )) : <p className="small muted">Belum ada pemakaian obat pada periode ini.</p>}
     </section>
   );

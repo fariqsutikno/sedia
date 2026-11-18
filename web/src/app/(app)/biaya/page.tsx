@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "../../../db";
 import { CekKeuangan, KartuBiaya, KartuPerkiraan, KartuUtang, TabelSilang, TabKunjungan, TabLpj } from "../../../components/biaya/Biaya";
+import { PeriodeTanggal } from "../../../components/biaya/PeriodeTanggal";
 import { Hero } from "../../../components/shell/Hero";
 import { rp, rpJt } from "../../../lib/format";
 import { aturPeriode, periode7Hari, periodeBulanIni, periodeHariIni } from "../../../lib/rumus/biaya";
@@ -33,15 +34,15 @@ export default async function BiayaHalaman({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <Hero judul="Biaya pelayanan" kalimat={kalimat} />
-      <div className="seg" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={href({ tab: k })} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}</Link>)}</div>
+      <Hero judul="Biaya pelayanan" kalimat={kalimat}>
+        <div className="seg" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={href({ tab: k })} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}</Link>)}</div>
+      </Hero>
       {(tab === "ringkasan" || tab === "baris") && (
-        <form className="card bi-periode" method="get" aria-label="Periode"><b>Periode</b><input type="hidden" name="tab" value={tab} />
-          <input type="date" name="dari" defaultValue={periode.dari} min={awal} max={hari} aria-label="Dari tanggal" />–<input type="date" name="sampai" defaultValue={periode.sampai} min={periode.dari} max={hari} aria-label="Sampai tanggal" />
-          <button className="btn sm">Terapkan</button>
+        <section className="card sp bi-periode" aria-label="Periode"><div className="row"><b>Periode</b>
+          <PeriodeTanggal tab={tab} dari={periode.dari} sampai={periode.sampai} min={awal} max={hari} /></div>
           <span className="seg">{([["hari", "Hari ini", periodeHariIni(hari)], ["7", "7 hari", periode7Hari(hari, awal)], ["bulan", "Bulan ini", periodeBulanIni(hari)]] as const).map(([k, label, p]) => (
             <Link key={k} href={`/biaya?tab=${tab}&p=${k}`} className={aktif(p) ? "on" : ""} aria-current={aktif(p)}>{label}</Link>))}</span>
-        </form>
+        </section>
       )}
       {tab === "ringkasan" && (
         <div className="bi-grid"><div className="bi-kolom"><KartuBiaya b={b} periodeTeks={periodeTeks} /><TabelSilang b={b} periodeTeks={periodeTeks} /></div>
