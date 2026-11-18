@@ -12,10 +12,10 @@ export function PanggilBerikutnya({ berikut }: { berikut: BarisAntre | null }) {
   const { orang } = berikut;
   return (
     <section className="card st">
-      <b className="small muted">BERIKUTNYA</b>
-      <div className="between">
-        <div className="pm-kepala">
-          <span className="pm-avatar">{inisialNama(orang.nama)}</span>
+      <div className="small pm-tebal muted">BERIKUTNYA</div>
+      <div className="pm-sp">
+        <div className="pm-pasien">
+          <span className="pm-ava">{inisialNama(orang.nama)}</span>
           <div><h2>{berikut.nomor} · {orang.nama}</h2>
             <div className="small muted">{berikut.keperluan} · menunggu {berikut.menit} menit · Kamar {orang.kamar ?? "—"} · {orang.unit}</div></div>
         </div>

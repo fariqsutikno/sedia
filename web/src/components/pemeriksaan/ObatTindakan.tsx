@@ -5,6 +5,7 @@ import { aturanAwal, type AcuanPenyakit } from "../../lib/acuanPemeriksaan";
 import { alergiKena, batasJumlah, cariPengganti, saranPaket, type Pengganti } from "../../lib/rumus/pemeriksaan";
 import type { DrafTampil, ObatPilih } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
+import { Ikon } from "../shell/Ikon";
 
 const GOLONGAN = { bebas: ["Obat bebas", "t-ok"], bebas_terbatas: ["Bebas terbatas", "t-biru"], keras: ["perlu pelimpahan dokter", "t-merah"] } as const;
 const HASIL_CARI_MAKS = 8;
@@ -50,7 +51,7 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
   return (
     <div className="pm-duakol">
       <div>
-        <div className="between"><b>Obat</b>{draf.obat.length > 0 && <span className="small muted">{draf.obat.length} obat</span>}</div>
+        <div className="between"><b className="pm-tebal">Obat</b>{draf.obat.length > 0 && <span className="small muted">{draf.obat.length} obat</span>}</div>
         <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari obat untuk ditambahkan… (mis. para, ambro)" aria-label="Cari obat" autoComplete="off" />
         {cari.trim() && (
           <div className="pm-hasil pm-hasil-obat">
@@ -82,7 +83,7 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
             <span className="small muted">Dari kebiasaan UKK ini. Periksa sebelum memberi.</span>
           </div>
         )}
-        {draf.obat.length === 0 && <p className="note">Belum ada obat. Boleh kosong bila hanya tindakan atau edukasi.</p>}
+        {draf.obat.length === 0 && <p className="pm-ket">Belum ada obat. Boleh kosong bila hanya tindakan atau edukasi.</p>}
         {draf.obat.map((baris) => {
           const o = katalog.find((x) => x.id === baris.obatId);
           if (!o) return null;
@@ -90,15 +91,15 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
           const kurang = !kena && baris.jumlah > o.stok;
           return (
             <div key={o.id} className="pm-okartu">
-              <div className="between">
+              <div className="pm-okartu1">
                 <b>{o.nama}</b>
-                <span className="row">
-                  <button type="button" className="btn sm" aria-label={`Kurangi ${o.nama}`} onClick={() => ubahObat(o.id, { jumlah: Math.max(JUMLAH_MINIMAL, baris.jumlah - 1) })}>−</button>
-                  <b aria-live="polite">{baris.jumlah}</b>
-                  <button type="button" className="btn sm" aria-label={`Tambah ${o.nama}`} onClick={() => { if (diwakilkan && baris.jumlah >= maksWakil) { toast(`Diwakilkan: paling banyak ${maksWakil} per obat.`); return; } ubahObat(o.id, { jumlah: baris.jumlah + 1 }); }}>+</button>
-                  <span className="small muted">{o.satuan}</span>
-                  <button type="button" className="btn ghost sm" aria-label={`Hapus ${o.nama}`} onClick={() => ubah({ obat: draf.obat.filter((x) => x.obatId !== o.id) })}>🗑</button>
-                </span>
+                <div className="pm-step">
+                  <button type="button" aria-label={`Kurangi ${o.nama}`} onClick={() => ubahObat(o.id, { jumlah: Math.max(JUMLAH_MINIMAL, baris.jumlah - 1) })}>−</button>
+                  <span aria-live="polite">{baris.jumlah}</span>
+                  <button type="button" aria-label={`Tambah ${o.nama}`} onClick={() => { if (diwakilkan && baris.jumlah >= maksWakil) { toast(`Diwakilkan: paling banyak ${maksWakil} per obat.`); return; } ubahObat(o.id, { jumlah: baris.jumlah + 1 }); }}>+</button>
+                </div>
+                <span className="small muted">{o.satuan}</span>
+                <button type="button" className="btn ghost sm merah" aria-label={`Hapus ${o.nama}`} onClick={() => ubah({ obat: draf.obat.filter((x) => x.obatId !== o.id) })}><Ikon nama="trash" ukuran={18} /></button>
               </div>
               <select aria-label="Aturan pakai" value={baris.aturan} onChange={(e) => ubahObat(o.id, { aturan: e.target.value })}>
                 {aturan.map((a) => <option key={a}>{a}</option>)}
@@ -115,20 +116,20 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
         })}
       </div>
       <div>
-        <b>Tindakan</b> <span className="small muted">Yang dikerjakan perawat di ruang UKK. Ketuk untuk memilih.</span>
-        <div className="chips">
+        <div className="pm-tebal">Tindakan</div>
+        <div className="small muted">Yang dikerjakan perawat di ruang UKK. Ketuk untuk memilih.</div>
+        <div className="pm-tdk">
           {semuaTindakan.map((t) => {
             const on = draf.tindakan.includes(t);
-            return <button key={t} type="button" aria-pressed={on} className={`btn sm${on ? " pri" : ""}`}
+            return <button key={t} type="button" aria-pressed={on} className={on ? "on" : ""}
               onClick={() => ubah({ tindakan: on ? draf.tindakan.filter((x) => x !== t) : [...draf.tindakan, t] })}>{on ? "✓ " : ""}{t}</button>;
           })}
         </div>
-        <div className="row">
-          <input value={lain} onChange={(e) => setLain(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tambahLain(); } }} placeholder="Tindakan lain… (mis. ganti perban)" aria-label="Tindakan lain" />
-          <button type="button" className="btn sm" disabled={!lain.trim()} onClick={tambahLain}>Tambah</button>
+        <div className="pm-satubaris">
+          <input type="text" value={lain} onChange={(e) => setLain(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tambahLain(); } }} placeholder="Tindakan lain… (mis. ganti perban)" aria-label="Tindakan lain" />
+          <button type="button" className="btn sm" onClick={tambahLain}>Tambah</button>
         </div>
-        <div className="field"><label htmlFor="pm-catatan">Catatan perawat (opsional, hanya terlihat perawat)</label>
-          <textarea id="pm-catatan" rows={3} value={draf.catatan} onChange={(e) => ubah({ catatan: e.target.value })} /></div>
+        <textarea id="pm-catatan" rows={3} aria-label="Catatan perawat (opsional, hanya terlihat perawat)" placeholder="Catatan perawat (opsional, hanya terlihat perawat)" value={draf.catatan} onChange={(e) => ubah({ catatan: e.target.value })} />
       </div>
     </div>
   );

@@ -89,8 +89,8 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
           </div>
         )}
       </div>
-      <button type="button" className="hbtn" title="Pindai KTM pasien di depan Anda" onClick={() => setDialog("pindai")}><Ikon nama="identification" /> Pindai KTM</button>
-      <button type="button" className="hbtn darurat" title="Layani tanpa antre" onClick={() => setDialog("darurat")}><Ikon nama="exclamation-triangle" /> Darurat</button>
+      <button type="button" className="hbtn" title="Pindai KTM pasien di depan Anda" onClick={() => setDialog("pindai")}><Ikon nama="scan" /> Pindai KTM</button>
+      <button type="button" className="hbtn darurat" title="Layani tanpa antre" onClick={() => setDialog("darurat")}><Ikon nama="plus" /> Darurat</button>
 
       {calon && (
         <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label={`${calon.nama} belum antre`}>

@@ -94,20 +94,22 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
     <section className="card pm-kunjungan" aria-label="Kunjungan">
       {wakil && aktif.pengambil && <div className="pm-pita"><b>DIWAKILKAN</b> · obat diambilkan oleh <b>{aktif.pengambil.nama}</b> (kamar {aktif.pengambil.kamar ?? "—"}) · hanya obat bebas, tanpa surat</div>}
       {aktif.darurat && <div className="pm-pita pm-pita-darurat"><b>DARURAT</b> · dilayani tanpa antre{tamu ? " · tamu" : ""}</div>}
-      <div className="pm-kepala">
-        <span className="pm-avatar" aria-hidden>{inisial}</span>
-        <div><div className="small muted">{aktif.nomor} · {aktif.keperluan}</div><h2>{orang.nama}</h2>
-          <div className="small muted">{orang.jenis === "mahasiswi" ? `NIM ${orang.nomorIdentitas} · Kamar ${orang.kamar ?? "—"} · ${orang.unit} ${orang.angkatan ?? ""}` : orang.unit}</div></div>
+      <div className="pm-sp">
+        <div className="pm-pasien">
+          <span className="pm-ava" aria-hidden>{inisial}</span>
+          <div><div className="small muted">{aktif.nomor} · {aktif.keperluan}</div><h2>{orang.nama}</h2>
+            <div className="small muted">{orang.jenis === "mahasiswi" ? `NIM ${orang.nomorIdentitas} · Kamar ${orang.kamar ?? "—"} · ${orang.unit} ${orang.angkatan ?? ""}` : orang.unit}</div></div>
+        </div>
+        <div className="row">
+          {orang.alergi.length ? <span className="tag t-merah">Alergi: {orang.alergi.join(", ")}</span> : !tamu && <span className="tag t-ok">Alergi: tidak ada</span>}
+          {orang.kronis.length > 0 && <span className="tag t-kuning">{orang.kronis.join(", ")}</span>}
+          {aktif.jumlahKunjungan > 0 && <span className="tag t-abu">{aktif.jumlahKunjungan} kunjungan sebelumnya</span>}
+          {!tamu && <button type="button" className="btn sm" onClick={() => buka?.({ jenis: "orang", id: orang.nomorIdentitas, nama: orang.nama })}>Profil & riwayat</button>}
+        </div>
       </div>
-      <div className="chips">
-        {orang.alergi.length ? <span className="tag t-merah">Alergi: {orang.alergi.join(", ")}</span> : !tamu && <span className="tag t-ok">Alergi: tidak ada</span>}
-        {orang.kronis.length > 0 && <span className="tag t-kuning">{orang.kronis.join(", ")}</span>}
-        {aktif.jumlahKunjungan > 0 && <span className="tag t-abu">{aktif.jumlahKunjungan} kunjungan sebelumnya</span>}
-        {!tamu && <button type="button" className="btn sm" onClick={() => buka?.({ jenis: "orang", id: orang.nomorIdentitas, nama: orang.nama })}>Profil & riwayat</button>}
-      </div>
-      {aktif.terakhir && <div className="note">Terakhir {new Date(aktif.terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}: <b>{aktif.terakhir.kode[0] ? NAMA_KODE[aktif.terakhir.kode[0]] : "—"}</b>{aktif.terakhir.obat.length ? ` · ${aktif.terakhir.obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ")}` : ""}</div>}
+      {aktif.terakhir && <div className="pm-ket">Terakhir {new Date(aktif.terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}: <b>{aktif.terakhir.kode[0] ? NAMA_KODE[aktif.terakhir.kode[0]] : "—"}</b>{aktif.terakhir.obat.length ? ` · ${aktif.terakhir.obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ")}` : ""}</div>}
 
-      <h3>1 · Tanda vital <span className="small muted">{wakil ? "tidak diukur, yang sakit tidak datang" : "bila perlu, boleh dilewati"}</span></h3>
+      <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">1</span><h3>Tanda vital</h3><span className="small muted">{wakil ? "tidak diukur, yang sakit tidak datang" : "bila perlu, boleh dilewati"}</span></div>
       {!wakil && <><div className="pm-vital">
         {[...VITAL_UTAMA, ...(lain ? VITAL_LAIN : [])].map(([k, label, contoh]) => (
           <div key={k} className="field"><label htmlFor={`pm-${k}`}>{label}</label>
@@ -117,15 +119,16 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
       {!lain && <button type="button" className="btn ghost sm" onClick={() => setLain(true)}>+ SpO₂, gula darah, berat, skala nyeri</button>}
       {peringatan.length > 0 && <p className="note n-bad" role="alert">{peringatan.join(" · ")}</p>}</>}
 
-      <h3>2 · Keluhan dan penyakit <span className="small muted">boleh lebih dari satu</span></h3>
+      </div>
+      <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">2</span><h3>Keluhan dan penyakit</h3><span className="small muted">boleh lebih dari satu</span></div>
       {!wakil && bisaLanjut(aktif.terakhir) && <Lanjutan namaKode={NAMA_KODE} terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} aturan={pengaturan.aturan} />}
       <div className="field"><label htmlFor="pm-keluhan">{wakil ? "Keluhan menurut cerita teman" : "Keluhan, dengan kata-kata pasien"}</label>
         <textarea id="pm-keluhan" rows={2} placeholder="mis. demam sejak semalam, batuk, tenggorokan sakit" value={draf.keluhan} onChange={(e) => ubah({ keluhan: e.target.value })} /></div>
       {wakil && keluhanBerat(draf.keluhan) && <p className="note n-bad" role="alert">Keluhan terdengar berat. Minta yang sakit datang sendiri, atau minta musyrifah menengok ke kamar.</p>}
-      <div className="chips">{CHIP_KELUHAN.map((k) => <button key={k} type="button" className="btn sm" onClick={() => ubah({ keluhan: tambahKata(draf.keluhan, k) })}>+ {k}</button>)}</div>
+      <div className="chips">{CHIP_KELUHAN.map((k) => <button key={k} type="button" className="pm-chipq" onClick={() => ubah({ keluhan: tambahKata(draf.keluhan, k) })}>+ {k}</button>)}</div>
       <div ref={kotakKode}>
-        <b>Penyakit (kode untuk laporan)</b>
-        {draf.kode.length === 0 ? <p className="note">Belum dipilih. Ketuk salah satu di bawah; ketuk lagi untuk membatalkan. Yang pertama dipilih menjadi penyakit utama.</p> : (
+        <div className="field"><label>Penyakit (kode untuk laporan)</label></div>
+        {draf.kode.length === 0 ? <p className="pm-ket">Belum dipilih. Ketuk salah satu di bawah; ketuk lagi untuk membatalkan. Yang pertama dipilih menjadi penyakit utama.</p> : (
           <div className="chips">{draf.kode.map((k, i) => (
             <span key={k} className={`pm-kapsul${i === 0 ? " pm-utama" : ""}`}>{i === 0 ? "Utama: " : ""}{NAMA_KODE[k]} {k}
               {i > 0 && <button type="button" title="Jadikan utama" aria-label={`Jadikan ${NAMA_KODE[k]} utama`} onClick={() => ubah({ kode: [k, ...draf.kode.filter((x) => x !== k)] })}>↑</button>}
@@ -141,25 +144,28 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
             const on = draf.kode.includes(kode.kode);
             return <button key={kode.kode} type="button" aria-pressed={on} className={on ? "on" : skor > 0 ? "cocok" : ""} onClick={() => pilihKode(kode.kode)}>
               <b>{kode.nama}</b><span className="small muted">{kode.kode} · {kode.medis}</span></button>;
-          }) : <p className="note">Tidak ada yang cocok. Pilih <b>Belum pasti (R69)</b> lalu koreksi nanti.</p>}
+          }) : <p className="pm-ket">Tidak ada yang cocok. Pilih <b>Belum pasti (R69)</b> lalu koreksi nanti.</p>}
         </div>
       </div>
 
-      <h3>3 · Obat dan tindakan <span className="small muted">keduanya boleh diisi bersamaan</span></h3>
+      </div>
+      <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">3</span><h3>Obat dan tindakan</h3><span className="small muted">keduanya boleh diisi bersamaan</span></div>
       <ObatTindakan acuan={acuan} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} diwakilkan={wakil} aturan={pengaturan.aturan} tindakanBaku={pengaturan.tindakan} maksWakil={pengaturan.maksWakil} />
 
-      <h3>4 · Hasil kunjungan</h3>
+      </div>
+      <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">4</span><h3>Hasil kunjungan</h3></div>
       <div className="pm-hasilk" role="radiogroup" aria-label="Hasil kunjungan">
         {(wakil ? HASIL_WAKIL : HASIL).map(([nilai, judul, ket]) => (
-          <button key={nilai} type="button" role="radio" aria-checked={draf.hasil === nilai} className={draf.hasil === nilai ? "on" : ""} onClick={() => ubah({ hasil: nilai })}>
-            <b>{judul}</b><span className="small muted">{ket}</span></button>
+          <label key={nilai} className={`pm-opt${draf.hasil === nilai ? " on" : ""}`}>
+            <input type="radio" name="hasil" checked={draf.hasil === nilai} onChange={() => ubah({ hasil: nilai })} />
+            <span><b>{judul}</b><br /><span className="small muted">{ket}</span></span></label>
         ))}
       </div>
       {draf.hasil === "istirahat" && (
         <div className="row"><span>Surat istirahat</span>
-          <button type="button" className="btn sm" aria-label="Kurangi hari" onClick={() => ubah({ hariSurat: Math.max(1, draf.hariSurat - 1) })}>−</button>
-          <b>{draf.hariSurat}</b>
-          <button type="button" className="btn sm" aria-label="Tambah hari" onClick={() => ubah({ hariSurat: Math.min(HARI_SURAT_MAKS, draf.hariSurat + 1) })}>+</button><span>hari</span>
+          <div className="pm-step"><button type="button" aria-label="Kurangi hari" onClick={() => ubah({ hariSurat: Math.max(1, draf.hariSurat - 1) })}>−</button>
+            <span>{draf.hariSurat}</span>
+            <button type="button" aria-label="Tambah hari" onClick={() => ubah({ hariSurat: Math.min(HARI_SURAT_MAKS, draf.hariSurat + 1) })}>+</button></div><span>hari</span>
           <button type="button" className="btn sm" onClick={() => lihatSurat("SK")}>Lihat surat</button></div>
       )}
       {draf.hasil === "rujuk" && (
@@ -177,9 +183,11 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
           <span className={`tag ${adaWaliSetuju ? "t-ok" : "t-kuning"}`}>{adaWaliSetuju ? "pasien sudah setuju" : "tanyakan persetujuan pasien dulu"}</span></label>
       )}
 
+      </div>
+
       <div className="pm-bilah">
         <span className="row"><button type="button" className="btn" disabled={sibuk} onClick={jeda}>Jeda</button>
-          <button type="button" className="btn ghost pm-merah" disabled={sibuk} onClick={() => setBatal(true)}>Batalkan</button></span>
+          <button type="button" className="btn ghost merah" disabled={sibuk} onClick={() => setBatal(true)}>Batalkan</button></span>
         <span className="row"><span className="small muted" id="pm-ringkas">{ringkas}</span>
           <button type="button" className="btn pri" disabled={sibuk} onClick={selesai}>{berikut ? `Selesai & panggil ${berikut.nomor}` : "Selesai"}</button></span>
       </div>

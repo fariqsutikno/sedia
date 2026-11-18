@@ -42,26 +42,32 @@ export function Lanjutan({ namaKode, terakhir, draf, ubah, katalog, alergi, atur
   }
 
   if (pilih.mode === "baru") return (
-    <div className="note">Keluhan baru, bukan lanjutan {tgl}. <button type="button" className="btn ghost sm" onClick={() => setPilih({ mode: "belum", kondisi: null })}>Ubah</button></div>
+    <div className="row"><span className="small muted">Keluhan baru, bukan lanjutan {tgl}.</span> <button type="button" className="btn ghost sm" onClick={() => setPilih({ mode: "belum", kondisi: null })}>Ubah</button></div>
   );
   if (pilih.mode === "belum") return (
-    <div className="note n-info pm-lanjut" aria-label="Lanjutan kunjungan">
-      <div className="between"><b>Lanjutan kunjungan {tgl}?</b><span className="small muted">{kapan}</span></div>
-      <div><span className="muted">Kemarin</span> {ringkas}</div>
-      <div className="row"><button type="button" className="btn sm pri" onClick={() => jawab(null)}>Ya, lanjutan</button>
-        <button type="button" className="btn sm" onClick={bukanLanjutan}>Bukan, keluhan baru</button></div>
+    <div className="pm-lj" aria-label="Lanjutan kunjungan">
+      <div className="pm-sp"><b>Lanjutan kunjungan {tgl}?</b><span className="small muted">{kapan}</span></div>
+      <div className="pm-lj-g">
+        <span className="l">Kemarin</span><span className="pm-ringkas">{ringkas}</span>
+        <span className="l">Jawab</span>
+        <div className="row"><button type="button" className="btn sm" onClick={() => jawab(null)}>Ya, lanjutan</button>
+          <button type="button" className="btn sm" onClick={bukanLanjutan}>Bukan, keluhan baru</button></div>
+      </div>
     </div>
   );
   return (
-    <div className="note n-info pm-lanjut" aria-label="Lanjutan kunjungan">
-      <div className="between"><span><span className="tag t-biru">Lanjutan</span> dari {kapan}</span>
+    <div className="pm-lj" aria-label="Lanjutan kunjungan">
+      <div className="pm-sp"><span><span className="tag t-biru">Lanjutan</span> <span className="small muted">dari {kapan}</span></span>
         <button type="button" className="btn ghost sm" onClick={bukanLanjutan}>Bukan lanjutan</button></div>
-      <div><span className="muted">Kemarin</span> {ringkas}</div>
-      <div className="row"><span className="muted">Kondisi sekarang</span>
-        {KONDISI.map((k) => <button key={k} type="button" aria-pressed={pilih.kondisi === k} className={`btn sm${pilih.kondisi === k ? " pri" : ""}`} onClick={() => jawab(k)}>{k}</button>)}</div>
-      <div className="row"><span className="muted">Obat kemarin</span> {obatLalu}
-        {terakhir.obat.length > 0 && (bisaDipakai.length ? <button type="button" className="btn sm" onClick={pakaiLagi}>Pakai lagi</button> : <span className="tag t-ok">Sudah ditambahkan</span>)}</div>
-      {pilih.kondisi === "Memburuk" && <p className="note n-bad">Memburuk setelah diobati: pertimbangkan rujuk.</p>}
+      <div className="pm-lj-g">
+        <span className="l">Kemarin</span><span className="pm-ringkas">{ringkas}</span>
+        <span className="l">Kondisi sekarang</span>
+        <div className="row">{KONDISI.map((k) => <button key={k} type="button" aria-pressed={pilih.kondisi === k} className={`pm-chipq${pilih.kondisi === k ? " on" : ""}`} onClick={() => jawab(k)}>{k}</button>)}</div>
+        <span className="l">Obat kemarin</span>
+        <div className="pm-sp"><span className="pm-ringkas">{obatLalu}</span>
+          {terakhir.obat.length > 0 && (bisaDipakai.length ? <button type="button" className="btn sm" onClick={pakaiLagi}>Pakai lagi</button> : <span className="tag t-ok">Sudah ditambahkan</span>)}</div>
+      </div>
+      {pilih.kondisi === "Memburuk" && <div className="pm-peringatan small">Memburuk setelah diobati: pertimbangkan rujuk (bagian 4).</div>}
     </div>
   );
 }
