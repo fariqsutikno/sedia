@@ -1,6 +1,6 @@
 # To-do: samakan tampilan dengan prototipe (per halaman dan per keadaan)
 
-Dibuat 18 Nov 2026. Acuan: `sedia-prototipe/mockup/halaman/*.html` dan `halaman-baru/*.html`. Potret putaran ini ada di scratchpad sesi; ukur ulang dengan `docs/audit-ui/tangkap.cjs`.
+Dibuat 18 Nov 2026 (ringkasan; daftar lengkap per keadaan ada di [INVENTARIS.md](INVENTARIS.md)). Acuan: `sedia-prototipe/mockup/halaman/*.html` dan `halaman-baru/*.html`. Potret putaran ini ada di scratchpad sesi; ukur ulang dengan `docs/audit-ui/tangkap.cjs`.
 
 Pelajaran: potret bagian atas halaman sudah dekat dengan prototipe, tetapi keadaan interaktif (form, dropdown, dialog, laci, keadaan berisi) belum pernah dibandingkan. Di situ kerusakan terjadi (Pemeriksaan). Jadi daftar ini per halaman DAN per keadaan.
 

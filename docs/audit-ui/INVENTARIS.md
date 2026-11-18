@@ -1,0 +1,207 @@
+# Inventaris tampilan: prototipe vs aplikasi (daftar kerja)
+
+Dibuat 19 Nov 2026. Ini DAFTAR, belum perbandingan. Sumber daftar prototipe: dibaca dari kode `sedia-prototipe/mockup/halaman/*.html` dan `halaman-baru/*.html` (tiap fungsi penghasil tampilan, dialog, tombol, isian). Sumber daftar aplikasi: `web/src/app/(app)/*` dan `web/src/components/*`.
+
+Cara membaca: satu baris = satu keadaan tampilan (halaman, bagian, tab, kartu, dialog, laci, form, keadaan kosong). Untuk tiap baris nanti dibandingkan: warna, margin/jarak, ukuran huruf, urutan, teks, ikon, keadaan hover/aktif/galat, dan HP.
+
+Penanda: `[ ]` belum dibandingkan · `[~]` sudah disentuh tapi belum diverifikasi berdampingan · `[x]` sudah dibandingkan berdampingan dan disamakan. `PROTO` = fungsi/berkas di prototipe. `APP` = komponen di aplikasi ("tidak ada" = belum dibangun).
+
+Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong dan berisi bila prototipe punya keduanya.
+
+---
+
+## 0. Kerangka bersama (semua halaman)
+- [ ] Sidebar: logo, nama UKK, grup menu (Pelayanan, Obat & uang, Data, Sistem), item aktif, tombol ciut/lebar, tautan "Layar depan" (TV, Kios) · APP `shell/Sidebar`, `DaftarMenu`, `TombolCiut`
+- [ ] Bilah atas: tombol menu, judul halaman, tanda koneksi (Online), lonceng, kartu akun · APP `TopBar`, `TandaKoneksi`, `Lonceng`, `KartuAkun`
+- [ ] Lonceng: daftar pemberitahuan terbuka (dropdown/dialog) · APP `shell/Lonceng`
+- [ ] Kartu akun: menu keluar · APP `shell/KartuAkun`
+- [ ] Menu bawah HP (4 menu + Menu) dan lembar Menu lengkap · APP `MenuBawah`
+- [ ] Hero halaman (gradien, bulatan hias, judul, subjudul, kotak cari, tombol putih) · APP `shell/Hero`, `.hero`
+- [ ] Laci profil bersama (buka dari nama pasien/obat/pemasok; header, tombol "Buka di …", tutup) · PROTO `SEDIA.profil` di `aset/sedia.js` · APP `shell/LaciProfil`
+- [ ] Toast, dialog dasar (`.modal`), kartu, tombol (`.btn`, pri, sm, ghost, merah), tag (`t-*`), seg, chip, tabel, kartu radio, stepper, input/select/textarea, kosong/memuat/galat · PROTO `<style>` tiap halaman · APP `styles/sedia.css`
+- [ ] Halaman error, memuat (skeleton), tidak ditemukan · APP `error.tsx`, `loading.tsx`, `not-found.tsx`
+
+## 1. Beranda · PROTO beranda.html · APP `components/beranda/*`
+- [ ] Hero: salam, tanggal Masehi/Hijriah, status "UKK buka ▾" (menu status), kotak cari (pasien dan obat), Pindai KTM, Darurat (Keuangan: Catat nota)
+- [ ] Hasil cari beranda (dropdown pasien dan obat)
+- [ ] Kartu Antrean: nomor besar, "Berikutnya", Panggil, deret "Sesudahnya" (kuning bila >15 mnt), keadaan kosong · PROTO `antreBesar`
+- [ ] Kartu SEDIA ✦ (saran jam ramai, Lihat selengkapnya)
+- [ ] Kerjakan sekarang (daftar tugas, tombol per tugas, hitungan) · PROTO `hasil`
+- [ ] Tugas cepat (ubin ikon) 
+- [ ] Hari ini (4 angka + grafik kunjungan per jam) · PROTO `grafikJam`
+- [ ] Menunggu orang lain (+ Ingatkan lewat WhatsApp) dan Akan datang (kalender)
+- [ ] Beranda Keuangan: kartu anggaran, dana belanja, kerjakan sekarang versi uang
+- [ ] HP
+
+## 2. Pemeriksaan · PROTO pemeriksaan.html · APP `components/pemeriksaan/*`
+- [x] Hero (judul, ringkasan, cari, Pindai KTM, Darurat; ikon scan dan plus)
+- [x] Dropdown hasil cari: baris mahasiswi (Periksa/Panggil Axx + Diambilkan teman), baris pegawai (Datang sendiri), kosong ("Tidak ditemukan")
+- [ ] Dropdown: kepala "Dari 1.248 mahasiswi dan N pegawai" (butuh jumlah total)
+- [~] Panel Antrean: judul, tombol Panggil teratas, kotak SEDANG DIPERIKSA, seg Menunggu/Selesai/Dilewati · APP `PanelAntrean`
+- [ ] Baris Menunggu (nomor, nama, tag alergi, keperluan · menit, Lewati), baris berikutnya bergradien
+- [ ] Tab Selesai (✓, nama, jam · penyakit · surat/dirujuk, buka profil, Cetak ulang surat, Kabari wali)
+- [ ] Tab Dilewati (Panggil lagi)
+- [ ] Panel kanan keadaan BERIKUTNYA (avatar, "A-07 · Nama", keterangan, Panggil, tag alergi, baris "Terakhir …") · APP `PanggilBerikutnya`
+- [ ] Panel kanan keadaan "Antrean kosong"
+- [~] Kartu kunjungan: kepala pasien (avatar, NIM · kamar · prodi, tag alergi/kronis/jumlah kunjungan, Profil & riwayat), baris Terakhir · APP `FormKunjungan`
+- [ ] Pita DIWAKILKAN dan pita DARURAT (+ tamu)
+- [~] Bagian 1 Tanda vital: 4 isian utama, "+ SpO₂, gula darah, berat, skala nyeri" (4 isian tambahan), peringatan suhu ≥38 dll, versi diwakilkan ("tidak diukur")
+- [~] Bagian 2: kotak Lanjutan (3 keadaan: tanya, jawab kondisi, "keluhan baru"), keluhan + chip cepat, Penyakit: kapsul terpilih (Utama, ↑, ×), kotak "Belum dipilih", seg "Saran SEDIA" atau "Urut dari yang paling sering", saring, grid ubin (cocok/terpilih), kosong "Tidak ada yang cocok", peringatan "keluhan terdengar berat" (diwakilkan)
+- [~] Bagian 3 Obat: saran SEDIA (Tambahkan, peringatan alergi + pengganti), cari obat + daftar hasil (golongan, terkunci keras/diwakilkan), kartu obat (stepper, satuan, hapus, aturan pakai), peringatan alergi (Ganti, Hapus), peringatan stok kurang (Beri N saja, Ganti, Masukkan ke usulan belanja), keadaan kosong
+- [~] Bagian 3 Tindakan: tombol baku, tombol terpilih, "Tindakan lain" + Tambah, catatan perawat
+- [~] Bagian 4 Hasil: 3 pilihan (Kembali/Istirahat/Dirujuk), versi diwakilkan 2 pilihan + keterangan, Istirahat (stepper hari + Lihat surat), Dirujuk (Tujuan, Alasan, Lihat surat rujukan, Kabari wali + tag persetujuan)
+- [~] Bilah aksi bawah: Jeda, Batalkan, ringkasan, Selesai & panggil Axx / Selesai (HP: tetap di atas menu bawah)
+- [x] Dialog "… belum antre" (Masukkan ke antrean, Periksa sekarang, Tutup)
+- [ ] Dialog Pindai KTM (isian kode, Cari; "Coba pindai QR/kamera")
+- [ ] Dialog Kunjungan darurat (Mahasiswi · cari, Pegawai, Tamu · tulis nama, Mulai)
+- [ ] Dialog Obat diambilkan teman (cari teman, hasil, pilih, Mulai)
+- [ ] Dialog Batalkan kunjungan? (daftar alasan)
+- [ ] Dialog Pratinjau surat (istirahat dan rujukan: kertas kop, Cetak, Ganti)
+- [ ] Laci Profil & riwayat dari kunjungan (lihat bagian 3)
+- [ ] HP: seg Antrean/Profil (hpNav) dan susunan satu kolom
+
+## 3. Pasien (Mahasiswi/Pegawai) · PROTO mahasiswi.html · APP `components/mahasiswi/*`
+- [~] Hero: judul, subjudul, cari, Pindai KTM, Impor data akademik, + Tambah, ringkasan jumlah
+- [ ] 4 kartu ringkasan (belum lengkap, belum setuju wali, alergi, penyakit menahun): bisa diklik jadi saringan
+- [ ] Panel Saring: seg Mahasiswi/Pegawai (+ jumlah), Asrama, Angkatan, Prodi, Status (Aktif/Alumni/Nonaktif/Semua), "Tampilkan yang" (4 chip), Hapus saringan
+- [~] Tabel: kolom Nama (tag alergi/belum lengkap/kronis), NIM, Kamar, Prodi · angkatan; baris diklik membuka profil; pager; kosong; hitungan
+- [ ] Panel hasil "N ditemukan" dan "Baru dibuka"
+- [ ] Laci profil Mahasiswi: kepala (avatar, nama, tag), blok Data (lihat/ubah, alasan), blok Kesehatan (alergi tambah/hapus, kronis, golongan darah), blok Kontak wali (tambah, jadikan utama, hapus, izin dikabari, Telepon/WhatsApp), Riwayat berobat (baris, buka rincian, Lihat surat, Koreksi kunjungan, filter), blok Status (Aktif/Alumni/Nonaktif), Mulai kunjungan, Cetak kartu berobat · APP `ProfilOrang`, `BlokIsi`, `BlokProfil`, `RiwayatBerobat`
+- [ ] Laci profil Pegawai dan Tamu (versi ringkas)
+- [~] Dialog Tambah pasien (aplikasi: 4 langkah; prototipe `mahasiswa-tambah` memuat satu halaman + validasi hidup + NIM kembar + isi contoh) · APP `DialogTambah`
+- [ ] Dialog Ubah status (alasan wajib) · APP `DialogStatus`
+- [ ] Dialog Kartu berobat (Unduh PDF, Cetak kartu) · APP `KartuBerobat`
+- [ ] Dialog Pindai KTM · APP `DialogPindai`
+- [ ] Dialog Impor data akademik: langkah file → pemetaan kolom → pratinjau → terapkan; bentrok (Pakai data file / Pertahankan SEDIA); hasil · APP `DialogImpor`
+- [ ] Dialog Surat (revisi, Batalkan surat, Terbitkan revisi, Cetak ulang) · APP belum ada pembatalan/revisi surat
+- [ ] Dialog Koreksi kunjungan (penyakit, obat, hasil, alasan) · APP belum ada
+- [ ] Dialog Surat rujukan / istirahat (kertas) 
+- [ ] HP: tabel jadi kartu, panel saring jadi laci
+
+## 4. Stok · PROTO stok.html · APP `components/stok/*`
+- [~] Hero: judul, ringkasan, cari obat/batch, Mulai opname, Lapor rusak / ED (aplikasi menyembunyikan karena belum ada alurnya)
+- [~] Seg: Stok · Opname (bulan) · Riwayat opname (+ penanda)
+- [ ] Tab Stok: chip "Tampilkan" (Perlu ditindak, Hampir habis, Pakai dulu, Lewat ED, Semua obat), baris obat (nama, golongan · rak, jumlah, status + keterangan, panah), kosong, hasil cari (obat dan batch)
+- [ ] Panel batch kanan: judul obat, daftar batch (ED, sisa, status), kelompok "yang kedaluwarsa duluan diambil dulu", Keluar-masuk 7 hari, aksi Pindah ke karantina, Koreksi jumlah, Lapor rusak/ED · APP `PanelBatch` (HP: jadi laci)
+- [ ] Tab Opname keadaan belum mulai / sudah dikerjakan ("Lihat hasil", "Opname tambahan")
+- [ ] Opname sedang dihitung: filter Belum dihitung/Selisih/Semua, baris (jumlah ±, ✓ Cocok, alasan selisih), mode satu per satu (Sebelumnya/✓ Cocok, lanjut/Berikutnya), kolom catatan, ringkasan, Ajukan selisih ke keuangan / Simpan hasil · APP `FormOpname`
+- [ ] Tab Riwayat opname: daftar kiri + rincian kanan ("Yang beda", alur status, Setujui selisih, baris batch), keadaan kosong · APP `RiwayatOpname`
+- [ ] Dialog Lapor rusak/ED dan Koreksi jumlah (obat, batch, jumlah, alasan, Ajukan) · APP belum ada
+- [ ] Opname: penyesuaian tampil di Biaya/Laporan
+
+## 5. Belanja · PROTO belanja.html · APP `components/belanja/*`
+- [~] Hero: judul, alur 4 langkah, + Pengajuan rutin, + Beli mendesak, "Batas talangan: …" (Keuangan), kartu anggaran (bar, Sudah dibelanjakan, Disetujui belum dibeli, Sisa bisa dipakai)
+- [ ] Kiri: Pengajuan belanja (cari, seg Berjalan/Giliran saya/Selesai/Semua, jenis, tahun, daftar, pager, tag status, "Talangan belum diganti")
+- [ ] Kanan keadaan: belum ada pilihan / daftar kosong
+- [ ] Pengajuan berstatus Draf (perawat): alur 4 langkah, catatan giliran, banner tenggat, kartu Saran SEDIA ("Ajukan hari ini" dan "Belanja gabungan": Buat pengajuan mendesak, Beli sendiri dulu, pilih tanggal, Jadwalkan, "Kenapa tanggal ini?", "Dari mana angka-angka ini?"), daftar obat (stepper, jumlah, harga, hapus, "Kenapa jumlah ini?"), + Reset ke saran SEDIA, Tambah obat, Ajukan ke keuangan · APP `Draf`, `KartuSaran`
+- [ ] Giliran Keuangan (diajukan): keputusan per baris (setuju/tunda), Setujui semua, Tunda semua, Kembalikan ke perawat, Ulang dari awal, alasan · APP `Putusan`
+- [ ] Giliran Perawat: Pesan / minta didatangkan, Tidak tersedia · `statusBelanja`
+- [ ] Giliran Keuangan: Catat nota (foto → isi otomatis) · `isiBelanja`
+- [ ] Giliran Perawat: Terima & masukkan stok (jumlah diterima, ED bb/tt, Lihat foto nota) · APP `Terima`
+- [ ] Talangan: Ganti talangan, nota
+- [ ] Selesai: Nota, Koreksi nota, Lihat di LPJ
+- [ ] Riwayat pengajuan (lipat)
+- [ ] Dialog: Koreksi nota · Kembalikan ke perawat · Catat nota (dua langkah, OCR) · Pesan · Tambah obat · Reset ke saran · Batas talangan · Beli mendesak (2 langkah, alasan) · LPJ · APP `DialogAksi`, `BeliMendesak`, `AksiUang`
+- [ ] HP
+
+## 6. Anggaran (Keuangan) · PROTO anggaran.html · APP `components/anggaran/*`
+- [ ] Hero: judul, + Catat pencairan, LPJ belum diserahkan, 4 angka + status "Cukup/Kurang"
+- [ ] Laju pemakaian: kotak SEDIA, grafik garis (terpakai, perkiraan, jatuh anggaran) + keterangan
+- [ ] Belanja per bulan / per kelompok obat (seg + grafik batang + "Lihat sebagai tabel")
+- [ ] Buku kas (seg Semua/Masuk/Keluar, tabel, Tampilkan lebih banyak, saldo)
+- [ ] Laporan pertanggungjawaban (daftar bulan, Susun & serahkan, Lihat bulan sebelumnya) dan lembar LPJ (Cetak, Tandai sudah diserahkan, Diserahkan kepada, Tanggal) · APP `LpjDaftar`, `LembarLpj`
+- [ ] Anggaran & pencairan (alur 3 langkah, Atur anggaran, + Catat, riwayat revisi)
+- [ ] Talangan perawat (Lihat nota, Ganti …)
+- [ ] Batas persetujuan (Ubah)
+- [ ] Biaya pelayanan · bulan (ringkas, Rincian)
+- [ ] Dialog Atur anggaran (total, cara bagi Ikut pola/Rata, alasan revisi) · Catat pencairan · Ganti talangan (cara mengganti) · Batas persetujuan · APP `DialogUang`
+- [ ] HP
+
+## 7. Biaya pelayanan · PROTO biaya.html · APP `components/biaya/*`
+- [~] Hero + tab Ringkasan / Cek keuangan ✦ / Per kunjungan / Persediaan & LPJ
+- [~] Bilah periode (tanggal, Hari ini/7 hari/Bulan ini) atau pilih bulan
+- [~] Ringkasan: Biaya pelayanan (4 angka, memo jasa, Tarif & BHP), Per penanggung, Biaya obat per kelompok obat (bar), Tabel silang
+- [ ] Perkiraan biaya ✦ SEDIA (kotak, tabel bulan, Cara menghitung · per kelompok penyakit)
+- [ ] Utang ke perawat (nota, Ganti …)
+- [ ] Cek keuangan: kartu temuan (aksi per temuan), Cek cocok persediaan · `kartuCek`, `kartuCocok`
+- [ ] Per kunjungan: seg penanggung (Mahasiswi/Pegawai/Tamu), tabel baris pelayanan (kolom obat/layanan/jasa memo), pager
+- [ ] Persediaan & LPJ: Tambahan di LPJ, Buka LPJ di Anggaran
+
+## 8. Laporan · PROTO laporan.html · APP `components/laporan/*`
+- [~] Hero: seg Bulan/Triwulan/Tahun, pilih periode, banding
+- [ ] Tanya SEDIA ✦: kotak tanya, Buat laporan, chip contoh, hasil (grafik/tabel), Unduh PNG, Unduh tabel, ✕ Tutup · `tanya`, `hasilTanya`
+- [ ] Tab Kunjungan & penyakit: kartu ringkasan (4 angka), kolom per bulan, kartu penyakit terbanyak (tabel, selisih)
+- [ ] Tab Obat & stok: pemakaian obat (tabel), keadaan stok
+- [ ] Tab Pertanggungjawaban: biaya pelayanan, dana
+- [ ] Kartu SEDIA
+- [ ] Pratinjau cetak: pilih tab kertas (3 jenis), Kepada, PDF, Cetak, kertas kop STDI
+- [ ] HP: pratinjau pindah ke bawah
+
+## 9. Perkiraan · PROTO perkiraan.html · APP `components/perkiraan/*`
+- [~] Hero + seg penyakit (Batuk pilek, Lambung, Diare, Kulit, Nyeri & demam)
+- [ ] Kotak SEDIA (kalimat utama, Dasar, penafian) + grafik garis (nyata, perkiraan, rentang biasa, "Hari ini")
+- [ ] Kartu Seberapa tepat SEDIA (rata-rata, cara lama, kejadian dalam rentang)
+- [ ] Kenapa …? (rincian), Tambahan kunjungan per pekan menurut penyakit
+- [ ] Analisis (angkatan, hari datang, datang berulang)
+- [ ] Artinya untuk UKK (Obat, Antrean, Tindakan perawat)
+- [ ] Seberapa tepat: Perkiraan vs terpakai, nilai tiap cara menebak, uji coba belanja pada data lama
+- [ ] Cara SEDIA menebak
+- [ ] Keadaan model belum aktif / data kurang
+
+## 10. Katalog · PROTO katalog.html (+ halaman-baru/katalog-tindakan) · APP `components/katalog/*`
+- [~] Hero: tab Penyakit/Obat/Pemasok + cari
+- [~] Penyakit: "Paling sering di UKK", kartu (kode, nama medis, ±/bulan, tag "naik N%", chip paket), + Tambah penyakit, Tampilkan semua, diarsipkan
+- [ ] Obat: kartu (golongan, stok, harga), + Tambah obat
+- [ ] Pemasok: kartu (obat langganan), + Tambah pemasok
+- [ ] Laci Penyakit (lihat/ubah): kode ICD (saran ICD, pakaiIcd, Salin prompt), nama di UKK, nama medis, kata keluhan, paket obat (+/hapus), arsipkan · APP `Profil`, `FormKatalog`
+- [ ] Laci Obat: nama, isi zat, golongan (riwayat), harga (riwayat, tabel harga per pemasok), isi sama/pengganti, penyakit terkait
+- [ ] Laci Pemasok: nama, HP/WhatsApp, alamat, NPWP, catatan, tabel harga (Obat, Di sini, Termurah)
+- [ ] Tindakan (halaman-baru): tabel, editor (nama, ICD-9, kategori, boleh dikerjakan, tanda vital, tombol cepat, urutan) · APP tidak ada
+
+## 11. Catatan aktivitas · PROTO aktivitas.html · APP `components/aktivitas/*`
+- [~] Hero; seg Semua catatan / Perlu dicek (✦ penanda)
+- [ ] Cari + Filter (Orang, Jenis, Dari, Sampai) + Linimasa/Tabel + Ekspor CSV
+- [ ] Linimasa: judul hari, baris (jam, avatar, oleh, apa, tag jenis, sebelum→sesudah dicoret, alasan), tampilkan lebih banyak
+- [ ] Tabel: kolom Waktu/Oleh/Jenis/Apa/Sebelum→sesudah/Alasan
+- [ ] Perlu dicek: kartu (pola selisih/harga/koreksi, Lihat catatannya, Wajar, Sudah ditindak) · APP `PerluDicek`
+- [ ] Keadaan kosong, hasil cari kosong
+
+## 12. Pengaturan · PROTO pengaturan.html (+ halaman-baru/pengaturan-*) · APP `components/pengaturan/*`
+- [~] Hero + cari pengaturan; kiri: 16 bagian berkelompok; kanan: isi bagian; HP: daftar → bagian ("‹ Semua pengaturan")
+- Tiap bagian: isi form, tag "Diatur keuangan/perawat", kartu pilihan dengan keterangan, "Riwayat versi", catatan "Belum pernah diubah", keadaan terkunci (tanpa hak)
+- [ ] Batas persetujuan belanja (2 kartu radio + keterangan)
+- [ ] Periode anggaran (bulan mulai)
+- [ ] Tarif acuan jasa perawat (tabel tarif, riwayat versi, BHP per tindakan)
+- [ ] Diambilkan teman (paling banyak per obat)
+- [ ] Tujuan rujukan (daftar edit)
+- [ ] Pilihan aturan pakai (daftar edit)
+- [ ] Saran obat per penyakit
+- [ ] Pilihan tindakan
+- [ ] Bahan habis pakai per tindakan
+- [ ] Cara antre & layar TV (Nomor/Nomor + inisial, judul TV, tampil, teks berjalan)
+- [ ] Kalender akademik & Hijriah (kegiatan, mulai, selesai, penyesuaian)
+- [ ] Data UKK & kop surat (nama, alamat, NPWP, penanda tangan, mengetahui LPJ, ganti gambar kop)
+- [ ] Pengguna & hak (tabel hak Perawat/Keuangan; prototipe lengkap di `pengaturan-akses`: tambah pengguna, atur ulang sandi, hak khusus, peran)
+- [ ] Setup awal (wizard langkah, Lewati dulu, Kembali)
+- [ ] Impor Excel/CSV (pilih file, tarik, unduh templat, pemetaan, pratinjau, bentrok, terapkan)
+- [ ] Ekspor & cadangan (Buat cadangan, Unduh)
+
+## 13. Layar TV · PROTO antrean-tv.html · APP `kios/LayarTv`
+- [ ] Nomor dipanggil besar + "silakan ke Ruang Periksa", daftar Berikutnya, kartu angka (menunggu, menit tunggu), teks berjalan, jam dan tanggal Hijriah, keadaan kosong, panggilan ulang, bunyi dentang, suara, skala layar
+
+## 14. Kios · PROTO kios.html · APP `kios/Kios`
+- [ ] Beranda kios (Ambil nomor, Pindai KTM, "KTM tertinggal? Ketik NIM")
+- [ ] Ketik NIM (papan angka, ⌫, OK, pilih prodi)
+- [ ] Memindai…, konfirmasi "Ya, benar / Bukan saya", Keperluan, nomor antrean keluar, "Perawat sudah dipanggil", "Mengambilkan obat untuk teman", Selesai, Batal
+- [ ] Keadaan galat (NIM tidak ditemukan, sudah antre)
+
+## 15. Halaman baru di prototipe (`halaman-baru/`), belum ada di aplikasi
+Perlu keputusan pemilik per halaman (masuk lingkup atau tidak) sebelum dikerjakan.
+- [ ] Masukan (`masukan.html`, `masukan-beranda`, `masukan-hp`, `masukan-laporan`): penilaian kunjungan oleh pasien (HP), saran & keluhan, penanganan, pola, laporan kepuasan. APP tidak ada, PRD tidak ada
+- [ ] Pengaturan > Pengguna & peran penuh (`pengaturan-akses`): tambah pengguna, hak khusus, peran, ringkasan perubahan. APP baru baca-saja
+- [ ] Pengaturan > Format identitas (`pengaturan-identitas`): label nomor, bentuk tampilan, pola, kode prodi, coba nomor
+- [ ] Pengaturan > Penomoran dokumen (`pengaturan-penomoran`)
+- [ ] Pengaturan > Templat pesan (`pengaturan-templat`)
+- [ ] Katalog > Tindakan (`katalog-tindakan`)
+- [ ] Konfirmasi empat tingkat + PIN (`konfirmasi`): dialog layar penuh, ketik kata, PIN 6 angka
+- [ ] Tambah mahasiswi satu halaman (`mahasiswi-tambah`): validasi hidup, tamu/darurat data minimal, wali beberapa
