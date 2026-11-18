@@ -7,7 +7,7 @@ import type { KartuPenyakit, Perubahan, ProfilObat, ProfilPemasok } from "../../
 import { FormObat, FormPemasok, FormPenyakit, TombolArsip, type ObatPaket } from "./FormKatalog";
 
 const WAKTU = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const TAG_GOLONGAN: Record<GolonganObat, string> = { bebas: "c-ok", bebas_terbatas: "c-info", keras: "c-bad" };
+const TAG_GOLONGAN: Record<GolonganObat, string> = { bebas: "t-ok", bebas_terbatas: "t-biru", keras: "t-merah" };
 
 function Riwayat({ daftar }: { daftar: Perubahan[] }) {
   return (
@@ -24,15 +24,15 @@ export function ProfilObatView({ p, boleh }: { p: ProfilObat; boleh: boolean }) 
   return (
     <section className="card" aria-label={`Profil ${o.nama}`}>
       <h2>{o.nama}</h2>
-      <div className="chips"><span className={`chip ${TAG_GOLONGAN[o.golonganObat]}`}>{o.golonganObat === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[o.golonganObat]}</span>{p.isi && <span className="chip c-neu">{p.isi}</span>}{!o.aktif && <span className="chip c-warn">Diarsipkan</span>}</div>
+      <div className="chips"><span className={`tag ${TAG_GOLONGAN[o.golonganObat]}`}>{o.golonganObat === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[o.golonganObat]}</span>{p.isi && <span className="tag t-abu">{p.isi}</span>}{!o.aktif && <span className="tag t-kuning">Diarsipkan</span>}</div>
       {o.golonganObat === "keras" && <p className="note">🔒 Terkunci: belum ada pelimpahan dokter, jadi tidak bisa diberikan di Pemeriksaan dan tidak masuk saran.</p>}
       <section><h3>Data obat</h3>
         <div className="tbl"><table><tbody><tr><td>Isi zat</td><td>{p.isi || "—"}</td></tr><tr><td>Satuan</td><td>{o.satuanJual}</td></tr><tr><td>Golongan</td><td>{NAMA_GOLONGAN[o.golonganObat]}</td></tr></tbody></table></div>
         {boleh && <details><summary>Ubah data obat</summary><FormObat awal={{ id: o.id, nama: o.nama, zat: o.zatAktif ?? "", kekuatan: o.kekuatan ?? "", bentuk: o.bentuk ?? "", satuan: o.satuanJual, golongan: o.golonganObat }} /></details>}</section>
       <section><h3>Penyakit terkait</h3><p className="small muted">Penyakit yang paket sarannya memuat obat ini.</p>
-        {p.penyakit.length ? <div className="chips">{p.penyakit.map((k) => <Link key={k.kode} className="chip c-info" href={`/katalog?tab=penyakit&pilih=${k.kode}`}>{k.nama} · {k.kode}</Link>)}</div> : <p className="small muted">Belum masuk paket penyakit mana pun.</p>}</section>
+        {p.penyakit.length ? <div className="chips">{p.penyakit.map((k) => <Link key={k.kode} className="tag t-biru" href={`/katalog?tab=penyakit&pilih=${k.kode}`}>{k.nama} · {k.kode}</Link>)}</div> : <p className="small muted">Belum masuk paket penyakit mana pun.</p>}</section>
       <section><h3>Isi sama & pengganti</h3>
-        {p.isiSama.length + p.pengganti.length ? <div className="chips">{p.isiSama.map((x) => <Link key={x.id} className="chip c-ok" href={`/katalog?tab=obat&pilih=${x.id}`}>{x.nama} · isi sama</Link>)}{p.pengganti.map((x) => <Link key={x.id} className="chip c-info" href={`/katalog?tab=obat&pilih=${x.id}`}>{x.nama} · pengganti</Link>)}</div> : <p className="small muted">Belum ada.</p>}</section>
+        {p.isiSama.length + p.pengganti.length ? <div className="chips">{p.isiSama.map((x) => <Link key={x.id} className="tag t-ok" href={`/katalog?tab=obat&pilih=${x.id}`}>{x.nama} · isi sama</Link>)}{p.pengganti.map((x) => <Link key={x.id} className="tag t-biru" href={`/katalog?tab=obat&pilih=${x.id}`}>{x.nama} · pengganti</Link>)}</div> : <p className="small muted">Belum ada.</p>}</section>
       <section><h3>Stok & harga</h3>
         <p>Stok sekarang <b>{p.stok?.stok ?? 0}</b> {o.satuanJual}{p.stok && p.stok.harian > 0 ? ` · ${hariCukupTeks(p.stok.hariCukup)}` : ""}</p>
         {p.stok?.batches.length ? <div>{p.stok.batches.map((b) => <div key={b.id} className="small">ED {edBulanTahun(b.ed)} · {b.jumlah}</div>)}</div> : <p className="small muted">Belum ada batch.</p>}
@@ -51,7 +51,7 @@ export function ProfilPemasokView({ p, boleh }: { p: ProfilPemasok; boleh: boole
   return (
     <section className="card" aria-label={`Profil ${s.nama}`}>
       <h2>{s.nama}</h2>
-      <div className="chips"><span className={`chip ${s.jenis === "pbf" ? "c-warn" : "c-info"}`}>{NAMA_JENIS[s.jenis as JenisPemasok]}</span>{s.lamaKirimHari !== null && <span className="chip c-neu">kirim {s.lamaKirimHari === 0 ? "hari itu" : `±${s.lamaKirimHari} hari`}</span>}{!s.aktif && <span className="chip c-warn">Diarsipkan</span>}</div>
+      <div className="chips"><span className={`tag ${s.jenis === "pbf" ? "t-kuning" : "t-biru"}`}>{NAMA_JENIS[s.jenis as JenisPemasok]}</span>{s.lamaKirimHari !== null && <span className="tag t-abu">kirim {s.lamaKirimHari === 0 ? "hari itu" : `±${s.lamaKirimHari} hari`}</span>}{!s.aktif && <span className="tag t-kuning">Diarsipkan</span>}</div>
       <section><h3>Kontak & alamat</h3>
         {hp ? <div className="row"><a className="btn sm" href={`tel:${hp}`}>{formatHp(hp)}</a><a className="btn sm" href={tautanWa(hp)} target="_blank" rel="noopener noreferrer">WhatsApp</a></div> : <p className="small muted">No. HP belum diisi.</p>}
         {s.alamat && <p>{s.alamat}</p>}</section>
@@ -75,12 +75,12 @@ export function ProfilPenyakitView({ k, boleh, obat, riwayat }: { k: KartuPenyak
   return (
     <section className="card" aria-label={`Profil ${k.nama}`}>
       <h2>{k.nama}</h2><p className="small muted">{k.kode} · {k.medis}</p>
-      {!k.aktif && <div className="chips"><span className="chip c-warn">Diarsipkan</span></div>}
+      {!k.aktif && <div className="chips"><span className="tag t-kuning">Diarsipkan</span></div>}
       <section><h3>✦ SEDIA Kata keluhan pemicu</h3><p className="small muted">Kalau keluhan memuat kata ini, penyakit ini disarankan paling depan di Pemeriksaan.</p>
-        {kata.length ? <div className="chips">{kata.map((x) => <span key={x} className="chip c-neu">{x}</span>)}</div> : <p className="small muted">Belum ada.</p>}</section>
+        {kata.length ? <div className="chips">{kata.map((x) => <span key={x} className="tag t-abu">{x}</span>)}</div> : <p className="small muted">Belum ada.</p>}</section>
       <section><h3>Paket saran obat</h3><p className="small muted">Muncul sebagai saran SEDIA ✦ di Pemeriksaan. Diatur di sini saja.</p>
         {k.paket.length ? k.paket.map((x) => <div key={x.obatId} className="between"><Link href={`/katalog?tab=obat&pilih=${x.obatId}`}>{x.nama}</Link><span>{x.jumlah} {x.satuan}{x.golongan === "keras" ? " 🔒 tidak disarankan" : ""}</span></div>) : <p className="note">Belum ada paket. Perawat memilih obat sendiri.</p>}</section>
-      <section><h3>Kunjungan</h3><div className="chips"><span className="chip c-info">±{k.perBulan} kunjungan/bulan</span></div></section>
+      <section><h3>Kunjungan</h3><div className="chips"><span className="tag t-biru">±{k.perBulan} kunjungan/bulan</span></div></section>
       {boleh && k.aktif && <details><summary>Ubah penyakit</summary><FormPenyakit obat={obat} awal={{ id: k.id, kode: k.kode, nama: k.nama, medis: k.medis, pemicu: k.pemicu, paket: k.paket.map((x) => ({ obatId: x.obatId, jumlah: x.jumlah })) }} /></details>}
       <Riwayat daftar={riwayat} />
       {boleh && <TombolArsip jenis="penyakit" id={k.id} aktif={k.aktif} />}

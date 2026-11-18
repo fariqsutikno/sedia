@@ -9,7 +9,7 @@ import type { OpnameTampil } from "../../server/stok/opname"; // type only
 import { kirimKe, toast } from "../belanja/kirim";
 import { Toast } from "../belanja/Toast";
 
-const CHIP_STATUS = { menunggu: "c-warn", disetujui: "c-ok", ditolak: "c-bad" } as const;
+const CHIP_STATUS = { menunggu: "t-kuning", disetujui: "t-ok", ditolak: "t-merah" } as const;
 
 export function RiwayatOpname({ riwayat, awalId, bisaSetujui, penggunaId }: { riwayat: OpnameTampil[]; awalId?: string; bisaSetujui: boolean; penggunaId: string }) {
   const router = useRouter();
@@ -37,7 +37,7 @@ export function RiwayatOpname({ riwayat, awalId, bisaSetujui, penggunaId }: { ri
       <section className="card op-daftar-kartu" aria-label="Riwayat opname"><h2>Riwayat opname</h2>
         {riwayat.map((x) => (
           <button key={x.id} type="button" className="op-kartu-riwayat" aria-current={x.id === o.id} onClick={() => { setPilihan(x.id); setMenolak(false); }}>
-            <span className="between"><b>{x.judul}</b><span className={`chip ${CHIP_STATUS[x.status]}`}>{NAMA_STATUS_OPNAME[x.status]}</span></span>
+            <span className="between"><b>{x.judul}</b><span className={`tag ${CHIP_STATUS[x.status]}`}>{NAMA_STATUS_OPNAME[x.status]}</span></span>
             <span className="small muted">{tglLengkap(x.tanggal)} · {NAMA_LINGKUP[x.lingkup]} · {x.jumlahBatch} batch</span>
             <span className="small">{x.selisih.length ? `${x.selisih.length} selisih${x.nilaiSelisih !== undefined ? ` · ${rpBertanda(x.nilaiSelisih)}` : ""}` : "Semua cocok"}</span>
           </button>))}
@@ -63,10 +63,10 @@ export function RiwayatOpname({ riwayat, awalId, bisaSetujui, penggunaId }: { ri
             <div key={s.noBatch + s.obat} className={`op-selisih ${d < 0 ? "kurang" : "lebih"}`}>
               <span className="between"><b>{s.obat}</b><b>{d < 0 ? "Kurang" : "Lebih"} {angka(Math.abs(d))} {s.satuan}</b></span>
               <span className="small">Catatan {angka(s.menurutCatatan)} · di lemari {angka(s.diLemari)} · batch {s.noBatch}{s.harga !== undefined ? ` · ${rp(Math.abs(d) * s.harga)}` : ""}</span>
-              <span className="small"><span className="chip c-neu">{NAMA_ALASAN[s.alasan]}</span>{s.catatan ? ` “${s.catatan}”` : ""}</span>
+              <span className="small"><span className="tag t-abu">{NAMA_ALASAN[s.alasan]}</span>{s.catatan ? ` “${s.catatan}”` : ""}</span>
             </div>);
         })}
-        {cocok > 0 && <details><summary>Lihat {cocok} batch yang cocok</summary><ul>{o.cocok.map((c) => <li key={c.noBatch + c.obat}>{c.obat} {c.noBatch} <span className="chip c-ok">Cocok</span></li>)}</ul></details>}
+        {cocok > 0 && <details><summary>Lihat {cocok} batch yang cocok</summary><ul>{o.cocok.map((c) => <li key={c.noBatch + c.obat}>{c.obat} {c.noBatch} <span className="tag t-ok">Cocok</span></li>)}</ul></details>}
         {o.status === "menunggu" && (bisaSetujui && !sendiri
           ? menolak ? (
             <div className="op-alasan"><label>Alasan menolak<input value={alasan} maxLength={MAKS_ALASAN_TOLAK} onChange={(e) => setAlasan(e.target.value)} /></label>

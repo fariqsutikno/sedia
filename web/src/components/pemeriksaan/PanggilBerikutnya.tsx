@@ -15,8 +15,8 @@ export function PanggilBerikutnya({ berikut }: { berikut: BarisAntre | null }) {
       <h2>{berikut.nomor} · {orang.nama}</h2>
       <p className="small muted">{berikut.keperluan} · menunggu {berikut.menit} menit · Kamar {orang.kamar ?? "—"} · {orang.unit}</p>
       <div className="chips">
-        {orang.alergi.length ? <span className="chip c-bad">Alergi: {orang.alergi.join(", ")}</span> : <span className="chip c-ok">Alergi: tidak ada</span>}
-        {orang.kronis.length > 0 && <span className="chip c-warn">{orang.kronis.join(", ")}</span>}
+        {orang.alergi.length ? <span className="tag t-merah">Alergi: {orang.alergi.join(", ")}</span> : <span className="tag t-ok">Alergi: tidak ada</span>}
+        {orang.kronis.length > 0 && <span className="tag t-kuning">{orang.kronis.join(", ")}</span>}
       </div>
       <button type="button" className="btn pri" onClick={async () => { if (await kirimPeriksa("panggil", { antrean_id: berikut.id })) { toast(`Memanggil ${berikut.nomor} · ${orang.nama}`); router.refresh(); } }}>Panggil {berikut.nomor}</button>
     </section>

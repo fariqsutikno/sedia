@@ -97,7 +97,7 @@ export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[];
               <input inputMode="numeric" value={nilai} onChange={(e) => ubah(b, e.target.value)} aria-label="Jumlah di lemari" />
               <button type="button" className="btn" aria-label="Tambah" onClick={() => tulis(b, (hasil[b.batchId]?.diLemari ?? b.jumlah) + 1)}>+</button>
             </div>
-            {hasil[b.batchId] && <p><span className={`chip ${sel === 0 ? "c-ok" : sel < 0 ? "c-bad" : "c-info"}`}>{sel === 0 ? "Cocok" : sel < 0 ? `Kurang ${angka(-sel)}` : `Lebih ${angka(sel)}`}</span></p>}
+            {hasil[b.batchId] && <p><span className={`tag ${sel === 0 ? "t-ok" : sel < 0 ? "t-merah" : "t-biru"}`}>{sel === 0 ? "Cocok" : sel < 0 ? `Kurang ${angka(-sel)}` : `Lebih ${angka(sel)}`}</span></p>}
             {beda(b) && (
               <div className="op-alasan"><b>Kenapa beda?</b>
                 <div className="row" role="group" aria-label="Alasan selisih">{ALASAN_SELISIH.map((a) => (

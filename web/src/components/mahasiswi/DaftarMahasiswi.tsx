@@ -27,11 +27,11 @@ const AKTIF_TOMBOL = { background: "var(--primary-tint)", borderColor: "var(--pr
 function Label({ b }: { b: BarisOrang }) {
   return (
     <>
-      {b.status === "alumni" && <span className="chip c-neu">Alumni</span>}
-      {b.status === "nonaktif" && <span className="chip c-warn">Nonaktif (cuti)</span>}
-      {b.adaAlergi && <span className="chip c-bad">alergi</span>}
-      {b.kronis.map((k) => <span key={k} className="chip c-warn">{k}</span>)}
-      {b.belumLengkap && <span className="chip c-warn">belum lengkap</span>}
+      {b.status === "alumni" && <span className="tag t-abu">Alumni</span>}
+      {b.status === "nonaktif" && <span className="tag t-kuning">Nonaktif (cuti)</span>}
+      {b.adaAlergi && <span className="tag t-merah">alergi</span>}
+      {b.kronis.map((k) => <span key={k} className="tag t-kuning">{k}</span>)}
+      {b.belumLengkap && <span className="tag t-kuning">belum lengkap</span>}
     </>
   );
 }
@@ -97,7 +97,7 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
         </div>
         <div className="row">
           <div className="srch" style={{ flex: "1 1 280px" }}>
-            <Ikon nama="search" ukuran={16} className="ico" />
+            <Ikon nama="magnifying-glass" ukuran={16} className="ico" />
             <input ref={cariRef} type="search" aria-label="Cari nama, NIM, atau kamar" placeholder="Cari nama, NIM, atau kamar… (tekan /)" value={teks} onChange={(e) => setTeks(e.target.value)} style={{ minHeight: 48 }} />
           </div>
           <button className="btn" onClick={() => setDialog("pindai")}>Pindai KTM</button>
@@ -121,7 +121,7 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
 
       <div className="mhs-grid">
         <section className="card mhs-saring" aria-label="Saring">
-          <div className="seg2" role="tablist">
+          <div className="seg" role="tablist">
             {([["mahasiswi", "Mahasiswi", ringkasan.totalMahasiswi], ["pegawai", "Pegawai", ringkasan.totalPegawai]] as const).map(([t, l, n]) => (
               <button key={t} role="tab" aria-selected={param.tab === t} className={param.tab === t ? "on" : ""} onClick={() => ke({ ...PARAM_BAWAAN, cari: param.cari, tab: t })}>{l}<span className="n">{angka(n)}</span></button>
             ))}
@@ -138,9 +138,9 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
                 <select value={param.prodi} onChange={(e) => ke({ prodi: e.target.value })}><option value="">Semua</option>{PRODI.map((p) => <option key={p.kode}>{p.nama}</option>)}</select></label>
             </>}
             <div><div className="small muted">Status</div>
-              <div className="chips">{STATUS_SARING.map((s) => <button key={s} className={`fchip${param.status === s ? " on" : ""}`} aria-pressed={param.status === s} onClick={() => ke({ status: s })}>{LABEL_STATUS[s]}</button>)}</div></div>
+              <div className="chips">{STATUS_SARING.map((s) => <button key={s} className={`chip${param.status === s ? " on" : ""}`} aria-pressed={param.status === s} onClick={() => ke({ status: s })}>{LABEL_STATUS[s]}</button>)}</div></div>
             {mhs && <div><div className="small muted">Tampilkan yang</div>
-              <div className="chips">{PIL.map(({ k, label }) => <button key={k} className={`fchip${param[k] ? " on" : ""}`} aria-pressed={param[k]} style={param[k] ? AKTIF_TOMBOL : undefined} onClick={() => ke({ [k]: !param[k] })}>{param[k] ? "✓ " : ""}{label}</button>)}</div></div>}
+              <div className="chips">{PIL.map(({ k, label }) => <button key={k} className={`chip${param[k] ? " on" : ""}`} aria-pressed={param[k]} style={param[k] ? AKTIF_TOMBOL : undefined} onClick={() => ke({ [k]: !param[k] })}>{param[k] ? "✓ " : ""}{label}</button>)}</div></div>}
             {adaSaring(param) && <button className="btn sm ghost" onClick={() => { setTeks(""); terkirim.current = ""; ke({ ...PARAM_BAWAAN, tab: param.tab }); }}>Hapus saringan</button>}
           </div>
         </section>

@@ -34,7 +34,6 @@ test("Perawat: kepala, periode, tab, Tanya laporan, pratinjau dengan Kepada; tan
   await page.getByRole("link", { name: "Obat paling banyak keluar" }).click();
   const hasil = page.getByRole("region", { name: "Hasil tanya laporan" });
   await expect(hasil).toContainText("Obat paling banyak keluar");
-  await expect(hasil).toContainText("Bisa keliru, keputusan tetap pada Anda.");
   await hasil.getByRole("link", { name: "Tabel" }).click();
   await expect(page.getByRole("region", { name: "Hasil tanya laporan" }).getByRole("button", { name: "Unduh tabel (Excel/CSV)" })).toBeVisible();
   await page.getByRole("tab", { name: "Obat & stok" }).click();

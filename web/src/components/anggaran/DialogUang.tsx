@@ -23,7 +23,7 @@ export function AturAnggaran({ tahun, versi }: { tahun: number; versi: HalamanAn
         {versi.length > 0 && (
           <details className="small"><summary>Riwayat anggaran ({versi.length})</summary>
             <ul className="ag-riwayat">{versi.map((v, i) => (
-              <li key={v.nomor}><b>{v.nomor === 0 ? "Penetapan awal" : `Revisi ${v.nomor}`}</b> · {rp(v.nilai)} · {v.pembagian === "rata" ? "dibagi rata" : "ikut pola"}{i === 0 && <span className="chip c-ok"> berlaku</span>}
+              <li key={v.nomor}><b>{v.nomor === 0 ? "Penetapan awal" : `Revisi ${v.nomor}`}</b> · {rp(v.nilai)} · {v.pembagian === "rata" ? "dibagi rata" : "ikut pola"}{i === 0 && <span className="tag t-ok"> berlaku</span>}
                 <div className="muted">{tglLengkap(v.tanggal)} · {v.oleh} · {v.alasan}</div></li>
             ))}</ul>
           </details>

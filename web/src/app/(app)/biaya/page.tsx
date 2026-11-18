@@ -34,7 +34,7 @@ export default async function BiayaHalaman({ searchParams }: { searchParams: Pro
   return (
     <>
       <Hero judul="Biaya pelayanan" kalimat={kalimat} />
-      <div className="tabs" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={href({ tab: k })} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}</Link>)}</div>
+      <div className="seg" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={href({ tab: k })} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}</Link>)}</div>
       {(tab === "ringkasan" || tab === "baris") && (
         <form className="card bi-periode" method="get" aria-label="Periode"><b>Periode</b><input type="hidden" name="tab" value={tab} />
           <input type="date" name="dari" defaultValue={periode.dari} min={awal} max={hari} aria-label="Dari tanggal" />–<input type="date" name="sampai" defaultValue={periode.sampai} min={periode.dari} max={hari} aria-label="Sampai tanggal" />

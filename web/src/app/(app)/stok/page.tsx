@@ -47,14 +47,14 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
     </>
   );
   const bar = (
-    <div className="tabs" role="tablist">{tab.map(([k, label]) => (
+    <div className="seg" role="tablist">{tab.map(([k, label]) => (
       <Link key={k} href={k === "stok" ? "/stok" : `/stok?bagian=${k}`} role="tab" aria-selected={bagian === k} className={bagian === k ? "on" : ""}>
         {label}{k === "riwayat" && menunggu > 0 && <> <span className="cnt">{menunggu}</span></>}</Link>))}</div>
   );
 
   if (bagian === "riwayat") {
     const tampil = riwayat.map((o) => untukPembaca(o, rupiah));
-    return <><Hero judul={judul} kalimat={kalimat} aksi={aksi} />{bar}<RiwayatOpname riwayat={tampil} awalId={satu("id") || undefined} bisaSetujui={bisaSetujui} penggunaId={sesi.penggunaId} /></>;
+    return <><Hero judul={judul} kalimat={kalimat} aksiAtas={aksi} />{bar}<RiwayatOpname riwayat={tampil} awalId={satu("id") || undefined} bisaSetujui={bisaSetujui} penggunaId={sesi.penggunaId} /></>;
   }
 
   if (bagian === "opname") {
@@ -62,9 +62,9 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
     if (bulanIni && !tambahan) {
       const n = bulanIni.selisih.length;
       return (
-        <><Hero judul={judul} kalimat={kalimat} aksi={aksi} />{bar}
+        <><Hero judul={judul} kalimat={kalimat} aksiAtas={aksi} />{bar}
           <section className="card op-selesai" aria-label="Opname sudah dikerjakan">
-            <span className="chip c-ok">Selesai</span><h2>{bulanIni.judul} sudah dikerjakan</h2>
+            <span className="tag t-ok">Selesai</span><h2>{bulanIni.judul} sudah dikerjakan</h2>
             <p>Dihitung {tglLengkap(bulanIni.tanggal)} {bulanIni.jam} · {n === 0 ? "semua cocok" : bulanIni.status === "menunggu" ? `${n} selisih menunggu persetujuan Keuangan` : `${n} selisih sudah ${bulanIni.status === "ditolak" ? "ditolak" : "disetujui"}`}.</p>
             <div className="row"><Link className="btn pri" href={`/stok?bagian=riwayat&id=${bulanIni.id}`}>Lihat hasil</Link><Link className="btn" href="/stok?bagian=opname&tambahan=1">Opname tambahan</Link></div>
             <p className="small muted">Opname tambahan dipakai kalau curiga ada selisih sebelum jadwal, misalnya setelah lemari bocor.</p>
@@ -72,7 +72,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
       );
     }
     const batch = (await daftarBatchOpname(db, sesi.klinikId, "semua")).map((b) => ({ batchId: b.batchId, obat: b.obat, noBatch: b.noBatch, ed: b.ed, lokasi: b.lokasi, satuan: b.satuan, jumlah: b.jumlah }));
-    return <><Hero judul={judul} kalimat={kalimat} aksi={aksi} />{bar}<FormOpname batch={batch} judul={tambahan ? `Opname tambahan ${namaBulan}` : `Opname ${namaBulan}`} tambahan={tambahan} /></>;
+    return <><Hero judul={judul} kalimat={kalimat} aksiAtas={aksi} />{bar}<FormOpname batch={batch} judul={tambahan ? `Opname tambahan ${namaBulan}` : `Opname ${namaBulan}`} tambahan={tambahan} /></>;
   }
 
   const param = paramStok((k) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; }, false);
@@ -86,7 +86,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <Hero judul={judul} kalimat={kalimat} aksi={aksi} />
+      <Hero judul={judul} kalimat={kalimat} aksiAtas={aksi} />
       {bar}
       <TabelStok rows={tampil} param={param} totalBerisiko={rupiah ? total : undefined} />
     </>

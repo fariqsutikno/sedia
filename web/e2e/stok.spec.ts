@@ -54,8 +54,12 @@ test("cari: URL menjadi keadaan, simbol dibaca apa adanya, tombol kembali memuli
 test("cari: spasi di tengah kata tidak hilang saat mengetik pelan", async ({ page }) => {
   await masukSebagai(page, "laila", "/stok");
   const kotak = page.getByLabel("Cari obat…");
-  await kotak.pressSequentially("asam ");
-  await expect(page).toHaveURL(/q=asam$/);
+  // Mengetik sebelum hidrasi selesai menghapus isi kotak; ulangi sampai kotak benar-benar hidup.
+  await expect(async () => {
+    await kotak.fill("");
+    await kotak.pressSequentially("asam ");
+    await expect(page).toHaveURL(/q=asam$/, { timeout: 1500 });
+  }).toPass();
   await page.waitForTimeout(500);
   await expect(kotak).toHaveValue("asam ");
   await kotak.pressSequentially("mefenamat", { delay: 30 });

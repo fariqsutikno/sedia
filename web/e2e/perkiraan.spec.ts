@@ -12,7 +12,7 @@ test.describe("dengan data worker", () => {
   test("Perkiraan: kartu AI, grafik, akurasi dari data", async ({ page }) => {
     await masukSebagai(page, "wisnu");
     await page.goto("/perkiraan");
-    await expect(page.locator(".tabs a")).toHaveCount(5);
+    await expect(page.locator(".seg a")).toHaveCount(5);
     await expect(page.locator(".ai .lbl")).toHaveText("PERKIRAAN SEDIA · 4 MINGGU KE DEPAN");
     await expect(page.locator(".ai")).toContainText(/Minggu depan biasanya \d+–\d+ pasien\./);
     expect(await page.locator(".ai").evaluate((e) => getComputedStyle(e, "::after").content)).toContain("Hasil AI SEDIA. Bisa keliru");
@@ -31,8 +31,8 @@ test.describe("dengan data worker", () => {
     await page.goto("/perkiraan");
     const kasus = [{ tab: 0, lencana: "✦ AI", teks: ALASAN_AI }, { tab: 1, lencana: "Dasar", teks: ALASAN_DASAR_AWAL }];
     for (const { tab, lencana, teks } of kasus) {
-      await page.locator(".tabs a").nth(tab).click();
-      await expect(page.locator(".tabs a.on")).toHaveCount(1);
+      await page.locator(".seg a").nth(tab).click();
+      await expect(page.locator(".seg a.on")).toHaveCount(1);
       await expect(page.locator(".lencana")).toHaveText(lencana);
       const tombolInfo = page.locator(".mode-info");
       await expect(tombolInfo).toHaveAttribute("aria-expanded", "false");
@@ -52,10 +52,10 @@ test.describe("dengan data worker", () => {
     await masukSebagai(page, "wisnu");
     await page.goto("/perkiraan");
     const sebelum = await page.locator(".ai").innerText();
-    await page.locator(".tabs a").nth(1).click();
+    await page.locator(".seg a").nth(1).click();
     await expect(page).toHaveURL(/kelompok=/);
-    await expect(page.locator(".tabs a.on")).toHaveCount(1);
-    await expect(page.locator(".tabs a[aria-current=page]")).toHaveCount(1);
+    await expect(page.locator(".seg a.on")).toHaveCount(1);
+    await expect(page.locator(".seg a[aria-current=page]")).toHaveCount(1);
     await expect(page.locator(".ai")).not.toHaveText(sebelum);
   });
 

@@ -6,7 +6,7 @@ import { alergiKena, batasJumlah, cariPengganti, saranPaket, type Pengganti } fr
 import type { DrafTampil, ObatPilih } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
 
-const GOLONGAN = { bebas: ["Obat bebas", "c-ok"], bebas_terbatas: ["Bebas terbatas", "c-info"], keras: ["perlu pelimpahan dokter", "c-bad"] } as const;
+const GOLONGAN = { bebas: ["Obat bebas", "t-ok"], bebas_terbatas: ["Bebas terbatas", "t-biru"], keras: ["perlu pelimpahan dokter", "t-merah"] } as const;
 const HASIL_CARI_MAKS = 8;
 const JUMLAH_BAWAAN = 6;
 const PENGGANTI_MAKS = 2;
@@ -60,7 +60,7 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
               return (
                 <button key={o.id} type="button" disabled={terkunci(o)} onClick={() => tambah(o)}>
                   <span><b>{o.nama}</b> <span className="small muted">stok {o.stok} {o.satuan}</span></span>
-                  <span>{kena && <span className="chip c-bad">Alergi {kena}</span>} <span className={`chip ${kelas}`}>{o.golongan === "keras" ? `🔒 ${labelGol}` : terkunci(o) ? "🔒 bukan obat bebas · diwakilkan" : labelGol}</span></span>
+                  <span>{kena && <span className="tag t-merah">Alergi {kena}</span>} <span className={`tag ${kelas}`}>{o.golongan === "keras" ? `🔒 ${labelGol}` : terkunci(o) ? "🔒 bukan obat bebas · diwakilkan" : labelGol}</span></span>
                 </button>
               );
             }) : <p className="note">Tidak ada. Cek ejaan atau nama dagang.</p>}

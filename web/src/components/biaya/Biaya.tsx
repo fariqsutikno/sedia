@@ -57,7 +57,7 @@ export function KartuPerkiraan({ b }: { b: Biaya }) {
   const [bawah, atas] = b.perkiraan.total;
   return (
     <section className="card" aria-label="Perkiraan biaya">
-      <div className="between"><h2>Perkiraan biaya <span className="chip c-ai">✦ SEDIA</span></h2><span className="small muted">sampai Desember</span></div>
+      <div className="between"><h2>Perkiraan biaya <span className="tag t-ai">✦ SEDIA</span></h2><span className="small muted">sampai Desember</span></div>
       <div className="note ai"><b className="small">SEDIA ✦</b><br />Perkiraan biaya pelayanan sampai Desember <b>{rentang(bawah, atas, rpJt)}</b>.
         {b.lihatAnggaran && b.adaAnggaran && <> Sisa anggaran {rpJt(b.sisa)}: {atas <= b.sisa ? <><b>cukup</b>, masih ada ±{rpJt(b.sisa - atas)} untuk stok awal tahun depan.</> : <><b>bisa kurang</b> bila kunjungan di batas atas.</>}</>}</div>
       <div className="tbl"><table><thead><tr><th>Bulan</th><th className="r">Kunjungan</th><th className="r">Biaya (rentang)</th></tr></thead>
@@ -74,11 +74,11 @@ export function KartuUtang({ b }: { b: Biaya }) {
   const total = b.utang.reduce((n, u) => n + u.nilai, 0);
   return (
     <section className="card" id="utang" aria-label="Utang ke perawat">
-      <div className="between"><h2>Utang ke perawat</h2>{total ? <span className="chip c-warn">{rp(total)}</span> : <span className="chip c-ok">Lunas</span>}</div>
+      <div className="between"><h2>Utang ke perawat</h2>{total ? <span className="tag t-kuning">{rp(total)}</span> : <span className="tag t-ok">Lunas</span>}</div>
       <p className="small muted">Talangan dicatat sebagai utang kampus ke perawat sampai diganti keuangan.</p>
       {b.utang.length ? b.utang.map((u) => (
         <div key={u.id} className="between bi-utang"><div><b>{u.nomor}</b> · {u.ket}<div className="small muted">{u.tempat}</div></div>
-          {b.lihatAnggaran ? <GantiTalangan berkasId={u.berkasId} notaId={u.notaId} nilai={u.nilai} pembayar={u.pembayar} /> : <span className="chip c-warn">Menunggu keuangan</span>}</div>
+          {b.lihatAnggaran ? <GantiTalangan berkasId={u.berkasId} notaId={u.notaId} nilai={u.nilai} pembayar={u.pembayar} /> : <span className="tag t-kuning">Menunggu keuangan</span>}</div>
       )) : <p className="small muted">Tidak ada utang.</p>}
     </section>
   );
@@ -86,13 +86,13 @@ export function KartuUtang({ b }: { b: Biaya }) {
 
 export function CekKeuangan({ b }: { b: Biaya }) {
   const t = b.temuan;
-  const TAG = { tindak: ["c-bad", "Perlu ditindak"], perhatikan: ["c-warn", "Perhatikan"], baik: ["c-ok", "Baik"] } as const;
+  const TAG = { tindak: ["t-merah", "Perlu ditindak"], perhatikan: ["t-kuning", "Perhatikan"], baik: ["t-ok", "Baik"] } as const;
   return (
     <section className="card" aria-label="Cek kesehatan keuangan">
-      <div className="between"><h2>Cek kesehatan keuangan <span className="chip c-ai">✦ SEDIA</span></h2><span className="small muted">{bulanPenuh(b.bulan)}</span></div>
+      <div className="between"><h2>Cek kesehatan keuangan <span className="tag t-ai">✦ SEDIA</span></h2><span className="small muted">{bulanPenuh(b.bulan)}</span></div>
       <div className="note ai"><b className="small">SEDIA ✦</b><br />{kalimatTemuan(t)}</div>
       {t.map((x) => (
-        <div key={x.judul} className="between bi-temuan"><div><span className={`chip ${TAG[x.tingkat][0]}`}>{TAG[x.tingkat][1]}</span> <b>{x.judul}</b><div className="small muted">{x.ket}</div></div>
+        <div key={x.judul} className="between bi-temuan"><div><span className={`tag ${TAG[x.tingkat][0]}`}>{TAG[x.tingkat][1]}</span> <b>{x.judul}</b><div className="small muted">{x.ket}</div></div>
           {x.aksi && (!x.aksi.hanyaKeuangan || b.lihatAnggaran) && <Link className="btn sm" href={x.aksi.href}>{x.aksi.label}</Link>}</div>
       ))}
       <p className="small muted">Dihitung dari angka di halaman ini; bisa meleset. Keputusan tetap di keuangan.</p>

@@ -24,7 +24,9 @@ export default async function Pemeriksaan() {
   return (
     <>
       <Hero judul="Pemeriksaan" kalimat={`${h.menunggu.length} menunggu · ${h.selesai.length} selesai hari ini · cara antre: ambil nomor di meja depan`}
-        aksi={<CariPeriksa menunggu={h.menunggu.length} sedang={sedang?.nomor ?? null} />} />
+      >
+        <CariPeriksa menunggu={h.menunggu.length} sedang={sedang?.nomor ?? null} />
+      </Hero>
       <div className="pm-grid">
         <PanelAntrean menunggu={h.menunggu} dilewati={h.dilewati} selesai={h.selesai} sedang={sedang} namaKode={acuan.nama} />
         {sedang ? <FormKunjungan key={sedang.id} acuan={acuan} aktif={sedang} katalog={h.obat} berikut={berikut} namaPerawat={sesi.nama} pengaturan={{ aturan: nilai.aturan, tindakan: nilai.tindakan, rujukan: nilai.rujukan, maksWakil: nilai.wakil.maks }} />

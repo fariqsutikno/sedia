@@ -24,7 +24,7 @@ export function DialogStatus({ p, baru, tutup, selesai }: { p: ProfilWire; baru:
   return (
     <Modal judul={`Ubah status ${p.nama}?`} tutup={tutup} lebar={480}>
       <div className="row" style={{ marginBottom: 8 }}>
-        <span className={`chip ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span> → <span className={`chip ${NADA_STATUS[baru]}`}>{LABEL_STATUS[baru]}</span>
+        <span className={`tag ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span> → <span className={`tag ${NADA_STATUS[baru]}`}>{LABEL_STATUS[baru]}</span>
       </div>
       <div className="note n-info" style={{ marginBottom: 8 }}>{AKIBAT[baru]}</div>
       <Isian label="Alasan (wajib, masuk Catatan aktivitas)" untuk="ds-alasan" galat={galat}>

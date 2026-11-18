@@ -38,7 +38,7 @@ export function LembarLpj({ d }: { d: DataLembar }) {
     <div className="modal-bg">
       <div className="modal ag-lpj" role="dialog" aria-modal="true" aria-label={`LPJ ${nama} ${d.tahun}`}>
         <div className="between"><h2>LPJ {nama} {d.tahun}</h2>
-          {d.diserahkan ? <span className="chip c-ok">Diserahkan {tglLengkap(d.diserahkan.diserahkanPada)}</span> : <span className="chip c-warn">Belum diserahkan</span>}</div>
+          {d.diserahkan ? <span className="tag t-ok">Diserahkan {tglLengkap(d.diserahkan.diserahkanPada)}</span> : <span className="tag t-kuning">Belum diserahkan</span>}</div>
         {!d.diserahkan && (
           <div className="ai"><div className="lbl">✦ SEDIA memeriksa</div>
             <div className="small">{d.jumlahNota} nota bulan ini{d.tanpaFoto ? `; ${d.tanpaFoto} belum berfoto (foto nota belum tersimpan di versi ini)` : ", semua berfoto"}.</div></div>

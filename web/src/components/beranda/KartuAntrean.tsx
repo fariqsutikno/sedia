@@ -16,7 +16,7 @@ export function KartuAntrean({ antrean }: { antrean: BarisAntre[] }) {
   }
   return (
     <section className="card" aria-label="Antrean">
-      <div className="between"><h2>Antrean</h2><span className="chip c-info">{antrean.length} menunggu</span></div>
+      <div className="between"><h2>Antrean</h2><span className="tag t-biru">{antrean.length} menunggu</span></div>
       {depan ? (
         <>
           <div className="br-depan">

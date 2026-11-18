@@ -20,11 +20,11 @@ const KOLOM_R: SortStok[] = ["sisa", "harian"];
 const CSS = ".urutkan-hp{display:none}@media (max-width:700px){.urutkan-hp{display:flex}.hint-desk{display:none}}";
 
 function Status({ s }: { s: BarisStok }) {
-  const [teks, kelas] = s.status === "Hampir habis" ? ["Hampir habis", "c-bad"] : s.status === "Perlu dipakai dulu" ? ["Perlu dipakai dulu", "c-warn"]
-    : s.jarang ? ["Pemakaian jarang", "c-neu"] : ["Cukup", "c-ok"];
+  const [teks, kelas] = s.status === "Hampir habis" ? ["Hampir habis", "t-merah"] : s.status === "Perlu dipakai dulu" ? ["Perlu dipakai dulu", "t-kuning"]
+    : s.jarang ? ["Pemakaian jarang", "t-abu"] : ["Cukup", "t-ok"];
   return (
     <>
-      <span className={`chip ${kelas}`}>{teks}</span>
+      <span className={`tag ${kelas}`}>{teks}</span>
       {s.nilaiBerisiko !== undefined && s.nilaiBerisiko > 0 && <div className="small" style={{ color: "var(--warning)" }}>{rp(s.nilaiBerisiko)} berisiko</div>}
     </>
   );
@@ -68,14 +68,14 @@ export function TabelStok({ rows, param, totalBerisiko }: { rows: BarisStok[]; p
   return (
     <>
       <style>{CSS}</style>
-      <div className="seg2" role="tablist" aria-label="Filter stok">
+      <div className="seg" role="tablist" aria-label="Filter stok">
         {TAB.map(([v, l]) => (
           <Link key={v} role="tab" aria-selected={param.tab === v} className={param.tab === v ? "on" : ""} href={href({ tab: v })}>{l}</Link>
         ))}
       </div>
       <div className="fbar">
         <div className="srch">
-          <Ikon nama="search" ukuran={16} className="ico" />
+          <Ikon nama="magnifying-glass" ukuran={16} className="ico" />
           <input type="search" aria-label="Cari obat…" placeholder="Cari obat…" value={teks} onChange={(e) => setTeks(e.target.value)} />
         </div>
       </div>
@@ -92,7 +92,7 @@ export function TabelStok({ rows, param, totalBerisiko }: { rows: BarisStok[]; p
           <tbody>
             {rows.map((s) => (
               <tr key={s.obatId}>
-                <td data-label="Obat">{s.nama} {s.golongan === "oot" && <span className="chip c-warn">{OOT}</span>}<div className="small muted">{s.isi}</div></td>
+                <td data-label="Obat">{s.nama} {s.golongan === "oot" && <span className="tag t-kuning">{OOT}</span>}<div className="small muted">{s.isi}</div></td>
                 <td data-label="Sisa" className="r num">{angka(s.stok)} {s.satuan}</td>
                 <td data-label="Pakai/hari" className="r num">{angka(s.harian)}</td>
                 <td data-label="Perkiraan habis" className="small">{habisAtauLama(s.stok, s.harian)}</td>

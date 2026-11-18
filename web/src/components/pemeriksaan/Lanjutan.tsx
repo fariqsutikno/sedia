@@ -54,13 +54,13 @@ export function Lanjutan({ namaKode, terakhir, draf, ubah, katalog, alergi, atur
   );
   return (
     <div className="note n-info pm-lanjut" aria-label="Lanjutan kunjungan">
-      <div className="between"><span><span className="chip c-info">Lanjutan</span> dari {kapan}</span>
+      <div className="between"><span><span className="tag t-biru">Lanjutan</span> dari {kapan}</span>
         <button type="button" className="btn ghost sm" onClick={bukanLanjutan}>Bukan lanjutan</button></div>
       <div><span className="muted">Kemarin</span> {ringkas}</div>
       <div className="row"><span className="muted">Kondisi sekarang</span>
         {KONDISI.map((k) => <button key={k} type="button" aria-pressed={pilih.kondisi === k} className={`btn sm${pilih.kondisi === k ? " pri" : ""}`} onClick={() => jawab(k)}>{k}</button>)}</div>
       <div className="row"><span className="muted">Obat kemarin</span> {obatLalu}
-        {terakhir.obat.length > 0 && (bisaDipakai.length ? <button type="button" className="btn sm" onClick={pakaiLagi}>Pakai lagi</button> : <span className="chip c-ok">Sudah ditambahkan</span>)}</div>
+        {terakhir.obat.length > 0 && (bisaDipakai.length ? <button type="button" className="btn sm" onClick={pakaiLagi}>Pakai lagi</button> : <span className="tag t-ok">Sudah ditambahkan</span>)}</div>
       {pilih.kondisi === "Memburuk" && <p className="note n-bad">Memburuk setelah diobati: pertimbangkan rujuk.</p>}
     </div>
   );

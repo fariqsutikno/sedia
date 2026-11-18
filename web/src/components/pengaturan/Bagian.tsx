@@ -27,7 +27,7 @@ export function RiwayatVersi({ versi }: { versi: VersiTampil[] }) {
     <details className="pg-versi"><summary>Riwayat versi ({versi.length + 1})</summary>
       <p className="small muted">Versi lama tidak dihapus. Keputusan, surat, dan LPJ lama memakai versi yang berlaku saat itu.</p>
       {versi.map((v, i) => (
-        <div key={v.nomor} className="between"><div>Berlaku mulai {tglLengkap(v.berlakuMulai)} {i === 0 && <span className="chip c-ok">berlaku</span>}<div className="small muted">{v.apa}</div></div><span className="small muted">{v.oleh ?? "—"}</span></div>
+        <div key={v.nomor} className="between"><div>Berlaku mulai {tglLengkap(v.berlakuMulai)} {i === 0 && <span className="tag t-ok">berlaku</span>}<div className="small muted">{v.apa}</div></div><span className="small muted">{v.oleh ?? "—"}</span></div>
       ))}
       <div className="between"><div>Nilai awal</div><span className="small muted">—</span></div>
     </details>
@@ -69,7 +69,7 @@ function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
         <p><b>{i.setup.filter((l) => l.siap).length} dari {i.setup.length} siap</b> <span className="small muted">Dihitung dari data yang sudah ada. Boleh dikerjakan urutan apa saja.</span></p>
         <progress max={i.setup.length} value={i.setup.filter((l) => l.siap).length} aria-label="Kemajuan setup" className="pg-bar" />
         {i.setup.map((l) => (
-          <div key={l.no} className="between kt-rw"><span><b>{l.no}. {l.judul}</b> <span className={`chip ${l.siap ? "c-ok" : "c-warn"}`}>{l.siap ? "Siap" : "Belum"}</span><div className="small muted">{l.ket}</div></span>
+          <div key={l.no} className="between kt-rw"><span><b>{l.no}. {l.judul}</b> <span className={`tag ${l.siap ? "t-ok" : "t-kuning"}`}>{l.siap ? "Siap" : "Belum"}</span><div className="small muted">{l.ket}</div></span>
             <Link className="btn sm" href={l.href}>{l.tombol}</Link></div>
         ))}
       </div>) : null;
@@ -79,7 +79,7 @@ function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
         {DATASET.map((d) => {
           const terkunci = (d.kesehatan && !i.eksporKesehatan) || (d.uang && !i.eksporRupiah);
           return (
-            <div key={d.id} className="between kt-rw"><span><b>{d.nama}</b>{d.kesehatan && <> <span className="chip c-neu">data kesehatan</span></>}<div className="small muted">{terkunci ? (d.kesehatan ? "Hanya pemegang hak ekspor data kesehatan." : "Hanya yang boleh melihat rupiah.") : d.ket}</div></span>
+            <div key={d.id} className="between kt-rw"><span><b>{d.nama}</b>{d.kesehatan && <> <span className="tag t-abu">data kesehatan</span></>}<div className="small muted">{terkunci ? (d.kesehatan ? "Hanya pemegang hak ekspor data kesehatan." : "Hanya yang boleh melihat rupiah.") : d.ket}</div></span>
               {terkunci ? <button type="button" className="btn sm" disabled>Ekspor</button> : <a className="btn sm" href={`/api/v1/ekspor/${d.id}`} download>Ekspor</a>}</div>
           );
         })}
@@ -100,7 +100,7 @@ export function KartuBagian({ b, kata, i, versi, jejak, namaPemilik }: { b: Bagi
   const tersimpan = (KUNCI_TERSIMPAN as readonly string[]).includes(b.id);
   return (
     <section className="card" aria-label={b.judul}>
-      <div className="between"><div><h2><Sorot teks={b.judul} kata={kata} /></h2><p className="small muted"><Sorot teks={b.ket} kata={kata} /></p></div><span className={`chip ${tanda.kelas}`}>{tanda.tanda}</span></div>
+      <div className="between"><div><h2><Sorot teks={b.judul} kata={kata} /></h2><p className="small muted"><Sorot teks={b.ket} kata={kata} /></p></div><span className={`tag ${tanda.kelas}`}>{tanda.tanda}</span></div>
       {!i.boleh && b.pemilik !== "peran" && b.tersedia && <p className="pg-kunci">Hanya {namaPemilik} yang bisa mengubah bagian ini.</p>}
       <IsiBagian b={b} i={i} />
       {tersimpan && versi && <RiwayatVersi versi={versi} />}

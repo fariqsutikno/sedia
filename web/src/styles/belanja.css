@@ -7,8 +7,6 @@
 .bl-kartu.on{background:var(--primary-tint);border-color:var(--primary)}
 .bl-saring{margin:8px 0}
 .bl-saring select{width:auto;flex:1}
-.seg2 a{flex:1 0 auto;border-radius:9px;padding:6px 12px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:var(--ink-muted);text-decoration:none;white-space:nowrap}
-.seg2 a.on{background:#fff;color:var(--primary-ink);box-shadow:0 1px 3px rgba(20,50,100,.15)}
 .bl-pager{display:flex;gap:4px;justify-content:center;margin-top:8px}
 .bl-pager a,.bl-pager span{min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;text-decoration:none;border:1px solid var(--line)}
 .bl-pager a.on{background:var(--primary);color:#fff;border-color:var(--primary)}

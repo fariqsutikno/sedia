@@ -131,7 +131,7 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   return (
     <div className="lp-halaman">
       <Hero judul="Laporan" kalimat="Kunjungan, penyakit, dan obat · dari catatan pemeriksaan dan stok"
-        aksi={keuangan ? <Link className="btn lp-kuning" href="/anggaran">LPJ belum diserahkan ›</Link> : undefined} />
+        aksiAtas={keuangan ? <Link className="btn lp-kuning" href="/anggaran">LPJ belum diserahkan ›</Link> : undefined} />
       <form className="card lp-per" method="get" aria-label="Periode">
         <span className="seg" role="group" aria-label="Jenis periode">{JENIS_PERIODE.map((j) => <Link key={j} href={`/laporan?jenis=${j}&tab=${tab}`} className={jenis === j ? "on" : ""} aria-current={jenis === j}>{JENIS_LABEL[j]}</Link>)}</span>
         <input type="hidden" name="jenis" value={jenis} /><input type="hidden" name="tab" value={tab} />
@@ -153,8 +153,8 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
       {hasilTanya && (
         <div className="lp-gb">
           <section className="card" aria-label="Hasil tanya laporan">
-            <div className="between"><h2>{hasilTanya.judul} <span className="chip c-ai">✦ SEDIA</span></h2><Link className="btn sm" href={href({ q: "" })} aria-label="Tutup hasil">✕ Tutup</Link></div>
-            <div className="note ai">{hasilTanya.kalimat} <span className="small muted">Bisa keliru, keputusan tetap pada Anda.</span></div>
+            <div className="between"><h2>{hasilTanya.judul} <span className="tag t-ai">✦ SEDIA</span></h2><Link className="btn sm" href={href({ q: "" })} aria-label="Tutup hasil">✕ Tutup</Link></div>
+            <div className="note ai">{hasilTanya.kalimat}</div>
             <div className="between"><span className="seg" role="group" aria-label="Tampilkan sebagai"><Link href={href({ tampil: "grafik" })} className={!tampilTabel ? "on" : ""}>Grafik</Link><Link href={href({ tampil: "tabel" })} className={tampilTabel ? "on" : ""}>Tabel</Link></span>
               {tampilTabel && <UnduhCsv nama={hasilTanya.kunci} kepala={hasilTanya.kepala} baris={hasilTanya.baris} />}</div>
             {tampilTabel ? <Tabel kepala={hasilTanya.kepala} baris={hasilTanya.baris} /> : hasilTanya.grafik}
@@ -163,11 +163,11 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
           {pratinjau("tanya")}
         </div>
       )}
-      <div className="tabs" role="tablist">{TAB.filter(([k]) => k !== "lpj" || keuangan).map(([k, label]) => <Link key={k} href={href({ tab: k })} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}</Link>)}</div>
+      <div className="seg" role="tablist">{TAB.filter(([k]) => k !== "lpj" || keuangan).map(([k, label]) => <Link key={k} href={href({ tab: k })} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}</Link>)}</div>
 
       {tab === "kunjungan" && (
         <div className="lp-gb"><div className="lp-kolom">
-          <section className="card" aria-label="Kunjungan & penyakit"><div className="between"><h2>Kunjungan & penyakit</h2><span className="chip c-info">{periode.nama}</span></div>
+          <section className="card" aria-label="Kunjungan & penyakit"><div className="between"><h2>Kunjungan & penyakit</h2><span className="tag t-biru">{periode.nama}</span></div>
             <p className="lp-kesimpulan"><b>{rIni.n} kunjungan</b>{bandingTeks ? `, ${bandingTeks} ${banding.nama} (${rBanding.n})` : ` pada ${periode.nama}; belum ada data ${banding.nama} untuk dibandingkan`}.{namaTeratas && teratas ? <> Terbanyak <b>{namaTeratas}</b> ({persenDari(teratas.kasus, rIni.n)}%).</> : null}</p>
             <div className="lp-angka">{kotak.map(([label, a, b]) => { const s = selisih(a, b); return <div key={label}><span className="small muted">{label}</span><b>{a.toLocaleString("id-ID")}</b><span className={`small lp-${s.arah}`}>{s.teks}</span></div>; })}</div>
             <p className="small muted">Selisih dibanding {banding.nama}. Diwakilkan = obat diambilkan teman.</p>
@@ -185,13 +185,13 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
 
       {tab === "obat" && (
         <div className="lp-gb"><div className="lp-kolom">
-          <section className="card" aria-label="Pemakaian obat"><div className="between"><h2>Pemakaian obat</h2><span className="chip c-info">{periode.nama}</span></div>
+          <section className="card" aria-label="Pemakaian obat"><div className="between"><h2>Pemakaian obat</h2><span className="tag t-biru">{periode.nama}</span></div>
             <p className="lp-kesimpulan">Obat terpakai senilai <b>{rp(nilaiIni)}</b>{bedaTeks(nilaiIni, nilaiBanding) ? `, ${bedaTeks(nilaiIni, nilaiBanding)} ${banding.nama}` : ""}.{rIni.n > 0 && <> Rata-rata <b>{rp(nilaiIni / rIni.n)} per kunjungan</b>.</>}</p>
             {obatIni.length ? <BatangMendatar aria="Pemakaian obat menurut nilai" baris={obatIni.slice(0, OBAT_RINGKAS).map((o) => ({ label: o.nama, nilai: o.nilai, teks: rp(o.nilai) }))} /> : <p className="small muted">Belum ada obat keluar pada periode ini.</p>}
             <details><summary>Lihat sebagai tabel</summary><Tabel kepala={["Obat", "Keluar", "Nilai", banding.nama]} baris={obatIni.slice(0, OBAT_GRAFIK).map((o) => [o.nama, `${o.jumlah} ${o.satuan}`, rp(o.nilai), rp(obatBanding.find((x) => x.nama === o.nama)?.nilai ?? 0)])} /></details>
             <p className="small muted">Nilai = jumlah keluar × harga beli batch. Ini pemakaian, bukan belanja; belanja ada di Anggaran & kas.</p></section>
           <section className="card" aria-label="Keadaan stok"><div className="between"><h2>Keadaan stok</h2><span className="small muted">hari ini</span></div>
-            <div className="tbl"><table><tbody><tr><td>Nilai stok di lemari</td><td className="r"><b>{rp(stok.nilai)}</b></td></tr><tr><td>Hampir habis</td><td className="r"><span className="chip c-warn">{stok.hampirHabis.length} obat</span></td></tr>
+            <div className="tbl"><table><tbody><tr><td>Nilai stok di lemari</td><td className="r"><b>{rp(stok.nilai)}</b></td></tr><tr><td>Hampir habis</td><td className="r"><span className="tag t-kuning">{stok.hampirHabis.length} obat</span></td></tr>
               <tr><td>Lewat ED, dikarantina</td><td className="r">{stok.lewatEd.batch} batch · {rp(stok.lewatEd.nilai)}</td></tr><tr><td>Opname terakhir</td>{stok.opname ? <td className="r">{tglLengkap(stok.opname.tanggal)} · {stok.opname.selisih ? `${stok.opname.selisih} selisih · ${rpBertanda(stok.opname.nilai)}` : "semua cocok"}</td> : <td className="r muted">belum ada opname</td>}</tr></tbody></table></div>
             <p className="small muted">Hampir habis: {stok.hampirHabis.slice(0, NAMA_HAMPIR_HABIS).join(", ") || "tidak ada"}. <Link href="/stok">Buka Stok ›</Link></p></section>
           <section className="card" aria-label="Biaya pelayanan"><div className="between"><h2>Biaya pelayanan</h2><span className="small muted">{bulanPenuh(bulanIni)} berjalan</span></div>
@@ -205,7 +205,7 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
         <section className="card" aria-label="Pertanggungjawaban dana"><div className="between"><h2>Pertanggungjawaban dana</h2></div>
           <p className="small muted">LPJ bulanan untuk atasan UKK dan yayasan disusun di Anggaran & kas dari buku kas dan nota, supaya angkanya satu sumber.</p>
           <div className="tbl"><table><tbody>{Array.from({ length: Math.max(0, anggaran.bulanBerjalan - 1) }, (_, i) => anggaran.bulanBerjalan - 1 - i).map((b) => (
-            <tr key={b}><td><b>{bulanPendek(b)} {anggaran.tahun}</b></td><td className="r">{anggaran.lpj[b] ? <span className="chip c-ok">Diserahkan</span> : <span className="chip c-warn">Belum diserahkan</span>}</td></tr>))}</tbody></table></div>
+            <tr key={b}><td><b>{bulanPendek(b)} {anggaran.tahun}</b></td><td className="r">{anggaran.lpj[b] ? <span className="tag t-ok">Diserahkan</span> : <span className="tag t-kuning">Belum diserahkan</span>}</td></tr>))}</tbody></table></div>
           <Link className="btn pri" href="/anggaran">Buka LPJ di Anggaran & kas ›</Link></section>
       )}
     </div>

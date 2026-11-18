@@ -46,7 +46,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
   return (
     <>
       <Hero judul={judul} kalimat={`Anggaran obat ${h.tahun} (Jan–Des) dari keuangan kampus · dana cair dari pusat`}
-        aksi={<>
+        aksiAtas={<>
           <CatatPencairan hari={h.hari} sudahAda={h.danaMasuk.length} label="+ Catat pencairan" kelas="ag-putih" />
           {lpjBelum.length > 0
             ? <Link className="btn ag-kuning" href={`/anggaran?lpj=${lpjBelum[0]}`}>LPJ {bulanPendek(lpjBelum[0])} belum diserahkan ›</Link>
@@ -63,7 +63,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
         <div className="stack">
           <section className="card" aria-label="Laju pemakaian">
             <div className="between"><h2>Laju pemakaian</h2>
-              {adaAnggaran && (p.cukup ? <span className="chip c-ok">✓ Cukup sampai Desember</span> : <span className="chip c-warn">! Tidak cukup sampai Desember</span>)}</div>
+              {adaAnggaran && (p.cukup ? <span className="tag t-ok">✓ Cukup sampai Desember</span> : <span className="tag t-kuning">! Tidak cukup sampai Desember</span>)}</div>
             {adaAnggaran ? (
               <>
                 <div className="ai"><div className="lbl">✦ SEDIA</div>

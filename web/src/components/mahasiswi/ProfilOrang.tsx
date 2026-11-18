@@ -57,10 +57,10 @@ export function ProfilOrang({ nomor }: { nomor: string }) {
 
       {k && (
         <div className="row" style={{ marginTop: 10 }}>
-          {k.alergi === null ? <span className="chip c-warn">Alergi belum dijawab</span>
-            : k.alergi.length ? k.alergi.map((a) => <span key={a} className="chip c-bad">Alergi {a}</span>) : <span className="chip c-ok">Tidak ada alergi</span>}
-          {k.kondisi_kronis?.map((x) => <span key={x} className="chip c-warn">{x}</span>)}
-          <span className="chip c-neu">{k.riwayat.length} kunjungan</span>
+          {k.alergi === null ? <span className="tag t-kuning">Alergi belum dijawab</span>
+            : k.alergi.length ? k.alergi.map((a) => <span key={a} className="tag t-merah">Alergi {a}</span>) : <span className="tag t-ok">Tidak ada alergi</span>}
+          {k.kondisi_kronis?.map((x) => <span key={x} className="tag t-kuning">{x}</span>)}
+          <span className="tag t-abu">{k.riwayat.length} kunjungan</span>
         </div>
       )}
 
@@ -86,7 +86,7 @@ export function ProfilOrang({ nomor }: { nomor: string }) {
 
       {k && (
         <section className="card" style={{ padding: 14, marginTop: 12 }} aria-label="Status">
-          <div className="between"><h4 style={{ margin: 0 }}>Status</h4><span className={`chip ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span></div>
+          <div className="between"><h4 style={{ margin: 0 }}>Status</h4><span className={`tag ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span></div>
           <div className="row" style={{ margin: "8px 0" }}>
             {(Object.keys(LABEL_STATUS) as (keyof typeof LABEL_STATUS)[]).map((s) => (
               <button key={s} className="btn sm" aria-current={s === p.status ? "true" : undefined} style={s === p.status ? { background: "var(--primary-tint)", borderColor: "var(--primary)" } : undefined} onClick={() => pilihStatus(s)}>{s === "nonaktif" ? "Nonaktif" : LABEL_STATUS[s]}</button>

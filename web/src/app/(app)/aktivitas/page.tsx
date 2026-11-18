@@ -37,7 +37,7 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
   const cek = levelCukup(sesi.izin.selisih_stok, "setujui") ? await bacaPerluDicek(db, sesi.klinikId, new Date()) : null;
   const tabCek = !!cek && satu("tab") === "cek";
   const tabBar = (
-    <div className="tabs" role="tablist"><Link href="/aktivitas" role="tab" aria-selected={!tabCek} className={tabCek ? "" : "on"}>Semua catatan</Link>
+    <div className="seg" role="tablist"><Link href="/aktivitas" role="tab" aria-selected={!tabCek} className={tabCek ? "" : "on"}>Semua catatan</Link>
       {cek && <Link href="/aktivitas?tab=cek" role="tab" aria-selected={tabCek} className={tabCek ? "on" : ""}>Perlu dicek ✦{cek.belum.length > 0 && <> <span className="cnt">{cek.belum.length}</span></>}</Link>}</div>
   );
   if (cek && tabCek) return <div className="ak-halaman"><Hero judul="Catatan aktivitas" kalimat="Siapa mengubah apa, kapan, dari apa menjadi apa. Catatan tidak bisa dihapus atau diubah." />{tabBar}<PerluDicek hasil={cek} /></div>;
@@ -59,7 +59,7 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
       <form method="get" className="ak-alat" aria-label="Cari dan saring">
         <input type="hidden" name="tampil" value={satu("tampil")} /><input type="hidden" name="filter" value={bukaPanel ? "1" : ""} />
         <input type="search" name="q" defaultValue={s.q} aria-label="Cari" placeholder="Cari isi catatan… (mis. PB-2611, Parasetamol)" />
-        <Link className="btn" href={kueri({ filter: bukaPanel ? "" : "1" })} aria-expanded={bukaPanel}>Filter{filterAktif > 0 && <span className="chip c-info">{filterAktif}</span>}</Link>
+        <Link className="btn" href={kueri({ filter: bukaPanel ? "" : "1" })} aria-expanded={bukaPanel}>Filter{filterAktif > 0 && <span className="tag t-biru">{filterAktif}</span>}</Link>
         <span className="seg"><Link href={kueri({ tampil: "" })} className={!tabel ? "on" : ""} aria-pressed={!tabel}>Linimasa</Link><Link href={kueri({ tampil: "tabel" })} className={tabel ? "on" : ""} aria-pressed={tabel}>Tabel</Link></span>
         {baris.length ? <a className="btn" href={unduh}>Ekspor CSV</a> : <span className="btn" aria-disabled>Ekspor CSV</span>}
         <button className="btn pri">Cari</button>

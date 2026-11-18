@@ -9,7 +9,7 @@ type Pratinjau = { jumlah: Record<StatusBaris, number>; baris: { baris: number; 
 type Keputusan = Record<string, "file" | "sedia">;
 const LANGKAH = ["1 · Pilih file", "2 · Cocokkan kolom", "3 · Periksa & terapkan"];
 const LABEL: Record<StatusBaris, [string, string]> = {
-  baru: ["Baru", "c-info"], sama: ["Sama", "c-ok"], diperbarui: ["Diperbarui", "c-warn"], duplikat: ["Duplikat", "c-neu"], bentrok: ["Bentrok", "c-bad"], ditolak: ["Ditolak", "c-bad"],
+  baru: ["Baru", "t-biru"], sama: ["Sama", "t-ok"], diperbarui: ["Diperbarui", "t-kuning"], duplikat: ["Duplikat", "t-abu"], bentrok: ["Bentrok", "t-merah"], ditolak: ["Ditolak", "t-merah"],
 };
 const n = (x: number) => x.toLocaleString("id-ID");
 
@@ -60,7 +60,7 @@ export function DialogImpor({ tutup, selesai }: { tutup: () => void; selesai: (p
 
   return (
     <Modal judul="Impor data akademik" tutup={tutup} lebar={860}>
-      <div className="row" style={{ marginBottom: 12 }}>{LANGKAH.map((l, i) => <span key={l} className={`chip ${i === langkah ? "c-info" : "c-neu"}`} aria-current={i === langkah ? "step" : undefined}>{l}</span>)}</div>
+      <div className="row" style={{ marginBottom: 12 }}>{LANGKAH.map((l, i) => <span key={l} className={`tag ${i === langkah ? "t-biru" : "t-abu"}`} aria-current={i === langkah ? "step" : undefined}>{l}</span>)}</div>
       {pesan && <p className="note n-bad" role="alert">{pesan}</p>}
 
       {langkah === 0 && (
@@ -98,13 +98,13 @@ export function DialogImpor({ tutup, selesai }: { tutup: () => void; selesai: (p
       {langkah === 2 && hasil && (
         <>
           <div className="row" style={{ marginBottom: 8 }}>
-            {(Object.keys(LABEL) as StatusBaris[]).map((s) => <span key={s} className={`chip ${LABEL[s][1]}`}>{n(hasil.jumlah[s])} {LABEL[s][0].toLowerCase()}{s === "sama" ? ", dilewati" : s === "bentrok" ? ", perlu dipilih" : s === "ditolak" ? ", tidak diterapkan" : ""}</span>)}
+            {(Object.keys(LABEL) as StatusBaris[]).map((s) => <span key={s} className={`tag ${LABEL[s][1]}`}>{n(hasil.jumlah[s])} {LABEL[s][0].toLowerCase()}{s === "sama" ? ", dilewati" : s === "bentrok" ? ", perlu dipilih" : s === "ditolak" ? ", tidak diterapkan" : ""}</span>)}
           </div>
           <div className="tbl"><table>
             <thead><tr><th>Status</th><th>Baris</th><th>NIM · nama</th><th>Keterangan</th></tr></thead>
             <tbody>{hasil.baris.map((b) => (
               <tr key={`${b.baris}-${b.nim}`}>
-                <td><span className={`chip ${LABEL[b.status][1]}`}>{LABEL[b.status][0]}</span></td><td className="num">{b.baris}</td>
+                <td><span className={`tag ${LABEL[b.status][1]}`}>{LABEL[b.status][0]}</span></td><td className="num">{b.baris}</td>
                 <td><span className="num">{b.nim || "—"}</span> · {b.nama || "—"}</td>
                 <td className="small">{b.keterangan}
                   {b.status === "bentrok" && (

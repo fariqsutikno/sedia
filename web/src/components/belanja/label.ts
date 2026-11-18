@@ -4,7 +4,8 @@ export type Jenis = "rutin" | "mendesak" | "talangan";
 
 export const JENIS_LABEL: Record<Jenis, string> = { rutin: "Belanja rutin", mendesak: "Belanja mendesak", talangan: "Talangan" };
 export const STATUS_BELI_LABEL = { belum: "Belum dibeli", dibeli: "Dibeli", dipesan: "Dipesan, menunggu barang", tidak_tersedia: "Tidak tersedia · ditunda" } as const;
-export const STATUS_BELI_WARNA = { belum: "c-neu", dibeli: "c-ok", dipesan: "c-warn", tidak_tersedia: "c-bad" } as const;
+export const STATUS_BELI_WARNA = { belum: "t-abu", dibeli: "t-ok", dipesan: "t-kuning", tidak_tersedia: "t-merah" } as const;
+export const TAG_BAYAR_KELAS = { ok: "t-ok", warn: "t-kuning", neu: "t-abu" } as const;
 export const PUTUSAN_LABEL = { setuju: "Setujui", kurang: "Kurangi", tunda: "Tunda" } as const;
 
 export const LANGKAH_JEJAK: Record<Jenis, string[]> = {

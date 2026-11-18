@@ -43,7 +43,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
       <div className="between"><h2>Antrean hari ini</h2>
         {teratas && !sedang && <button type="button" className="btn pri sm" onClick={() => kerjakan("panggil", teratas.id, `Memanggil ${teratas.nomor} · ${teratas.orang.nama}`)}>Panggil {teratas.nomor}</button>}</div>
       {sedang && <div className="pm-sedang"><b className="small">SEDANG DIPERIKSA</b><div>{sedang.nomor} · {sedang.orang.nama}</div></div>}
-      <div className="seg2" role="tablist">
+      <div className="seg" role="tablist">
         {(["menunggu", "selesai", "dilewati"] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} title={TIP[t]} onClick={() => setTab(t)}>
             {t[0].toUpperCase() + t.slice(1)} <span className="n">{jumlah[t]}</span></button>
@@ -53,7 +53,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
         <div key={b.id} className="pm-baris">
           <button type="button" className="pm-baris-isi" onClick={() => kerjakan("panggil", b.id, `Memanggil ${b.nomor} · ${b.orang.nama}`)}>
             <span className={`pm-no${i === 0 && !sedang ? " pm-no-atas" : ""}`}>{b.nomor}</span>
-            <span><b>{b.orang.nama}</b>{b.orang.alergi.length > 0 && <> <span className="chip c-bad">alergi</span></>}
+            <span><b>{b.orang.nama}</b>{b.orang.alergi.length > 0 && <> <span className="tag t-merah">alergi</span></>}
               <span className="small muted pm-blok">{b.keperluan} · {b.menit} mnt</span></span>
           </button>
           <button type="button" className="btn ghost sm" title="Dipanggil tidak datang" onClick={() => kerjakan("lewati", b.id, `${b.nomor} dilewati. Ada di tab Dilewati; bisa dipanggil lagi.`)}>Lewati</button>

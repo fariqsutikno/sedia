@@ -100,9 +100,9 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
           <div className="small muted">{orang.jenis === "mahasiswi" ? `NIM ${orang.nomorIdentitas} · Kamar ${orang.kamar ?? "—"} · ${orang.unit} ${orang.angkatan ?? ""}` : orang.unit}</div></div>
       </div>
       <div className="chips">
-        {orang.alergi.length ? <span className="chip c-bad">Alergi: {orang.alergi.join(", ")}</span> : !tamu && <span className="chip c-ok">Alergi: tidak ada</span>}
-        {orang.kronis.length > 0 && <span className="chip c-warn">{orang.kronis.join(", ")}</span>}
-        {aktif.jumlahKunjungan > 0 && <span className="chip c-neu">{aktif.jumlahKunjungan} kunjungan sebelumnya</span>}
+        {orang.alergi.length ? <span className="tag t-merah">Alergi: {orang.alergi.join(", ")}</span> : !tamu && <span className="tag t-ok">Alergi: tidak ada</span>}
+        {orang.kronis.length > 0 && <span className="tag t-kuning">{orang.kronis.join(", ")}</span>}
+        {aktif.jumlahKunjungan > 0 && <span className="tag t-abu">{aktif.jumlahKunjungan} kunjungan sebelumnya</span>}
         {!tamu && <button type="button" className="btn sm" onClick={() => buka?.({ jenis: "orang", id: orang.nomorIdentitas, nama: orang.nama })}>Profil & riwayat</button>}
       </div>
       {aktif.terakhir && <div className="note">Terakhir {new Date(aktif.terakhir.tanggal).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}: <b>{aktif.terakhir.kode[0] ? NAMA_KODE[aktif.terakhir.kode[0]] : "—"}</b>{aktif.terakhir.obat.length ? ` · ${aktif.terakhir.obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ")}` : ""}</div>}
@@ -133,7 +133,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
           ))}</div>
         )}
         <div className="between">
-          <span className="small">{ubin.some((u) => u.skor > 0) ? <><span className="chip c-ai">✦ Saran SEDIA</span> yang cocok dengan keluhan ditaruh paling depan</> : <span className="muted">Urut dari yang paling sering di UKK ini</span>}</span>
+          <span className="small">{ubin.some((u) => u.skor > 0) ? <><span className="tag t-ai">✦ Saran SEDIA</span> yang cocok dengan keluhan ditaruh paling depan</> : <span className="muted">Urut dari yang paling sering di UKK ini</span>}</span>
           <input className="pm-saring" value={saring} onChange={(e) => setSaring(e.target.value)} placeholder="Saring: nama atau kode…" aria-label="Saring kode penyakit" />
         </div>
         <div className="pm-ubin">
@@ -174,7 +174,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
       {draf.hasil === "rujuk" && bisaWali && (
         <label className="row"><input type="checkbox" checked={draf.kabariWali} onChange={(e) => ubah({ kabariWali: e.target.checked })} />
           <span>Kabari wali ({aktif.wali.length ? aktif.wali.map((w) => `${w.hubungan} ${w.nama}`).join(", ") : "belum ada kontak"})</span>
-          <span className={`chip ${adaWaliSetuju ? "c-ok" : "c-warn"}`}>{adaWaliSetuju ? "mahasiswi sudah setuju" : "tanyakan persetujuan mahasiswi dulu"}</span></label>
+          <span className={`tag ${adaWaliSetuju ? "t-ok" : "t-kuning"}`}>{adaWaliSetuju ? "mahasiswi sudah setuju" : "tanyakan persetujuan mahasiswi dulu"}</span></label>
       )}
 
       <div className="pm-bilah">

@@ -13,7 +13,7 @@ export function LpjDaftar({ bulanBerjalan, tahun, lpj, semua }: { bulanBerjalan:
   return (
     <section className="card" aria-label="Laporan pertanggungjawaban">
       <div className="between"><h2>Laporan pertanggungjawaban</h2>
-        {belum ? <span className="chip c-warn">{belum} belum diserahkan</span> : <span className="chip c-ok">Semua diserahkan</span>}</div>
+        {belum ? <span className="tag t-kuning">{belum} belum diserahkan</span> : <span className="tag t-ok">Semua diserahkan</span>}</div>
       <p className="small muted">Tiap bulan, kepada atasan UKK dan yayasan. SEDIA menyusun dari buku kas dan nota.</p>
       <div className="tbl"><table><tbody>
         {tampil.map((b) => (

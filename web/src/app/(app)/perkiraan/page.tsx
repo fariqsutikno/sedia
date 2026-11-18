@@ -44,7 +44,7 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
   return (
     <>
       <Hero judul={JUDUL} kalimat={KALIMAT} />
-      <nav className="tabs" aria-label="Kelompok penyakit">
+      <nav className="seg" aria-label="Kelompok penyakit">
         {p.kelompok.map((k) => <Link key={k.id} href={`?kelompok=${k.id}`} className={k.id === p.dipilih ? "on" : ""} aria-current={k.id === p.dipilih ? "page" : undefined}>{k.nama}</Link>)}
       </nav>
       <div className="ai" style={{ marginBottom: 16 }}>

@@ -8,7 +8,7 @@ const HARI_MS = 86_400_000;
 const HARI_BULAN = 30, HARI_TRIWULAN = 90, HARI_TAHUN = 365;
 const hariTgl = new Intl.DateTimeFormat("id-ID", { timeZone: ZONA_KLINIK, weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const jam = new Intl.DateTimeFormat("id-ID", { timeZone: ZONA_KLINIK, hour: "2-digit", minute: "2-digit" });
-const NADA = { ok: "c-ok", biru: "c-info", warn: "c-warn" } as const;
+const NADA = { ok: "t-ok", biru: "t-biru", warn: "t-kuning" } as const;
 const PILIHAN_HASIL: [JenisHasil | "", string][] = [["", "Semua"], ["kembali", "Kembali beraktivitas"], ["surat", "Istirahat (surat)"], ["rujuk", "Dirujuk"]];
 const PILIHAN_TANGGAL: [number, string][] = [[0, "Semua waktu"], [HARI_BULAN, "30 hari terakhir"], [HARI_TRIWULAN, "3 bulan terakhir"], [HARI_TAHUN, "Setahun terakhir"]];
 const teksVital = (v: RiwayatWire["vital"]) => (v && Object.keys(v).length ? Object.entries(v).map(([k, x]) => `${k} ${x}`).join(" · ") : "Tidak diukur");
@@ -51,7 +51,7 @@ export function RiwayatBerobat({ riwayat }: { riwayat: RiwayatWire[] }) {
               <div key={r.id} style={{ borderLeft: "2px solid var(--primary)", paddingLeft: 12, marginBottom: 8 }}>
                 <button type="button" aria-expanded={terbuka} onClick={() => setBuka(terbuka ? null : r.id)} style={{ all: "unset", cursor: "pointer", display: "block", width: "100%" }}>
                   <div className="small muted">{hariTgl.format(d)} · pukul {jam.format(d)}</div>
-                  <div><b>{r.kode_penyakit?.join(", ") || "Tanpa diagnosis"}</b> <span className={`chip ${NADA[l.nada]}`}>{l.teks}</span> <span aria-hidden="true">{terbuka ? "▴" : "▾"}</span></div>
+                  <div><b>{r.kode_penyakit?.join(", ") || "Tanpa diagnosis"}</b> <span className={`tag ${NADA[l.nada]}`}>{l.teks}</span> <span aria-hidden="true">{terbuka ? "▴" : "▾"}</span></div>
                 </button>
                 {terbuka && (
                   <div className="kv" style={{ marginTop: 6 }}>

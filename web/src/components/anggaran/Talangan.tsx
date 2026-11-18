@@ -15,7 +15,7 @@ export function KartuTalangan({ talangan }: { talangan: TalanganTampil[] }) {
   return (
     <section className="card" aria-label="Talangan perawat">
       <div className="between"><h2>Talangan perawat</h2>
-        {belum.length ? <span className="chip c-warn">{belum.length} belum diganti · {rp(totalBelum)}</span> : <span className="chip c-ok">Semua sudah diganti</span>}</div>
+        {belum.length ? <span className="tag t-kuning">{belum.length} belum diganti · {rp(totalBelum)}</span> : <span className="tag t-ok">Semua sudah diganti</span>}</div>
       <p className="small muted">Belanja mendesak dibayar perawat dulu, barang langsung masuk stok, lalu diganti dari dana belanja.</p>
       {belum.map((t) => (
         <div key={t.id} className="ag-tl">

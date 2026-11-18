@@ -59,11 +59,11 @@ export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: st
               <div className="small muted">{hasil.daftar.length + hasil.obat.length ? "Hasil teratas" : "Tidak ada yang cocok"}</div>
               {hasil.daftar.slice(0, MAKS_HASIL - hasil.obat.length).map((h) => (
                 <button key={h.pasienId} type="button" role="option" aria-selected={false} onClick={() => { setQ(""); buka?.({ jenis: "orang", id: h.nomorIdentitas, nama: h.nama }); }}>
-                  <span><b>{h.nama}</b><span className="small muted br-blok">{h.nomorIdentitas} · {h.kamar ?? "—"}</span></span><span className="chip c-info">Profil</span></button>
+                  <span><b>{h.nama}</b><span className="small muted br-blok">{h.nomorIdentitas} · {h.kamar ?? "—"}</span></span><span className="tag t-biru">Profil</span></button>
               ))}
               {hasil.obat.map((o) => (
                 <Link key={o.obat_id} href={`/stok?q=${encodeURIComponent(o.nama)}`} role="option" aria-selected={false} onClick={() => setQ("")}>
-                  <span><b>{o.nama}</b><span className="small muted br-blok">sisa {Number(o.stok).toLocaleString("id-ID")} {o.satuan}</span></span><span className="chip c-ok">Obat</span></Link>
+                  <span><b>{o.nama}</b><span className="small muted br-blok">sisa {Number(o.stok).toLocaleString("id-ID")} {o.satuan}</span></span><span className="tag t-ok">Obat</span></Link>
               ))}
             </div>
           )}

@@ -55,7 +55,7 @@ function CatatNota({ berkasId, baris, tempat, namaPembayar, tutup }: { berkasId:
         <tbody>{baris.map((b) => (
           <tr key={b.id}>
             <td><input type="checkbox" aria-label={`Ada di nota ${b.nama}`} checked={isi[b.id].ada} onChange={(e) => atur(b.id, { ada: e.target.checked })} /></td>
-            <td>{b.nama}{b.status === "dipesan" && <span className="chip c-warn"> dipesan di {b.tempatPesan}</span>}</td>
+            <td>{b.nama}{b.status === "dipesan" && <span className="tag t-kuning"> dipesan di {b.tempatPesan}</span>}</td>
             <td><input type="number" min={0} disabled={!isi[b.id].ada} aria-label={`Jumlah ${b.nama}`} value={isi[b.id].jumlah} onChange={(e) => atur(b.id, { jumlah: e.target.value })} /></td>
             <td><input type="number" min={0} disabled={!isi[b.id].ada} aria-label={`Harga ${b.nama}`} value={isi[b.id].harga} onChange={(e) => atur(b.id, { harga: e.target.value })} /></td>
           </tr>
@@ -83,7 +83,7 @@ export function Belanja({ berkasId, baris, tempat, namaPembayar, bisaKerja }: { 
             <div className="bl-obr-nama"><b><NamaProfil jenis="obat" id={b.obatId}>{b.nama}</NamaProfil></b>
               <div className="small muted">{b.status === "dibeli" ? b.noNota : b.status === "dipesan" ? `dipesan di ${b.tempatPesan}` : `${rp(b.harga)}/${b.satuan}`}</div></div>
             <div className="bl-uang">{b.qtyDisetujui} {b.satuan}</div>
-            <span className={`chip ${STATUS_BELI_WARNA[b.status]}`}>{STATUS_BELI_LABEL[b.status]}</span>
+            <span className={`tag ${STATUS_BELI_WARNA[b.status]}`}>{STATUS_BELI_LABEL[b.status]}</span>
             {bisaKerja && (b.status === "belum" || b.status === "dipesan") && (
               <div className="row">
                 {b.status === "belum" && <TombolDialog kecil label="Pesan / minta didatangkan" dialog={(tutup) => <Pesan b={b} berkasId={berkasId} tempat={tempat} tutup={tutup} />} />}

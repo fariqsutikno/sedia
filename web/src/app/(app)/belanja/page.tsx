@@ -71,7 +71,7 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   return (
     <>
       <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · perawat mengusulkan → keuangan menyetujui & membeli → perawat menerima`}
-        aksi={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>} />
+        aksiAtas={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>} />
       <KepalaUang a={anggaran} />
       <div className={`bl-grid ${buka ? "bl-buka" : ""}`}>
         <DaftarBerkas baris={daftar.baris} total={daftar.total} param={{ status, jenis, tahun, q, talangan, halaman }} tahunTersedia={tahunTersedia}

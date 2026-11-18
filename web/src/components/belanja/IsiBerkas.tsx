@@ -12,7 +12,7 @@ import { Belanja, type BarisBelanja } from "./Belanja";
 import { Draf, type BarisDraf, type ObatPilihan } from "./Draf";
 import { KartuSaran, type SaranTampil } from "./KartuSaran";
 import type { BeliMendesakProps } from "./BeliMendesak";
-import { GILIRAN_ANDA, JENIS_LABEL, LANGKAH_AKTIF, LANGKAH_JEJAK, MENUNGGU, PUTUSAN_LABEL, STATUS_BELI_LABEL, STATUS_BELI_WARNA, type Tahap } from "./label";
+import { GILIRAN_ANDA, JENIS_LABEL, LANGKAH_AKTIF, LANGKAH_JEJAK, MENUNGGU, PUTUSAN_LABEL, STATUS_BELI_LABEL, STATUS_BELI_WARNA, TAG_BAYAR_KELAS, type Tahap } from "./label";
 import { Putusan, type BarisPutusan } from "./Putusan";
 import { Terima, type NotaTerima } from "./Terima";
 import type { Tempat } from "./PilihTempat";
@@ -47,7 +47,7 @@ function DaftarBaca({ d }: { d: DetailBerkas }) {
             <div className="small muted">{b.alasan}{b.putusan !== "setuju" && b.alasanPutusan ? ` · alasan: ${b.alasanPutusan}` : ""}</div></div>
           <div className="bl-uang">{b.qty !== b.qtyDisetujui && d.berkas.tahap !== "draf" && d.berkas.tahap !== "diajukan" ? <><s>{b.qty}</s> → {b.qtyDisetujui}</> : b.qty} {b.satuan}</div>
           {d.berkas.tahap !== "draf" && d.berkas.tahap !== "diajukan" && d.berkas.jenis !== "talangan" && (
-            <span className={`chip ${STATUS_BELI_WARNA[b.status]}`}>{b.putusan === "tunda" ? PUTUSAN_LABEL.tunda : STATUS_BELI_LABEL[b.status]}</span>
+            <span className={`tag ${STATUS_BELI_WARNA[b.status]}`}>{b.putusan === "tunda" ? PUTUSAN_LABEL.tunda : STATUS_BELI_LABEL[b.status]}</span>
           )}
           <div className="bl-uang"><b className={b.putusan === "tunda" ? "bl-coret" : ""}>{rp((d.berkas.tahap === "draf" || d.berkas.tahap === "diajukan" || b.putusan === "tunda" ? b.qty : b.qtyDisetujui) * b.harga)}</b></div>
         </div>
@@ -66,13 +66,13 @@ function NotaBaca({ d, bolehKoreksi, bolehGanti }: { d: DetailBerkas; bolehKorek
             <div className="between">
               <div><b>{n.pemasokId ? <NamaProfil jenis="pemasok" id={n.pemasokId}>{n.tempatBeli}</NamaProfil> : n.tempatBeli}</b>
                 <div className="small muted">{n.no} · {n.sumber === "talangan" ? "Talangan" : "Dana belanja"}{n.diterimaSendiri ? " · diterima sendiri" : ""}</div></div>
-              <span className={`chip ${n.diterimaPada ? "c-ok" : "c-neu"}`}>{n.diterimaPada ? "Diterima" : "Belum diterima"}</span>
+              <span className={`tag ${n.diterimaPada ? "t-ok" : "t-abu"}`}>{n.diterimaPada ? "Diterima" : "Belum diterima"}</span>
               <div className="r"><b>{rp(efektif)}</b>{n.koreksi.length > 0 && <div className="small muted bl-coret">{rp(n.nilai)}</div>}</div>
             </div>
             {n.koreksi.map((k) => <div key={k.id} className="note n-warn">Dikoreksi {tglPendek(k.tanggal)}: {rp(n.nilai)} → {rp(n.nilai + k.nilai)} · {k.alasanKoreksi}</div>)}
             <div className="row bl-kanan">
-              {n.sumber === "talangan" && (n.diganti ? <span className="chip c-ok">Sudah diganti · {n.diganti.cara}</span>
-                : bolehGanti ? <GantiTalangan berkasId={d.berkas.id} notaId={n.id} nilai={n.nilai} pembayar={d.pengaju ?? "perawat"} /> : <span className="chip c-warn">Belum diganti</span>)}
+              {n.sumber === "talangan" && (n.diganti ? <span className="tag t-ok">Sudah diganti · {n.diganti.cara}</span>
+                : bolehGanti ? <GantiTalangan berkasId={d.berkas.id} notaId={n.id} nilai={n.nilai} pembayar={d.pengaju ?? "perawat"} /> : <span className="tag t-kuning">Belum diganti</span>)}
               {bolehKoreksi && n.sumber !== "talangan" && <KoreksiNota berkasId={d.berkas.id} notaId={n.id} no={n.no} nilai={efektif} />}
             </div>
           </div>
@@ -171,4 +171,4 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
   );
 }
 
-const TagBayarTeks = ({ t }: { t: TagBayar }) => <> · <span className={`chip c-${t.warna}`}>{t.teks}</span></>;
+const TagBayarTeks = ({ t }: { t: TagBayar }) => <> · <span className={`tag ${TAG_BAYAR_KELAS[t.warna]}`}>{t.teks}</span></>;

@@ -12,7 +12,7 @@ const CEPAT_KEUANGAN = [["Catat nota", "nota", "/belanja"], ["Anggaran terpakai"
 export function KerjakanSekarang({ tugas, menonjol }: { tugas: Beranda["tugas"]; menonjol: boolean }) {
   return (
     <section className="card" aria-label="Kerjakan sekarang">
-      <div className="between"><h2>Kerjakan sekarang</h2><span className="chip c-info">{tugas.length}</span></div>
+      <div className="between"><h2>Kerjakan sekarang</h2><span className="tag t-biru">{tugas.length}</span></div>
       {tugas.map((t, i) => (
         <div key={t.id} className={`br-tugas${menonjol && i === 0 ? " br-utama" : ""}`}>
           <span className={`br-ikon${t.peringatan ? " warn" : ""}`}><IkonBeranda nama={t.ikon} /></span>

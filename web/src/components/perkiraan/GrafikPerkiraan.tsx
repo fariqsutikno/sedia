@@ -65,7 +65,7 @@ export function GrafikPerkiraan({ nyata, ramalan }: Pick<Perkiraan, "nyata" | "r
         {SEKAT_Y.map((t) => (
           <g key={t}>
             <line x1={P} x2={W - P} y1={y(puncakY * t)} y2={y(puncakY * t)} stroke="var(--line)" />
-            <text x={P - 6} y={y(puncakY * t) + 4} fontSize="11" textAnchor="end" fill="var(--ink-muted)" fontFamily="IBM Plex Mono">{Math.round(puncakY * t)}</text>
+            <text x={P - 6} y={y(puncakY * t) + 4} fontSize="11" textAnchor="end" fill="var(--ink-muted)" fontFamily="Manrope">{Math.round(puncakY * t)}</text>
           </g>
         ))}
         <path d={pita} fill="var(--accent-tint)" />

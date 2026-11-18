@@ -54,7 +54,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
   return (
     <div className={`kt-halaman${panel ? " kt-dengan-panel" : ""}`}>
       <Hero judul="Katalog" kalimat="Penyakit, obat, dan tempat beli. Ubah lewat ikon pensil; setiap perubahan tercatat." />
-      <div className="tabs" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={`/katalog?tab=${k}`} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label} <span className="chip c-neu">{jumlah[k]}</span></Link>)}</div>
+      <div className="seg" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={`/katalog?tab=${k}`} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label} <span className="tag t-abu">{jumlah[k]}</span></Link>)}</div>
       <form method="get" className="kt-cari"><input type="hidden" name="tab" value={tab} /><input type="search" name="q" defaultValue={q} aria-label="Cari" placeholder={PLACEHOLDER[tab]} /></form>
       <div className="kt-lay">
         <section className="card" id="daftar" aria-label={JUDUL[tab]}>
@@ -66,9 +66,9 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
               const id = "kode" in x ? x.kode : x.id;
               return (
                 <Link key={id} href={href({ pilih: id, tambah: "" })} className={`kt-kartu${pilih === id ? " on" : ""}`}>
-                  {"kode" in x ? <><div className="between"><b>{x.nama}</b><span className="chip c-neu">{x.kode}</span></div><div className="small muted">{x.medis} · ±{x.perBulan}/bulan</div><div className="chips">{x.paketTeks.slice(0, PAKET_KARTU).map((p) => <span key={p} className="chip c-info">{p}</span>)}</div></>
-                    : "isi" in x ? <><div className="between"><b>{x.nama}</b><span className={`chip ${x.golongan === "keras" ? "c-bad" : x.golongan === "bebas" ? "c-ok" : "c-info"}`}>{x.golongan === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[x.golongan]}</span></div><div className="small muted">{x.isi || "—"}</div><div className="between small"><span>Stok <b>{x.stok}</b> {x.satuan}</span><span>{x.harga ? rp(x.harga) : "—"}</span></div></>
-                    : <><div className="between"><b>{x.nama}</b><span className={`chip ${x.jenis === "pbf" ? "c-warn" : "c-info"}`}>{NAMA_JENIS[x.jenis as JenisPemasok]}</span></div><div className="small muted">{x.alamat ?? "—"}</div><div className="small">{x.lamaKirim === null ? "—" : x.lamaKirim === 0 ? "hari itu" : `±${x.lamaKirim} hari`} · {x.nObat} obat langganan</div></>}
+                  {"kode" in x ? <><div className="between"><b>{x.nama}</b><span className="tag t-abu">{x.kode}</span></div><div className="small muted">{x.medis} · ±{x.perBulan}/bulan</div><div className="chips">{x.paketTeks.slice(0, PAKET_KARTU).map((p) => <span key={p} className="tag t-biru">{p}</span>)}</div></>
+                    : "isi" in x ? <><div className="between"><b>{x.nama}</b><span className={`tag ${x.golongan === "keras" ? "t-merah" : x.golongan === "bebas" ? "t-ok" : "t-biru"}`}>{x.golongan === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[x.golongan]}</span></div><div className="small muted">{x.isi || "—"}</div><div className="between small"><span>Stok <b>{x.stok}</b> {x.satuan}</span><span>{x.harga ? rp(x.harga) : "—"}</span></div></>
+                    : <><div className="between"><b>{x.nama}</b><span className={`tag ${x.jenis === "pbf" ? "t-kuning" : "t-biru"}`}>{NAMA_JENIS[x.jenis as JenisPemasok]}</span></div><div className="small muted">{x.alamat ?? "—"}</div><div className="small">{x.lamaKirim === null ? "—" : x.lamaKirim === 0 ? "hari itu" : `±${x.lamaKirim} hari`} · {x.nObat} obat langganan</div></>}
                 </Link>
               );
             })}</div>

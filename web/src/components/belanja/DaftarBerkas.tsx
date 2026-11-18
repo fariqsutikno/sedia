@@ -2,7 +2,7 @@ import Link from "next/link";
 import { angka, rp } from "../../lib/format";
 import { tglPendek } from "../../lib/tanggal";
 import { PER_HALAMAN, type RingkasBerkas, type StatusDaftar } from "../../server/belanja/baca";
-import { JENIS_LABEL } from "./label";
+import { JENIS_LABEL, TAG_BAYAR_KELAS } from "./label";
 import { SaringBerkas } from "./SaringBerkas";
 
 const STATUS: [StatusDaftar, string][] = [["jalan", "Berjalan"], ["anda", "Giliran saya"], ["selesai", "Selesai"], ["semua", "Semua"]];
@@ -30,8 +30,8 @@ function nomorHalaman(kini: number, akhir: number): (number | "…")[] {
 }
 
 function TagTahap({ b, peran }: { b: RingkasBerkas; peran: string }) {
-  if (b.tahap === "selesai") return <span className="chip c-ok">Selesai</span>;
-  return b.giliran ? <span className="chip c-info">Giliran Anda</span> : <span className="chip c-neu">Menunggu {peran}</span>;
+  if (b.tahap === "selesai") return <span className="tag t-ok">Selesai</span>;
+  return b.giliran ? <span className="tag t-biru">Giliran Anda</span> : <span className="tag t-abu">Menunggu {peran}</span>;
 }
 
 /** Kolom kiri: Pengajuan belanja (cari, saringan, kartu berkas, pager). */
@@ -44,12 +44,12 @@ export function DaftarBerkas({ baris, total, param, tahunTersedia, bukaId, boleh
       <h2>Pengajuan belanja</h2>
       <p className="small muted">Usulan belanja dan talangan perawat, dari diajukan sampai barang diterima.</p>
       <SaringBerkas param={param} tahunTersedia={tahunTersedia} bukaId={bukaId} />
-      <div className="seg2" role="group" aria-label="Status">
+      <div className="seg" role="group" aria-label="Status">
         {STATUS.map(([v, l]) => <Link key={v} href={tautan(param, { status: v, talangan: false, halaman: 1 }, bukaId)} className={param.status === v ? "on" : ""} aria-current={param.status === v ? "true" : undefined}>{l}</Link>)}
       </div>
       <div className="between">
         <span className="small muted">{total ? `${angka(total)} pengajuan` : "Tidak ada yang cocok."}</span>
-        {bolehTalangan && !param.talangan && <Link className="chip c-warn" href={tautan(param, { status: "semua", jenis: undefined, talangan: true, halaman: 1 }, bukaId)}>Talangan belum diganti</Link>}
+        {bolehTalangan && !param.talangan && <Link className="tag t-kuning" href={tautan(param, { status: "semua", jenis: undefined, talangan: true, halaman: 1 }, bukaId)}>Talangan belum diganti</Link>}
       </div>
       <ul className="bl-kartu-daftar">
         {baris.map((b) => (
@@ -57,7 +57,7 @@ export function DaftarBerkas({ baris, total, param, tahunTersedia, bukaId, boleh
             <Link href={tautan(param, {}, b.id)} className={`bl-kartu ${b.id === bukaId ? "on" : ""}`} aria-current={b.id === bukaId ? "true" : undefined}>
               <div className="between"><b>{b.judul}</b><b>{rp(b.nilai)}</b></div>
               <div className="small muted">{b.no} · {tglPendek(b.tanggal)} · {JENIS_LABEL[b.jenis]}</div>
-              <div className="row"><TagTahap b={b} peran={peranTahap[b.tahap] ?? "orang lain"} />{b.tagBayar && <span className={`chip c-${b.tagBayar.warna}`}>{b.tagBayar.teks}</span>}</div>
+              <div className="row"><TagTahap b={b} peran={peranTahap[b.tahap] ?? "orang lain"} />{b.tagBayar && <span className={`tag ${TAG_BAYAR_KELAS[b.tagBayar.warna]}`}>{b.tagBayar.teks}</span>}</div>
             </Link>
           </li>
         ))}

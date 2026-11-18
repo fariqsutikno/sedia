@@ -27,7 +27,7 @@ export const BAGIAN: readonly Bagian[] = [
 ];
 export const cariBagian = (id: string): Bagian | undefined => BAGIAN.find((b) => b.id === id);
 export const NAMA_PEMILIK: Record<Pemilik, { tanda: string; kelas: string }> = {
-  perawat: { tanda: "Diatur perawat", kelas: "c-ok" }, keuangan: { tanda: "Diatur keuangan", kelas: "c-info" }, peran: { tanda: "Sesuai peran", kelas: "c-ok" },
+  perawat: { tanda: "Diatur perawat", kelas: "t-ok" }, keuangan: { tanda: "Diatur keuangan", kelas: "t-biru" }, peran: { tanda: "Sesuai peran", kelas: "t-ok" },
 };
 
 /** Bagian berversi menyimpan riwayat (semua yang punya nilai di tabel pengaturan). */

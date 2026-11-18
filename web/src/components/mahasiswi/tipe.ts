@@ -13,4 +13,4 @@ export type ProfilWire = {
 };
 export type Galat = Record<string, string>;
 export const LABEL_STATUS = { aktif: "Aktif", alumni: "Alumni", nonaktif: "Nonaktif (cuti)" } as const;
-export const NADA_STATUS = { aktif: "c-ok", alumni: "c-neu", nonaktif: "c-warn" } as const;
+export const NADA_STATUS = { aktif: "t-ok", alumni: "t-abu", nonaktif: "t-kuning" } as const;

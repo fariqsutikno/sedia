@@ -41,7 +41,7 @@ export function Putusan({ berkasId, baris, sisaAnggaran, pengaju }: { berkasId: 
         <div className="card"><div className="small muted">Akan disetujui</div><b>{rp(setuju)}</b></div>
         <div className="card"><div className="small muted">Sisa anggaran sesudahnya</div><b className={lebih ? "bl-merah" : ""}>{sisaAnggaran === null ? "—" : rp(sisaAnggaran - setuju)}</b></div>
       </div>
-      <div className="row"><span className="chip c-ok">Disetujui {hitung("setuju")}</span><span className="chip c-warn">Dikurangi {hitung("kurang")}</span><span className="chip c-neu">Ditunda {hitung("tunda")}</span>
+      <div className="row"><span className="tag t-ok">Disetujui {hitung("setuju")}</span><span className="tag t-kuning">Dikurangi {hitung("kurang")}</span><span className="tag t-abu">Ditunda {hitung("tunda")}</span>
         <span className="bl-spasi" />
         <button type="button" className="btn sm" onClick={() => setK(Object.fromEntries(baris.map((b) => [b.id, { putusan: "setuju" as const, qty: b.qty, alasan: "" }])))}>Setujui semua</button>
         <button type="button" className="btn sm" onClick={() => setK(Object.fromEntries(baris.map((b) => [b.id, { putusan: "tunda" as const, qty: b.qty, alasan: "" }])))}>Tunda semua</button>

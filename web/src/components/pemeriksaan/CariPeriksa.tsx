@@ -77,9 +77,9 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
             {hasil.map((h, i) => (
               <div key={h.pasienId} className={`pm-hasil-baris${i === pilih ? " on" : ""}`}>
                 <button type="button" role="option" aria-selected={i === pilih} onClick={() => pilihBaris(h)}>
-                  <span><b>{h.nama}</b> {h.adaAlergi && <span className="chip c-bad">alergi</span>}
+                  <span><b>{h.nama}</b> {h.adaAlergi && <span className="tag t-merah">alergi</span>}
                     <span className="small muted pm-blok">{h.nomorIdentitas}{h.kamar ? ` · Kamar ${h.kamar}` : ""} · {h.unit}</span></span>
-                  <span className={`chip ${h.nomorAntrean ? "c-info" : "c-neu"}`}>{h.nomorAntrean ? `Panggil ${h.nomorAntrean}` : h.jenis === "pegawai" ? "Datang sendiri" : "Periksa"}</span>
+                  <span className={`tag ${h.nomorAntrean ? "t-biru" : "t-abu"}`}>{h.nomorAntrean ? `Panggil ${h.nomorAntrean}` : h.jenis === "pegawai" ? "Datang sendiri" : "Periksa"}</span>
                 </button>
                 {h.jenis === "mahasiswi" && <button type="button" className="btn sm" onClick={() => { setWakil({ awal: h }); setQ(""); }}>Diambilkan teman</button>}
               </div>

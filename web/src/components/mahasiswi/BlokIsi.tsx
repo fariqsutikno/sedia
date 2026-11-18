@@ -72,9 +72,9 @@ function DaftarIsi({ nilai, setNilai, label, saran, id, galat }: { nilai: string
   return (
     <Isian label={label} untuk={id} galat={galat}>
       <div className="row">
-        {nilai === null && <span className="chip c-warn">Belum dijawab</span>}
+        {nilai === null && <span className="tag t-kuning">Belum dijawab</span>}
         {nilai?.length === 0 && <span className="small"><b>Tidak ada</b></span>}
-        {nilai?.map((x) => <span key={x} className="chip c-bad">{x} <button type="button" aria-label={`Hapus ${x}`} onClick={() => setNilai(nilai.filter((y) => y !== x))} style={{ border: 0, background: "none", color: "inherit", cursor: "pointer" }}>×</button></span>)}
+        {nilai?.map((x) => <span key={x} className="tag t-merah">{x} <button type="button" aria-label={`Hapus ${x}`} onClick={() => setNilai(nilai.filter((y) => y !== x))} style={{ border: 0, background: "none", color: "inherit", cursor: "pointer" }}>×</button></span>)}
         {nilai === null && <button type="button" className="btn sm" onClick={() => setNilai([])}>Tidak ada</button>}
       </div>
       <div className="row">
@@ -96,7 +96,7 @@ export function BlokKesehatan({ p, ubah, setUbah, batal, selesai, bolehUbah }: U
     <BlokProfil judul="Kesehatan" blok="kesehatan" nomor={p.nomor} bolehUbah={bolehUbah} sedangUbah={sedang} bukaUbah={() => setUbah("kesehatan")} batal={batal} selesai={selesai} setGalat={setGalat} ambilNilai={() => d}>
       {!sedang ? (
         <div style={GRID}>
-          <Kv penuh k="Alergi obat" v={k.alergi === null ? <span className="chip c-warn">Belum dijawab</span> : k.alergi.length ? k.alergi.map((a) => <span key={a} className="chip c-bad" style={{ marginRight: 4 }}>{a}</span>) : <b>Tidak ada</b>} />
+          <Kv penuh k="Alergi obat" v={k.alergi === null ? <span className="tag t-kuning">Belum dijawab</span> : k.alergi.length ? k.alergi.map((a) => <span key={a} className="tag t-merah" style={{ marginRight: 4 }}>{a}</span>) : <b>Tidak ada</b>} />
           <Kv k="Golongan darah" v={kosong(k.golongan_darah)} />
           <Kv k="Penyakit menahun" v={k.kondisi_kronis === null ? "Belum dijawab" : k.kondisi_kronis.length ? k.kondisi_kronis.join(", ") : "Tidak ada"} />
         </div>
@@ -132,7 +132,7 @@ export function BlokWali({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
           {p.wali.map((w, i) => (
             <div key={w.urutan} className="list-row" style={{ padding: "8px 0" }}>
               <div>
-                <b>{namaWali(w)}</b> <span className="chip c-neu">{w.hubungan}</span>{i === 0 && p.wali.length > 1 && <span className="chip c-info" style={{ marginLeft: 4 }}>utama</span>}
+                <b>{namaWali(w)}</b> <span className="tag t-abu">{w.hubungan}</span>{i === 0 && p.wali.length > 1 && <span className="tag t-biru" style={{ marginLeft: 4 }}>utama</span>}
                 <div className="small muted num">{w.hp}</div>
               </div>
               <div className="row">
