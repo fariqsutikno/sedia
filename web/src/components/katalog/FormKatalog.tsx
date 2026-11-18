@@ -99,7 +99,7 @@ export function FormPenyakit({ awal, baru, obat }: { awal: AwalPenyakit; baru?: 
       <div className="kt-dua"><div className="field"><label htmlFor="kt-pnm">Nama di UKK</label><input id="kt-pnm" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} placeholder="mis. Batuk pilek" required /></div>
         <div className="field"><label htmlFor="kt-pmd">Nama medis</label><input id="kt-pmd" value={f.medis} onChange={(e) => setF({ ...f, medis: e.target.value })} placeholder="mis. ISPA" required /></div></div>
       <div className="field"><label htmlFor="kt-pmc">✦ Kata keluhan pemicu</label><input id="kt-pmc" value={f.pemicu} onChange={(e) => setF({ ...f, pemicu: e.target.value })} placeholder="mis. batuk pilek meler" />
-        <p className="small muted">Kata yang biasa diucapkan mahasiswi, dipisah spasi. Kalau keluhan memuat kata ini, penyakit ini disarankan paling depan di Pemeriksaan. Hindari kata umum seperti “sakit”.</p></div>
+        <p className="small muted">Kata yang biasa diucapkan pasien, dipisah spasi. Kalau keluhan memuat kata ini, penyakit ini disarankan paling depan di Pemeriksaan. Hindari kata umum seperti “sakit”.</p></div>
       <div className="field"><b>Paket saran obat</b><p className="small muted">Muncul sebagai saran SEDIA ✦ di Pemeriksaan. Diatur di sini saja.</p>
         {f.paket.length ? f.paket.map((p) => (
           <div key={p.obatId} className="between kt-paket"><span>{nama(p.obatId)?.nama ?? "Obat"}</span>

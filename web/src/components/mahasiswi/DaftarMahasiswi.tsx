@@ -71,7 +71,7 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
   }, []);
 
   const dibuka = useRef(false);
-  useEffect(() => { // ?buka=NIM dari tombol "Buka di Mahasiswi" di laci
+  useEffect(() => { // ?buka=NIM dari tombol "Buka di Pasien" di laci
     if (!bukaAwal || dibuka.current) return;
     dibuka.current = true;
     buka?.({ jenis: "orang", id: bukaAwal, nama: bukaAwal });
@@ -100,7 +100,7 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
         <button className="hbtn" onClick={() => setDialog("impor")}>Impor data akademik</button>
         <button className="hbtn" onClick={() => setDialog("tambah")}>+ Tambah</button>
         <div className="sub kecil mhs-sub">
-          {angka(ringkasan.aktif)} mahasiswi aktif · {angka(ringkasan.totalPegawai)} pegawai · impor terakhir {ringkasan.imporTerakhir ? tgl.format(new Date(ringkasan.imporTerakhir)) : "belum ada"}
+          {angka(ringkasan.aktif)} pasien aktif · {angka(ringkasan.totalPegawai)} pegawai · impor terakhir {ringkasan.imporTerakhir ? tgl.format(new Date(ringkasan.imporTerakhir)) : "belum ada"}
         </div>
       </Hero>
 

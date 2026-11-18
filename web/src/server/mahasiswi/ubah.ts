@@ -41,7 +41,7 @@ export function dariPasien(p: Pasien & { wali: Wali[] }): InputMahasiswi {
 export function nilaiBlok(blok: Blok, i: InputMahasiswi): Record<string, string> {
   if (blok === "diri") return {
     Angkatan: nilaiTampil(i.angkatan), "Program studi": nilaiTampil(i.prodi), Asrama: nilaiTampil(i.diAsrama ? i.asrama : ""), Kamar: nilaiTampil(i.diAsrama ? i.kamar : ""),
-    "Tanggal lahir": nilaiTampil(i.tanggalLahir), "Tempat lahir": nilaiTampil(i.tempatLahir), "Alamat rumah": nilaiTampil(i.alamat), "HP mahasiswi": nilaiTampil(i.hp),
+    "Tanggal lahir": nilaiTampil(i.tanggalLahir), "Tempat lahir": nilaiTampil(i.tempatLahir), "Alamat rumah": nilaiTampil(i.alamat), "HP pasien": nilaiTampil(i.hp),
   };
   if (blok === "kesehatan") return { "Alergi obat": nilaiTampil(i.alergi), "Golongan darah": nilaiTampil(i.golonganDarah), "Penyakit menahun": nilaiTampil(i.kondisiKronis) };
   return { "Kontak wali": i.wali.length ? i.wali.map((w) => `${namaWali(w)} ${w.hp}${w.setujuDikabari ? " (setuju dikabari)" : ""}`).join("; ") : "—" };

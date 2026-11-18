@@ -28,7 +28,7 @@ export function BlokData({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
     </Isian>
   );
   return (
-    <BlokProfil judul={pegawai ? "Data pegawai" : "Data mahasiswi"} blok="diri" nomor={p.nomor} bolehUbah={bolehUbah && !pegawai} sedangUbah={sedang} bukaUbah={() => setUbah("diri")} batal={batal}
+    <BlokProfil judul={pegawai ? "Data pegawai" : "Data pasien"} blok="diri" nomor={p.nomor} bolehUbah={bolehUbah && !pegawai} sedangUbah={sedang} bukaUbah={() => setUbah("diri")} batal={batal}
       selesai={selesai} setGalat={setGalat}
       ambilNilai={() => ({ ...d, angkatan: Number(d.angkatan) || null, diAsrama: !!d.asrama })}>
       {!sedang ? (

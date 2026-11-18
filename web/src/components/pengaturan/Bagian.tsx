@@ -95,7 +95,7 @@ function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
     case "ukk": return (<><FormUkk nama={nilai.ukk.nama} alamat={nilai.ukk.alamat} npwp={nilai.ukk.npwp} boleh={boleh} />
       <h3>Kop surat</h3><Image src="/kop-stdi.png" alt="Kop surat" width={KOP_LEBAR} height={KOP_TINGGI} className="pg-kop" unoptimized /></>);
     case "paket": return <Link className="btn sm" href="/katalog?tab=penyakit">Atur di Katalog › Penyakit</Link>;
-    case "impor": return i.bolehImpor ? <p>Impor mahasiswi dan pegawai ada di halaman <Link href="/mahasiswi">Pasien</Link> (tombol Impor). Impor stok dan katalog menyusul.</p> : <p className="pg-kunci">Impor hanya untuk pemegang hak impor.</p>;
+    case "impor": return i.bolehImpor ? <p>Impor pasien ada di halaman <Link href="/mahasiswi">Pasien</Link> (tombol Impor). Impor stok dan katalog menyusul.</p> : <p className="pg-kunci">Impor hanya untuk pemegang hak impor.</p>;
     default: return <p className="muted">Bagian ini belum tersedia di versi ini.</p>;
   }
 }

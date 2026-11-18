@@ -116,7 +116,7 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
         <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label="Kunjungan darurat">
           <h2 className="pm-merah">Kunjungan darurat</h2><p className="muted">Langsung dilayani, mendahului antrean. Pilih siapa yang datang:</p>
           <div className="pm-kolom">
-            <button type="button" className="btn" onClick={() => { setDialog(null); setDarurat(true); kotak.current?.focus(); toast("Ketik nama atau NIM, lalu pilih."); }}>Mahasiswi atau pegawai · cari nama/NIM</button>
+            <button type="button" className="btn" onClick={() => { setDialog(null); setDarurat(true); kotak.current?.focus(); toast("Ketik nama atau NIM, lalu pilih."); }}>Cari pasien · nama/NIM nama/NIM</button>
             {tamu === null ? <button type="button" className="btn" onClick={() => setTamu("")}>Tamu · tulis nama</button> : (
               <div className="row"><input autoFocus value={tamu} onChange={(e) => setTamu(e.target.value)} aria-label="Nama tamu" placeholder="Nama tamu" />
                 <button type="button" className="btn pri" disabled={!tamu.trim()} onClick={mulaiTamu}>Mulai</button></div>

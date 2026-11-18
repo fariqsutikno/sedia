@@ -119,7 +119,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
 
       <h3>2 · Keluhan dan penyakit <span className="small muted">boleh lebih dari satu</span></h3>
       {!wakil && bisaLanjut(aktif.terakhir) && <Lanjutan namaKode={NAMA_KODE} terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} aturan={pengaturan.aturan} />}
-      <div className="field"><label htmlFor="pm-keluhan">{wakil ? "Keluhan menurut cerita teman" : "Keluhan, dengan kata-kata mahasiswi"}</label>
+      <div className="field"><label htmlFor="pm-keluhan">{wakil ? "Keluhan menurut cerita teman" : "Keluhan, dengan kata-kata pasien"}</label>
         <textarea id="pm-keluhan" rows={2} placeholder="mis. demam sejak semalam, batuk, tenggorokan sakit" value={draf.keluhan} onChange={(e) => ubah({ keluhan: e.target.value })} /></div>
       {wakil && keluhanBerat(draf.keluhan) && <p className="note n-bad" role="alert">Keluhan terdengar berat. Minta yang sakit datang sendiri, atau minta musyrifah menengok ke kamar.</p>}
       <div className="chips">{CHIP_KELUHAN.map((k) => <button key={k} type="button" className="btn sm" onClick={() => ubah({ keluhan: tambahKata(draf.keluhan, k) })}>+ {k}</button>)}</div>
@@ -174,7 +174,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
       {draf.hasil === "rujuk" && bisaWali && (
         <label className="row"><input type="checkbox" checked={draf.kabariWali} onChange={(e) => ubah({ kabariWali: e.target.checked })} />
           <span>Kabari wali ({aktif.wali.length ? aktif.wali.map((w) => `${w.hubungan} ${w.nama}`).join(", ") : "belum ada kontak"})</span>
-          <span className={`tag ${adaWaliSetuju ? "t-ok" : "t-kuning"}`}>{adaWaliSetuju ? "mahasiswi sudah setuju" : "tanyakan persetujuan mahasiswi dulu"}</span></label>
+          <span className={`tag ${adaWaliSetuju ? "t-ok" : "t-kuning"}`}>{adaWaliSetuju ? "pasien sudah setuju" : "tanyakan persetujuan pasien dulu"}</span></label>
       )}
 
       <div className="pm-bilah">

@@ -4,7 +4,7 @@ import { tambahHari } from "./tanggal";
 export const KUNCI_JENIS = ["katalog", "mahasiswi", "kunjungan", "surat", "alergi", "belanja", "talangan", "opname", "pengaturan", "akses", "cek"] as const;
 export type KunciJenis = (typeof KUNCI_JENIS)[number];
 export const LABEL_JENIS: Record<KunciJenis, { label: string; warna: "abu" | "kuning" | "biru" | "teal" }> = {
-  katalog: { label: "Katalog", warna: "abu" }, mahasiswi: { label: "Data mahasiswi", warna: "abu" }, kunjungan: { label: "Kunjungan", warna: "abu" },
+  katalog: { label: "Katalog", warna: "abu" }, mahasiswi: { label: "Data pasien", warna: "abu" }, kunjungan: { label: "Kunjungan", warna: "abu" },
   surat: { label: "Surat", warna: "kuning" }, alergi: { label: "Alergi", warna: "kuning" }, belanja: { label: "Belanja", warna: "biru" }, talangan: { label: "Talangan", warna: "biru" },
   opname: { label: "Opname", warna: "abu" }, pengaturan: { label: "Pengaturan", warna: "biru" }, akses: { label: "Masuk & keluar", warna: "abu" }, cek: { label: "Perlu dicek", warna: "teal" },
 };

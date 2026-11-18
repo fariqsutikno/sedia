@@ -27,7 +27,7 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await kunjungan.getByLabel("Suhu °C").fill("38,6");
   await expect(kunjungan.getByRole("alert")).toContainText("Suhu 38,6°C: demam");
   await kunjungan.getByRole("button", { name: "+ batuk" }).click();
-  await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata mahasiswi")).toHaveValue("batuk");
+  await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata pasien")).toHaveValue("batuk");
   await kunjungan.getByRole("button", { name: /Batuk pilek/ }).click();
   await expect(kunjungan.getByText("Utama: Batuk pilek J06.9")).toBeVisible();
   // Saran SEDIA: paket kode Batuk pilek, ditambahkan sekaligus.
@@ -46,7 +46,7 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
   await kunjungan.getByRole("button", { name: "Jeda" }).click();
   await expect(page.getByRole("heading", { name: /^A-\d+ · Khadijah Fadilah$/ })).toBeVisible();
   await page.getByRole("button", { name: /^Panggil A-\d+$/ }).last().click();
-  await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata mahasiswi")).toHaveValue("batuk");
+  await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata pasien")).toHaveValue("batuk");
   await expect(kunjungan.getByText("Utama: Batuk pilek J06.9")).toBeVisible();
 
   await kunjungan.getByRole("button", { name: "Selesai", exact: true }).click();
@@ -92,7 +92,7 @@ test("Saran: obat yang kena alergi tidak disarankan, tanpa pengganti bila yang a
   const lanjutan = kunjungan.getByLabel("Lanjutan kunjungan");
   await expect(lanjutan).toContainText("Batuk pilek");
   await lanjutan.getByRole("button", { name: "Ya, lanjutan" }).click();
-  await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata mahasiswi")).toHaveValue(/^Lanjutan batuk pilek/);
+  await expect(kunjungan.getByLabel("Keluhan, dengan kata-kata pasien")).toHaveValue(/^Lanjutan batuk pilek/);
   await lanjutan.getByRole("button", { name: "Memburuk" }).click();
   await expect(lanjutan).toContainText("pertimbangkan rujuk");
   await lanjutan.getByRole("button", { name: "Pakai lagi" }).click();

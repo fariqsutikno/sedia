@@ -15,7 +15,7 @@ export type Berkas = { kepala: string[]; baris: (string | number)[][] };
 
 /** Daftar ekspor (pengaturan.md §3.16). `kesehatan` = hak "Ekspor data kesehatan"; `uang` = hanya pembaca yang boleh melihat rupiah. */
 export const DATASET: readonly Dataset[] = [
-  { id: "mhs", nama: "Mahasiswi & pegawai", ket: "Identitas, unit, asrama, kamar, status", kesehatan: true, uang: false, berkas: "mahasiswi-pegawai" },
+  { id: "mhs", nama: "Pasien (mahasiswi & pegawai)", ket: "Identitas, unit, asrama, kamar, status", kesehatan: true, uang: false, berkas: "mahasiswi-pegawai" },
   { id: "kunjungan", nama: "Kunjungan", ket: "Riwayat pemeriksaan, kode penyakit, hasil, obat", kesehatan: true, uang: false, berkas: "kunjungan" },
   { id: "stok", nama: "Stok per batch", ket: "Tiap batch dengan ED dan sisa", kesehatan: false, uang: false, berkas: "stok-per-batch" },
   { id: "katalog", nama: "Katalog obat", ket: "Obat, golongan, satuan", kesehatan: false, uang: false, berkas: "katalog-obat" },

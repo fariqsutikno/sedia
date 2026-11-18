@@ -29,14 +29,17 @@ test("Laila: tambah pasien, galat validasi muncul sebelum Simpan aktif, NIM kemb
   await masukSebagai(page, "laila", "/mahasiswi");
   await page.getByRole("button", { name: "+ Tambah" }).click();
   const dialog = page.getByRole("dialog", { name: "Tambah pasien" });
+  const lanjut = dialog.getByRole("button", { name: "Lanjut" });
   const simpan = dialog.getByRole("button", { name: "Simpan" });
-  await expect(simpan).toBeDisabled();
+  await expect(simpan).toHaveCount(0); // Simpan baru muncul di langkah terakhir
 
-  // Galat langsung di bawah isian.
+  // Langkah 1: galat langsung di bawah isian, Lanjut tidak jalan sebelum sah.
   const nim = dialog.getByLabel("NIM", { exact: true });
   await nim.fill("2026.99.4001");
   await nim.blur();
   await expect(dialog.getByText(/NIM harus berbentuk 2023\.03\.2532 \(kode prodi 03, 33, 38, 13, MB\)/)).toBeVisible();
+  await lanjut.click();
+  await expect(dialog.getByText("Langkah 1 dari 4 · Identitas")).toBeVisible();
   await nim.fill("2026034001"); // diformat otomatis; prodi dan angkatan terisi dari NIM
   await expect(nim).toHaveValue("2026.03.4001");
   await expect(dialog.getByLabel("Angkatan")).toHaveValue("2026");
@@ -46,21 +49,32 @@ test("Laila: tambah pasien, galat validasi muncul sebelum Simpan aktif, NIM kemb
   await nama.blur();
   await expect(dialog.getByText("Tulis nama tanpa gelar atau sapaan.", { exact: true })).toBeVisible();
   await nama.fill("nadia salsabila");
-
   await dialog.getByLabel("Tanggal lahir").fill("2007-03-04");
-  await dialog.getByLabel("Kamar").fill("a-3");
-  await dialog.getByLabel("HP pasien").fill("6281233012345");
-  await expect(dialog.getByLabel("HP pasien")).toHaveValue("0812-3301-2345");
-  await expect(simpan).toBeDisabled(); // alergi, kondisi kronis, dan wali belum dijawab
-  await dialog.getByRole("button", { name: "Ke isian pertama" }).click();
-  await expect(dialog.getByText("Pilih Tidak ada atau isi obatnya.")).toBeVisible();
+  await lanjut.click();
 
+  // Langkah 2: tempat tinggal.
+  await expect(dialog.getByText("Langkah 2 dari 4 · Tempat tinggal")).toBeVisible();
+  await dialog.getByLabel("Kamar").fill("a-3");
+  await lanjut.click();
+
+  // Langkah 3: alergi dan kondisi kronis wajib dijawab.
+  await expect(dialog.getByText("Langkah 3 dari 4 · Kesehatan")).toBeVisible();
+  await lanjut.click();
+  await expect(dialog.getByText("Pilih Tidak ada atau isi obatnya.")).toBeVisible();
   await dialog.getByRole("group", { name: "Alergi obat" }).getByLabel("Tidak ada").check();
   await dialog.getByRole("group", { name: "Kondisi kronis" }).getByLabel("Ada", { exact: true }).check();
   await dialog.getByPlaceholder("pisahkan dengan koma").fill("Asma ringan");
+  await lanjut.click();
+
+  // Langkah 4: kontak, izin dikabari wajib dijawab Ya/Tidak.
+  await expect(dialog.getByText("Langkah 4 dari 4 · Kontak")).toBeVisible();
+  await dialog.getByLabel("HP pasien").fill("6281233012345");
+  await expect(dialog.getByLabel("HP pasien")).toHaveValue("0812-3301-2345");
   await dialog.getByLabel(/^Nama wali/).fill("Ibu Halimah");
   await dialog.getByLabel("No. HP / WhatsApp wali").fill("0813-4400-2000");
-  await expect(simpan).toBeDisabled(); // izin dikabari wajib dijawab Ya/Tidak, kosong tidak boleh
+  await expect(simpan).toBeDisabled();
+  await dialog.getByRole("button", { name: "Ke isian pertama" }).click();
+  await expect(dialog.getByText("Pilih Ya atau Tidak.")).toBeVisible();
   await dialog.getByRole("group", { name: /Pasien setuju UKK/ }).getByLabel("Ya").check();
   await expect(simpan).toBeEnabled();
   await simpan.click();
@@ -76,7 +90,8 @@ test("Laila: tambah pasien, galat validasi muncul sebelum Simpan aktif, NIM kemb
   await page.getByRole("button", { name: "+ Tambah" }).click();
   await dialog.getByLabel("NIM", { exact: true }).fill("2026.03.4001");
   await expect(dialog.getByText("NIM sudah dipakai Nadia Salsabila.")).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Simpan" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Lanjut" }).click();
+  await expect(dialog.getByText("Langkah 1 dari 4 · Identitas")).toBeVisible(); // NIM kembar menahan langkah 1
   await dialog.getByRole("button", { name: "Buka profilnya" }).click();
   await expect(page.getByRole("dialog", { name: "Profil" }).getByText("Nadia Salsabila").first()).toBeVisible();
 });
@@ -86,11 +101,11 @@ test("Laila: profil di laci, ubah data diri tercatat sebagai versi, ubah status 
   await page.getByLabel("Cari nama, NIM, atau kamar").fill(NIM_CONTOH);
   await page.getByRole("button", { name: "Aisyah Rahmawati" }).first().click();
   const laci = page.getByRole("dialog", { name: "Profil" });
-  for (const blok of ["Data mahasiswi", "Kesehatan", "Kontak wali", "Riwayat berobat", "Status"]) await expect(laci.getByRole("region", { name: blok })).toBeVisible();
+  for (const blok of ["Data pasien", "Kesehatan", "Kontak wali", "Riwayat berobat", "Status"]) await expect(laci.getByRole("region", { name: blok })).toBeVisible();
   await expect(laci.getByText("Tidak ada alergi")).toBeVisible();
   await expect(laci.getByRole("link", { name: "WhatsApp" }).first()).toHaveAttribute("href", /^https:\/\/wa\.me\/62/);
 
-  await laci.getByRole("button", { name: "Ubah Data mahasiswi" }).click();
+  await laci.getByRole("button", { name: "Ubah Data pasien" }).click();
   await laci.getByLabel("Kamar").fill("A-9");
   await laci.getByRole("button", { name: "✓ Simpan" }).click();
   await expect(page.locator(".toast")).toHaveText("Tersimpan sebagai versi baru. Nilai lama tetap di riwayat.");

@@ -11,7 +11,7 @@ export const BIDANG_IMPOR = [
   { id: "nama", label: "Nama", wajib: true },
   { id: "tanggalLahir", label: "Tanggal lahir", wajib: true },
   { id: "tempatLahir", label: "Tempat lahir", wajib: false },
-  { id: "hp", label: "No. HP mahasiswi", wajib: true },
+  { id: "hp", label: "No. HP pasien", wajib: true },
   { id: "alamat", label: "Alamat rumah", wajib: false },
   { id: "prodi", label: "Program studi", wajib: false },
   { id: "angkatan", label: "Angkatan", wajib: false },
