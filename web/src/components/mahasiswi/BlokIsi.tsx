@@ -41,19 +41,34 @@ export function BlokData({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
           </>}
         </div>
       ) : (
-        <div style={GRID}>
-          <Kv k="NIM (tidak bisa diubah)" v={<span className="num">{p.nomor}</span>} penuh />
-          {teks("angkatan", "Angkatan", "number")}
-          <Isian label="Program studi" untuk="ud-prodi" galat={galat.prodi}>
-            <select id="ud-prodi" value={d.prodi} onChange={(e) => set("prodi")(e.target.value)}>{PRODI.map((x) => <option key={x.kode}>{x.nama}</option>)}</select>
-          </Isian>
-          <Isian label="Asrama" untuk="ud-asrama" galat={galat.asrama}>
-            <select id="ud-asrama" value={d.asrama} onChange={(e) => set("asrama")(e.target.value)}>
-              <option value="">Tidak tinggal di asrama</option>{ASRAMA.map((a) => <option key={a.huruf}>{a.nama}</option>)}
-            </select>
-          </Isian>
-          {teks("kamar", "Kamar")}{teks("tanggalLahir", "Tanggal lahir", "date")}{teks("tempatLahir", "Tempat lahir")}{teks("hp", "HP pasien")}
-          <div style={{ gridColumn: "1 / -1" }}>{teks("alamat", "Alamat rumah")}</div>
+        <div className="fm-edit">
+          <Kv k="NIM (tidak bisa diubah)" v={<span className="num">{p.nomor}</span>} />
+          <fieldset className="fm-sub">
+            <legend>Akademik</legend>
+            <div className="fm-dua">
+              <Isian label="Program studi" untuk="ud-prodi" galat={galat.prodi}>
+                <select id="ud-prodi" value={d.prodi} onChange={(e) => set("prodi")(e.target.value)}>{PRODI.map((x) => <option key={x.kode}>{x.nama}</option>)}</select>
+              </Isian>
+              {teks("angkatan", "Angkatan", "number")}
+            </div>
+          </fieldset>
+          <fieldset className="fm-sub">
+            <legend>Tempat tinggal</legend>
+            <div className="fm-dua">
+              <Isian label="Asrama" untuk="ud-asrama" galat={galat.asrama}>
+                <select id="ud-asrama" value={d.asrama} onChange={(e) => set("asrama")(e.target.value)}>
+                  <option value="">Tidak tinggal di asrama</option>{ASRAMA.map((a) => <option key={a.huruf}>{a.nama}</option>)}
+                </select>
+              </Isian>
+              {teks("kamar", "Kamar")}
+            </div>
+            {teks("alamat", "Alamat rumah")}
+          </fieldset>
+          <fieldset className="fm-sub">
+            <legend>Pribadi</legend>
+            <div className="fm-dua">{teks("tanggalLahir", "Tanggal lahir", "date")}{teks("tempatLahir", "Tempat lahir")}</div>
+            {teks("hp", "HP pasien")}
+          </fieldset>
         </div>
       )}
     </BlokProfil>
@@ -101,7 +116,7 @@ export function BlokKesehatan({ p, ubah, setUbah, batal, selesai, bolehUbah }: U
           <Kv k="Penyakit menahun" v={k.kondisi_kronis === null ? "Belum dijawab" : k.kondisi_kronis.length ? k.kondisi_kronis.join(", ") : "Tidak ada"} />
         </div>
       ) : (
-        <div style={{ display: "grid", gap: 10 }}>
+        <div className="fm-edit">
           <DaftarIsi id="uk-alergi" label="Alergi obat" nilai={d.alergi} setNilai={(v) => setD((x) => ({ ...x, alergi: v }))} saran={DAFTAR_ALERGI} galat={galat.alergi} />
           <DaftarIsi id="uk-kronis" label="Penyakit menahun" nilai={d.kondisiKronis} setNilai={(v) => setD((x) => ({ ...x, kondisiKronis: v }))} galat={galat.kondisiKronis} />
           <Isian label="Golongan darah" untuk="uk-goldar" galat={galat.golonganDarah}>
@@ -146,31 +161,36 @@ export function BlokWali({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
           </p>
         </>
       ) : (
-        <>
+        <div className="fm-edit">
           {d.map((w, i) => (
-            <div key={i} className="card" style={{ padding: 10, marginBottom: 8, display: "grid", gap: 8 }}>
-              <Isian label="Hubungan" untuk={`uw-${i}-h`} galat={galat[`wali.${i}.hubungan`]}>
-                <select id={`uw-${i}-h`} value={w.hubungan} onChange={(e) => ubahSatu(i, { hubungan: e.target.value })}>
-                  <option value="">Pilih…</option>{DAFTAR_HUBUNGAN.map((h) => <option key={h}>{h}</option>)}
-                </select>
-              </Isian>
-              <Isian label="No. HP" untuk={`uw-${i}-hp`} galat={galat[`wali.${i}.hp`]}>
-                <input id={`uw-${i}-hp`} type="text" inputMode="tel" value={w.hp} onChange={(e) => ubahSatu(i, { hp: formatHp(e.target.value) })} />
-              </Isian>
+            <fieldset key={i} className="fm-sub">
+              <legend>Kontak {i + 1}{i === 0 && d.length > 1 ? " · utama" : ""}</legend>
+              <div className="fm-dua">
+                <Isian label="Hubungan" untuk={`uw-${i}-h`} galat={galat[`wali.${i}.hubungan`]}>
+                  <select id={`uw-${i}-h`} value={w.hubungan} onChange={(e) => ubahSatu(i, { hubungan: e.target.value })}>
+                    <option value="">Pilih…</option>{DAFTAR_HUBUNGAN.map((h) => <option key={h}>{h}</option>)}
+                  </select>
+                </Isian>
+                <Isian label="No. HP / WhatsApp" untuk={`uw-${i}-hp`} galat={galat[`wali.${i}.hp`]}>
+                  <input id={`uw-${i}-hp`} type="tel" value={w.hp} onChange={(e) => ubahSatu(i, { hp: formatHp(e.target.value) })} />
+                </Isian>
+              </div>
               <Isian label="Nama (tanpa sapaan)" untuk={`uw-${i}-n`} galat={galat[`wali.${i}.nama`]}>
                 <input id={`uw-${i}-n`} type="text" value={w.nama} onChange={(e) => ubahSatu(i, { nama: e.target.value })} onBlur={(e) => ubahSatu(i, { nama: tanpaSapaan(e.target.value) })} />
               </Isian>
-              <fieldset className="radio-row" style={{ border: 0, padding: 0, margin: 0 }}>
+              <fieldset className="fm-tanya">
                 <legend className="small muted">Pasien setuju UKK mengabari wali bila dirujuk atau darurat</legend>
-                {[true, false].map((v) => <label key={String(v)}><input type="radio" name={`uw-${i}-s`} checked={w.setujuDikabari === v} onChange={() => ubahSatu(i, { setujuDikabari: v })} /> {v ? "Ya" : "Tidak"}</label>)}
+                <div className="radio-row">
+                  {[true, false].map((v) => <label key={String(v)}><input type="radio" name={`uw-${i}-s`} checked={w.setujuDikabari === v} onChange={() => ubahSatu(i, { setujuDikabari: v })} /> {v ? "Ya" : "Tidak"}</label>)}
+                </div>
                 {galat[`wali.${i}.setujuDikabari`] && <span className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{galat[`wali.${i}.setujuDikabari`]}</span>}
               </fieldset>
               {i > 0 && <button type="button" className="btn sm" onClick={() => setD((x) => [x[i], ...x.filter((_, n) => n !== i)])}>Jadikan utama</button>}
-            </div>
+            </fieldset>
           ))}
           {galat.wali && <p className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{galat.wali}</p>}
           <button type="button" className="btn sm" onClick={() => setD((x) => [...x, { hubungan: "", nama: "", hp: "", setujuDikabari: null }])}>+ Tambah kontak</button>
-        </>
+        </div>
       )}
     </BlokProfil>
   );

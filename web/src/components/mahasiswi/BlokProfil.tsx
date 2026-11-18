@@ -24,12 +24,11 @@ export function BlokProfil({ judul, blok, nomor, bolehUbah, sedangUbah, bukaUbah
     <section className="card" style={{ padding: 14, marginTop: 12 }} aria-label={judul}>
       <div className="between" style={{ marginBottom: 8 }}>
         <h4 style={{ margin: 0 }}>{judul}</h4>
-        {bolehUbah && (sedangUbah
-          ? <span className="row"><button className="btn sm" onClick={batal} disabled={sibuk}>Batal</button><button className="btn sm pri" onClick={simpan} disabled={sibuk}>✓ Simpan</button></span>
-          : <button className="btn sm" onClick={bukaUbah} aria-label={`Ubah ${judul}`}>✎ Ubah</button>)}
+        {bolehUbah && !sedangUbah && <button className="btn sm" onClick={bukaUbah} aria-label={`Ubah ${judul}`}>✎ Ubah</button>}
       </div>
       {pesan && <p className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{pesan}</p>}
       {children}
+      {bolehUbah && sedangUbah && <div className="fm-aksi-blok"><button className="btn" onClick={batal} disabled={sibuk}>Batal</button><button className="btn pri" onClick={simpan} disabled={sibuk}>✓ Simpan</button></div>}
     </section>
   );
 }
