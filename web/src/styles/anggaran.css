@@ -71,3 +71,4 @@
   .lpj-kertas{position:absolute;left:0;top:0;width:100%;border:0}
 }
 .ag-kv td.r{white-space:nowrap}
+.tbl td.r{white-space:nowrap} /* "Rp" dan angka tidak terpisah baris */
