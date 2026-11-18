@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import type { HasilCari } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
@@ -10,6 +11,9 @@ import { CARI_MINIMAL, useHasilCari } from "./useHasilCari";
 
 const AWALAN_KARTU = /^SEDIA:/i;
 type Dialog = "pindai" | "darurat" | null;
+
+/** Dialog dirender di body: di dalam hero ia mewarisi teks putih dan terkurung tumpukan z hero. */
+const Lapis = ({ children }: { children: React.ReactNode }) => createPortal(children, document.body);
 
 /** Kotak cari, Pindai KTM, Darurat, dan dialog-dialognya (pemeriksaan.md §3.1, §3.2, §5). `menunggu` dan `sedang` menentukan pilihan di dialog "belum antre". */
 export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: string | null }) {
@@ -73,7 +77,7 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
         <Ikon nama="magnifying-glass" className="ico" />
         <input ref={kotak} type="search" value={q} onChange={(e) => { setQ(e.target.value); setPilih(0); }} onKeyDown={tombol} autoComplete="off" aria-label="Cari"
           placeholder={darurat ? "Darurat: ketik nama atau NIM, lalu pilih" : "Cari nama, NIM, atau kamar pasien… (tekan /)"} />
-        {hasil && q.trim().length >= CARI_MINIMAL && (
+        {hasil && q.trim().length >= CARI_MINIMAL && !calon && !wakil && (
           <div className="pm-hasil" role="listbox">
             <div className="pm-hasil-h">{hasil.length ? "↑↓ lalu Enter" : "Tidak ditemukan. Coba NIM atau pindai KTM."}</div>
             {hasil.map((h, i) => {
@@ -101,7 +105,7 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
       <button type="button" className="hbtn darurat" title="Layani tanpa antre" onClick={() => setDialog("darurat")}><Ikon nama="plus" /> Darurat</button>
 
       {calon && (
-        <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label={`${calon.nama} belum antre`}>
+        <Lapis><div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label={`${calon.nama} belum antre`}>
           <h2>{calon.nama} belum antre</h2>
           <p className="muted">{[menunggu ? `Masih ada ${menunggu} orang menunggu` : null, sedang ? `${sedang} sedang diperiksa` : null].filter(Boolean).join(" dan ")}.</p>
           <div className="pm-kolom">
@@ -109,19 +113,19 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
             <button type="button" className="btn" onClick={() => mulai(calon, "sekarang")}>Periksa sekarang{sedang ? " (yang sedang diperiksa dijeda)" : ""}</button>
             <button type="button" className="btn ghost" onClick={() => setCalon(null)}>Tutup</button>
           </div>
-        </div></div>
+        </div></div></Lapis>
       )}
       {dialog === "pindai" && (
-        <div className="modal-bg"><form className="modal" role="dialog" aria-modal="true" aria-label="Pindai KTM" onSubmit={pindai}>
+        <Lapis><div className="modal-bg"><form className="modal" role="dialog" aria-modal="true" aria-label="Pindai KTM" onSubmit={pindai}>
           <h2>Pindai KTM</h2>
           <p className="muted">Arahkan pemindai barcode USB ke KTM atau kartu berobat: kodenya langsung terisi. Bisa juga ketik NIM.</p>
           <input autoFocus value={kodePindai} onChange={(e) => setKodePindai(e.target.value)} aria-label="Kode KTM atau NIM" autoComplete="off" />
           <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={() => setDialog(null)}>Tutup</button>
             <button className="btn pri" disabled={!kodePindai.trim()}>Cari</button></div>
-        </form></div>
+        </form></div></Lapis>
       )}
       {dialog === "darurat" && (
-        <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label="Kunjungan darurat">
+        <Lapis><div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label="Kunjungan darurat">
           <h2 className="pm-merah">Kunjungan darurat</h2><p className="muted">Langsung dilayani, mendahului antrean. Pilih siapa yang datang:</p>
           <div className="pm-kolom">
             <button type="button" className="btn" onClick={() => { setDialog(null); setDarurat(true); kotak.current?.focus(); toast("Ketik nama atau NIM, lalu pilih."); }}>Cari pasien · nama/NIM nama/NIM</button>
@@ -131,9 +135,9 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
             )}
             <button type="button" className="btn ghost" onClick={() => { setDialog(null); setTamu(null); }}>Tutup</button>
           </div>
-        </div></div>
+        </div></div></Lapis>
       )}
-      {wakil && <DialogWakil awal={wakil.awal} tutup={() => setWakil(null)} />}
+      {wakil && <Lapis><DialogWakil awal={wakil.awal} tutup={() => setWakil(null)} /></Lapis>}
     </>
   );
 }
