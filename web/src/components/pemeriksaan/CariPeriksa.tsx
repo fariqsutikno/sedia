@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { HasilCari } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
+import { Ikon } from "../shell/Ikon";
 import { DialogWakil } from "./DialogWakil";
 import { kirimPeriksa } from "./kirim";
 import { CARI_MINIMAL, useHasilCari } from "./useHasilCari";
@@ -67,8 +68,9 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
   }
 
   return (
-    <div className="pm-cari-baris">
-      <div className="pm-cari">
+    <>
+      <div className="cari">
+        <Ikon nama="magnifying-glass" className="ico" />
         <input ref={kotak} type="search" value={q} onChange={(e) => { setQ(e.target.value); setPilih(0); }} onKeyDown={tombol} autoComplete="off" aria-label="Cari"
           placeholder={darurat ? "Darurat: ketik nama atau NIM, lalu pilih" : "Cari nama, NIM, atau kamar pasien… (tekan /)"} />
         {hasil && q.trim().length >= CARI_MINIMAL && (
@@ -87,8 +89,8 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
           </div>
         )}
       </div>
-      <button type="button" className="btn" title="Pindai KTM pasien di depan Anda" onClick={() => setDialog("pindai")}>Pindai KTM</button>
-      <button type="button" className="btn pm-merah" title="Layani tanpa antre" onClick={() => setDialog("darurat")}>Darurat</button>
+      <button type="button" className="hbtn" title="Pindai KTM pasien di depan Anda" onClick={() => setDialog("pindai")}><Ikon nama="identification" /> Pindai KTM</button>
+      <button type="button" className="hbtn darurat" title="Layani tanpa antre" onClick={() => setDialog("darurat")}><Ikon nama="exclamation-triangle" /> Darurat</button>
 
       {calon && (
         <div className="modal-bg"><div className="modal" role="dialog" aria-modal="true" aria-label={`${calon.nama} belum antre`}>
@@ -124,6 +126,6 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
         </div></div>
       )}
       {wakil && <DialogWakil awal={wakil.awal} tutup={() => setWakil(null)} />}
-    </div>
+    </>
   );
 }

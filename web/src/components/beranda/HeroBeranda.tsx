@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import type { HasilCari } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
 import { Toast } from "../belanja/Toast";
+import { Hero } from "../shell/Hero";
+import { Ikon } from "../shell/Ikon";
 import { useBukaLaci } from "../shell/LaciProfil";
 
 const CARI_MINIMAL = 1;
@@ -45,13 +47,11 @@ export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: st
   }
 
   return (
-    <div className="br-hero">
-      <div className="between">
-        <div><h1>{sapa}</h1><p className="br-sub">{tanggal} · {peran}</p></div>
-        {klinis && <button type="button" className="br-status" title="Ganti status UKK" onClick={putarStatus}><i className={`br-titik br-${status}`} />UKK {NAMA_STATUS[status].toLowerCase()} ▾</button>}
-      </div>
-      <div className="br-hero-baris">
-        <div className="br-cari">
+    <>
+      <Hero judul={sapa} kalimat={`${tanggal} · ${peran}`}
+        aksiAtas={klinis && <button type="button" className="br-status" title="Ganti status UKK" onClick={putarStatus}><i className={`br-titik br-${status}`} />UKK {NAMA_STATUS[status].toLowerCase()} ▾</button>}>
+        <div className="cari">
+          <Ikon nama="magnifying-glass" className="ico" />
           <input type="search" aria-label="Cari" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)}
             placeholder={klinis ? "Cari pasien (nama, NIM, kamar) atau obat…" : "Cari obat…"} />
           {hasil && (
@@ -59,19 +59,19 @@ export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: st
               <div className="small muted">{hasil.daftar.length + hasil.obat.length ? "Hasil teratas" : "Tidak ada yang cocok"}</div>
               {hasil.daftar.slice(0, MAKS_HASIL - hasil.obat.length).map((h) => (
                 <button key={h.pasienId} type="button" role="option" aria-selected={false} onClick={() => { setQ(""); buka?.({ jenis: "orang", id: h.nomorIdentitas, nama: h.nama }); }}>
-                  <span><b>{h.nama}</b><span className="small muted br-blok">{h.nomorIdentitas} · {h.kamar ?? "—"}</span></span><span className="tag t-biru">Profil</span></button>
+                  <span><b>{h.nama}</b> <span className="small muted">{h.nomorIdentitas} · {h.kamar ?? "—"}</span></span><span className="tag t-biru">Profil</span></button>
               ))}
               {hasil.obat.map((o) => (
                 <Link key={o.obat_id} href={`/stok?q=${encodeURIComponent(o.nama)}`} role="option" aria-selected={false} onClick={() => setQ("")}>
-                  <span><b>{o.nama}</b><span className="small muted br-blok">sisa {Number(o.stok).toLocaleString("id-ID")} {o.satuan}</span></span><span className="tag t-ok">Obat</span></Link>
+                  <span><b>{o.nama}</b> <span className="small muted">sisa {Number(o.stok).toLocaleString("id-ID")} {o.satuan}</span></span><span className="tag t-ok">Obat</span></Link>
               ))}
             </div>
           )}
         </div>
-        {klinis ? <><Link className="btn br-hbtn" href="/pemeriksaan">Pindai KTM</Link><Link className="btn br-hbtn br-merah" href="/pemeriksaan">Darurat</Link></>
-          : <Link className="btn br-hbtn" href="/belanja">Catat nota</Link>}
-      </div>
+        {klinis ? <><Link className="hbtn" href="/pemeriksaan"><Ikon nama="identification" /> Pindai KTM</Link><Link className="hbtn darurat" href="/pemeriksaan"><Ikon nama="exclamation-triangle" /> Darurat</Link></>
+          : <Link className="hbtn" href="/belanja"><Ikon nama="receipt-percent" /> Catat nota</Link>}
+      </Hero>
       <Toast />
-    </div>
+    </>
   );
 }

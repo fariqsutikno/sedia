@@ -1,8 +1,6 @@
 /* Halaman Pemeriksaan (pemeriksaan.md §2). Token dari sedia.css; kartu, dialog, toast dari belanja.css. */
 .pm-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
-.pm-cari{position:relative;flex:1 1 320px;min-width:240px}
-.pm-cari>input{width:100%;min-height:48px;border-radius:14px}
-.pm-hasil{position:absolute;z-index:30;left:0;right:0;margin-top:4px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,50,100,.18);display:flex;flex-direction:column;gap:2px;max-height:360px;overflow:auto}
+.pm-hasil{position:absolute;top:54px;z-index:30;left:0;right:0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,50,100,.18);display:flex;flex-direction:column;gap:2px;max-height:360px;overflow:auto}
 .pm-hasil button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:none;border-radius:10px;padding:8px;min-height:48px;cursor:pointer}
 .pm-hasil button.on,.pm-hasil button:hover{background:var(--primary-tint)}
 .pm-hasil-obat{position:static;box-shadow:none;margin:4px 0}
@@ -45,7 +43,6 @@
   .pm-bilah{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;z-index:20}
   .pm-bilah #pm-ringkas{display:none}
 }
-.pm-cari-baris{display:flex;gap:8px;flex:1 1 100%;align-items:flex-start;flex-wrap:wrap}
 .pm-hasil-baris{display:flex;align-items:center;gap:6px}
 .pm-hasil-baris>button:first-child{flex:1}
 .pm-hasil-baris.on{background:var(--primary-tint);border-radius:10px}
@@ -78,9 +75,4 @@
   .sj-kertas{position:absolute;left:0;top:0;width:100%;max-width:none;border:0;margin:0}
   @page{size:A4;margin:0}
 }
-@media (max-width:700px){.pm-cari{min-width:0;flex-basis:100%}}
 
-/* Header Pemeriksaan: judul di atas, lalu satu baris cari + Pindai KTM + Darurat (seperti Beranda). */
-.pm-cari-baris{flex-wrap:nowrap;align-items:stretch;width:100%}
-.pm-cari-baris>.pm-cari{flex:1 1 auto;min-width:0}
-@media (max-width:700px){.pm-cari-baris{flex-wrap:wrap}.pm-cari-baris>.btn{flex:1 1 auto}}

@@ -39,7 +39,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
   const jumlah: Record<Tab, number> = { menunggu: menunggu.length, selesai: selesai.length, dilewati: dilewati.length };
 
   return (
-    <section className="card pm-antre" aria-label="Antrean hari ini">
+    <section className="card st pm-antre" aria-label="Antrean hari ini">
       <div className="between"><h2>Antrean hari ini</h2>
         {teratas && !sedang && <button type="button" className="btn pri sm" onClick={() => kerjakan("panggil", teratas.id, `Memanggil ${teratas.nomor} · ${teratas.orang.nama}`)}>Panggil {teratas.nomor}</button>}</div>
       {sedang && <div className="pm-sedang"><b className="small">SEDANG DIPERIKSA</b><div>{sedang.nomor} · {sedang.orang.nama}</div></div>}
@@ -49,6 +49,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
             {t[0].toUpperCase() + t.slice(1)} <span className="n">{jumlah[t]}</span></button>
         ))}
       </div>
+      <div className="st8">
       {tab === "menunggu" && (menunggu.length ? menunggu.map((b, i) => (
         <div key={b.id} className="pm-baris">
           <button type="button" className="pm-baris-isi" onClick={() => kerjakan("panggil", b.id, `Memanggil ${b.nomor} · ${b.orang.nama}`)}>
@@ -69,6 +70,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
         <div key={b.id} className="pm-baris"><span><b>{b.nomor}</b> {b.orang.nama}<span className="small muted pm-blok">dipanggil 2×, tidak datang</span></span>
           <button type="button" className="btn sm" onClick={() => kerjakan("panggil", b.id, `Memanggil ${b.nomor} · ${b.orang.nama}`)}>Panggil lagi</button></div>
       )) : <p className="note">Tidak ada.</p>)}
+      </div>
     {suratId && <DialogSurat kunjunganId={suratId} tutup={() => setSuratId(null)} />}
     </section>
   );
