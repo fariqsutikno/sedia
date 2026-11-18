@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { bulanLpj } from "../../lib/rumus/anggaran";
-import { bulanPenuh, tglLengkap } from "../../lib/tanggal";
+import { bulanPendek, tglLengkap } from "../../lib/tanggal";
 
 const LPJ_AWAL = 4;
 const LPJ_SEMUA = 10;
@@ -18,7 +18,7 @@ export function LpjDaftar({ bulanBerjalan, tahun, lpj, semua }: { bulanBerjalan:
       <div className="tbl"><table><tbody>
         {tampil.map((b) => (
           <tr key={b}>
-            <td><b>{bulanPenuh(b)} {tahun}</b><div className="small muted">{lpj[b] ? `Diserahkan ${tglLengkap(lpj[b].diserahkanPada)}` : "Belum diserahkan"}</div></td>
+            <td><b>{bulanPendek(b)} {tahun}</b><div className="small muted">{lpj[b] ? `Diserahkan ${tglLengkap(lpj[b].diserahkanPada)}` : "Belum diserahkan"}</div></td>
             <td className="r"><Link className={`btn sm ${lpj[b] ? "" : "pri"}`} href={`/anggaran?lpj=${b}`}>{lpj[b] ? "Lihat" : "Susun & serahkan"}</Link></td>
           </tr>
         ))}

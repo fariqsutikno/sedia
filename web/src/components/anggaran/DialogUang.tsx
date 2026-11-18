@@ -41,13 +41,13 @@ export function AturAnggaran({ tahun, versi }: { tahun: number; versi: HalamanAn
 }
 
 /** Catat pencairan dari pusat (anggaran.md §5.3). */
-export function CatatPencairan({ hari, sudahAda, label = "+ Catat", kelas = "", kecil }: { hari: string; sudahAda: number; label?: string; kelas?: string; kecil?: boolean }) {
+export function CatatPencairan({ hari, sudahAda, label = "+ Catat", kecil, kepala }: { hari: string; sudahAda: number; label?: string; kecil?: boolean; kepala?: boolean }) {
   const [tanggal, setTanggal] = useState(hari);
   const [keterangan, setKeterangan] = useState(keteranganPencairan(sudahAda));
   const [jumlah, setJumlah] = useState("");
   const angka = Number.parseInt(jumlah, 10) || 0;
   return (
-    <TombolDialog kecil={kecil} kelas={kelas} label={label} dialog={(tutup) => (
+    <TombolDialog kecil={kecil} kepala={kepala} label={label} dialog={(tutup) => (
       <DialogAksi judul="Catat pencairan dari pusat" perluPin={false} onTutup={tutup}
         tombol={[{ label: "Simpan", nonaktif: angka <= 0, sukses: "Pencairan tercatat.", kirim: () => kirimUang("cair", { tanggal, keterangan, jumlah: angka }) }]}>
         <div className="field"><label htmlFor="ag-tgl">Tanggal</label><input id="ag-tgl" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} /></div>

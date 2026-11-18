@@ -2,6 +2,7 @@ import { rp } from "../../lib/format";
 import { tglLengkap } from "../../lib/tanggal";
 import type { TalanganTampil } from "../../server/uang/halaman";
 import { GantiTalangan } from "../belanja/AksiUang";
+import { Alur } from "./Alur";
 
 const PANJANG_TANGGAL = 10;
 const hariDari = (iso: string): string => iso.slice(0, PANJANG_TANGGAL);
@@ -21,8 +22,8 @@ export function KartuTalangan({ talangan }: { talangan: TalanganTampil[] }) {
         <div key={t.id} className="ag-tl">
           <div className="between"><div><b>{t.judul}</b> <span className="small muted">· {t.berkasNo}</span>
             <div className="small muted">{t.tempatBeli}{t.nomorNota ? ` · nota ${t.nomorNota}` : ""}</div></div><b>{rp(t.nilai)}</b></div>
-          <ol className="ag-alur"><li className="sudah">✓ Dibayar {t.pembayar} · {tglLengkap(hariDari(t.dibayarPada))}</li><li className="kini">2 Diganti keuangan · menunggu</li></ol>
-          <div className="row"><GantiTalangan berkasId={t.berkasId} notaId={t.notaId} nilai={t.nilai} pembayar={t.pembayar} /></div>
+          <Alur langkah={[{ judul: `Dibayar ${t.pembayar}`, ket: tglLengkap(hariDari(t.dibayarPada)), status: "sudah" }, { judul: "Diganti keuangan", ket: "menunggu", status: "kini" }]} />
+          <div className="row ag-kanan"><GantiTalangan berkasId={t.berkasId} notaId={t.notaId} nilai={t.nilai} pembayar={t.pembayar} /></div>
         </div>
       ))}
       {sudah.length > 0 && (

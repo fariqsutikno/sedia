@@ -41,10 +41,11 @@ const PILIHAN_BATAS: { nilai: number | null; label: string; ket: string }[] = [
   { nilai: 100_000, label: "Rp 100.000", ket: "" }, { nilai: 250_000, label: "Rp 250.000", ket: "" }, { nilai: 500_000, label: "Rp 500.000", ket: "" },
 ];
 
-export function BatasTalangan({ batas }: { batas: number | null }) {
+/** `ringkas`: tombol kecil "Ubah" untuk kartu yang sudah menampilkan nilainya (Anggaran); selain itu kapsul di kepala berisi nilai sekarang. */
+export function BatasTalangan({ batas, ringkas }: { batas: number | null; ringkas?: boolean }) {
   const [pilih, setPilih] = useState<number | null>(batas);
   return (
-    <TombolDialog kepala label={`Batas talangan: ${batas === null ? "tidak dibatasi" : rp(batas)}`} dialog={(tutup) => (
+    <TombolDialog kepala={!ringkas} kecil={ringkas} label={ringkas ? "Ubah" : `Batas talangan: ${batas === null ? "tidak dibatasi" : rp(batas)}`} dialog={(tutup) => (
       <DialogAksi judul="Batas talangan tanpa persetujuan" perluPin onTutup={tutup}
         akibat="Belanja mendesak di bawah batas boleh dibayar perawat dulu, lalu diganti. Di atasnya, perawat minta persetujuan dulu."
         tombol={[{ label: "Simpan", sukses: "Batas disimpan.", kirim: (pin) => kirimAksi("baru", "batas", { batas: pilih, pin }) }]}>

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { db } from "../../../db";
 import { BukuKas } from "../../../components/anggaran/BukuKas";
 import { CatatPencairan } from "../../../components/anggaran/DialogUang";
-import { BatangBulanan, GrafikLaju } from "../../../components/anggaran/Grafik";
+import { BelanjaGrafik } from "../../../components/anggaran/BelanjaGrafik";
+import { GrafikLaju } from "../../../components/anggaran/Grafik";
+import { KartuBiaya } from "../../../components/anggaran/KartuBiaya";
 import { KartuAnggaran } from "../../../components/anggaran/KartuAnggaran";
 import { LembarLpj } from "../../../components/anggaran/LembarLpj";
 import { LpjDaftar } from "../../../components/anggaran/LpjDaftar";
@@ -15,6 +17,7 @@ import { bulanPendek } from "../../../lib/tanggal";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { KATALOG_GALAT } from "../../../server/galat";
+import { bacaBiaya } from "../../../server/biaya/baca";
 import { bacaHalamanAnggaran } from "../../../server/uang/halaman";
 import "../../../styles/belanja.css";
 import "../../../styles/anggaran.css";
@@ -28,7 +31,9 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
 
   const sp = await searchParams;
   const satu = (k: string) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; };
-  const h = await bacaHalamanAnggaran(db, sesi.klinikId, sesi.klinikNama, new Date());
+  const sekarang = new Date();
+  const h = await bacaHalamanAnggaran(db, sesi.klinikId, sesi.klinikNama, sekarang);
+  const biaya = await bacaBiaya(db, sesi, sekarang, { dari: `${h.tahun}-01-01`, sampai: h.hari });
   const { anggaran, terpakai, adaAnggaran } = h.ringkas;
   const sisa = anggaran - terpakai; // R2: tanpa komitmen; Belanja obat mengurangi komitmen juga
   const totalCair = sum(h.danaMasuk.map((d) => d.jumlah));
@@ -47,18 +52,19 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
     <>
       <Hero judul={judul} kalimat={`Anggaran obat ${h.tahun} (Jan–Des) dari keuangan kampus · dana cair dari pusat`}
         aksiAtas={<>
-          <CatatPencairan hari={h.hari} sudahAda={h.danaMasuk.length} label="+ Catat pencairan" kelas="ag-putih" />
+          <CatatPencairan hari={h.hari} sudahAda={h.danaMasuk.length} label="+ Catat pencairan" kepala />
           {lpjBelum.length > 0
-            ? <Link className="btn ag-kuning" href={`/anggaran?lpj=${lpjBelum[0]}`}>LPJ {bulanPendek(lpjBelum[0])} belum diserahkan ›</Link>
-            : bulanSelesai.length > 0 && <Link className="btn" href={`/anggaran?lpj=${bulanSelesai[0]}`}>Laporan pertanggungjawaban ›</Link>}
-        </>} />
-      <dl className="ag-angka">
-        <div><dt>Anggaran {h.tahun}</dt><dd>{adaAnggaran ? rpJt(anggaran) : "Belum ditetapkan"}</dd></div>
-        <div><dt>Terpakai Jan–{akhirBulan}</dt><dd>{rpJt(terpakai)}</dd></div>
-        <div><dt>Sisa</dt><dd className={sisa < 0 ? "bl-merah" : ""}>{rpJt(sisa)}</dd></div>
-        <div><dt>Belum cair dari pusat</dt><dd>{rpJt(Math.max(0, anggaran - totalCair))}</dd></div>
-        <div><dt>Sampai Desember</dt><dd>{adaAnggaran ? (p.cukup ? "Cukup" : "Kurang") : "—"}</dd></div>
-      </dl>
+            ? <Link className="hbtn kuning" href={`/anggaran?lpj=${lpjBelum[0]}`}>LPJ {bulanPendek(lpjBelum[0])} belum diserahkan ›</Link>
+            : bulanSelesai.length > 0 && <Link className="hbtn" href={`/anggaran?lpj=${bulanSelesai[0]}`}>Laporan pertanggungjawaban ›</Link>}
+        </>}>
+        <dl className="glass ag-angka">
+          <div><dt>Anggaran {h.tahun}</dt><dd>{adaAnggaran ? rpJt(anggaran) : "Belum ditetapkan"}</dd></div>
+          <div><dt>Terpakai Jan–{akhirBulan}</dt><dd>{rpJt(terpakai)}</dd></div>
+          <div><dt>Sisa</dt><dd className={sisa < 0 ? "min" : ""}>{rpJt(sisa)}</dd></div>
+          <div><dt>Belum cair dari pusat</dt><dd>{rpJt(Math.max(0, anggaran - totalCair))}</dd></div>
+          <div><dt>Sampai Desember</dt><dd>{adaAnggaran ? (p.cukup ? "Cukup" : "Kurang") : "—"}</dd></div>
+        </dl>
+      </Hero>
       <div className="ag-grid">
         <div className="stack">
           <section className="card" aria-label="Laju pemakaian">
@@ -77,13 +83,11 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
               </>
             ) : <p className="muted">Anggaran {h.tahun} belum ditetapkan. Tetapkan lewat tombol Atur anggaran di kartu Anggaran &amp; pencairan.</p>}
           </section>
-          <section className="card" aria-label="Belanja per bulan">
-            <h2>Belanja per bulan</h2>
-            <BatangBulanan belanjaPerBulan={h.belanjaPerBulan} bulanBerjalan={h.bulanBerjalan} />
-          </section>
+          <BelanjaGrafik belanjaPerBulan={h.belanjaPerBulan} bulanBerjalan={h.bulanBerjalan} kelompok={biaya.kelompok} />
           <BukuKas kas={h.kas} />
         </div>
         <div className="stack">
+          <KartuBiaya bulan={h.bulanBerjalan} lpj={biaya.lpj} persediaan={biaya.lpj.persediaanAkhir} />
           <KartuTalangan talangan={h.talangan} />
           <LpjDaftar bulanBerjalan={h.bulanBerjalan} tahun={h.tahun} lpj={h.lpj} semua={satu("lpjSemua") === "1"} />
           <KartuAnggaran h={h} totalCair={totalCair} danaDiTangan={danaDiTangan} belumDiganti={belumDiganti} />
