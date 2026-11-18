@@ -6,10 +6,11 @@ import { LencanaMode } from "../../../components/perkiraan/LencanaMode";
 import { KartuAkurasi } from "../../../components/perkiraan/KartuAkurasi";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
+import "../../../styles/perkiraan.css";
 import { bacaPerkiraan } from "../../../server/perkiraan/baca";
 
-const JUDUL = "Perkiraan kebutuhan";
-const KALIMAT = "Jumlah pasien per minggu menurut kelompok penyakit. Dihitung setiap malam dari catatan klinik.";
+const JUDUL = "Perkiraan kunjungan & kebutuhan";
+const KALIMAT = "Berapa pasien yang akan datang 4 minggu ke depan, dan apa artinya untuk obat dan antrean";
 // Mockup ILL_DEFAULT, slot ilustrasi/perkiraan_belum (120x84).
 const ILUSTRASI = '<svg viewBox="0 0 120 84" aria-hidden="true"><rect x="14" y="10" width="54" height="68" rx="10" fill="#fff" stroke="var(--primary)" stroke-width="2"/><rect x="30" y="4" width="22" height="12" rx="5" fill="var(--primary)"/><path d="M26 34h30M26 46h30M26 58h18" stroke="var(--line-strong)" stroke-width="3" stroke-linecap="round"/><rect x="62" y="38" width="44" height="20" rx="10" transform="rotate(-30 84 48)" fill="var(--accent)"/><rect x="62" y="38" width="22" height="20" rx="10" transform="rotate(-30 84 48)" fill="#fff" stroke="var(--accent)" stroke-width="2"/><circle cx="104" cy="16" r="4" fill="#F5B83D"/><circle cx="96" cy="74" r="3" fill="var(--primary)"/></svg>';
 
@@ -28,14 +29,14 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
   if (p.tahap === "Stok minimum") {
     return (
       <>
-        <Hero judul={JUDUL} />
+        <Hero judul={JUDUL} kalimat={KALIMAT} />
         <div className="card stack">
           <span className="slot" data-slot="ilustrasi/perkiraan_belum" data-size="120x84" style={{ width: 120, height: 84 }} dangerouslySetInnerHTML={{ __html: ILUSTRASI }} />
           {/* 3 and 12 months mirror worker faktor.BULAN_RATA_RATA / BULAN_PERKIRAAN. */}
           <h2>Perkiraan SEDIA belum aktif</h2>
           <p className="muted" style={{ margin: 0 }}>Klinik Anda baru punya data {p.bulanData} bulan. Saat ini usulan pesanan memakai <b>stok minimum</b>. Setelah 3 bulan memakai <b>rata-rata pemakaian</b>, dan setelah 12 bulan ditambah <b>perkiraan SEDIA</b>.</p>
           {/* [ASUMSI] Q38-style: import arrives in Rencana 8. */}
-          <div className="row"><button className="btn pri" disabled title="Segera tersedia">Impor data Excel lama</button></div>
+          <div className="row"><button className="btn pri" disabled aria-describedby="alasan-impor">Impor data Excel lama</button><span id="alasan-impor" className="small muted">Belum tersedia. Fitur impor menyusul di pembaruan berikutnya.</span></div>
         </div>
       </>
     );
@@ -43,10 +44,11 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
 
   return (
     <>
-      <Hero judul={JUDUL} kalimat={KALIMAT} />
-      <nav className="seg" aria-label="Kelompok penyakit">
-        {p.kelompok.map((k) => <Link key={k.id} href={`?kelompok=${k.id}`} className={k.id === p.dipilih ? "on" : ""} aria-current={k.id === p.dipilih ? "page" : undefined}>{k.nama}</Link>)}
-      </nav>
+      <Hero judul={JUDUL} kalimat={KALIMAT}>
+        <nav className="seg" aria-label="Kelompok penyakit">
+          {p.kelompok.map((k) => <Link key={k.id} href={`?kelompok=${k.id}`} className={k.id === p.dipilih ? "on" : ""} aria-current={k.id === p.dipilih ? "page" : undefined}>{k.nama}</Link>)}
+        </nav>
+      </Hero>
       <div className="ai" style={{ marginBottom: 16 }}>
         <div className="lbl">PERKIRAAN SEDIA · 4 MINGGU KE DEPAN</div>
         <div style={{ fontSize: 16, marginTop: 4 }}>
