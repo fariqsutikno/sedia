@@ -1,9 +1,9 @@
 /* Halaman Pemeriksaan (pemeriksaan.md §2). Token dari sedia.css; kartu, dialog, toast dari belanja.css. */
 .pm-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
-.pm-hasil{position:absolute;top:54px;z-index:30;left:0;right:0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(20,50,100,.18);display:flex;flex-direction:column;gap:2px;max-height:360px;overflow:auto}
-.pm-hasil button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:none;border-radius:10px;padding:8px;min-height:48px;cursor:pointer}
-.pm-hasil button.on,.pm-hasil button:hover{background:var(--primary-tint)}
-.pm-hasil-obat{position:static;box-shadow:none;margin:4px 0}
+.pm-hasil{position:absolute;top:54px;z-index:30;left:0;right:0;padding:0;background:#fff;color:var(--ink);border:0;border-radius:14px;box-shadow:0 12px 32px rgba(20,50,100,.2);display:flex;flex-direction:column;max-height:360px;overflow:auto}
+.pm-hasil>button,.pm-hasil .pm-teman{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;border-radius:0;padding:10px 14px;min-height:48px;cursor:pointer;color:var(--ink)}
+.pm-hasil>button.on,.pm-hasil>button:hover,.pm-hrow:hover,.pm-hrow.on{background:var(--primary-tint)}
+.pm-hasil-obat{position:static;box-shadow:none;border:1px solid var(--line);margin:0}
 .pm-blok{display:block}
 .pm-kolom{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .pm-sedang{border:2px solid var(--primary);background:var(--primary-tint);border-radius:16px;padding:10px 12px;margin:0;color:var(--ink)}
@@ -44,9 +44,6 @@
   .pm-bilah{position:fixed;left:0;right:0;bottom:64px;margin:0;border-radius:0;padding:10px 12px;z-index:20} /* 64px = tinggi navigasi bawah (kerangka.css) */
   .pm-bilah #pm-ringkas{display:none}
 }
-.pm-hasil-baris{display:flex;align-items:center;gap:6px}
-.pm-hasil-baris>button:first-child{flex:1}
-.pm-hasil-baris.on{background:var(--primary-tint);border-radius:10px}
 .pm-pilih{border:1px solid var(--line);border-radius:var(--radius-md);margin:8px 0;padding:8px 12px}
 .pm-teman{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;background:none;padding:8px;min-height:44px;cursor:pointer;text-align:left;border-radius:8px}
 .pm-teman:hover{background:var(--primary-tint)}
@@ -107,3 +104,10 @@
 .pm-opt input{margin-top:4px}
 .btn.ghost.merah{color:var(--danger);border-color:#F2B8B2}
 @media (max-width:560px){.pm-lj-g{grid-template-columns:1fr;gap:4px}.pm-lj-g .l{margin-top:6px}}
+.pm-hasil-h{padding:8px 14px;font-size:12px;color:var(--ink-muted);border-bottom:1px solid var(--line)}
+.pm-hrow{display:flex;gap:12px;align-items:center;padding:8px 14px;min-height:56px}
+.pm-hrow+.pm-hrow,.pm-hasil-h+.pm-hrow{border-top:1px solid var(--line)}
+.pm-hrow-utama{border-top:1px solid var(--line)!important}
+.pm-hinfo{flex:1;min-width:0}
+.pm-haksi{display:flex;gap:8px;flex:none}
+@media (max-width:700px){.pm-hrow{flex-wrap:wrap}.pm-hinfo{flex-basis:100%}.pm-haksi{width:100%}.pm-haksi .btn{flex:1;min-height:44px}}

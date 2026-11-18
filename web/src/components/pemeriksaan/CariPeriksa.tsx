@@ -75,17 +75,25 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
           placeholder={darurat ? "Darurat: ketik nama atau NIM, lalu pilih" : "Cari nama, NIM, atau kamar pasien… (tekan /)"} />
         {hasil && q.trim().length >= CARI_MINIMAL && (
           <div className="pm-hasil" role="listbox">
-            <div className="small muted">{hasil.length ? "↑↓ lalu Enter" : "Tidak ditemukan. Coba NIM atau pindai KTM."}</div>
-            {hasil.map((h, i) => (
-              <div key={h.pasienId} className={`pm-hasil-baris${i === pilih ? " on" : ""}`}>
-                <button type="button" role="option" aria-selected={i === pilih} onClick={() => pilihBaris(h)}>
-                  <span><b>{h.nama}</b> {h.adaAlergi && <span className="tag t-merah">alergi</span>}
-                    <span className="small muted pm-blok">{h.nomorIdentitas}{h.kamar ? ` · Kamar ${h.kamar}` : ""} · {h.unit}</span></span>
-                  <span className={`tag ${h.nomorAntrean ? "t-biru" : "t-abu"}`}>{h.nomorAntrean ? `Panggil ${h.nomorAntrean}` : h.jenis === "pegawai" ? "Datang sendiri" : "Periksa"}</span>
+            <div className="pm-hasil-h">{hasil.length ? "↑↓ lalu Enter" : "Tidak ditemukan. Coba NIM atau pindai KTM."}</div>
+            {hasil.map((h, i) => {
+              const rincian = <><b>{h.nama}</b>{h.adaAlergi && <> <span className="tag t-merah">alergi</span></>}<br />
+                <span className="small muted">{h.nomorIdentitas}{h.kamar ? ` · Kamar ${h.kamar}` : ""} · {h.unit}</span></>;
+              if (h.jenis !== "mahasiswi") return (
+                <button key={h.pasienId} type="button" role="option" aria-selected={i === pilih} className={`pm-hrow pm-hrow-utama${i === pilih ? " on" : ""}`} onClick={() => pilihBaris(h)}>
+                  <span className="pm-hinfo">{rincian}</span><span className={`tag ${h.nomorAntrean ? "t-biru" : "t-abu"}`}>{h.nomorAntrean ? `di antrean ${h.nomorAntrean}` : "Datang sendiri"}</span>
                 </button>
-                {h.jenis === "mahasiswi" && <button type="button" className="btn sm" onClick={() => { setWakil({ awal: h }); setQ(""); }}>Diambilkan teman</button>}
-              </div>
-            ))}
+              );
+              return (
+                <div key={h.pasienId} className={`pm-hrow${i === pilih ? " on" : ""}`}>
+                  <div className="pm-hinfo">{rincian}</div>
+                  <div className="pm-haksi">
+                    <button type="button" role="option" aria-selected={i === pilih} aria-label={`${h.nomorAntrean ? `Panggil ${h.nomorAntrean}` : "Periksa"} ${h.nama}`} className="btn sm pri" onClick={() => pilihBaris(h)}>{h.nomorAntrean ? `Panggil ${h.nomorAntrean}` : "Periksa"}</button>
+                    <button type="button" className="btn sm" onClick={() => { setWakil({ awal: h }); setQ(""); }}><Ikon nama="user-group" ukuran={18} /> Diambilkan teman</button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
