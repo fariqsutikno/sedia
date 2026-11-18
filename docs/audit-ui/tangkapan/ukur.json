@@ -1,0 +1,6489 @@
+{
+ "beranda": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "UKK buka ▾",
+     "h": 36,
+     "rad": "999px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgba(255, 255, 255, 0.18)",
+     "bd": "1px rgba(255, 255, 255, 0.4)",
+     "cls": "status buka"
+    },
+    {
+     "t": "Pindai KTM",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn"
+    },
+    {
+     "t": "Darurat",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "2px rgb(255, 210, 204)",
+     "cls": "hbtn darurat"
+    },
+    {
+     "t": "Panggil A-07",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    },
+    {
+     "t": "Lihat selengkapnya ›",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(158, 214, 206)",
+     "cls": "btn sm ai-btn"
+    },
+    {
+     "t": "Tinjau usulan",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Lihat stok",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Pindai KTM",
+     "h": 114,
+     "rad": "18px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "8px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Panggil berikutnya",
+     "h": 114,
+     "rad": "18px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "8px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Kunjungan darurat",
+     "h": 114,
+     "rad": "18px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "8px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Cek obat & pengganti",
+     "h": 114,
+     "rad": "18px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "8px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Susun usulan belanja",
+     "h": 114,
+     "rad": "18px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "8px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Buka laporan",
+     "h": 104,
+     "rad": "18px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "8px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Ingatkan",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "div",
+     "t": "Aisyah Rahmawati",
+     "cls": "tebal"
+    },
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Ambroksol",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Setirizin 10 mg",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Vitamin C 50 mg",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Selamat pagi, Ns. Laila",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Antrean",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Kerjakan sekarang",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Tugas cepat",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Hari ini",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Menunggu orang lain",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Akan datang",
+     "fs": "16px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Selamat pagi, Ns. Laila",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "07",
+     "fs": "26px",
+     "tag": "div",
+     "cls": "qno besar"
+    },
+    {
+     "t": "7",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "29",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "6 mnt",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "2",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari mahasiswi (nama, NIM, kam",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "UKK buka ▾",
+     "h": 36,
+     "rad": "999px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "14px",
+     "bg": "rgba(255, 255, 255, 0.18)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": "br-status"
+    },
+    {
+     "t": "Pindai KTM",
+     "h": 48,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn br-hbtn"
+    },
+    {
+     "t": "Darurat",
+     "h": 48,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "2px rgb(191, 211, 242)",
+     "cls": "btn br-hbtn br-merah"
+    },
+    {
+     "t": "Panggil berikutnya",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    },
+    {
+     "t": "Lihat selengkapnya ›",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Tinjau usulan",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn sm pri"
+    },
+    {
+     "t": "Lihat stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn sm pri"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [
+    {
+     "t": "Pindai KTM",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Panggil berikutnya",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Kunjungan darurat",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Cek obat & pengganti",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Susun usulan belanja",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Buka laporan",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Selamat pagi, Ns. Laila",
+     "fs": "24px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Antrean",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Kerjakan sekarang",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Tugas cepat",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Hari ini",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Menunggu orang lain",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Akan datang",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px 18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Selamat pagi, Ns. Laila",
+     "fs": "24px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "0",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "0",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "—",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "0",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari pasien (nama, NIM, kamar)",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "pemeriksaan": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Pindai KTM",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn putih"
+    },
+    {
+     "t": "Darurat",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "2px rgb(255, 210, 204)",
+     "cls": "hbtn darurat"
+    },
+    {
+     "t": "Panggil A-07",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri sm"
+    },
+    {
+     "t": "Menunggu7",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "6px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Selesai3",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "6px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Dilewati1",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "6px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "A-07 Aisyah Rahmawati Berobat · 24 mnt",
+     "h": 58,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "8px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "qrow berikut"
+    },
+    {
+     "t": "Lewati",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "btn ghost sm"
+    },
+    {
+     "t": "A-08 Fatimah Az-Zahra Berobat · 18 mnt",
+     "h": 58,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "8px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "qrow "
+    },
+    {
+     "t": "Lewati",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "btn ghost sm"
+    },
+    {
+     "t": "A-09 Nurul Hidayah alergi Berobat · 13 m",
+     "h": 81,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "8px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "qrow "
+    },
+    {
+     "t": "Lewati",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "btn ghost sm"
+    },
+    {
+     "t": "A-10 Ruqayyah Hasna Surat keterangan · 1",
+     "h": 80,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "8px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "qrow "
+    },
+    {
+     "t": "Lewati",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "btn ghost sm"
+    },
+    {
+     "t": "A-11 Zahra Aulia Berobat · 8 mnt",
+     "h": 58,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "8px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "qrow "
+    },
+    {
+     "t": "Lewati",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "btn ghost sm"
+    },
+    {
+     "t": "A-12 Khadijah Nur Kontrol · 5 mnt",
+     "h": 58,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "8px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "qrow "
+    },
+    {
+     "t": "Lewati",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "btn ghost sm"
+    },
+    {
+     "t": "A-13 Ummu Salamah Berobat · 2 mnt",
+     "h": 58,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "8px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "qrow "
+    },
+    {
+     "t": "Lewati",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "btn ghost sm"
+    },
+    {
+     "t": "Panggil A-07",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "span",
+     "t": "Aisyah Rahmawati",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Parasetamol",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Ambroksol",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Pemeriksaan",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Antrean hari ini",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "A-07 · Aisyah Rahmawati",
+     "fs": "20px",
+     "fw": "800"
+    }
+   ],
+   "turun": [
+    {
+     "cls": "row",
+     "isi": "A-07 Aisyah Rahmawati Berobat · 24 mnt | Lewati"
+    },
+    {
+     "cls": "row",
+     "isi": "A-08 Fatimah Az-Zahra Berobat · 18 mnt | Lewati"
+    },
+    {
+     "cls": "row",
+     "isi": "A-09 Nurul Hidayah alergi Berobat · 13 m | Lewati"
+    },
+    {
+     "cls": "row",
+     "isi": "A-10 Ruqayyah Hasna Surat keterangan · 1 | Lewati"
+    },
+    {
+     "cls": "row",
+     "isi": "A-11 Zahra Aulia Berobat · 8 mnt | Lewati"
+    },
+    {
+     "cls": "row",
+     "isi": "A-12 Khadijah Nur Kontrol · 5 mnt | Lewati"
+    },
+    {
+     "cls": "row",
+     "isi": "A-13 Ummu Salamah Berobat · 2 mnt | Lewati"
+    }
+   ],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Pemeriksaan",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "Aisyah Rahmawati",
+     "fs": "20px",
+     "tag": "span",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari nama, NIM, atau kamar mah",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Pindai KTM",
+     "h": 48,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Darurat",
+     "h": 48,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn pm-merah"
+    },
+    {
+     "t": "Menunggu 0",
+     "h": 34,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Selesai 0",
+     "h": 34,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Dilewati 0",
+     "h": 34,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Pemeriksaan",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Antrean hari ini",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Antrean kosong",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Pemeriksaan",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari nama, NIM, atau kamar pas",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "mahasiswi": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Pindai KTM",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn putih"
+    },
+    {
+     "t": "Impor data akademik",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn putih"
+    },
+    {
+     "t": "+ Tambah",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn putih"
+    },
+    {
+     "t": "109 belum lengkap · 82 tanpa kontak wali",
+     "h": 96,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "rk kuning "
+    },
+    {
+     "t": "328 belum setuju wali dikabari",
+     "h": 96,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "rk kuning "
+    },
+    {
+     "t": "50 punya alergi obat",
+     "h": 96,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "rk  "
+    },
+    {
+     "t": "33 punya penyakit menahun",
+     "h": 96,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "rk  "
+    },
+    {
+     "t": "Mahasiswi1.248",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "6px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Pegawai7",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "6px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Aktif",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(31, 111, 235)",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "on"
+    },
+    {
+     "t": "Alumni",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Nonaktif",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Semua",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Ada alergi",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Penyakit menahun",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Belum setuju kabari wali",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Data belum lengkap",
+     "h": 36,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "‹ Sebelumnya",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Berikutnya ›",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Mahasiswi",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Saring",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "1.154 mahasiswi",
+     "fs": "16px",
+     "fw": "800"
+    }
+   ],
+   "turun": [
+    {
+     "cls": "pil",
+     "isi": "Aktif | Alumni | Nonaktif | Semua"
+    },
+    {
+     "cls": "pil",
+     "isi": "Ada alergi | Penyakit menahun | Belum setuju kabari wali | Data belum lengkap"
+    }
+   ],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Mahasiswi",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "109",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "328",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "50",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "33",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari nama, NIM, atau kamar… (t",
+     "h": 48,
+     "rad": "14px"
+    },
+    {
+     "ph": "",
+     "h": 40,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 40,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 40,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Pindai KTM",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Impor data akademik",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "+ Tambah",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "6 belum lengkap · 4 tanpa kontak wali, 3",
+     "h": 116,
+     "rad": "22px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "18px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "card mhs-kartu"
+    },
+    {
+     "t": "9 belum setuju wali dikabari",
+     "h": 116,
+     "rad": "22px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "18px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "card mhs-kartu"
+    },
+    {
+     "t": "13 punya alergi obat",
+     "h": 116,
+     "rad": "22px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "18px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "card mhs-kartu"
+    },
+    {
+     "t": "8 punya penyakit menahun",
+     "h": 116,
+     "rad": "22px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "18px",
+     "bg": "gradien",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "card mhs-kartu"
+    },
+    {
+     "t": "Mahasiswi48",
+     "h": 34,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Pegawai5",
+     "h": 34,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Aktif",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(31, 111, 235)",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "fchip on"
+    },
+    {
+     "t": "Alumni",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "fchip"
+    },
+    {
+     "t": "Nonaktif",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "fchip"
+    },
+    {
+     "t": "Semua",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "fchip"
+    },
+    {
+     "t": "Ada alergi",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "fchip"
+    },
+    {
+     "t": "Penyakit menahun",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "fchip"
+    },
+    {
+     "t": "Belum setuju kabari wali",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "fchip"
+    },
+    {
+     "t": "Data belum lengkap",
+     "h": 32,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "fchip"
+    },
+    {
+     "t": "Afifah Fadilah",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Afifah Nur",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Afifah Rahmawati",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Afifah Ramadhani",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Aisyah Fadilah",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Aisyah Nur",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Aisyah Rahmawati",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Aisyah Zahro",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Fatimah Az-Zahra",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Fatimah Husna",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Fatimah Kamila",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Fatimah Salamah",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hafshah Amalia",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hafshah Az-Zahra",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hafshah Husna",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hafshah Salamah",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hilya Amalia",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hilya Az-Zahra",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hilya Husna",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "Hilya Kamila",
+     "h": 22,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "0px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": "nama-profil"
+    },
+    {
+     "t": "‹ Sebelumnya",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Berikutnya ›",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "button",
+     "t": "Afifah Fadilah",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Afifah Nur",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Afifah Rahmawati",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Afifah Ramadhani",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Aisyah Fadilah",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Aisyah Nur",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Aisyah Rahmawati",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Aisyah Zahro",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Fatimah Az-Zahra",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Fatimah Husna",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Fatimah Kamila",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Fatimah Salamah",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hafshah Amalia",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hafshah Az-Zahra",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hafshah Husna",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hafshah Salamah",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hilya Amalia",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hilya Az-Zahra",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hilya Husna",
+     "cls": "nama-profil"
+    },
+    {
+     "tag": "button",
+     "t": "Hilya Kamila",
+     "cls": "nama-profil"
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Pasien",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "Saring",
+     "fs": "15px",
+     "fw": "600"
+    },
+    {
+     "tag": "h3",
+     "t": "44 mahasiswi",
+     "fs": "15px",
+     "fw": "600"
+    }
+   ],
+   "turun": [
+    {
+     "cls": "row",
+     "isi": " | Pindai KTM | Impor data akademik | + Tambah"
+    },
+    {
+     "cls": "chips",
+     "isi": "Aktif | Alumni | Nonaktif | Semua"
+    },
+    {
+     "cls": "chips",
+     "isi": "Ada alergi | Penyakit menahun | Belum setuju kabari wali | Data belum lengkap"
+    }
+   ],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Pasien",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "6",
+     "fs": "26px",
+     "tag": "span",
+     "cls": "metric"
+    },
+    {
+     "t": "9",
+     "fs": "26px",
+     "tag": "span",
+     "cls": "metric"
+    },
+    {
+     "t": "13",
+     "fs": "26px",
+     "tag": "span",
+     "cls": "metric"
+    },
+    {
+     "t": "8",
+     "fs": "26px",
+     "tag": "span",
+     "cls": "metric"
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari nama, NIM, atau kamar… (t",
+     "h": 48,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 38,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 38,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 38,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "stok": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Mulai opname",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn"
+    },
+    {
+     "t": "Lapor rusak / ED",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn"
+    },
+    {
+     "t": "Stok7",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Opname November",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Riwayat opname",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Perlu ditindak 7",
+     "h": 40,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(31, 111, 235)",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "chip on"
+    },
+    {
+     "t": "Hampir habis 2",
+     "h": 40,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "chip "
+    },
+    {
+     "t": "Pakai dulu (ED dekat) 4",
+     "h": 40,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "chip "
+    },
+    {
+     "t": "Lewat ED 1",
+     "h": 40,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "chip "
+    },
+    {
+     "t": "Semua obat 16",
+     "h": 40,
+     "rad": "999px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "chip "
+    },
+    {
+     "t": "Amoksisilin 500 mg Obat keras · Lemari A",
+     "h": 66,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "orow "
+    },
+    {
+     "t": "Setirizin 10 mg Bebas terbatas · Lemari ",
+     "h": 66,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "orow "
+    },
+    {
+     "t": "Antasida doen Obat bebas · Lemari A 420 ",
+     "h": 67,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "orow "
+    },
+    {
+     "t": "Asam mefenamat 500 mg Obat keras · Lemar",
+     "h": 67,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "orow "
+    },
+    {
+     "t": "Parasetamol 500 mg Obat bebas · Lemari A",
+     "h": 67,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "orow "
+    },
+    {
+     "t": "Vitamin C 50 mg Obat bebas · Lemari A 1.",
+     "h": 67,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "orow "
+    },
+    {
+     "t": "Oralit Obat bebas · Lemari B 80 sachet L",
+     "h": 66,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": "orow "
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Stok & opname",
+     "fs": "22px",
+     "fw": "800"
+    }
+   ],
+   "turun": [
+    {
+     "cls": "chips",
+     "isi": "Perlu ditindak 7 | Hampir habis 2 | Pakai dulu (ED dekat) 4 | Lewat ED 1 | Semua obat 16"
+    }
+   ],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "24px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Stok & opname",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari obat atau no. batch…  ( /",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Mulai opname",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Lapor rusak / ED",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kartu stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "abbr",
+     "t": "OOT",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [
+    {
+     "t": "Stok",
+     "cls": "on",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Opname November",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Riwayat opname",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Semua",
+     "cls": "on",
+     "warna": "rgb(31, 111, 235)"
+    },
+    {
+     "t": "Hampir habis",
+     "cls": "",
+     "warna": "rgb(31, 111, 235)"
+    },
+    {
+     "t": "Pakai dulu",
+     "cls": "",
+     "warna": "rgb(31, 111, 235)"
+    },
+    {
+     "t": "ED ≤ 90 hari",
+     "cls": "",
+     "warna": "rgb(31, 111, 235)"
+    },
+    {
+     "t": "Obat ▲",
+     "cls": "sortb",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Sisa ▲",
+     "cls": "sortb",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Pakai/hari ▲",
+     "cls": "sortb",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Perkiraan habis ▲",
+     "cls": "sortb",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "ED terdekat ▲",
+     "cls": "sortb",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Status ▲",
+     "cls": "sortb",
+     "warna": "rgb(21, 83, 184)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Stok",
+     "fs": "26px",
+     "fw": "700"
+    }
+   ],
+   "turun": [],
+   "kartu": [],
+   "besar": [
+    {
+     "t": "Stok",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari obat…",
+     "h": 38,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "belanja": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "+ Pengajuan rutin",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn"
+    },
+    {
+     "t": "+ Beli mendesak",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn"
+    },
+    {
+     "t": "Berjalan",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "4px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Giliran saya",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "4px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Selesai",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "4px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Semua",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "4px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Belanja rutin November 2026 Rp 0 PB-2611",
+     "h": 88,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "10px",
+     "bg": "rgb(230, 240, 255)",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "brow on"
+    },
+    {
+     "t": "Talangan · Oralit & Zinc Rp 40.500 PB-26",
+     "h": 114,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "1px rgba(0, 0, 0, 0)",
+     "cls": "brow "
+    },
+    {
+     "t": "Buat pengajuan mendesak · 5 obat",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    },
+    {
+     "t": "Beli sendiri dulu (talangan)",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Sen 9 Nov hari ini",
+     "h": 62,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn "
+    },
+    {
+     "t": "Sen 16 Nov saran SEDIA",
+     "h": 62,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(230, 240, 255)",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn on"
+    },
+    {
+     "t": "Sen 23 Nov 14 hari lagi",
+     "h": 62,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn "
+    },
+    {
+     "t": "✦ Jadwalkan belanja gabungan · Sen 16 No",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "rgb(14, 115, 105)",
+     "bd": "1px rgb(14, 115, 105)",
+     "cls": "btn sedia"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "span",
+     "t": "Amoksisilin",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Setirizin",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Omeprazol",
+     "cls": ""
+    },
+    {
+     "tag": "div",
+     "t": "Amoksisilin 500 mg",
+     "cls": "nm"
+    },
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "div",
+     "t": "Setirizin 10 mg",
+     "cls": "nm"
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "div",
+     "t": "Omeprazol 20 mg",
+     "cls": "nm"
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "div",
+     "t": "Permetrin krim 5%",
+     "cls": "nm"
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "div",
+     "t": "Ambroksol 30 mg",
+     "cls": "nm"
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "div",
+     "t": "Oralit",
+     "cls": "nm"
+    },
+    {
+     "tag": "span",
+     "t": "Diare",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "div",
+     "t": "Mikonazol krim 2%",
+     "cls": "nm"
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Vitamin C 50 mg",
+     "cls": ""
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Belanja obat",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Pengajuan belanja",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Belanja rutin November 2026",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Ajukan hari ini · 5 obat",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Belanja gabungan · 4 obat",
+     "fs": "14px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Belanja obat",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "No. pengajuan, obat, nota, apo",
+     "h": 44,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 40,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 40,
+     "rad": "12px"
+    },
+    {
+     "ph": "Tambah obat: ketik nama…",
+     "h": 44,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "+ Pengajuan rutin",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn  pri"
+    },
+    {
+     "t": "+ Beli mendesak",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn  "
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [
+    {
+     "t": "Giliran saya",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Selesai",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Semua",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Belanja obat",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Pengajuan belanja",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Belanja obat",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "No. pengajuan, obat, nota, apo",
+     "h": 38,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 38,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 38,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": true,
+   "app": false
+  }
+ },
+ "anggaran": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "+ Catat pencairan",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "hbtn"
+    },
+    {
+     "t": "LPJ Okt belum diserahkan ›",
+     "h": 48,
+     "rad": "14px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "18px",
+     "bg": "rgb(255, 242, 217)",
+     "bd": "0px rgb(138, 83, 0)",
+     "cls": "hbtn hkuning"
+    },
+    {
+     "t": "Per bulan",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Per kelompok obat",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Semua",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Masuk",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Keluar",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Tampilkan lebih banyak",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Rincian ›",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Lihat nota",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Ganti Rp 40.500",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    },
+    {
+     "t": "Susun & serahkan",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn sm pri"
+    },
+    {
+     "t": "Lihat",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm "
+    },
+    {
+     "t": "Lihat",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm "
+    },
+    {
+     "t": "Lihat",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm "
+    },
+    {
+     "t": "Lihat bulan sebelumnya",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Atur anggaran",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "+ Catat",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Ubah",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "span",
+     "t": "Apotek Al-Falah",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Apotek Sejahtera",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Apotek Al-Falah",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "PBF Kimia Raya",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Apotek Al-Falah",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Apotek Al-Falah",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Apotek Al-Falah",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Oralit",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Zinc",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Diare",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Apotek Al-Falah",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Anggaran & kas",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Laju pemakaian",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Belanja per bulan",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Buku kas",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Biaya pelayanan · Nov",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Talangan perawat",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Laporan pertanggungjawaban",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Anggaran & pencairan",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Batas persetujuan",
+     "fs": "16px",
+     "fw": "800"
+    }
+   ],
+   "turun": [
+    {
+     "cls": "row",
+     "isi": "Lihat nota | Ganti Rp 40.500"
+    }
+   ],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Anggaran & kas",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "UKK buka ▾",
+     "h": 36,
+     "rad": "999px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "14px",
+     "bg": "rgba(255, 255, 255, 0.18)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": "br-status"
+    },
+    {
+     "t": "Pindai KTM",
+     "h": 48,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn br-hbtn"
+    },
+    {
+     "t": "Darurat",
+     "h": 48,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "2px rgb(191, 211, 242)",
+     "cls": "btn br-hbtn br-merah"
+    },
+    {
+     "t": "Panggil berikutnya",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    },
+    {
+     "t": "Lihat selengkapnya ›",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Tinjau usulan",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn sm pri"
+    },
+    {
+     "t": "Lihat stok",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn sm pri"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [
+    {
+     "t": "Pindai KTM",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Panggil berikutnya",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Kunjungan darurat",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Cek obat & pengganti",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Susun usulan belanja",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Buka laporan",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Selamat pagi, Ns. Laila",
+     "fs": "24px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Antrean",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Kerjakan sekarang",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Tugas cepat",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Hari ini",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Menunggu orang lain",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Akan datang",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px 18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Selamat pagi, Ns. Laila",
+     "fs": "24px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "0",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "0",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "—",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "0",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari pasien (nama, NIM, kamar)",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "biaya": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Ringkasan",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Cek keuangan ✦",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": ""
+    },
+    {
+     "t": "Per kunjungan",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": ""
+    },
+    {
+     "t": "Persediaan & LPJ",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": ""
+    },
+    {
+     "t": "Hari ini",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "7 hari",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Bulan ini",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Tarif & BHP di Pengaturan ›",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "span",
+     "t": "Diare",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Diare",
+     "cls": ""
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Oralit",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Zinc",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Apotek Al-Falah",
+     "cls": "kecil mut"
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Biaya pelayanan",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Biaya pelayanan",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Per penanggung",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Biaya obat per kelompok obat",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Tabel silang biaya obat",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Perkiraan biaya ✦ SEDIA",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Utang ke perawat",
+     "fs": "16px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "10px 14px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Biaya pelayanan",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "",
+     "h": 44,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 44,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Terapkan",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [
+    {
+     "t": "Ringkasan",
+     "cls": "on",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Cek keuangan ✦",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Per kunjungan",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Persediaan & LPJ",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Hari ini",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "7 hari",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Biaya pelayanan",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Biaya pelayanan",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h3",
+     "t": "Per penanggung",
+     "fs": "15px",
+     "fw": "600"
+    },
+    {
+     "tag": "h3",
+     "t": "Biaya obat per kelompok obat",
+     "fs": "15px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Tabel silang biaya obat",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Perkiraan biaya ✦ SEDIA",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Utang ke perawat",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [
+    {
+     "cls": "card bi-periode",
+     "isi": "2026-11-01 | 2026-11-18 | Terapkan"
+    }
+   ],
+   "kartu": [
+    {
+     "pad": "10px 16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Biaya pelayanan",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "dari",
+     "h": 40,
+     "rad": "12px"
+    },
+    {
+     "ph": "sampai",
+     "h": 40,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "perkiraan": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Batuk pilek 66 +27%",
+     "h": 98,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Demam & nyeri 36 +9%",
+     "h": 98,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Maag 27 +4%",
+     "h": 98,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Diare 16 +14%",
+     "h": 98,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Gatal kulit 8 +14%",
+     "h": 98,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Buka Belanja ›",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Maag",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Demam",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Diare",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Gatal kulit",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": "r"
+    },
+    {
+     "tag": "span",
+     "t": "Demam",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Maag",
+     "cls": "r"
+    },
+    {
+     "tag": "span",
+     "t": "Diare",
+     "cls": "r"
+    },
+    {
+     "tag": "span",
+     "t": "Gatal kulit",
+     "cls": "r"
+    },
+    {
+     "tag": "b",
+     "t": "Setirizin 10 mg",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Zinc 20 mg",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Mikonazol krim 2%",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Ambroksol 30 mg",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Dekstrometorfan 15 mg",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Oralit",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Amoksisilin 500 mg",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Omeprazol 20 mg",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Demam",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Demam",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Maag",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Maag",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Diare",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Gatal kulit",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Gudik",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Parasetamol",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Ambroksol",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Antasida doen",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Ibuprofen",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Oralit",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Dekstrometorfan",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": "r"
+    },
+    {
+     "tag": "span",
+     "t": "Demam",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Maag",
+     "cls": "r"
+    },
+    {
+     "tag": "span",
+     "t": "Diare",
+     "cls": "r"
+    },
+    {
+     "tag": "span",
+     "t": "Gatal kulit",
+     "cls": "r"
+    },
+    {
+     "tag": "span",
+     "t": "Gatal kulit",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Ambroksol 30 mg",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Perkiraan kunjungan & kebutuhan",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Semua penyakit per pekan",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Tambahan kunjungan per pekan, menurut pe",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Analisis",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Artinya untuk UKK",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Obat",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Antrean",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Tindakan perawat · saran dari pola kunju",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Seberapa tepat SEDIA",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Perkiraan vs terpakai, Oktober",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Nilai tiap cara menebak",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h3",
+     "t": "Uji coba belanja pada data lama",
+     "fs": "14px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Cara SEDIA menebak",
+     "fs": "16px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Perkiraan kunjungan & kebutuhan",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "104–202",
+     "fs": "20px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "Pekan 49",
+     "fs": "20px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "meleset 32%",
+     "fs": "20px",
+     "tag": "b",
+     "cls": ""
+    }
+   ],
+   "input": [],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Impor data Excel lama",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Perkiraan kebutuhan",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Perkiraan SEDIA belum aktif",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Perkiraan kebutuhan",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "laporan": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Bulan",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Triwulan",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": ""
+    },
+    {
+     "t": "Tahun",
+     "h": 36,
+     "rad": "9px",
+     "fs": "12px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": ""
+    },
+    {
+     "t": "Buat laporan",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    },
+    {
+     "t": "10 besar penyakit",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Obat paling banyak keluar",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Surat istirahat dan rujukan",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kunjungan per bulan dibanding 2025",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kunjungan & penyakit",
+     "h": 45,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "14px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(31, 111, 235)",
+     "cls": "on"
+    },
+    {
+     "t": "Obat & stok",
+     "h": 45,
+     "rad": "0px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "14px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Lihat 10 besar",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "PDF",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Cetak",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn sm pri"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "b",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Batuk pilek",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "J06.9",
+     "cls": "code"
+    },
+    {
+     "tag": "span",
+     "t": "Maag",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "K30",
+     "cls": "code"
+    },
+    {
+     "tag": "span",
+     "t": "Nyeri haid",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "N94.6",
+     "cls": "code"
+    },
+    {
+     "tag": "span",
+     "t": "Demam",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "R50.9",
+     "cls": "code"
+    },
+    {
+     "tag": "span",
+     "t": "Sakit kepala",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "R51",
+     "cls": "code"
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "",
+     "cls": "code"
+    },
+    {
+     "tag": "td",
+     "t": "",
+     "cls": ""
+    },
+    {
+     "tag": "h4",
+     "t": "LAPORAN KUNJUNGAN DAN PENYAKIT",
+     "cls": ""
+    },
+    {
+     "tag": "b",
+     "t": "Wisnu Jatmiko, S.E., M.M.",
+     "cls": "nama-ttd"
+    },
+    {
+     "tag": "b",
+     "t": "Ns. Laila, S.Kep.",
+     "cls": "nama-ttd"
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Laporan",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Kunjungan & penyakit",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Penyakit terbanyak",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Pratinjau cetak",
+     "fs": "16px",
+     "fw": "800"
+    },
+    {
+     "tag": "h4",
+     "t": "LAPORAN KUNJUNGAN DAN PENYAKIT",
+     "fs": "11.136px",
+     "fw": "800"
+    }
+   ],
+   "turun": [
+    {
+     "cls": "ai row",
+     "isi": "Pertanyaan laporan | Buat laporan | 10 besar penyakit Obat paling banyak kel"
+    }
+   ],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Laporan",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "231",
+     "fs": "22px",
+     "tag": "b",
+     "cls": "num"
+    },
+    {
+     "t": "21",
+     "fs": "22px",
+     "tag": "b",
+     "cls": "num"
+    },
+    {
+     "t": "4",
+     "fs": "22px",
+     "tag": "b",
+     "cls": "num"
+    },
+    {
+     "t": "28",
+     "fs": "22px",
+     "tag": "b",
+     "cls": "num"
+    }
+   ],
+   "input": [
+    {
+     "ph": "",
+     "h": 44,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 44,
+     "rad": "12px"
+    },
+    {
+     "ph": "mis. obat paling banyak keluar",
+     "h": 44,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 44,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Terapkan",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Buat laporan",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    },
+    {
+     "t": "10 besar penyakit",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Obat paling banyak keluar",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Surat istirahat dan rujukan",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Kunjungan per bulan dibanding tahun lalu",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Lihat 10 besar",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    },
+    {
+     "t": "Cetak / PDF",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri sm"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "h3",
+     "t": "LAPORAN KUNJUNGAN DAN PENYAKIT",
+     "cls": ""
+    },
+    {
+     "tag": "u",
+     "t": "Keuangan kampus",
+     "cls": ""
+    },
+    {
+     "tag": "u",
+     "t": "Ns. Laila Rahmawati, S.Kep.",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [
+    {
+     "t": "Triwulan",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Tahun",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Kunjungan & penyakit",
+     "cls": "on",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Obat & stok",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Laporan",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Kunjungan & penyakit",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Penyakit terbanyak",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h2",
+     "t": "Pratinjau cetak",
+     "fs": "18px",
+     "fw": "600"
+    },
+    {
+     "tag": "h3",
+     "t": "LAPORAN KUNJUNGAN DAN PENYAKIT",
+     "fs": "11.04px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "10px 16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "10px 16px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px 18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    },
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Laporan",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "121",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "31",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "8",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "0",
+     "fs": "22px",
+     "tag": "b",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "p",
+     "h": 38,
+     "rad": "12px"
+    },
+    {
+     "ph": "b",
+     "h": 38,
+     "rad": "12px"
+    },
+    {
+     "ph": "mis. obat paling banyak keluar",
+     "h": 44,
+     "rad": "12px"
+    },
+    {
+     "ph": "",
+     "h": 28,
+     "rad": "0px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "katalog": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Penyakit20",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Obat16",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": ""
+    },
+    {
+     "t": "Pemasok4",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(255, 255, 255)",
+     "cls": ""
+    },
+    {
+     "t": "+ Tambah penyakit",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn sm pri"
+    },
+    {
+     "t": "Batuk pilek J06.9 ISPA · ±41/bulan ✦ nai",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Maag K30 Dispepsia · ±27/bulan stabil An",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Nyeri haid N94.6 Dismenore · ±22/bulan I",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Sakit kepala R51 Sefalgia · ±19/bulan Pa",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Demam R50.9 Demam tanpa sebab jelas · ±1",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Diare A09 Gastroenteritis · ±11/bulan ✦ ",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Gatal kulit L30.9 Dermatitis · ±10/bulan",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Gudik B86 Skabies · ±8/bulan Permetrin k",
+     "h": 130,
+     "rad": "16px",
+     "fs": "14px",
+     "fw": "400",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(214, 228, 248)",
+     "cls": ""
+    },
+    {
+     "t": "Tampilkan semua (20)",
+     "h": 36,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Katalog",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Paling sering di UKK",
+     "fs": "16px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Katalog",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari nama, kode ICD-10, atau k",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "+ Tambah penyakit",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri sm"
+    },
+    {
+     "t": "Tampilkan semua (20)",
+     "h": 34,
+     "rad": "10px",
+     "fs": "13px",
+     "fw": "600",
+     "pad": "12px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn sm"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [
+    {
+     "t": "Penyakit 20",
+     "cls": "on",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Obat 23",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    },
+    {
+     "t": "Pemasok 4",
+     "cls": "",
+     "warna": "rgb(81, 97, 120)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Katalog",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Paling sering di UKK",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Katalog",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari nama, kode ICD-10, atau k",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "aktivitas": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Semua catatan",
+     "h": 40,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Filter",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Linimasa",
+     "h": 38,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Tabel",
+     "h": 38,
+     "rad": "9px",
+     "fs": "13px",
+     "fw": "700",
+     "pad": "14px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(81, 97, 120)",
+     "cls": ""
+    },
+    {
+     "t": "Ekspor CSV",
+     "h": 44,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "700",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "span",
+     "t": "Sakit kepala",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Oralit",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Amoksisilin",
+     "cls": "ses"
+    },
+    {
+     "tag": "span",
+     "t": "Ambroksol",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Ambroksol 30 mg",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Parasetamol 500 mg",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Parasetamol",
+     "cls": ""
+    },
+    {
+     "tag": "span",
+     "t": "Parasetamol",
+     "cls": ""
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Catatan aktivitas",
+     "fs": "22px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    },
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    },
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    },
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    },
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    },
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Catatan aktivitas",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari isi catatan… (mis. PB-261",
+     "h": 44,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Filter",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Ekspor CSV",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": "btn"
+    },
+    {
+     "t": "Cari",
+     "h": 40,
+     "rad": "12px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "16px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri"
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [
+    {
+     "t": "Semua catatan",
+     "cls": "on",
+     "warna": "rgb(21, 83, 184)"
+    },
+    {
+     "t": "Tabel",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Catatan aktivitas",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "HARI INI · RABU, 18 NOVEMBER 2026",
+     "fs": "12px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "SELASA, 17 NOVEMBER 2026",
+     "fs": "12px",
+     "fw": "700"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    },
+    {
+     "pad": "6px 12px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Catatan aktivitas",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari isi catatan… (mis. PB-261",
+     "h": 44,
+     "rad": "12px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "pengaturan": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Batas persetujuan belanja ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "800",
+     "pad": "10px",
+     "bg": "rgb(230, 240, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "on"
+    },
+    {
+     "t": "Periode anggaran ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Tarif acuan jasa perawat ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Diambilkan teman ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Tujuan rujukan ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Pilihan aturan pakai ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Saran obat per penyakit ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Pilihan tindakan ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Bahan habis pakai per tindakan ›",
+     "h": 60,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Cara antre & layar TV ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Kalender akademik & Hijriah ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Data UKK & kop surat ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Pengguna & hak ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Setup awal ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Impor Excel/CSV ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    },
+    {
+     "t": "Ekspor & cadangan ›",
+     "h": 40,
+     "rad": "10px",
+     "fs": "14px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(20, 35, 58)",
+     "cls": ""
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Pengaturan",
+     "fs": "22px",
+     "fw": "800"
+    },
+    {
+     "tag": "h2",
+     "t": "Batas persetujuan belanja",
+     "fs": "16px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "10px",
+     "rad": "22px"
+    },
+    {
+     "pad": "16px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Pengaturan",
+     "fs": "22px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari pengaturan… (mis. rujukan",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "app": {
+   "tombol": [],
+   "garisBawah": [],
+   "tautanTeks": [
+    {
+     "t": "Periode anggaran ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Tarif acuan jasa perawat ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Diambilkan teman ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Tujuan rujukan ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Pilihan aturan pakai ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Saran obat per penyakit ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Pilihan tindakan ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Bahan habis pakai per tindakan ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Cara antre & layar TV ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Kalender akademik & Hijriah ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Data UKK & kop surat ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Pengguna & hak ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Setup awal ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Impor Excel/CSV ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    },
+    {
+     "t": "Ekspor & cadangan ›",
+     "cls": "",
+     "warna": "rgb(20, 35, 58)"
+    }
+   ],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Pengaturan",
+     "fs": "26px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "UANG",
+     "fs": "12px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "PEMERIKSAAN",
+     "fs": "12px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "ANTREAN & TV",
+     "fs": "12px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "KALENDER",
+     "fs": "12px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "UKK & AKSES",
+     "fs": "12px",
+     "fw": "700"
+    },
+    {
+     "tag": "h3",
+     "t": "DATA & SETUP AWAL",
+     "fs": "12px",
+     "fw": "700"
+    },
+    {
+     "tag": "h2",
+     "t": "Batas persetujuan belanja",
+     "fs": "18px",
+     "fw": "600"
+    }
+   ],
+   "turun": [],
+   "kartu": [
+    {
+     "pad": "18px",
+     "rad": "22px"
+    }
+   ],
+   "besar": [
+    {
+     "t": "Pengaturan",
+     "fs": "26px",
+     "tag": "h1",
+     "cls": ""
+    }
+   ],
+   "input": [
+    {
+     "ph": "Cari pengaturan… (mis. rujukan",
+     "h": 48,
+     "rad": "14px"
+    }
+   ],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "antrean-tv": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Panggil berikutnya",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Panggil ulang",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Suara: mati",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Reset",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h2",
+     "t": "Berikutnya",
+     "fs": "30px",
+     "fw": "700"
+    }
+   ],
+   "turun": [],
+   "kartu": [],
+   "besar": [
+    {
+     "t": "STDI Imam Syafi'i Jember",
+     "fs": "22px",
+     "tag": "small",
+     "cls": ""
+    },
+    {
+     "t": "08.42",
+     "fs": "64px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "Rabu, 18 November 2026",
+     "fs": "24px",
+     "tag": "div",
+     "cls": ""
+    },
+    {
+     "t": "8 Jumadilakhir 1448 H",
+     "fs": "24px",
+     "tag": "div",
+     "cls": ""
+    },
+    {
+     "t": "Nomor dipanggil",
+     "fs": "40px",
+     "tag": "div",
+     "cls": "lbl"
+    },
+    {
+     "t": "A-06",
+     "fs": "300px",
+     "tag": "div",
+     "cls": "no"
+    },
+    {
+     "t": "silakan ke Ruang Periksa",
+     "fs": "52px",
+     "tag": "div",
+     "cls": "ke"
+    },
+    {
+     "t": "Berikutnya",
+     "fs": "30px",
+     "tag": "h2",
+     "cls": ""
+    },
+    {
+     "t": "7",
+     "fs": "72px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "masih menunggu",
+     "fs": "26px",
+     "tag": "span",
+     "cls": ""
+    },
+    {
+     "t": "±42",
+     "fs": "72px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "menit tunggu",
+     "fs": "26px",
+     "tag": "span",
+     "cls": ""
+    },
+    {
+     "t": "Jam buka",
+     "fs": "22px",
+     "tag": "span",
+     "cls": "tg"
+    },
+    {
+     "t": "Senin–Kamis 07.30–15.00 · Jumat 07.30–11",
+     "fs": "34px",
+     "tag": "span",
+     "cls": "tx"
+    },
+    {
+     "t": "Layar ini hanya menampilkan nomor",
+     "fs": "20px",
+     "tag": "span",
+     "cls": "privasi"
+    }
+   ],
+   "input": [],
+   "luber": false
+  },
+  "app": {
+   "tombol": [],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h2",
+     "t": "Berikutnya",
+     "fs": "30px",
+     "fw": "700"
+    }
+   ],
+   "turun": [],
+   "kartu": [],
+   "besar": [
+    {
+     "t": "Belum ada panggilan",
+     "fs": "40px",
+     "tag": "span",
+     "cls": "tv-label"
+    },
+    {
+     "t": "—",
+     "fs": "300px",
+     "tag": "b",
+     "cls": "tv-nomor"
+    },
+    {
+     "t": "Berikutnya",
+     "fs": "30px",
+     "tag": "h2",
+     "cls": ""
+    },
+    {
+     "t": "Tidak ada",
+     "fs": "36px",
+     "tag": "div",
+     "cls": "tv-baris"
+    },
+    {
+     "t": "0",
+     "fs": "72px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "masih menunggu",
+     "fs": "26px",
+     "tag": "span",
+     "cls": ""
+    },
+    {
+     "t": "±0",
+     "fs": "72px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "menit tunggu",
+     "fs": "26px",
+     "tag": "span",
+     "cls": ""
+    }
+   ],
+   "input": [],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": false
+  }
+ },
+ "kios": {
+  "proto": {
+   "tombol": [
+    {
+     "t": "Pindai KTM",
+     "h": 96,
+     "rad": "24px",
+     "fs": "26px",
+     "fw": "800",
+     "pad": "48px",
+     "bg": "gradien",
+     "bd": "1px rgb(31, 111, 235)",
+     "cls": "btn pri besar"
+    },
+    {
+     "t": "KTM tertinggal? Ketik NIM",
+     "h": 56,
+     "rad": "18px",
+     "fs": "20px",
+     "fw": "800",
+     "pad": "32px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "btn teks"
+    },
+    {
+     "t": "KTM baru",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "KTM sudah antre",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Panggil berikutnya",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    },
+    {
+     "t": "Reset",
+     "h": 26,
+     "rad": "999px",
+     "fs": "12px",
+     "fw": "600",
+     "pad": "10px",
+     "bg": "rgb(255, 255, 255)",
+     "bd": "1px rgb(191, 211, 242)",
+     "cls": ""
+    }
+   ],
+   "garisBawah": [],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Ambil nomor antrean",
+     "fs": "36px",
+     "fw": "800"
+    }
+   ],
+   "turun": [],
+   "kartu": [],
+   "besar": [
+    {
+     "t": "UKK Asrama Putri",
+     "fs": "24px",
+     "tag": "b",
+     "cls": ""
+    },
+    {
+     "t": "Ambil nomor antrean",
+     "fs": "36px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "Pindai KTM",
+     "fs": "26px",
+     "tag": "button",
+     "cls": "btn pri besar"
+    },
+    {
+     "t": "KTM tertinggal? Ketik NIM",
+     "fs": "20px",
+     "tag": "button",
+     "cls": "btn teks"
+    }
+   ],
+   "input": [],
+   "luber": false
+  },
+  "app": {
+   "tombol": [
+    {
+     "t": "Pindai KTM",
+     "h": 96,
+     "rad": "24px",
+     "fs": "28px",
+     "fw": "800",
+     "pad": "6px",
+     "bg": "rgb(230, 240, 255)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "ks-besar"
+    },
+    {
+     "t": "KTM tertinggal? Ketik NIM",
+     "h": 64,
+     "rad": "0px",
+     "fs": "20px",
+     "fw": "700",
+     "pad": "6px",
+     "bg": "rgba(0, 0, 0, 0)",
+     "bd": "0px rgb(21, 83, 184)",
+     "cls": "ks-teks"
+    }
+   ],
+   "garisBawah": [
+    {
+     "tag": "button",
+     "t": "KTM tertinggal? Ketik NIM",
+     "cls": "ks-teks"
+    }
+   ],
+   "tautanTeks": [],
+   "judul": [
+    {
+     "tag": "h1",
+     "t": "Ambil nomor antrean",
+     "fs": "40px",
+     "fw": "700"
+    }
+   ],
+   "turun": [],
+   "kartu": [],
+   "besar": [
+    {
+     "t": "Ambil nomor antrean",
+     "fs": "40px",
+     "tag": "h1",
+     "cls": ""
+    },
+    {
+     "t": "Pindai KTM",
+     "fs": "28px",
+     "tag": "button",
+     "cls": "ks-besar"
+    },
+    {
+     "t": "KTM tertinggal? Ketik NIM",
+     "fs": "20px",
+     "tag": "button",
+     "cls": "ks-teks"
+    }
+   ],
+   "input": [],
+   "luber": false
+  },
+  "hpLuber": {
+   "proto": false,
+   "app": null
+  }
+ }
+}
