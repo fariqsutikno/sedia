@@ -41,6 +41,7 @@ describe("opname", () => {
   it("daftar_batch_menurut_lingkup_dan_tanpa_karantina_atau_kosong", () => dalamTx(async (tx, k) => {
     const { b1 } = await siapkan(tx, k);
     expect((await daftarBatchOpname(tx, k, "semua")).map((b) => b.noBatch)).toEqual(["P1", "A1"]);
+    expect((await daftarBatchOpname(tx, k, "semua")).map((b) => b.obatId)).toEqual([expect.any(String), expect.any(String)]); // dipakai nama obat yang membuka profil
     expect((await daftarBatchOpname(tx, k, "ruang_periksa")).map((b) => b.noBatch)).toEqual(["A1"]);
     await tx.update(batch).set({ status: "KARANTINA" }).where(eq(batch.id, b1.id));
     expect((await daftarBatchOpname(tx, k, "semua")).map((b) => b.noBatch)).toEqual(["A1"]);
@@ -71,6 +72,7 @@ describe("opname", () => {
     const [r] = await bacaRiwayatOpname(tx, k);
     expect(r).toMatchObject({ status: "disetujui", diputuskanOleh: "—", nilaiSelisih: -10 * 200 + 2 * 900 });
     expect(r.selisih.map((s) => s.noBatch)).toEqual(expect.arrayContaining(["P1", "A1"]));
+    expect(r.selisih.every((s) => s.obatId)).toBe(true);
     expect(await opnameTerakhir(tx, k)).toMatchObject({ tanggal: "2026-11-30", selisih: 2, nilai: -200 });
     const jenis = await tx.select({ j: mutasiStok.jenis }).from(mutasiStok).where(eq(mutasiStok.dokumenId, h.id));
     expect(jenis.map((x) => x.j)).toEqual(["penyesuaian", "penyesuaian"]);

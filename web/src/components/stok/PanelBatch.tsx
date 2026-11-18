@@ -4,6 +4,7 @@ import { angka } from "../../lib/format";
 import { NAMA_GOLONGAN } from "../../lib/katalog";
 import { hariKeEd } from "../../lib/rumus/stok";
 import { tglPendek } from "../../lib/tanggal";
+import { NamaProfil } from "../shell/LaciProfil";
 import type { KartuWire } from "../../server/stok/wire"; // type only
 import { ED_DEKAT_HARI, edSisa, edTeks, type BarisStok } from "./kalimat";
 
@@ -40,7 +41,7 @@ export function PanelBatch({ obat, tutup }: { obat: BarisStok; tutup: () => void
     <div className="st">
       <div className="sp" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
         <div>
-          <h2>{obat.nama}</h2>
+          <h2><NamaProfil jenis="obat" id={obat.obatId}>{obat.nama}</NamaProfil></h2>
           <div className="row" style={{ marginTop: 4 }}>
             <span className={`tag ${KELAS_GOLONGAN[obat.golonganObat]}`}>{NAMA_GOLONGAN[obat.golonganObat]}</span>
             {obat.golongan === "oot" && <span className="tag t-kuning">OOT</span>}

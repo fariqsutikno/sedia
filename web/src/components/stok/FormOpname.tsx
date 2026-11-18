@@ -5,13 +5,16 @@ import { angka } from "../../lib/format";
 import { ALASAN_SELISIH, LINGKUP_OPNAME, MAKS_CATATAN, NAMA_ALASAN, NAMA_LINGKUP, type AlasanSelisih, type LingkupOpname } from "../../lib/opname";
 import { adaSelisih, edTeks, selisihBaris } from "../../lib/rumus/opname";
 import { kirimKe, toast } from "../belanja/kirim";
+import { Ikon } from "../shell/Ikon";
+import { NamaProfil } from "../shell/LaciProfil";
 import { Toast } from "../belanja/Toast";
 
 /** Satu batch yang harus dihitung. Tanpa harga: perawat tidak melihat rupiah. */
-export type BatchHitungan = { batchId: string; obat: string; noBatch: string; ed: string; lokasi: Exclude<LingkupOpname, "semua">; satuan: string; jumlah: number };
+export type BatchHitungan = { batchId: string; obatId: string; obat: string; noBatch: string; ed: string; lokasi: Exclude<LingkupOpname, "semua">; satuan: string; jumlah: number };
 type Hasil = { diLemari: number; alasan: AlasanSelisih | null; catatan: string };
 
 const bulatNol = (n: number) => Math.max(0, Math.floor(n));
+const PERSEN = 100;
 
 export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[]; judul: string; tambahan: boolean }) {
   const router = useRouter();
@@ -35,6 +38,7 @@ export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[];
   const belum = daftar.length - dihitung.length;
   const siap = daftar.length > 0 && belum === 0 && tanpaAlasan === 0 && !mengirim;
 
+  const statusTitik = (x: BatchHitungan) => (!hasil[x.batchId] ? "belum" : beda(x) ? "beda" : "cocok");
   const buka = (n: number) => { setIndeks(Math.min(Math.max(0, n), daftar.length - 1)); setKetik(null); };
   const tulis = (x: BatchHitungan, diLemari: number) =>
     setHasil((h) => ({ ...h, [x.batchId]: { diLemari, alasan: diLemari === x.jumlah ? null : h[x.batchId]?.alasan ?? null, catatan: h[x.batchId]?.catatan ?? "" } }));
@@ -66,58 +70,58 @@ export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[];
   const sel = b && hasil[b.batchId] ? selisihBaris({ menurutCatatan: b.jumlah, diLemari: hasil[b.batchId].diLemari }) : 0;
 
   return (
-    <section className="card op-kartu" aria-label={judul}>
-      <h2>{judul}</h2>
-      <p className="small muted">{tambahan ? "Opname tambahan · di luar jadwal. " : "Boleh dikerjakan lebih awal. "}Selisih disetujui Keuangan; stok berubah setelah itu.</p>
-      <div className="seg" role="group" aria-label="Lingkup">
-        {LINGKUP_OPNAME.map((l) => <button key={l} type="button" className={lingkup === l ? "on" : ""} aria-pressed={lingkup === l} onClick={() => ubahLingkup(l)}>{l === "semua" ? "Semua" : NAMA_LINGKUP[l]}</button>)}
+    <section className="card op-kartu st" aria-label={judul}>
+      <div className="sp">
+        <div><h2>{judul}</h2><div className="kecil mut">{tambahan ? "Opname tambahan · di luar jadwal. " : "Boleh dikerjakan lebih awal. "}Selisih disetujui Keuangan; stok berubah setelah itu.</div></div>
+        <div className="seg op-lingkup" role="group" aria-label="Lingkup">
+          {LINGKUP_OPNAME.map((l) => <button key={l} type="button" className={lingkup === l ? "on" : ""} aria-pressed={lingkup === l} onClick={() => ubahLingkup(l)}>{l === "semua" ? "Semua" : NAMA_LINGKUP[l]}</button>)}
+        </div>
       </div>
-      <div className="op-kemajuan"><div className="between"><span><b>{dihitung.length}</b> dari {daftar.length} batch dihitung</span>
-        {jumlahBeda > 0 ? <b className="op-kuning">{jumlahBeda} selisih</b> : <span className="muted">belum ada selisih</span>}</div>
-        <progress max={Math.max(1, daftar.length)} value={dihitung.length} aria-label="Kemajuan hitung" /></div>
+      <div><div className="sp kecil"><span><b>{dihitung.length}</b> dari {daftar.length} batch dihitung</span>
+        {jumlahBeda > 0 ? <b className="op-kuning">{jumlahBeda} selisih</b> : <span>belum ada selisih</span>}</div>
+        <div className="op-prog" role="progressbar" aria-label="Kemajuan hitung" aria-valuemin={0} aria-valuemax={daftar.length} aria-valuenow={dihitung.length}><i style={{ width: `${(dihitung.length / Math.max(1, daftar.length)) * PERSEN}%` }} /></div></div>
       <div className="op-isi">
         <div className="op-daftar">
-          <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari obat atau batch…" aria-label="Cari batch" />
+          <div className="op-cari"><Ikon nama="magnifying-glass" ukuran={20} className="ico" /><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari obat atau batch…" aria-label="Cari batch" autoComplete="off" /></div>
           <ul>{terlihat.length ? terlihat.map((x) => (
             <li key={x.batchId}><button type="button" className={x.batchId === b?.batchId ? "on" : ""} aria-current={x.batchId === b?.batchId} onClick={() => buka(daftar.indexOf(x))}>
-              <span><b>{x.obat}</b><span className="small muted">{x.noBatch}{hasil[x.batchId] ? ` · ${hasil[x.batchId].diLemari}` : ""}</span></span>
-              <i className={`op-titik ${!hasil[x.batchId] ? "belum" : beda(x) ? "beda" : "cocok"}`} aria-hidden="true" /></button></li>
-          )) : <li className="muted">Tidak ada.</li>}</ul>
+              <span><b>{x.obat}</b><span className="kecil mut">{x.noBatch}{hasil[x.batchId] ? ` · ${hasil[x.batchId].diLemari}` : ""}</span></span>
+              <i className={`op-titik ${statusTitik(x)}`} aria-hidden="true" /></button></li>
+          )) : <li className="kosong">Tidak ada.</li>}</ul>
         </div>
         {b && (
-          <div className="op-lembar">
-            <p className="small muted">Batch {i + 1} dari {daftar.length} · {NAMA_LINGKUP[b.lokasi]}</p>
-            <h3>{b.obat}</h3>
-            <p className="small muted">{b.noBatch} · ED {edTeks(b.ed)}</p>
-            <p className="small muted">Menurut catatan</p>
-            <p className="op-besar">{angka(b.jumlah)} {b.satuan}</p>
-            <p className="small muted">Yang ada di lemari</p>
-            <div className="op-pencacah">
-              <button type="button" className="btn" aria-label="Kurangi" onClick={() => tulis(b, bulatNol((hasil[b.batchId]?.diLemari ?? b.jumlah) - 1))}>−</button>
-              <input inputMode="numeric" value={nilai} onChange={(e) => ubah(b, e.target.value)} aria-label="Jumlah di lemari" />
-              <button type="button" className="btn" aria-label="Tambah" onClick={() => tulis(b, (hasil[b.batchId]?.diLemari ?? b.jumlah) + 1)}>+</button>
+          <div className="op-lembar st">
+            <div className="kecil mut">Batch {i + 1} dari {daftar.length} · {NAMA_LINGKUP[b.lokasi]}</div>
+            <div><h3><NamaProfil jenis="obat" id={b.obatId}>{b.obat}</NamaProfil></h3><div className="mut">{b.noBatch} · ED {edTeks(b.ed)}</div></div>
+            <div className="mut">Menurut catatan</div>
+            <div className="op-besar">{angka(b.jumlah)} <span className="mut">{b.satuan}</span></div>
+            <div className="st8 op-tengah"><span className="kecil mut">Yang ada di lemari</span>
+              <div className="op-pencacah">
+                <button type="button" aria-label="Kurangi" onClick={() => tulis(b, bulatNol((hasil[b.batchId]?.diLemari ?? b.jumlah) - 1))}>−</button>
+                <input inputMode="numeric" value={nilai} onChange={(e) => ubah(b, e.target.value)} aria-label="Jumlah di lemari" />
+                <button type="button" aria-label="Tambah" onClick={() => tulis(b, (hasil[b.batchId]?.diLemari ?? b.jumlah) + 1)}>+</button>
+              </div>
+              {hasil[b.batchId] && <span className={`tag ${sel === 0 ? "t-ok" : sel < 0 ? "t-merah" : "t-biru"}`}>{sel === 0 ? "Cocok" : sel < 0 ? `Kurang ${angka(-sel)}` : `Lebih ${angka(sel)}`}</span>}
             </div>
-            {hasil[b.batchId] && <p><span className={`tag ${sel === 0 ? "t-ok" : sel < 0 ? "t-merah" : "t-biru"}`}>{sel === 0 ? "Cocok" : sel < 0 ? `Kurang ${angka(-sel)}` : `Lebih ${angka(sel)}`}</span></p>}
             {beda(b) && (
-              <div className="op-alasan"><b>Kenapa beda?</b>
-                <div className="row" role="group" aria-label="Alasan selisih">{ALASAN_SELISIH.map((a) => (
-                  <button key={a} type="button" className={`btn sm${hasil[b.batchId].alasan === a ? " pri" : ""}`} aria-pressed={hasil[b.batchId].alasan === a}
+              <div className="st8 op-alasan"><b>Kenapa beda?</b>
+                <div className="op-pil" role="group" aria-label="Alasan selisih">{ALASAN_SELISIH.map((a) => (
+                  <button key={a} type="button" className={hasil[b.batchId].alasan === a ? "on" : ""} aria-pressed={hasil[b.batchId].alasan === a}
                     onClick={() => setHasil((h) => ({ ...h, [b.batchId]: { ...h[b.batchId], alasan: a } }))}>{NAMA_ALASAN[a]}</button>))}</div>
                 <input value={hasil[b.batchId].catatan} maxLength={MAKS_CATATAN} placeholder="Catatan singkat (boleh kosong)" aria-label="Catatan singkat"
                   onChange={(e) => setHasil((h) => ({ ...h, [b.batchId]: { ...h[b.batchId], catatan: e.target.value } }))} /></div>
             )}
             <div className="row op-nav">
               <button type="button" className="btn" disabled={i === 0} onClick={() => buka(i - 1)}>‹ Sebelumnya</button>
-              {!hasil[b.batchId] && <button type="button" className="btn pri" onClick={() => { tulis(b, b.jumlah); buka(i + 1); }}>✓ Cocok, lanjut</button>}
+              {!hasil[b.batchId] && <button type="button" className="btn ok" onClick={() => { tulis(b, b.jumlah); buka(i + 1); }}>✓ Cocok, lanjut</button>}
               <button type="button" className={`btn${hasil[b.batchId] ? " pri" : ""}`} disabled={i === daftar.length - 1} onClick={() => buka(i + 1)}>Berikutnya ›</button>
             </div>
+            <div className="row op-titik-baris" aria-hidden="true">{daftar.map((x) => <i key={x.batchId} className={`op-titik kecil ${x.batchId === b.batchId ? "kini" : statusTitik(x)}`} />)}</div>
           </div>
         )}
       </div>
-      <div className="between op-bilah">
-        <span className="small muted">{belum > 0 ? `${belum} batch belum dihitung` : tanpaAlasan > 0 ? `${tanpaAlasan} selisih belum ada alasan` : "Siap diajukan"}</span>
-        <button type="button" className="btn pri" disabled={!siap} onClick={ajukan}>{jumlahBeda > 0 ? `Ajukan ${jumlahBeda} selisih ke keuangan` : "Simpan hasil opname"}</button>
-      </div>
+      <div className="op-aksi"><span className="kecil mut">{belum > 0 ? `${belum} batch belum dihitung` : tanpaAlasan > 0 ? `${tanpaAlasan} selisih belum ada alasan` : "Siap diajukan"}</span>
+        <button type="button" className="btn pri" disabled={!siap} onClick={ajukan}>{jumlahBeda > 0 ? `Ajukan ${jumlahBeda} selisih ke keuangan` : "Simpan hasil opname"}</button></div>
       <Toast />
     </section>
   );

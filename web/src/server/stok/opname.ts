@@ -22,14 +22,14 @@ const KUNCI_OPNAME = 19; // ruang kunci advisory khusus opname
 const RIWAYAT_MAKS = 24;
 
 export type BatchOpname = {
-  batchId: string; obat: string; noBatch: string; ed: string; lokasi: "gudang" | "ruang_periksa"; satuan: string; jumlah: number; harga: number;
+  batchId: string; obatId: string; obat: string; noBatch: string; ed: string; lokasi: "gudang" | "ruang_periksa"; satuan: string; jumlah: number; harga: number;
 };
 
 /** Batch yang harus dihitung: ada sisa dan bukan karantina (yang sudah lewat ED masih fisik di lemari). Urut lokasi, obat, no. batch. */
 export async function daftarBatchOpname(conn: Conn, klinikId: string, lingkup: LingkupOpname): Promise<BatchOpname[]> {
   const sisa = sql<string>`coalesce(sum(${mutasiStok.jumlah}), 0)`;
   const rows = await conn.select({
-    batchId: batch.id, obat: obat.nama, noBatch: batch.noBatch, ed: batch.ed, lokasi: batch.lokasi, satuan: obat.satuanJual, jumlah: sisa,
+    batchId: batch.id, obatId: obat.id, obat: obat.nama, noBatch: batch.noBatch, ed: batch.ed, lokasi: batch.lokasi, satuan: obat.satuanJual, jumlah: sisa,
     harga: sql<string>`coalesce(${batch.hargaBeli}, ${obat.hargaBeliAcuan}, 0)`,
   }).from(batch).innerJoin(obat, eq(obat.id, batch.obatId)).leftJoin(mutasiStok, eq(mutasiStok.batchId, batch.id))
     .where(and(eq(batch.klinikId, klinikId), ne(batch.status, "KARANTINA"), lingkup === "semua" ? undefined : eq(batch.lokasi, lingkup)))
@@ -143,7 +143,7 @@ export async function putuskanOpname(
 
 const adaSelisihRow = (b: { menurutCatatan: string; diLemari: string }) => adaSelisih({ menurutCatatan: Number(b.menurutCatatan), diLemari: Number(b.diLemari) });
 
-export type SelisihOpname = { obat: string; noBatch: string; satuan: string; menurutCatatan: number; diLemari: number; harga: number; alasan: AlasanSelisih; catatan: string | null };
+export type SelisihOpname = { obatId: string; obat: string; noBatch: string; satuan: string; menurutCatatan: number; diLemari: number; harga: number; alasan: AlasanSelisih; catatan: string | null };
 export type RiwayatOpname = {
   id: string; judul: string; tanggal: string; jam: string; lingkup: LingkupOpname; jumlahBatch: number; status: StatusOpname; tambahan: boolean;
   pengaju: string; pengajuId: string | null; diputuskanOleh: string | null; diputuskanPada: string | null; alasanTolak: string | null;
@@ -155,7 +155,7 @@ export async function bacaRiwayatOpname(conn: Conn, klinikId: string): Promise<R
   const daftar = await conn.select().from(opname).where(eq(opname.klinikId, klinikId)).orderBy(desc(opname.createdAt)).limit(RIWAYAT_MAKS);
   if (daftar.length === 0) return [];
   const [baris, orang] = await Promise.all([
-    conn.select({ b: opnameBaris, obat: obat.nama, noBatch: batch.noBatch, satuan: obat.satuanJual })
+    conn.select({ b: opnameBaris, obatId: obat.id, obat: obat.nama, noBatch: batch.noBatch, satuan: obat.satuanJual })
       .from(opnameBaris).innerJoin(batch, eq(batch.id, opnameBaris.batchId)).innerJoin(obat, eq(obat.id, batch.obatId))
       .where(and(eq(opnameBaris.klinikId, klinikId), inArray(opnameBaris.opnameId, daftar.map((o) => o.id)))),
     conn.select({ id: pengguna.id, nama: pengguna.namaPendek, lengkap: pengguna.nama }).from(pengguna).where(eq(pengguna.klinikId, klinikId)),
@@ -172,7 +172,7 @@ export async function bacaRiwayatOpname(conn: Conn, klinikId: string): Promise<R
       diputuskanPada: o.diputuskanPada ? `${hariIni(o.diputuskanPada)} ${jam.format(o.diputuskanPada).replace(":", ".")}` : null,
       alasanTolak: o.alasanTolak, nilaiSelisih: nilaiSelisih(angka), nilaiPersediaan: o.nilaiPersediaan,
       selisih: milik.filter((r) => adaSelisihRow(r.b)).map((r) => ({
-        obat: r.obat, noBatch: r.noBatch, satuan: r.satuan, menurutCatatan: Number(r.b.menurutCatatan), diLemari: Number(r.b.diLemari),
+        obatId: r.obatId, obat: r.obat, noBatch: r.noBatch, satuan: r.satuan, menurutCatatan: Number(r.b.menurutCatatan), diLemari: Number(r.b.diLemari),
         harga: r.b.harga, alasan: r.b.alasan!, catatan: r.b.catatan,
       })),
       cocok: milik.filter((r) => !adaSelisihRow(r.b)).map((r) => ({ obat: r.obat, noBatch: r.noBatch })),
@@ -210,7 +210,7 @@ export const untukPembaca = (o: RiwayatOpname, bolehRupiah: boolean): OpnameTamp
   pengaju: o.pengaju, pengajuId: o.pengajuId, diputuskanOleh: o.diputuskanOleh, diputuskanPada: o.diputuskanPada, alasanTolak: o.alasanTolak,
   cocok: o.cocok, ...(bolehRupiah ? { nilaiSelisih: o.nilaiSelisih } : {}),
   selisih: o.selisih.map((s) => ({
-    obat: s.obat, noBatch: s.noBatch, satuan: s.satuan, menurutCatatan: s.menurutCatatan, diLemari: s.diLemari, alasan: s.alasan, catatan: s.catatan,
+    obatId: s.obatId, obat: s.obat, noBatch: s.noBatch, satuan: s.satuan, menurutCatatan: s.menurutCatatan, diLemari: s.diLemari, alasan: s.alasan, catatan: s.catatan,
     ...(bolehRupiah ? { harga: s.harga } : {}),
   })),
 });

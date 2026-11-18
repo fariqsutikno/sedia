@@ -7,7 +7,7 @@ test.beforeAll(() => { execSync("pnpm seed", { stdio: "pipe" }); });
 test("t13 Laila: filter, cari, panel batch dengan riwayat keluar-masuk", async ({ page }) => {
   await masukSebagai(page, "laila", "/stok");
   await expect(page.getByRole("heading", { name: "Stok & opname" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Lapor rusak / ED" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Lapor rusak / ED" })).toHaveCount(0); // belum ada alurnya: disembunyikan, bukan tombol mati
   await expect(page.getByText("Pilih obat untuk melihat batch dan kedaluwarsa.")).toBeVisible();
   const jumlahChip = async (nama: string) => Number(await page.getByRole("button", { name: new RegExp(`^${nama}`) }).locator("b").innerText());
   const semua = await jumlahChip("Semua obat");
@@ -20,6 +20,8 @@ test("t13 Laila: filter, cari, panel batch dengan riwayat keluar-masuk", async (
   const panel = page.getByRole("complementary", { name: "Batch obat" });
   await expect(panel.getByRole("heading", { name: "Batch" })).toBeVisible();
   await expect(panel.getByRole("heading", { name: /Keluar-masuk/ })).toBeVisible();
+  await panel.locator(".nama-profil").click(); // nama obat membuka laci profil
+  await expect(page.getByRole("dialog", { name: "Profil" })).toBeVisible();
 });
 
 test("cari: mencari ke semua obat, simbol dibaca apa adanya", async ({ page }) => {

@@ -46,8 +46,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
   const aksi = (
     <>
       {bisaHitung && <Link className="hbtn" href="/stok?bagian=opname">Mulai opname</Link>}
-      {/* [ASUMSI] Q38: alur "Lapor rusak / ED" arrives in Rencana 7; disabled until then, reason in the title. */}
-      <button className="hbtn" disabled title="Segera tersedia">Lapor rusak / ED</button>
+      {/* "Lapor rusak / ED" dan "Koreksi jumlah" tampil setelah alurnya ada (Rencana 7, Q38): tombol tanpa alur disembunyikan. */}
     </>
   );
   const bar = (
@@ -76,7 +75,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
           </section></>
       );
     }
-    const batch = (await daftarBatchOpname(db, sesi.klinikId, "semua")).map((b) => ({ batchId: b.batchId, obat: b.obat, noBatch: b.noBatch, ed: b.ed, lokasi: b.lokasi, satuan: b.satuan, jumlah: b.jumlah }));
+    const batch = (await daftarBatchOpname(db, sesi.klinikId, "semua")).map((b) => ({ batchId: b.batchId, obatId: b.obatId, obat: b.obat, noBatch: b.noBatch, ed: b.ed, lokasi: b.lokasi, satuan: b.satuan, jumlah: b.jumlah }));
     return <>{kepala}{bar}<FormOpname batch={batch} judul={tambahan ? `Opname tambahan ${namaBulan}` : `Opname ${namaBulan}`} tambahan={tambahan} /></>;
   }
 
