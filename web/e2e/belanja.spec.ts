@@ -20,7 +20,7 @@ test("belanja mendesak: Laila ajukan, Wisnu setujui dan catat nota, Laila terima
   // Perawat: pengajuan mendesak dari saran SEDIA, lalu ajukan.
   await masukSebagai(page, "laila", "/belanja");
   await expect(page.getByRole("heading", { name: "Belanja obat" }).first()).toBeVisible();
-  await page.getByRole("button", { name: "+ Pengajuan rutin" }).click();
+  await page.getByRole("button", { name: "+ Pengajuan rutin" }).first().click();
   await expect(page).toHaveURL(/buka=/);
   const urlRutin = page.url();
   await page.getByRole("button", { name: /^Buat pengajuan mendesak/ }).click();

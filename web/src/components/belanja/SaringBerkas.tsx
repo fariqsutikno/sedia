@@ -1,12 +1,13 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Ikon } from "../shell/Ikon";
 
 const JEDA_KETIK_MS = 250;
 type Param = { status: string; jenis?: string; tahun?: number; q?: string; talangan?: boolean };
 
-/** Cari dan saring daftar berkas; URL adalah keadaannya (mengubah saringan kembali ke halaman 1). */
-export function SaringBerkas({ param, tahunTersedia, bukaId }: { param: Param; tahunTersedia: number[]; bukaId?: string }) {
+/** Cari, pilihan status (children), lalu dua select; URL adalah keadaannya (mengubah saringan kembali ke halaman 1). */
+export function SaringBerkas({ param, tahunTersedia, bukaId, children }: { param: Param; tahunTersedia: number[]; bukaId?: string; children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const [teks, setTeks] = useState(param.q ?? "");
@@ -29,9 +30,13 @@ export function SaringBerkas({ param, tahunTersedia, bukaId }: { param: Param; t
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya ketikan yang memulai ulang jeda
   }, [teks]);
   return (
-    <div className="stack bl-saring">
-      <input type="search" placeholder="No. pengajuan, obat, nota, apotek…" aria-label="Cari pengajuan" id="qBerkas" value={teks} onChange={(e) => setTeks(e.target.value)} />
-      <div className="row">
+    <>
+      <div className="cari bl-cari">
+        <Ikon nama="magnifying-glass" ukuran={20} className="ico" />
+        <input type="search" placeholder="No. pengajuan, obat, nota, apotek…" aria-label="Cari pengajuan" id="qBerkas" value={teks} onChange={(e) => setTeks(e.target.value)} />
+      </div>
+      {children}
+      <div className="bl-saring">
         <select aria-label="Jenis" value={param.jenis ?? ""} onChange={(e) => router.push(href({ jenis: e.target.value || undefined }))}>
           <option value="">Semua jenis</option><option value="rutin">Belanja rutin</option><option value="mendesak">Belanja mendesak</option><option value="talangan">Talangan</option>
         </select>
@@ -39,6 +44,6 @@ export function SaringBerkas({ param, tahunTersedia, bukaId }: { param: Param; t
           <option value="">Semua tahun</option>{tahunTersedia.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
       </div>
-    </div>
+    </>
   );
 }

@@ -32,7 +32,7 @@ function Jejak({ d }: { d: DetailBerkas }) {
       {langkah.map((l, i) => {
         const lewat = i < aktif;
         return <li key={l} className={lewat ? "lewat" : i === aktif ? "kini" : ""} aria-current={i === aktif ? "step" : undefined}>
-          <span className="bl-bulat">{lewat ? "✓" : i + 1}</span><span>{l}{i === aktif && <small> sekarang</small>}</span></li>;
+          <i className="bl-bulat">{lewat ? "✓" : i + 1}</i><b>{l}</b>{i === aktif && "sekarang"}</li>;
       })}
     </ol>
   );
@@ -86,8 +86,8 @@ function Tenggat({ d, sekarang }: { d: DetailBerkas; sekarang: Date }) {
   const t = d.berkas.tenggat;
   if (d.berkas.tahap !== "draf" || !t) return null;
   const hari = hariKeEd(t, sekarang);
-  if (d.berkas.jenis === "mendesak") return <div className="note n-bad">Ajukan <b>hari ini</b>: stok obat ini sudah di titik pesan. Makin lama diajukan, makin lama stok kosong.</div>;
-  return <div className={`note ${hari < 0 ? "n-bad" : "n-info"}`}>Ajukan ke keuangan paling lambat <b>{tglPendek(t)}</b> ({hari <= 0 ? "hari ini" : `${hari} hari lagi`}). Sesudah itu, obat yang batasnya lebih awal bisa habis sebelum barang datang.</div>;
+  if (d.berkas.jenis === "mendesak") return <div className="bl-giliran tolak">Ajukan <b>hari ini</b>: stok obat ini sudah di titik pesan. Makin lama diajukan, makin lama stok kosong.</div>;
+  return <div className={`bl-giliran ${hari < 0 ? "tolak" : "anda"}`}>Ajukan ke keuangan paling lambat <b>{tglPendek(t)}</b> ({hari <= 0 ? "hari ini" : `${hari} hari lagi`}). Sesudah itu, obat yang batasnya lebih awal bisa habis sebelum barang datang.</div>;
 }
 
 /** Kolom kanan: satu berkas dengan isi dan tombol yang mengikuti tahap dan hak pemakai. */
@@ -100,8 +100,8 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
   const bolehKoreksi = levelCukup(k.izin.persetujuan_pesanan, "setujui") && berkas.jenis !== "talangan" && (tahap === "dibelanjakan" || tahap === "selesai");
   const bolehGanti = levelCukup(k.izin.persetujuan_pesanan, "setujui");
   const strip = tahap === "selesai" ? null : giliran
-    ? <div className="note n-info"><b>Giliran Anda:</b> {GILIRAN_ANDA[tahap]}</div>
-    : <div className="note n-neu"><span>{MENUNGGU(tahap, k.peran[tahap] ?? "orang lain", pengaju)}</span></div>;
+    ? <div className="bl-giliran anda">Giliran Anda: {GILIRAN_ANDA[tahap]}</div>
+    : <div className="bl-giliran lain">{MENUNGGU(tahap, k.peran[tahap] ?? "orang lain", pengaju)}</div>;
   const belumAdaBaris = !d.baris.length;
 
   const barisDraf: BarisDraf[] = d.baris.map((b) => ({ id: b.id, obatId: b.obatId, nama: b.nama, satuan: b.satuan, qty: b.qty, qtyAwal: b.qtyAwal, asal: b.asal, alasan: b.alasan, rinci: b.rinci, harga: b.harga }));
@@ -116,18 +116,18 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
   }));
 
   return (
-    <section className="card bl-kanan-kartu" aria-label={berkas.judul}>
-      <Link href="/belanja" className="btn sm ghost bl-kembali">← Semua pengajuan</Link>
-      <div className="between">
+    <section className="card stack bl-kanan-kartu" aria-label={berkas.judul}>
+      <Link href="/belanja" className="btn sm bl-kembali">← Semua pengajuan</Link>
+      <div className="sp">
         <div>
           <h2>{berkas.judul}</h2>
-          <div className="small muted">{berkas.no} · {JENIS_LABEL[berkas.jenis]} · dibuat {tglPendek(tanggalDari(berkas.createdAt))}{d.tagBayar && <TagBayarTeks t={d.tagBayar} />}</div>
+          <div className="kecil mut">{berkas.no} · {JENIS_LABEL[berkas.jenis]} · dibuat {tglPendek(tanggalDari(berkas.createdAt))}{d.tagBayar && <TagBayarTeks t={d.tagBayar} />}</div>
         </div>
         <b className="bl-nilai">{rp(nilaiTampil)}</b>
       </div>
       <Jejak d={d} />
       {strip}
-      {tahap === "draf" && berkas.alasanTolak && <div className="note n-bad">Dikembalikan {d.penyetuju ?? "keuangan"}: “{berkas.alasanTolak}”. Perbaiki lalu ajukan lagi.</div>}
+      {tahap === "draf" && berkas.alasanTolak && <div className="bl-giliran tolak">Dikembalikan {d.penyetuju ?? "keuangan"}: “{berkas.alasanTolak}”. Perbaiki lalu ajukan lagi.</div>}
 
       {tahap === "draf" && (giliran
         ? <>
@@ -162,10 +162,10 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
 
       <details className="bl-riwayat" open={tahap === "selesai"}>
         <summary>Riwayat pengajuan · {d.riwayat.length}</summary>
-        <ul>{d.riwayat.map((r, i) => (
-          <li key={i} className={r.sedia ? "sedia" : ""}><div><b>{r.pelaku}</b><div className="small">{r.apa.replace(`${berkas.no} · `, "")}</div></div>
-            <time className="small muted" dateTime={r.waktu.toISOString()}>{tglPendek(tanggalDari(r.waktu))} {r.waktu.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK })}</time></li>
-        ))}</ul>
+        <ol className="kecil">{d.riwayat.map((r, i) => (
+          <li key={i} className={r.sedia ? "sedia" : ""}><span className="bl-titik" /><span><b>{r.pelaku}</b><span className="mut">{r.apa.replace(`${berkas.no} · `, "")}</span></span>
+            <time className="mut" dateTime={r.waktu.toISOString()}>{tglPendek(tanggalDari(r.waktu))} {r.waktu.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK })}</time></li>
+        ))}</ol>
       </details>
     </section>
   );

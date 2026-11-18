@@ -6,7 +6,7 @@ import { KepalaUang } from "../../../components/belanja/KepalaUang";
 import type { ObatPilihan } from "../../../components/belanja/Draf";
 import type { SaranTampil } from "../../../components/belanja/KartuSaran";
 import { Toast } from "../../../components/belanja/Toast";
-import { TombolBaru } from "../../../components/belanja/TombolBaru";
+import { TombolBaru, TombolRutin } from "../../../components/belanja/TombolBaru";
 import { Hero } from "../../../components/shell/Hero";
 import { hariIni } from "../../../lib/rumus/stok";
 import { tambahHari } from "../../../lib/tanggal";
@@ -22,6 +22,7 @@ import "../../../styles/belanja.css";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const JENIS = ["rutin", "mendesak", "talangan"] as const;
+const KOSONG: Record<StatusDaftar, string> = { jalan: "Belum ada pengajuan berjalan.", anda: "Tidak ada pengajuan yang menunggu Anda.", selesai: "Belum ada pengajuan selesai.", semua: "Belum ada pengajuan." };
 const TAHUN_MIN = 2000;
 const TAHUN_MAKS = 2999;
 
@@ -60,7 +61,8 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   const hari = hariIni(sekarang);
   const saran: SaranTampil[] = saranSemua.filter((s) => !s.sudahAda).map((s) => ({
     obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, jumlah: s.jumlah, kelompok: s.kelompok, harga: s.harga,
-    batasTanggal: s.batasAjukanHari === null ? null : tambahHari(hari, s.batasAjukanHari),
+    hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, rinci: s.rinci,
+    batasTanggal: s.batasAjukanHari === null ? null : tambahHari(hari, s.batasAjukanHari), batasHari: s.batasAjukanHari,
   }));
   const pilihan: ObatPilihan[] = saranSemua.map((s) => ({
     obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, harga: s.harga, saran: s.kelompok === "tahan" ? 0 : s.jumlah,
@@ -71,12 +73,17 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   return (
     <>
       <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · perawat mengusulkan → keuangan menyetujui & membeli → perawat menerima`}
-        aksiAtas={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>} />
-      <KepalaUang a={anggaran} />
+        aksiAtas={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>}>
+        <KepalaUang a={anggaran} />
+      </Hero>
       <div className={`bl-grid ${buka ? "bl-buka" : ""}`}>
         <DaftarBerkas baris={daftar.baris} total={daftar.total} param={{ status, jenis, tahun, q, talangan, halaman }} tahunTersedia={tahunTersedia}
           bukaId={buka} bolehTalangan={keuangan} peranTahap={peran as Record<string, string>} />
-        {detail && <div className={buka ? "" : "bl-otomatis"}><IsiBerkas d={detail} k={konteks} /></div>}
+        <div className={buka ? "" : "bl-otomatis"}>
+          {detail ? <IsiBerkas d={detail} k={konteks} /> : (
+            <div className="card kosong"><h2>{q || jenis || tahun || talangan ? "Tidak ada pengajuan yang cocok dengan saringan." : KOSONG[status]}</h2>{perawat && status === "jalan" && !q && !jenis && !tahun && <TombolRutin />}</div>
+          )}
+        </div>
       </div>
       <Toast />
     </>

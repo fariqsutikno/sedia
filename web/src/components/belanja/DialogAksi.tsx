@@ -64,28 +64,31 @@ export function DialogAksi({ judul, akibat, perluPin, tombol, onTutup, children 
   );
 }
 
+/** `kepala` = tombol putih di kepala halaman (.hbtn), selain itu tombol biasa. */
+const kelasTombol = (kepala: boolean | undefined, kecil: boolean | undefined, kelas: string) => (kepala ? "hbtn" : `btn ${kecil ? "sm" : ""} ${kelas}`);
+
 /** Tombol yang membuka DialogAksi; isi dialog dibuat lewat `dialog(tutup)`. */
-export function TombolDialog({ label, kelas = "", kecil, nonaktif, dialog }: {
-  label: string; kelas?: string; kecil?: boolean; nonaktif?: boolean; dialog: (tutup: () => void) => React.ReactNode;
+export function TombolDialog({ label, kelas = "", kecil, kepala, nonaktif, dialog }: {
+  label: string; kelas?: string; kecil?: boolean; kepala?: boolean; nonaktif?: boolean; dialog: (tutup: () => void) => React.ReactNode;
 }) {
   const [buka, setBuka] = useState(false);
   return (
     <>
-      <button type="button" className={`btn ${kecil ? "sm" : ""} ${kelas}`} disabled={nonaktif} onClick={() => setBuka(true)}>{label}</button>
+      <button type="button" className={kelasTombol(kepala, kecil, kelas)} disabled={nonaktif} onClick={() => setBuka(true)}>{label}</button>
       {buka && dialog(() => setBuka(false))}
     </>
   );
 }
 
 /** Aksi tingkat 0: langsung kirim, lalu toast dan muat ulang. */
-export function TombolLangsung({ label, id, aksi, badan, sukses, kelas = "", kecil, nonaktif, sesudah }: {
-  label: string; id: string; aksi: string; badan?: object; sukses?: string; kelas?: string; kecil?: boolean; nonaktif?: boolean;
+export function TombolLangsung({ label, id, aksi, badan, sukses, kelas = "", kecil, kepala, nonaktif, sesudah }: {
+  label: string; id: string; aksi: string; badan?: object; sukses?: string; kelas?: string; kecil?: boolean; kepala?: boolean; nonaktif?: boolean;
   sesudah?: (h: Extract<HasilAksi, { ok: true }>) => void;
 }) {
   const router = useRouter();
   const [sibuk, setSibuk] = useState(false);
   return (
-    <button type="button" className={`btn ${kecil ? "sm" : ""} ${kelas}`} disabled={sibuk || nonaktif} onClick={async () => {
+    <button type="button" className={kelasTombol(kepala, kecil, kelas)} disabled={sibuk || nonaktif} onClick={async () => {
       setSibuk(true);
       const h = await kirimAksi(id, aksi, badan);
       setSibuk(false);
