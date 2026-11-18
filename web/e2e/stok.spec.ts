@@ -24,7 +24,7 @@ test("t13 Laila: filter, cari, panel batch dengan riwayat keluar-masuk", async (
 
 test("cari: mencari ke semua obat, simbol dibaca apa adanya", async ({ page }) => {
   await masukSebagai(page, "laila", "/stok");
-  const kotak = page.getByLabel("Cari obat…");
+  const kotak = page.getByLabel("Cari obat atau no. batch…");
   // Mengetik sebelum hidrasi selesai menghapus isi kotak; ulangi sampai tertahan.
   await expect(async () => { await kotak.fill("amok"); await expect(page.locator(".orow").first()).toContainText("Amoksisilin", { timeout: 1000 }); }).toPass();
   await expect(page.locator(".orow").first()).toContainText("Amoksisilin");

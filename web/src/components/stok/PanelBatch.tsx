@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { angka } from "../../lib/format";
+import { NAMA_GOLONGAN } from "../../lib/katalog";
 import { hariKeEd } from "../../lib/rumus/stok";
 import { tglPendek } from "../../lib/tanggal";
 import type { KartuWire } from "../../server/stok/wire"; // type only
@@ -14,6 +15,8 @@ const MS_HARI = 86_400_000;
 const AKTIF = ["SIAP_PAKAI", "PERLU_DIPAKAI_DULU"];
 
 /** Batch and 7-day movement for one medicine, read from the kartu-stok API (the per-row "Kartu stok" button is gone). */
+const KELAS_GOLONGAN = { bebas: "t-ok", bebas_terbatas: "t-biru", keras: "t-merah" } as const;
+
 export function PanelBatch({ obat, tutup }: { obat: BarisStok; tutup: () => void }) {
   const [kartu, setKartu] = useState<KartuWire | null>(null);
   const [galat, setGalat] = useState(false);
@@ -39,8 +42,9 @@ export function PanelBatch({ obat, tutup }: { obat: BarisStok; tutup: () => void
         <div>
           <h2>{obat.nama}</h2>
           <div className="row" style={{ marginTop: 4 }}>
+            <span className={`tag ${KELAS_GOLONGAN[obat.golonganObat]}`}>{NAMA_GOLONGAN[obat.golonganObat]}</span>
             {obat.golongan === "oot" && <span className="tag t-kuning">OOT</span>}
-            <span className="kecil mut">{obat.isi}</span>
+            <span className="kecil mut">{[obat.rak, obat.isi || obat.satuan].filter(Boolean).join(" · ")}</span>
           </div>
         </div>
         <button className="btn sm tutup-hp" onClick={tutup}>Tutup</button>

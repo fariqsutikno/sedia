@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { angka, rp } from "../../lib/format";
 import { Hero } from "../shell/Hero";
 import { Ikon } from "../shell/Ikon";
-import { cocokTampil, ringkasStok, type BarisStok, type Tampil } from "./kalimat";
+import { cocokCari, cocokTampil, golonganRak, ringkasStok, type BarisStok, type Tampil } from "./kalimat";
 import { PanelBatch } from "./PanelBatch";
 
-const CHIP: [Tampil, string][] = [["tindak", "Perlu ditindak"], ["habis", "Hampir habis"], ["dulu", "Pakai dulu (ED dekat)"], ["semua", "Semua obat"]];
+const CHIP: [Tampil, string][] = [["tindak", "Perlu ditindak"], ["habis", "Hampir habis"], ["dulu", "Pakai dulu (ED dekat)"], ["lewat", "Lewat ED"], ["semua", "Semua obat"]];
 const KOSONG_PANEL = "Pilih obat untuk melihat batch dan kedaluwarsa.";
 
 /** Stok tab: head with search, filter chips, medicine list and the batch panel. Filtering is client-side over the whole list (a clinic has tens of medicines). */
@@ -30,7 +30,7 @@ export function DaftarStok({ rows, kalimat, aksi, bar, bolehRupiah }: { rows: Ba
 
   const q = cari.trim().toLocaleLowerCase("id");
   // A search looks across every medicine, not only the chosen chip.
-  const daftar = rows.filter((s) => (q ? `${s.nama} ${s.isi}`.toLocaleLowerCase("id").includes(q) : cocokTampil(s, tampil)));
+  const daftar = rows.filter((s) => (q ? cocokCari(s, q) : cocokTampil(s, tampil)));
   const jumlah = (t: Tampil) => rows.filter((s) => cocokTampil(s, t)).length;
   const pilih = rows.find((s) => s.obatId === pilihId);
   const totalBerisiko = rows.filter((s) => s.status === "Perlu dipakai dulu").reduce((t, s) => t + (s.nilaiBerisiko ?? 0), 0);
@@ -40,7 +40,7 @@ export function DaftarStok({ rows, kalimat, aksi, bar, bolehRupiah }: { rows: Ba
       <Hero judul="Stok & opname" kalimat={kalimat}>
         <div className="cari">
           <Ikon nama="magnifying-glass" ukuran={20} className="ico" />
-          <input ref={kotakCari} type="search" aria-label="Cari obat…" placeholder="Cari obat…  ( / )" autoComplete="off" value={cari} onChange={(e) => setCari(e.target.value)} />
+          <input ref={kotakCari} type="search" aria-label="Cari obat atau no. batch…" placeholder="Cari obat atau no. batch…  ( / )" autoComplete="off" value={cari} onChange={(e) => setCari(e.target.value)} />
         </div>
         {aksi}
       </Hero>
@@ -66,7 +66,7 @@ export function DaftarStok({ rows, kalimat, aksi, bar, bolehRupiah }: { rows: Ba
               const r = ringkasStok(s, sekarang);
               return (
                 <button key={s.obatId} className={`orow${pilihId === s.obatId ? " on" : ""}`} onClick={() => setPilihId(s.obatId)}>
-                  <span><b>{s.nama}</b>{s.golongan === "oot" && <> <span className="tag t-kuning">OOT</span></>}<br /><span className="kecil mut">{s.isi}</span></span>
+                  <span><b>{s.nama}</b>{s.golongan === "oot" && <> <span className="tag t-kuning">OOT</span></>}<br /><span className="kecil mut">{golonganRak(s)}</span></span>
                   <span><span className="angka">{angka(s.stok)}</span> <span className="kecil mut">{s.satuan}</span></span>
                   <span className="c3"><span className={`tag ${r.kelas}`}>{r.tag}</span> <span className="kecil">{r.kalimat}</span>
                     {s.nilaiBerisiko !== undefined && s.nilaiBerisiko > 0 && <div className="kecil" style={{ color: "var(--warning)" }}>{rp(s.nilaiBerisiko)} berisiko</div>}</span>

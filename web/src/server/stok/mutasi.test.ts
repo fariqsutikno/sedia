@@ -52,6 +52,15 @@ describe("mutasi stok", () => {
     expect(s.edTerdekatHari).toBeNull();
   }));
 
+  it("batch_lewat_ed_tercatat_terpisah_dan_bisa_dicari_lewat_nomor", () => dalamTx(async (tx, k) => {
+    const { b } = await siapkan(tx, k, "2026-11-01");
+    await catatMutasi(tx, mut(k, b.id, "masuk", 50));
+    const [sebelumSapu] = await bacaStokObat(k, SEKARANG, tx); // sapuan harian belum jalan: status masih SIAP_PAKAI
+    await perbaruiStatusBatch(tx, k, SEKARANG);
+    const [sesudahSapu] = await bacaStokObat(k, SEKARANG, tx);
+    for (const s of [sebelumSapu, sesudahSapu]) expect(s).toMatchObject({ stok: 0, lewatEd: 50, noBatches: ["B1"] });
+  }));
+
   it("keluar_melebihi_stok_ditolak", () => dalamTx(async (tx, k) => {
     const { b } = await siapkan(tx, k, "2027-06-01");
     await catatMutasi(tx, mut(k, b.id, "masuk", 70));

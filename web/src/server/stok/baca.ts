@@ -4,6 +4,7 @@ import { db, type Tx } from "../../db";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { pemasok } from "../../db/schema/pengadaan";
 import { JARAK_BELANJA_HARI, lamaTungguAwal, sdLamaAwal, titikPesanDanIsiSampai } from "../../lib/rumus/pesan";
+import type { GolonganObat } from "../../lib/katalog";
 import { hariIni, hariKeEd, risikoEd, statusStok, type BatchHitung } from "../../lib/rumus/stok";
 
 export type StokObat = {
@@ -12,6 +13,11 @@ export type StokObat = {
   nilaiBerisiko: number; jarang: boolean; lamaKirim: number; status: string; batches: BatchHitung[];
   /** Rantai pesan PRD §3.3-3.4; dasar saran Belanja. */
   titikPesan: number; isiSampai: number;
+  golonganObat: GolonganObat; rak: string | null;
+  /** Jumlah di batch yang sudah lewat ED tapi belum dikeluarkan dari lemari (tidak ikut `stok`). */
+  lewatEd: number;
+  /** Nomor semua batch yang masih ada isinya (termasuk lewat ED), untuk pencarian. */
+  noBatches: string[];
 };
 type Conn = Tx | typeof db;
 
@@ -67,17 +73,20 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
       .leftJoin(pemasok, eq(pemasok.id, obat.pemasokUtamaId))
       .where(and(eq(obat.klinikId, klinikId), eq(obat.aktif, true))),
     conn.select({
-      id: batch.id, obatId: batch.obatId, ed: batch.ed, hargaBeli: batch.hargaBeli,
+      id: batch.id, obatId: batch.obatId, status: batch.status, noBatch: batch.noBatch, ed: batch.ed, hargaBeli: batch.hargaBeli,
       jumlah: sql<string>`coalesce(sum(${mutasiStok.jumlah}), 0)`,
     }).from(batch).leftJoin(mutasiStok, eq(mutasiStok.batchId, batch.id))
-      // A batch past ED is out of stock even if the daily sweep has not flipped its status yet (reads stay side-effect-free).
-      .where(and(eq(batch.klinikId, klinikId), inArray(batch.status, [...BATCH_TERSEDIA]), gte(batch.ed, hariIni(sekarang))))
+      .where(and(eq(batch.klinikId, klinikId), inArray(batch.status, [...BATCH_TERSEDIA, "KEDALUWARSA"])))
       .groupBy(batch.id),
     statistikHarianPerObat(conn, klinikId, sekarang),
   ]);
+  const hariLaluBatas = hariIni(sekarang);
   return obats.map(({ o, lamaKirim }) => {
-    const bs: BatchHitung[] = batches
-      .filter((b) => b.obatId === o.id && Number(b.jumlah) > 0)
+    const isi = batches.filter((b) => b.obatId === o.id && Number(b.jumlah) > 0);
+    // A batch past ED is out of stock even if the daily sweep has not flipped its status yet (reads stay side-effect-free).
+    const lewat = isi.filter((b) => b.ed < hariLaluBatas);
+    const bs: BatchHitung[] = isi
+      .filter((b) => b.ed >= hariLaluBatas && b.status !== "KEDALUWARSA")
       .map((b) => ({ id: b.id, ed: b.ed, jumlah: Number(b.jumlah), hargaBeli: b.hargaBeli ?? o.hargaBeliAcuan ?? 0 })); // [ASUMSI] Q29
     const stok = bs.reduce((s, b) => s + b.jumlah, 0);
     const { d: h, sd: sdHarian } = harian.get(o.id) ?? { d: 0, sd: 0 };
@@ -95,6 +104,7 @@ export async function bacaStokObat(klinikId: string, sekarang: Date, conn: Conn 
       edTerdekatHari: bs.length ? Math.min(...bs.map((b) => hariKeEd(b.ed, sekarang))) : null,
       nilaiBerisiko: r.nilai, jarang: r.jarang, lamaKirim: lk,
       status: statusStok(stok, titikPesan, r.nilai, r.jarang), batches: bs, titikPesan, isiSampai,
+      golonganObat: o.golonganObat, rak: o.rak, lewatEd: lewat.reduce((n, b) => n + Number(b.jumlah), 0), noBatches: isi.map((b) => b.noBatch),
     };
   });
 }

@@ -9,6 +9,7 @@ describe("wire stok", () => {
     const w = stokKeWire({
       obatId: "x", nama: "n", isi: "i", golongan: "biasa", satuan: "tablet", stok: 10, harian: 0.5, hariCukup: Infinity,
       edTerdekatHari: null, nilaiBerisiko: 1500, jarang: false, lamaKirim: 2, status: "Cukup", titikPesan: 5, isiSampai: 50,
+      golonganObat: "bebas", rak: null, lewatEd: 0, noBatches: [],
     });
     expect(w).toMatchObject({ obat_id: "x", stok: "10", harian: "0.5", hari_cukup: null, ed_terdekat_hari: null, nilai_berisiko: 1500, lama_kirim: 2 });
   });
