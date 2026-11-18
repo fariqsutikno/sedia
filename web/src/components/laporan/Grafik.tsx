@@ -1,69 +1,68 @@
 import { bulanPendek } from "../../lib/tanggal";
 
-const LEBAR = 520;
-const BARIS = 24;
-const LABEL_KIRI = 150;
-const LABEL_KANAN = 110;
-const TINGGI_KOLOM = 160;
-const UKURAN = { tengah: 2, jarakBaris: 10, ujungKanan: 6, ruangBawah: 30, tepiKolom: 0.15, lebarKolom: 0.7, atasKolom: 14, labelBawah: 28, angkaAtas: 10, tepiKelompok: 0.1, geserSeri: 0.4, lebarSeri: 0.36 } as const;
-const U = UKURAN;
-const WARNA = { dipilih: "#1F6FEB", banding: "#8FA3BD", lain: "#A9C8F5", tahunLalu: "#C9D5E5" } as const;
+const TINGGI_BATANG_PX = 140;
+const PERSEN = 100;
 
-/** Batang mendatar terurut (penyakit, obat). Lebar batang = nilai / nilai terbesar; baris pertama harus terbesar. */
-export function BatangMendatar({ baris, aria }: { baris: { label: string; nilai: number; teks: string }[]; aria: string }) {
+/** Batang mendatar terurut (penyakit, obat). Lebar batang = nilai / nilai terbesar; baris pertama harus terbesar. Kode (ICD) tampil sebagai pil abu. */
+export function BatangMendatar({ baris, aria }: { baris: { nama: string; kode?: string; nilai: number; teks: string }[]; aria: string }) {
   const maks = Math.max(1, ...baris.map((b) => b.nilai));
-  const area = LEBAR - LABEL_KIRI - LABEL_KANAN;
   return (
-    <svg viewBox={`0 0 ${LEBAR} ${baris.length * BARIS + BARIS}`} role="img" aria-label={aria} className="lp-grafik">
-      {baris.map((b, i) => (
-        <g key={b.label} transform={`translate(0 ${i * BARIS + BARIS / U.tengah})`}>
-          <title>{`${b.label}: ${b.teks}`}</title>
-          <text x={0} y={BARIS / U.tengah} className="lp-label" dominantBaseline="middle">{b.label}</text>
-          <rect x={LABEL_KIRI} y={4} width={(b.nilai / maks) * area} height={BARIS - U.jarakBaris} rx={4} fill={WARNA.dipilih} />
-          <text x={LABEL_KIRI + (b.nilai / maks) * area + U.ujungKanan} y={BARIS / U.tengah} className="lp-label" dominantBaseline="middle">{b.teks}</text>
-        </g>
+    <div className="lp-hb-daftar" role="img" aria-label={aria}>
+      {baris.map((b) => (
+        <div key={b.nama + (b.kode ?? "")} className="lp-hb" title={`${b.nama}: ${b.teks}`}>
+          <span className="lp-hb-nama">{b.nama}{b.kode && <span className="tag t-abu">{b.kode}</span>}</span>
+          <div className="lp-hb-bar" style={{ width: `${(b.nilai / maks) * PERSEN}%` }} />
+          <span className="lp-hb-nilai">{b.teks}</span>
+        </div>
       ))}
-    </svg>
+    </div>
   );
 }
 
-/** Kolom kunjungan per bulan, dua seri (tahun ini dan tahun lalu); bulan terpilih dan pembanding diwarnai. */
+/** Kolom HTML dengan tinggi piksel tetap, supaya huruf tidak ikut membesar saat kartu melebar. */
+function Kolom({ nilai, maks, kelas, judul, angka }: { nilai: number; maks: number; kelas: string; judul: string; angka?: boolean }) {
+  return (
+    <div className="lp-kol-batang" title={judul}>
+      <span className="lp-kol-angka">{angka ? nilai : ""}</span>
+      <div className={`lp-kol-bar ${kelas}`} style={{ height: `${(nilai / maks) * TINGGI_BATANG_PX}px` }} />
+    </div>
+  );
+}
+
+/** Kolom kunjungan per bulan (tahun ini); bulan terpilih dan pembanding diwarnai, tahun lalu di tooltip. */
 export function KolomBulan({ ini, lalu, dipilih, banding, tahun, tampilAngka }: { ini: number[]; lalu: number[]; dipilih: number[]; banding: number[]; tahun: number; tampilAngka: boolean }) {
   const maks = Math.max(1, ...ini, ...lalu);
-  const lebarKolom = LEBAR / ini.length;
   return (
-    <svg viewBox={`0 0 ${LEBAR} ${TINGGI_KOLOM + U.ruangBawah}`} role="img" aria-label={`Kunjungan per bulan ${tahun}`} className="lp-grafik">
+    <div className="lp-kol" role="img" aria-label={`Kunjungan per bulan ${tahun}`}>
       {ini.map((n, i) => {
-        const tinggi = (n / maks) * TINGGI_KOLOM;
-        const warna = dipilih.includes(i + 1) ? WARNA.dipilih : banding.includes(i + 1) ? WARNA.banding : WARNA.lain;
+        const sorot = dipilih.includes(i + 1) ? "dipilih" : banding.includes(i + 1) ? "banding" : "lain";
         return (
-          <g key={i} transform={`translate(${i * lebarKolom} 0)`}>
-            <title>{`${bulanPendek(i + 1)} · ${n} kunjungan\n${tahun - 1}: ${lalu[i]}`}</title>
-            <rect x={lebarKolom * U.tepiKolom} y={TINGGI_KOLOM - tinggi + U.atasKolom} width={lebarKolom * U.lebarKolom} height={tinggi} rx={3} fill={warna} />
-            {tampilAngka && (dipilih.includes(i + 1) || banding.includes(i + 1)) && <text x={lebarKolom / U.tengah} y={TINGGI_KOLOM - tinggi + U.angkaAtas} textAnchor="middle" className="lp-label">{n}</text>}
-            <text x={lebarKolom / U.tengah} y={TINGGI_KOLOM + U.labelBawah} textAnchor="middle" className="lp-label">{bulanPendek(i + 1)}</text>
-          </g>
+          <div key={i} className="lp-kol-sel">
+            <Kolom nilai={n} maks={maks} kelas={sorot} judul={`${bulanPendek(i + 1)} · ${n} kunjungan\n${tahun - 1}: ${lalu[i]}`} angka={tampilAngka && sorot !== "lain"} />
+            <span className="lp-kol-bulan">{bulanPendek(i + 1)}</span>
+          </div>
         );
       })}
-    </svg>
+    </div>
   );
 }
 
-/** Kolom berkelompok dengan dua seri (periode ini dan pembanding). */
+/** Kolom berkelompok dengan dua seri (periode ini dan pembanding), lengkap dengan legenda. */
 export function KolomKelompok({ kelompok, seri, aria }: { kelompok: string[]; seri: [{ nama: string; nilai: number[] }, { nama: string; nilai: number[] }]; aria: string }) {
   const maks = Math.max(1, ...seri[0].nilai, ...seri[1].nilai);
-  const lebar = LEBAR / kelompok.length;
   return (
-    <svg viewBox={`0 0 ${LEBAR} ${TINGGI_KOLOM + U.ruangBawah}`} role="img" aria-label={aria} className="lp-grafik">
-      {kelompok.map((k, i) => (
-        <g key={k} transform={`translate(${i * lebar} 0)`}>
-          {seri.map((s, j) => {
-            const tinggi = (s.nilai[i] / maks) * TINGGI_KOLOM;
-            return <g key={s.nama}><title>{`${k} · ${s.nama}: ${s.nilai[i]}`}</title><rect x={lebar * (U.tepiKelompok + j * U.geserSeri)} y={TINGGI_KOLOM - tinggi + U.atasKolom} width={lebar * U.lebarSeri} height={tinggi} rx={3} fill={j === 0 ? WARNA.dipilih : WARNA.tahunLalu} /></g>;
-          })}
-          <text x={lebar / U.tengah} y={TINGGI_KOLOM + U.labelBawah} textAnchor="middle" className="lp-label">{k}</text>
-        </g>
-      ))}
-    </svg>
+    <div>
+      <div className="lp-kol" role="img" aria-label={aria}>
+        {kelompok.map((k, i) => (
+          <div key={k} className="lp-kol-sel">
+            <div className="lp-kol-pasang">
+              {seri.map((s, j) => <Kolom key={s.nama} nilai={s.nilai[i]} maks={maks} kelas={j === 0 ? "dipilih" : "lalu"} judul={`${k} · ${s.nama}: ${s.nilai[i]}`} angka />)}
+            </div>
+            <span className="lp-kol-bulan">{k}</span>
+          </div>
+        ))}
+      </div>
+      <div className="lp-legenda small muted">{seri.map((s, j) => <span key={s.nama}><i className={`lp-kol-bar ${j === 0 ? "dipilih" : "lalu"}`} />{s.nama}</span>)}</div>
+    </div>
   );
 }

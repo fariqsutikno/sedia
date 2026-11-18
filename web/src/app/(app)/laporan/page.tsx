@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { db } from "../../../db";
 import { BatangMendatar, KolomBulan, KolomKelompok } from "../../../components/laporan/Grafik";
-import { Pratinjau } from "../../../components/laporan/Pratinjau";
+import { PeriodeLaporan } from "../../../components/laporan/PeriodeLaporan";
+import { Pratinjau, TabelKertas } from "../../../components/laporan/Pratinjau";
 import { UnduhCsv } from "../../../components/laporan/UnduhCsv";
 import { Hero } from "../../../components/shell/Hero";
 import { rp } from "../../../lib/format";
@@ -96,12 +97,12 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
     penyakit: {
       kalimat: namaTeratas && teratas ? `${namaTeratas} paling banyak (${teratas.kasus} kasus dari ${rIni.n} kunjungan).` : "Belum ada kunjungan berkode pada periode ini.",
       kepala: ["Kode", "Penyakit", "Kasus", "%"], baris: penyakit.slice(0, PENYAKIT_PENUH).map((p) => [p.kode, p.kode === "—" ? "Lainnya (kurang dari 5 kasus)" : namaPenyakit(p.kode), p.kasus, `${persenDari(p.kasus, rIni.n)}%`]),
-      grafik: <BatangMendatar aria="10 besar penyakit" baris={penyakit.slice(0, PENYAKIT_PENUH).map((p) => ({ label: p.kode === "—" ? "Lainnya" : namaPenyakit(p.kode), nilai: p.kasus, teks: `${p.kasus} kasus` }))} />,
+      grafik: <BatangMendatar aria="10 besar penyakit" baris={penyakit.slice(0, PENYAKIT_PENUH).map((p) => ({ nama: p.kode === "—" ? "Lainnya" : namaPenyakit(p.kode), nilai: p.kasus, teks: `${p.kasus} kasus` }))} />,
     },
     obat: {
       kalimat: sortirJumlah[0] ? `${sortirJumlah[0].nama} paling banyak keluar (${sortirJumlah[0].jumlah} ${sortirJumlah[0].satuan}).` : "Belum ada obat keluar pada periode ini.",
       kepala: ["Obat", "Keluar", "Satuan", "Nilai (Rp)"], baris: sortirJumlah.map((o) => [o.nama, o.jumlah, o.satuan, o.nilai]),
-      grafik: <BatangMendatar aria="Obat paling banyak keluar" baris={sortirJumlah.map((o) => ({ label: o.nama, nilai: o.jumlah, teks: `${o.jumlah} ${o.satuan}` }))} />,
+      grafik: <BatangMendatar aria="Obat paling banyak keluar" baris={sortirJumlah.map((o) => ({ nama: o.nama, nilai: o.jumlah, teks: `${o.jumlah} ${o.satuan}` }))} />,
     },
     surat: {
       kalimat: `${rIni.istirahat} surat istirahat (${rIni.hariIstirahat} hari) dan ${rIni.rujuk} rujukan dari ${rIni.n} kunjungan.`,
@@ -119,28 +120,24 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   const pratinjau = (jenisKertas: "kunjungan" | "obat" | "tanya") => (
     <Pratinjau nomor={nomor(jenisKertas)} judul={jenisKertas === "kunjungan" ? "LAPORAN KUNJUNGAN DAN PENYAKIT" : jenisKertas === "obat" ? "LAPORAN PEMAKAIAN OBAT DAN STOK" : `LAPORAN ${(hasilTanya?.judul ?? "").toUpperCase()}`} periode={periode.nama}
       tanggal={hari} jam={jam} penerimaAwal="Atasan UKK dan Yayasan" mengetahui={keuangan ? sesi.nama : "Keuangan kampus"} perawat={lihatKlinis ? sesi.nama : "Perawat UKK"}>
-      {jenisKertas === "kunjungan" && <><Tabel kepala={["", periode.nama, banding.nama]} baris={[["Jumlah kunjungan", rIni.n, rBanding.n], ["Surat keterangan istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Kunjungan diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]]} />
-        <b>Sepuluh penyakit terbanyak</b><Tabel kepala={["Kode ICD-10", "Penyakit", "Kasus", "%"]} baris={templat.penyakit.baris} /></>}
+      {jenisKertas === "kunjungan" && <><TabelKertas kepala={["", periode.nama, banding.nama]} baris={[["Jumlah kunjungan", rIni.n, rBanding.n], ["Surat keterangan istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Kunjungan diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]]} />
+        <b>Sepuluh penyakit terbanyak</b><TabelKertas kepala={["Kode ICD-10", "Penyakit", "Kasus", "%"]} baris={templat.penyakit.baris} /></>}
       {jenisKertas === "obat" && <><p>Obat terpakai {rp(nilaiIni)} untuk {rIni.n} kunjungan ({banding.nama}: {rp(nilaiBanding)}).</p>
-        <Tabel kepala={["Obat", "Keluar", "Nilai"]} baris={obatIni.slice(0, OBAT_GRAFIK).map((o) => [o.nama, `${o.jumlah} ${o.satuan}`, rp(o.nilai)])} />
-        <b>Keadaan stok per {hari}</b><Tabel kepala={["", ""]} baris={[["Nilai stok", rp(stok.nilai)], ["Hampir habis", stok.hampirHabis.join(", ") || "tidak ada"], ["Lewat ED (dikarantina)", `${stok.lewatEd.batch} batch · ${rp(stok.lewatEd.nilai)}`]]} /></>}
-      {jenisKertas === "tanya" && hasilTanya && <><p>{hasilTanya.kalimat}</p><Tabel kepala={hasilTanya.kepala} baris={hasilTanya.baris} /></>}
+        <TabelKertas kepala={["Obat", "Keluar", "Nilai"]} baris={obatIni.slice(0, OBAT_GRAFIK).map((o) => [o.nama, `${o.jumlah} ${o.satuan}`, rp(o.nilai)])} />
+        <b>Keadaan stok per {hari}</b><TabelKertas kepala={["", ""]} baris={[["Nilai stok", rp(stok.nilai)], ["Hampir habis", stok.hampirHabis.join(", ") || "tidak ada"], ["Lewat ED (dikarantina)", `${stok.lewatEd.batch} batch · ${rp(stok.lewatEd.nilai)}`]]} /></>}
+      {jenisKertas === "tanya" && hasilTanya && <><p>{hasilTanya.kalimat}</p><TabelKertas kepala={hasilTanya.kepala} baris={hasilTanya.baris} /></>}
     </Pratinjau>
   );
 
   return (
     <div className="lp-halaman">
       <Hero judul="Laporan" kalimat="Kunjungan, penyakit, dan obat · dari catatan pemeriksaan dan stok"
-        aksiAtas={keuangan ? <Link className="btn lp-kuning" href="/anggaran">LPJ belum diserahkan ›</Link> : undefined} />
-      <form className="card lp-per" method="get" aria-label="Periode">
-        <span className="seg" role="group" aria-label="Jenis periode">{JENIS_PERIODE.map((j) => <Link key={j} href={`/laporan?jenis=${j}&tab=${tab}`} className={jenis === j ? "on" : ""} aria-current={jenis === j}>{JENIS_LABEL[j]}</Link>)}</span>
-        <input type="hidden" name="jenis" value={jenis} /><input type="hidden" name="tab" value={tab} />
-        <select name="p" defaultValue={periode.indeks} aria-label="Pilih periode">{daftar.map((p) => <option key={p.indeks} value={p.indeks}>{p.nama}</option>)}</select>
-        <span className="small muted">dibanding</span>
-        <select name="b" defaultValue={pilihBanding?.indeks ?? ""} disabled={jenis === "tahun"} aria-label="Bandingkan dengan">
-          <option value="">{jenis === "tahun" ? banding.nama : "Periode sebelumnya"}</option>{jenis !== "tahun" && daftar.filter((p) => p.indeks !== periode.indeks).map((p) => <option key={p.indeks} value={p.indeks}>{p.nama}</option>)}</select>
-        <button className="btn sm">Terapkan</button>
-      </form>
+        aksiAtas={keuangan ? <Link className="hbtn kuning" href="/anggaran">LPJ belum diserahkan ›</Link> : undefined}>
+        <div className="glass lp-per">
+          <span className="seg" role="group" aria-label="Jenis periode">{JENIS_PERIODE.map((j) => <Link key={j} href={`/laporan?jenis=${j}&tab=${tab}`} className={jenis === j ? "on" : ""} aria-current={jenis === j}>{JENIS_LABEL[j]}</Link>)}</span>
+          <PeriodeLaporan jenis={jenis} tab={tab} daftar={daftar} periode={periode.indeks} banding={pilihBanding?.indeks} bandingOtomatis={banding.nama} />
+        </div>
+      </Hero>
       <form className="card ai lp-tanya" method="get" aria-label="Tanya laporan"><b className="small">✦ Tanya laporan</b>
         <input type="hidden" name="jenis" value={jenis} /><input type="hidden" name="p" value={periode.indeks} /><input type="hidden" name="tab" value={tab} />
         <input type="search" name="q" defaultValue={pertanyaan} aria-label="Pertanyaan laporan" placeholder="mis. obat paling banyak keluar bulan ini" /><button className="btn pri">Buat laporan</button>
@@ -173,9 +170,9 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
             <p className="small muted">Selisih dibanding {banding.nama}. Diwakilkan = obat diambilkan teman.</p>
             <KolomBulan ini={tahunIniBulan} lalu={perBulanLalu} dipilih={periode.bulan} banding={banding.tahun === tahun ? banding.bulan : []} tahun={tahun} tampilAngka={periode.bulan.length <= BULAN_PER_TRIWULAN} />
             <p className="small muted">Arahkan ke batang untuk angka {tahun - 1}.</p></section>
-          <section className="card ai" aria-label="SEDIA ✦"><b className="small">SEDIA ✦</b><p>{namaTeratas ? `${namaTeratas} paling banyak. ` : ""}Rujukan {rIni.rujuk}. Bisa salah; cek angka di tabel.</p></section>
+          <section className="card ai" aria-label="SEDIA ✦"><b className="small">SEDIA ✦</b><p>{namaTeratas ? `${namaTeratas} paling banyak. ` : ""}Rujukan {rIni.rujuk}.</p></section>
           <section className="card" aria-label="Penyakit terbanyak"><div className="between"><h2>Penyakit terbanyak</h2><span className="small muted">kode penyakit utama (ICD-10)</span></div>
-            {penyakit.length ? <BatangMendatar aria="Penyakit terbanyak" baris={penyakit.slice(0, sepuluh ? PENYAKIT_PENUH : PENYAKIT_RINGKAS).map((p) => ({ label: p.kode === "—" ? "Lainnya" : `${namaPenyakit(p.kode)} ${p.kode}`, nilai: p.kasus, teks: `${p.kasus} · ${persenDari(p.kasus, rIni.n)}%` }))} /> : <p className="small muted">Belum ada kunjungan berkode pada periode ini.</p>}
+            {penyakit.length ? <BatangMendatar aria="Penyakit terbanyak" baris={penyakit.slice(0, sepuluh ? PENYAKIT_PENUH : PENYAKIT_RINGKAS).map((p) => ({ nama: p.kode === "—" ? "Lainnya" : namaPenyakit(p.kode), kode: p.kode === "—" ? undefined : p.kode, nilai: p.kasus, teks: `${p.kasus} · ${persenDari(p.kasus, rIni.n)}%` }))} /> : <p className="small muted">Belum ada kunjungan berkode pada periode ini.</p>}
             <Link className="btn sm" href={href({ sepuluh: sepuluh ? "" : "1" })}>{sepuluh ? "5 besar saja" : "Lihat 10 besar"}</Link>
             <details><summary>Lihat sebagai tabel, dengan {banding.nama}</summary>
               <Tabel kepala={["Kode", "Penyakit", "Kasus", banding.nama, "Selisih"]} baris={penyakit.slice(0, PENYAKIT_PENUH).map((p) => { const lalu = penyakitBanding.find((x) => x.kode === p.kode)?.kasus ?? 0; return [p.kode, p.kode === "—" ? "Lainnya" : namaPenyakit(p.kode), p.kasus, lalu, selisih(p.kasus, lalu).teks]; })} /></details>
@@ -187,7 +184,7 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
         <div className="lp-gb"><div className="lp-kolom">
           <section className="card" aria-label="Pemakaian obat"><div className="between"><h2>Pemakaian obat</h2><span className="tag t-biru">{periode.nama}</span></div>
             <p className="lp-kesimpulan">Obat terpakai senilai <b>{rp(nilaiIni)}</b>{bedaTeks(nilaiIni, nilaiBanding) ? `, ${bedaTeks(nilaiIni, nilaiBanding)} ${banding.nama}` : ""}.{rIni.n > 0 && <> Rata-rata <b>{rp(nilaiIni / rIni.n)} per kunjungan</b>.</>}</p>
-            {obatIni.length ? <BatangMendatar aria="Pemakaian obat menurut nilai" baris={obatIni.slice(0, OBAT_RINGKAS).map((o) => ({ label: o.nama, nilai: o.nilai, teks: rp(o.nilai) }))} /> : <p className="small muted">Belum ada obat keluar pada periode ini.</p>}
+            {obatIni.length ? <BatangMendatar aria="Pemakaian obat menurut nilai" baris={obatIni.slice(0, OBAT_RINGKAS).map((o) => ({ nama: o.nama, nilai: o.nilai, teks: rp(o.nilai) }))} /> : <p className="small muted">Belum ada obat keluar pada periode ini.</p>}
             <details><summary>Lihat sebagai tabel</summary><Tabel kepala={["Obat", "Keluar", "Nilai", banding.nama]} baris={obatIni.slice(0, OBAT_GRAFIK).map((o) => [o.nama, `${o.jumlah} ${o.satuan}`, rp(o.nilai), rp(obatBanding.find((x) => x.nama === o.nama)?.nilai ?? 0)])} /></details>
             <p className="small muted">Nilai = jumlah keluar × harga beli batch. Ini pemakaian, bukan belanja; belanja ada di Anggaran & kas.</p></section>
           <section className="card" aria-label="Keadaan stok"><div className="between"><h2>Keadaan stok</h2><span className="small muted">hari ini</span></div>
