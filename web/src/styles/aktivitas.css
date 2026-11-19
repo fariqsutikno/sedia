@@ -8,6 +8,7 @@
 .ak-seb{color:var(--ink-muted);text-decoration:line-through;text-decoration-color:#B8C4D4}
 .ak-lagi{display:flex;justify-content:center;margin:12px 0}
 .ak-panel{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.ak-panel label{font-weight:700;font-size:13px}
 .ak-rentang{grid-column:1/-1}
 .ak-hari{margin:16px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-muted)}
 .ak-linimasa{padding:6px 12px}
@@ -29,7 +30,7 @@
 .ak-kosong{text-align:center;padding:24px}
 .geser{overflow-x:auto}
 @media (max-width:800px){.ak-panel{grid-template-columns:1fr 1fr}.ak-tabel thead{display:none}.ak-tabel tr{display:grid;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line)}.ak-tabel td{border:0;padding:0}.ak-tabel td:empty{display:none}}
-.ak-cek{padding:0}.ak-cek>p.small{padding:14px 18px 0}
+.ak-cek{padding:0}.ak-pengantar{margin:0 4px 10px}
 .ak-pola{border-top:1px solid var(--line)}
 .ak-pola>summary{display:flex;gap:12px;align-items:flex-start;padding:12px 18px;cursor:pointer;list-style:none}
 .ak-pola>summary .ak-label{min-width:64px;text-align:center}

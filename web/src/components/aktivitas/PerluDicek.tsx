@@ -10,8 +10,9 @@ const href = (p: Pola) => ("q" in p.saringan ? `/aktivitas?q=${encodeURIComponen
 
 export function PerluDicek({ hasil }: { hasil: Hasil }) {
   return (
-    <section className="card ak-cek" aria-label="Perlu dicek">
-      <p className="small muted">Pola yang tidak biasa dibanding kebiasaan UKK ini, ditandai SEDIA ✦. <b>Bukan tuduhan</b>; lihat dulu, lalu tandai hasilnya.</p>
+    <>
+      <p className="small muted ak-pengantar">Pola yang tidak biasa dibanding kebiasaan UKK ini, ditandai SEDIA ✦. <b>Bukan tuduhan</b>; lihat dulu, lalu tandai hasilnya.</p>
+      <section className="card ak-cek" aria-label="Perlu dicek">
       {hasil.belum.length === 0 ? <p className="muted ak-kosong">Tidak ada yang perlu dicek.</p> : hasil.belum.map((p, i) => (
         <details key={`${p.pola}:${p.kunci}`} name="pola" className="ak-pola" open={i === 0}>
           <summary><span className={`ak-label ${NAMA_TINGKAT[p.tingkat][1]}`}>{NAMA_TINGKAT[p.tingkat][0]}</span>
@@ -27,6 +28,7 @@ export function PerluDicek({ hasil }: { hasil: Hasil }) {
           <ul>{hasil.sudah.map((s, i) => <li key={i}>{s.judul} · {s.obyek} → <b>{NAMA_HASIL[s.hasil]}</b></li>)}</ul></details>
       )}
       <Toast />
-    </section>
+      </section>
+    </>
   );
 }

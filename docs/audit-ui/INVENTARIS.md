@@ -159,12 +159,13 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] Tindakan (halaman-baru): tabel, editor, urutan; tarif tetap di Pengaturan; "perlu tanda vital" tersimpan tetapi belum mengubah form Pemeriksaan
 
 ## 11. Catatan aktivitas · PROTO aktivitas.html · APP `components/aktivitas/*`
-- [~] Hero; seg Semua catatan / Perlu dicek (✦ penanda)
-- [ ] Cari + Filter (Orang, Jenis, Dari, Sampai) + Linimasa/Tabel + Ekspor CSV
-- [ ] Linimasa: judul hari, baris (jam, avatar, oleh, apa, tag jenis, sebelum→sesudah dicoret, alasan), tampilkan lebih banyak
-- [ ] Tabel: kolom Waktu/Oleh/Jenis/Apa/Sebelum→sesudah/Alasan
-- [ ] Perlu dicek: kartu (pola selisih/harga/koreksi, Lihat catatannya, Wajar, Sudah ditindak) · APP `PerluDicek`
-- [ ] Keadaan kosong, hasil cari kosong
+- [x] Hero; seg Semua catatan / Perlu dicek (✦ penanda)
+- [x] Cari + Filter (Orang, Jenis, Dari, Sampai) + Linimasa/Tabel + Ekspor CSV
+- [x] Linimasa: judul hari, baris (jam, avatar, oleh, apa, tag jenis, sebelum→sesudah dicoret, alasan), tampilkan lebih banyak
+- [x] Tabel: kolom Waktu/Oleh/Jenis/Apa/Sebelum→sesudah/Alasan
+- [x] Perlu dicek: kartu (pola selisih/harga/koreksi, Lihat catatannya, Wajar, Sudah ditindak) · APP `PerluDicek`
+- [x] Keadaan kosong, hasil cari kosong
+- Selisih sengaja: warna avatar per orang dari hash (prototipe hanya 2 warna tetap); data nyata penuh catatan "Masuk berhasil" sehingga linimasa tampak lebih panjang dari prototipe; tab Perlu dicek hanya Keuangan dan memakai ✦ (hak `selisih_stok`)
 
 ## 12. Pengaturan · PROTO pengaturan.html (+ halaman-baru/pengaturan-*) · APP `components/pengaturan/*`
 - [~] Hero + cari pengaturan; kiri: 16 bagian berkelompok; kanan: isi bagian; HP: daftar → bagian ("‹ Semua pengaturan")
