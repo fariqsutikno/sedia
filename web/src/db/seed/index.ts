@@ -4,6 +4,7 @@ import { db, type Tx } from "../index";
 import { klinik } from "../schema/klinik";
 import { batch, kelompokPenyakit, mutasiStok, obat } from "../schema/obat";
 import { isiPenyakitBawaan } from "../../server/katalog/penyakit";
+import { isiTindakanBawaan } from "../../server/katalog/tindakan";
 import { paket, pengguna } from "../schema/orang";
 import { katalogPemasok, pemasok } from "../schema/pengadaan";
 import { catatAktivitas } from "../../server/audit/catat";
@@ -93,6 +94,7 @@ export async function seed(conn: Tx | typeof db, sekarang: Date): Promise<{ klin
       }
     }
     await isiPenyakitBawaan(tx, klinikId);
+    await isiTindakanBawaan(tx, klinikId);
     await perbaruiStatusBatch(tx, klinikId, sekarang);
 
     const hash = (s: string) => hashSandi(s);

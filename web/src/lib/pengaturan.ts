@@ -15,7 +15,7 @@ export const BAGIAN: readonly Bagian[] = [
   { id: "rujukan", grup: "Pemeriksaan", judul: "Tujuan rujukan", pemilik: "perawat", ket: "Muncul di surat rujukan.", kata: "rujuk puskesmas rs klinik igd", tersedia: true },
   { id: "aturan", grup: "Pemeriksaan", judul: "Pilihan aturan pakai", pemilik: "perawat", ket: "Pilihan cepat di kartu obat.", kata: "dosis 3x1 sesudah makan", tersedia: true },
   { id: "paket", grup: "Pemeriksaan", judul: "Saran obat per penyakit", pemilik: "perawat", ket: "Pindah ke Katalog.", kata: "paket sedia icd resep", tersedia: true },
-  { id: "tindakan", grup: "Pemeriksaan", judul: "Pilihan tindakan", pemilik: "perawat", ket: "Tombol cepat di form periksa.", kata: "kompres nebulizer rawat luka", tersedia: true },
+  { id: "tindakan", grup: "Pemeriksaan", judul: "Pilihan tindakan", pemilik: "perawat", ket: "Pindah ke Katalog.", kata: "kompres nebulizer rawat luka", tersedia: true },
   { id: "bhp", grup: "Pemeriksaan", judul: "Bahan habis pakai per tindakan", pemilik: "perawat", ket: "Biaya layanan tiap tindakan; dipakai Biaya pelayanan.", kata: "bhp biaya layanan kasa kapas plester alkohol strip gula darah tindakan", tersedia: true },
   { id: "antre", grup: "Antrean & TV", judul: "Cara antre & layar TV", pemilik: "perawat", ket: "Berlaku di kios dan layar TV.", kata: "antrian nomor kios pindai ktm tv teks berjalan", tersedia: true },
   { id: "kalender", grup: "Kalender", judul: "Kalender akademik & Hijriah", pemilik: "keuangan", ket: "Dipakai perkiraan kunjungan dan tanggal surat.", kata: "semester uas libur ramadhan hijriah tanggal", tersedia: true },
@@ -31,7 +31,7 @@ export const NAMA_PEMILIK: Record<Pemilik, { tanda: string; kelas: string }> = {
 };
 
 /** Bagian berversi menyimpan riwayat (semua yang punya nilai di tabel pengaturan). */
-export const KUNCI_TERSIMPAN = ["wakil", "rujukan", "aturan", "tindakan", "bhp", "jasa", "ukk", "antre"] as const;
+export const KUNCI_TERSIMPAN = ["wakil", "rujukan", "aturan", "bhp", "jasa", "ukk", "antre"] as const;
 export type KunciTersimpan = (typeof KUNCI_TERSIMPAN)[number];
 
 export type PengaturanPeriksa = { aturan: string[]; tindakan: string[]; rujukan: string[]; maksWakil: number };
@@ -43,7 +43,9 @@ export const TAMPIL_TV = ["nomor", "inisial"] as const;
 export type Antre = { cara: (typeof CARA_ANTRE)[number]; judulTv: string; tampil: (typeof TAMPIL_TV)[number]; teksJalan: string };
 export const MAKS_TEKS_JALAN = 160;
 export type NilaiPengaturan = {
-  wakil: { maks: number }; rujukan: string[]; aturan: string[]; tindakan: string[];
+  wakil: { maks: number }; rujukan: string[]; aturan: string[];
+  /** Dibaca dari tabel `tindakan` (Katalog), bukan disimpan di pengaturan: semua yang aktif, dan yang tampil sebagai tombol cepat. */
+  tindakan: string[]; tindakanCepat: string[];
   bhp: Record<string, number>; jasa: { dasar: number; tindakan: Record<string, number> };
   ukk: { nama: string; alamat: string; npwp: string }; antre: Antre;
 };
@@ -52,7 +54,7 @@ export const NILAI_BAWAAN: NilaiPengaturan = {
   ukk: { nama: "", alamat: "", npwp: "" },
   // Bawaan "nomor" (bukan "masuk" seperti PRD): kios dan layar TV sudah dipakai dengan alur ambil nomor.
   antre: { cara: "nomor", judulTv: "", tampil: "nomor", teksJalan: "Mohon menunggu dengan tenang. Darurat? Langsung ketuk pintu." },
-  wakil: { maks: WAKIL_AWAL }, rujukan: [...TUJUAN_RUJUKAN], aturan: [...ATURAN_PAKAI], tindakan: [...TINDAKAN_BAKU],
+  wakil: { maks: WAKIL_AWAL }, rujukan: [...TUJUAN_RUJUKAN], aturan: [...ATURAN_PAKAI], tindakan: [...TINDAKAN_BAKU], tindakanCepat: [...TINDAKAN_BAKU],
   bhp: { ...TARIF_AWAL.bhp }, jasa: { dasar: TARIF_AWAL.jasaDasar, tindakan: { ...TARIF_AWAL.jasaTindakan } },
 };
 

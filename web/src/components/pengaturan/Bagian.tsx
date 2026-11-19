@@ -52,9 +52,11 @@ function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
     case "wakil": return <FormWakil maks={nilai.wakil.maks} boleh={boleh} />;
     case "rujukan": return <DaftarPilihan kunci="rujukan" daftar={nilai.rujukan} boleh={boleh} label="Tambah tujuan" />;
     case "aturan": return <DaftarPilihan kunci="aturan" daftar={nilai.aturan} boleh={boleh} label="Tambah aturan pakai" />;
-    case "tindakan": return <DaftarPilihan kunci="tindakan" daftar={nilai.tindakan} boleh={boleh} label="Tambah tindakan" />;
+    case "tindakan": return (
+      <div><p>{nilai.tindakan.length} tindakan berlaku. Daftar tindakan, kode ICD-9, tombol cepat, urutan, dan arsip diatur di Katalog.</p>
+        <Link className="btn sm" href="/katalog?tab=tindakan">Buka Katalog › Tindakan</Link></div>);
     case "bhp": return (<><FormTarif kunci="bhp" tindakan={nilai.tindakan} nilai={nilai.bhp} boleh={boleh} />
-      <p className="small muted">Kasa, kapas, plester, alkohol, strip gula darah. Tindakan baru di Pilihan tindakan otomatis muncul di sini (Rp 0).</p>
+      <p className="small muted">Kasa, kapas, plester, alkohol, strip gula darah. Tindakan baru di Katalog › Tindakan otomatis muncul di sini (Rp 0).</p>
       <p className="pg-biru">Mengubah = membuat versi baru, berlaku mulai hari ini. Kunjungan sebelumnya tetap memakai tarif lama.</p></>);
     case "jasa": return (<><FormTarif kunci="jasa" tindakan={nilai.tindakan} nilai={nilai.jasa.tindakan} dasar={nilai.jasa.dasar} boleh={boleh} />
       <p className="small muted">Nilai jasa = memo di LPJ (“layanan senilai Rp X diberikan gratis”). Gaji perawat dibayar terpisah; bukan beban.</p>

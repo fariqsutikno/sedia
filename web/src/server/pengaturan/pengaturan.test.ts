@@ -56,8 +56,7 @@ describe("pengaturan", () => {
   it("daftar_pilihan_duplikat_ditolak_dan_aturan_tidak_boleh_kosong", () => dalamTx(async (tx, k, u) => {
     await expect(lewat(tx, k, u, PERAWAT, "rujukan", { daftar: ["A", "A"] })).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
     await expect(lewat(tx, k, u, PERAWAT, "aturan", { daftar: [] })).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
-    await lewat(tx, k, u, PERAWAT, "tindakan", { daftar: [] });
-    expect((await bacaNilai(tx, k)).tindakan).toEqual([]);
+    await expect(lewat(tx, k, u, PERAWAT, "tindakan", { daftar: [] })).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN" }); // pindah ke Katalog › Tindakan
   }));
 
   it("tarif_berversi_kunjungan_lama_tetap_tarif_lama", () => dalamTx(async (tx, k, u) => {

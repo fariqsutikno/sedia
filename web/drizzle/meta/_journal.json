@@ -176,6 +176,13 @@
       "when": 1795054034002,
       "tag": "0024_npwp_pemasok",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795072465322,
+      "tag": "0025_tindakan",
+      "breakpoints": true
     }
   ]
 }

@@ -54,11 +54,10 @@ const BACA: Record<KunciTersimpan, (m: Masukan, lama: NilaiPengaturan) => Baca> 
   },
   rujukan: (m, lama) => { const b = daftarTeks(m, "daftar", 1); return { baru: b, aksi: b.length > lama.rujukan.length ? "Tambah pilihan" : "Hapus pilihan", ringkas: () => diff(lama.rujukan, b) }; },
   aturan: (m, lama) => { const b = daftarTeks(m, "daftar", 1); return { baru: b, aksi: b.length > lama.aturan.length ? "Tambah pilihan" : "Hapus pilihan", ringkas: () => diff(lama.aturan, b) }; },
-  tindakan: (m, lama) => { const b = daftarTeks(m, "daftar"); return { baru: b, aksi: b.length > lama.tindakan.length ? "Tambah pilihan" : "Hapus pilihan", ringkas: () => diff(lama.tindakan, b) }; },
-  bhp: (m, lama) => { const b = petaTarif(m, "bhp"); return { baru: b, aksi: "Versi baru BHP", ringkas: () => `BHP ${diffPeta(lama.bhp, b)}` }; },
+  bhp: (m, lama) => { const b = { ...lama.bhp, ...petaTarif(m, "bhp") }; return { baru: b, aksi: "Versi baru BHP", ringkas: () => `BHP ${diffPeta(lama.bhp, b)}` }; },
   jasa: (m, lama) => {
     const dasar = nilaiTarif(m.mentah("dasar"));
-    const tindakan = petaTarif(m, "tindakan");
+    const tindakan = { ...lama.jasa.tindakan, ...petaTarif(m, "tindakan") };
     return { baru: { dasar, tindakan }, aksi: "Versi baru tarif jasa", ringkas: () => (dasar !== lama.jasa.dasar ? `Tarif jasa per kunjungan: ${rp(lama.jasa.dasar)} → ${rp(dasar)}` : `Tarif jasa ${diffPeta(lama.jasa.tindakan, tindakan)}`) };
   },
   antre: (m, lama) => {

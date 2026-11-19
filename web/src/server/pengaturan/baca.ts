@@ -5,6 +5,7 @@ import { klinik } from "../../db/schema/klinik";
 import { pengguna } from "../../db/schema/orang";
 import { pengaturan, pengaturanVersi } from "../../db/schema/pengaturan";
 import { TARIF_AWAL, type TarifVersi } from "../../lib/acuanBiaya";
+import { namaTindakanBerlaku } from "../katalog/tindakan";
 import { BAGIAN, KUNCI_TERSIMPAN, NILAI_BAWAAN, type KunciTersimpan, type NilaiPengaturan } from "../../lib/pengaturan";
 
 type Conn = Tx | typeof db;
@@ -13,11 +14,12 @@ export type Jejak = { apa: string; oleh: string | null; kapan: Date };
 
 /** Nilai berlaku semua bagian: baris pengaturan bila ada, selain itu nilai bawaan (ukk: dari baris klinik). */
 export async function bacaNilai(conn: Conn, klinikId: string): Promise<NilaiPengaturan> {
-  const [rows, [k]] = await Promise.all([
+  const [rows, [k], tindakan] = await Promise.all([
     conn.select().from(pengaturan).where(eq(pengaturan.klinikId, klinikId)),
     conn.select({ nama: klinik.nama, alamat: klinik.alamat, npwp: klinik.npwp }).from(klinik).where(eq(klinik.id, klinikId)),
+    namaTindakanBerlaku(conn, klinikId),
   ]);
-  const hasil: NilaiPengaturan = { ...NILAI_BAWAAN, ukk: { nama: k?.nama ?? "", alamat: k?.alamat ?? "", npwp: k?.npwp ?? "" } };
+  const hasil: NilaiPengaturan = { ...NILAI_BAWAAN, tindakan: tindakan.semua, tindakanCepat: tindakan.cepat, ukk: { nama: k?.nama ?? "", alamat: k?.alamat ?? "", npwp: k?.npwp ?? "" } };
   for (const r of rows) if ((KUNCI_TERSIMPAN as readonly string[]).includes(r.kunci)) (hasil as Record<string, unknown>)[r.kunci] = r.isi;
   return hasil;
 }

@@ -7,7 +7,7 @@ test.beforeAll(() => { execSync("pnpm seed", { stdio: "pipe" }); });
 test("Perawat: tab, cari, profil obat, tambah, ubah golongan, arsip dan pulihkan; pemasok HP divalidasi", async ({ page }) => {
   await masukSebagai(page, "laila", "/katalog");
   await expect(page.getByRole("heading", { level: 1, name: "Katalog" })).toBeVisible();
-  await expect(page.getByRole("tab")).toHaveCount(3);
+  await expect(page.getByRole("tab")).toHaveCount(4);
   await expect(page.getByRole("region", { name: "Paling sering di UKK" })).toContainText("Batuk pilek");
   await page.getByRole("link", { name: /Batuk pilek/ }).first().click();
   await expect(page.getByRole("region", { name: "Profil Batuk pilek" })).toContainText("Paket saran obat");
@@ -150,4 +150,62 @@ test("Laci profil: galat jaringan tampil berbahasa awam dengan Coba lagi", async
   await page.unroute("**/api/v1/katalog/profil/**");
   await page.getByRole("button", { name: "Coba lagi" }).click();
   await expect(page.getByRole("dialog", { name: "Profil" })).toContainText("Stok sekarang");
+});
+
+test("Perawat menambah tindakan lalu muncul sebagai tombol di Pemeriksaan; diarsipkan lalu hilang", async ({ page }) => {
+  const nama = `Suntik uji ${Date.now()}`;
+  const mulaiKunjungan = async () => {
+    await page.goto("/pemeriksaan");
+    await page.getByRole("button", { name: "Darurat", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Kunjungan darurat" });
+    await dialog.getByRole("button", { name: "Tamu · tulis nama" }).click();
+    await dialog.getByLabel("Nama tamu").fill("Tamu uji tindakan");
+    await dialog.getByRole("button", { name: "Mulai" }).click();
+    return page.getByRole("region", { name: "Kunjungan" });
+  };
+  const batalkan = async (kunjungan: ReturnType<typeof page.getByRole>) => {
+    await kunjungan.getByRole("button", { name: "Batalkan" }).click();
+    await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Salah pilih orang" }).click();
+  };
+
+  await masukSebagai(page, "laila", "/katalog?tab=tindakan&tambah=1");
+  await expect(page.getByRole("tab", { name: /Tindakan/ })).toHaveAttribute("aria-selected", "true");
+  const tambah = page.getByRole("button", { name: "Tambah tindakan" });
+  await expect(page.getByLabel("Nama tindakan")).toBeFocused();
+  await expect(tambah).toBeDisabled();
+  await page.getByLabel("Nama tindakan").fill("Kompres");
+  await expect(page.getByText("Nama ini sudah ada di daftar")).toBeVisible();
+  await page.getByLabel("Nama tindakan").fill(nama);
+  await page.getByLabel("Kode ICD-9-CM (boleh kosong)").fill("abc");
+  await expect(page.getByText("Kode tidak sah. Contoh: 86.28")).toBeVisible();
+  await expect(tambah).toBeDisabled();
+  await page.getByLabel("Kode ICD-9-CM (boleh kosong)").fill("99.29");
+  await page.getByLabel("Nama tindakan").press("Enter");
+  await expect(page.getByRole("region", { name: `Editor ${nama}` })).toContainText("Tarif berlaku sekarang");
+  await expect(page.getByRole("link", { name: `Buka ${nama}` })).toBeVisible();
+
+  let kunjungan = await mulaiKunjungan();
+  await expect(kunjungan.getByRole("button", { name: nama })).toBeVisible();
+  await batalkan(kunjungan);
+
+  await page.goto("/katalog?tab=tindakan");
+  await page.getByRole("link", { name: `Buka ${nama}` }).click();
+  await page.getByRole("button", { name: "Arsipkan", exact: true }).click();
+  await page.getByRole("button", { name: "Ya, arsipkan" }).click();
+  await expect(page.getByRole("link", { name: `Buka ${nama}` })).toHaveCount(0);
+  kunjungan = await mulaiKunjungan();
+  await expect(kunjungan.getByRole("button", { name: "Kompres" })).toBeVisible();
+  await expect(kunjungan.getByRole("button", { name: nama })).toHaveCount(0);
+  await batalkan(kunjungan);
+});
+
+test("Keuangan melihat tab Tindakan tanpa tombol ubah; API menolak", async ({ page }) => {
+  await masukSebagai(page, "wisnu", "/katalog?tab=tindakan");
+  await expect(page.getByRole("link", { name: "+ Tambah tindakan" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Naikkan/ })).toHaveCount(0);
+  const r = await page.request.post("/api/v1/katalog/tindakan/tambah", {
+    headers: { "X-CSRF-Token": (await page.context().cookies()).find((c) => c.name.endsWith("sedia_csrf"))!.value, Origin: "http://localhost:3100" },
+    ["data"]: { nama: "Tidak boleh", kategori: "Umum", boleh_oleh: "perawat_dokter", perlu_vital: false, tombol_cepat: true },
+  });
+  expect(r.status()).toBe(403);
 });
