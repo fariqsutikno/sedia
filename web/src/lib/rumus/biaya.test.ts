@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DAFTAR_TARIF, type TarifVersi } from "../acuanBiaya";
-import { aturPeriode, kalimatTemuan, nilaiJasa, perkiraanBiaya, ringkasBiaya, susunTemuan, tabelSilang, tarifPada, type BarisBiaya } from "./biaya";
+import { aturPeriode, kalimatTemuan, nilaiJasa, perKelompokKunjungan, perkiraanBiaya, ringkasBiaya, susunTemuan, tabelSilang, tarifPada, type BarisBiaya } from "./biaya";
 
 const b = (id: string, tanggal: string, penanggung: BarisBiaya["penanggung"], obat: [string, number, number][], tindakan: string[] = []): BarisBiaya =>
   ({ id, tanggal, penanggung, obat: obat.map(([kelompok, jumlah, biaya]) => ({ kelompok, jumlah, biaya })), tindakan });
@@ -46,5 +46,19 @@ describe("biaya", () => {
     expect(bedaStok.find((x) => x.judul.startsWith("Selisih persediaan"))).toMatchObject({ tingkat: "perhatikan", aksi: { href: "/biaya?tab=lpj" } });
     expect(sehat.some((x) => x.judul.startsWith("Selisih persediaan"))).toBe(false);
     expect(kalimatTemuan(sehat)).toBe("0 perlu diperhatikan, 3 baik. Keuangan UKK sehat.");
+  });
+});
+
+describe("perKelompokKunjungan", () => {
+  it("tiap kunjungan masuk kelompok obat berbiaya terbesar; porsi dan rata-rata dihitung per kelompok", () => {
+    const baris = [
+      { id: "1", tanggal: "2026-11-01", penanggung: "mahasiswi" as const, tindakan: [], obat: [{ kelompok: "Kulit", jumlah: 1, biaya: 300 }, { kelompok: "Lambung", jumlah: 1, biaya: 100 }] },
+      { id: "2", tanggal: "2026-11-02", penanggung: "mahasiswi" as const, tindakan: [], obat: [{ kelompok: "Kulit", jumlah: 1, biaya: 100 }] },
+      { id: "3", tanggal: "2026-11-03", penanggung: "mahasiswi" as const, tindakan: [], obat: [{ kelompok: "Lambung", jumlah: 1, biaya: 50 }] },
+    ];
+    const r = perKelompokKunjungan(baris, () => 10);
+    expect(r[0]).toMatchObject({ kelompok: "Kulit", n: 2, rata: 260 }); // (400+10 + 100+10) / 2 = 260
+    expect(r[0].porsi).toBeCloseTo(2 / 3);
+    expect(r[1]).toMatchObject({ kelompok: "Lambung", n: 1, rata: 60 });
   });
 });

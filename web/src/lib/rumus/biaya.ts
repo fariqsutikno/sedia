@@ -49,6 +49,24 @@ export function perKelompokObat(baris: readonly BarisBiaya[]): { kelompok: strin
   return [...peta].map(([kelompok, biaya]) => ({ kelompok, biaya })).filter((x) => x.biaya > 0).sort((a, b) => b.biaya - a.biaya);
 }
 
+export const MIN_KELOMPOK_KEUANGAN = 5; // Keuangan tidak melihat kelompok penyakit dengan kunjungan lebih sedikit (privasi)
+const PERSEN_SATU = 1;
+
+/**
+ * Rincian "Cara menghitung" kartu Perkiraan: tiap kunjungan masuk satu kelompok penyakit (kelompok obat berbiaya terbesar di kunjungan itu);
+ * porsi = bagian kunjungan, rata = biaya obat + layanan per kunjungan di kelompok itu. `layanan` = biaya layanan satu kunjungan.
+ */
+export function perKelompokKunjungan(baris: readonly BarisBiaya[], layanan: (b: BarisBiaya) => number): { kelompok: string; n: number; porsi: number; rata: number }[] {
+  const peta = new Map<string, { n: number; biaya: number }>();
+  for (const b of baris) {
+    const terbesar = [...b.obat].sort((x, y) => y.biaya - x.biaya)[0];
+    const k = terbesar?.kelompok ?? KELOMPOK_TANPA;
+    const x = peta.get(k) ?? { n: 0, biaya: 0 };
+    peta.set(k, { n: x.n + PERSEN_SATU, biaya: x.biaya + b.obat.reduce((j, o) => j + o.biaya, 0) + layanan(b) });
+  }
+  return [...peta].map(([kelompok, x]) => ({ kelompok, n: x.n, porsi: x.n / (baris.length || PERSEN_SATU), rata: x.biaya / x.n })).sort((a, b) => b.n - a.n);
+}
+
 export type SelSilang = { biaya: number; n: number };
 export type BarisSilang = { kelompok: string; sel: Record<Penanggung, SelSilang>; total: number };
 /** Tabel silang kelompok obat × penanggung; `n` = kunjungan yang memuat kelompok itu (dasar penyembunyian sel kecil). */

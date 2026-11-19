@@ -18,3 +18,5 @@
 .geser{overflow-x:auto}
 @media (max-width:900px){.bi-grid{grid-template-columns:1fr}}
 @media (max-width:560px){.bi-kotak-baris{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bi-lpj{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media (max-width:900px){.bi-lpj{grid-template-columns:1fr}}
+.bi-saring input[type=search]{width:min(261px,100%);flex:none}.bi-saring{align-items:center}

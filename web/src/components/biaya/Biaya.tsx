@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { NAMA_PENANGGUNG, PENANGGUNG } from "../../lib/acuanBiaya";
 import { rp, rpJt } from "../../lib/format";
-import { kalimatTemuan, PER_HALAMAN } from "../../lib/rumus/biaya";
+import { kalimatTemuan, MIN_KELOMPOK_KEUANGAN, PER_HALAMAN } from "../../lib/rumus/biaya";
 import { rpBertanda } from "../../lib/rumus/opname";
 import { bulanPenuh, tglLengkap } from "../../lib/tanggal";
 import type { Biaya } from "../../server/biaya/baca";
 import { GantiTalangan } from "../belanja/AksiUang";
+import { PilihBulan } from "./PilihBulan";
 
 const PENUH = 100;
 const persenBatang = (nilai: number, maks: number) => (maks > 0 ? (nilai / maks) * PENUH : 0);
@@ -54,6 +55,8 @@ export function TabelSilang({ b, periodeTeks }: { b: Biaya; periodeTeks: string 
   );
 }
 
+const PERSEN = 100;
+
 export function KartuPerkiraan({ b }: { b: Biaya }) {
   const [bawah, atas] = b.perkiraan.total;
   return (
@@ -67,6 +70,11 @@ export function KartuPerkiraan({ b }: { b: Biaya }) {
           {b.lihatAnggaran && b.adaAnggaran && <tr><td><b>Sisa anggaran {b.tahun}</b></td><td /><td className="r"><b>{rpJt(b.sisa)}</b></td></tr>}
         </tbody></table></div>
       <p className="small muted">Dari laju kunjungan harian (rata-rata bulan ini dan sepekan terakhir) × biaya rata per kunjungan. Aturan, bukan model; bisa meleset.</p>
+      <details className="tabel"><summary>Cara menghitung · per kelompok penyakit</summary>
+        <p className="small muted">Kunjungan per kelompok (porsi bulan ini × perkiraan total) × biaya rata-rata kelompok itu.{!b.lihatKlinis && ` Kelompok di bawah ${MIN_KELOMPOK_KEUANGAN} kunjungan tidak ditampilkan.`}</p>
+        <div className="tbl"><table><thead><tr><th>Kelompok</th><th className="r">Porsi</th><th className="r">Rata-rata biaya</th></tr></thead>
+          <tbody>{b.kelompokKunjungan.length ? b.kelompokKunjungan.map((x) => <tr key={x.kelompok}><td>{x.kelompok}</td><td className="r">{Math.round(x.porsi * PERSEN)}%</td><td className="r">{rp(Math.round(x.rata))}</td></tr>) : <tr><td colSpan={3} className="muted">Belum ada kunjungan bulan ini.</td></tr>}</tbody></table></div>
+      </details>
     </section>
   );
 }
@@ -107,22 +115,27 @@ export function TabKunjungan({ b, q, penanggung, hal, periodeTeks, ringkasHref }
   const total = saring.length;
   const halaman = Math.min(Math.max(1, hal), Math.max(1, Math.ceil(total / PER_HALAMAN)));
   const tampil = saring.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN);
+  const obat = saring.reduce((n, r) => n + r.obat.reduce((m, o) => m + o.biaya, 0), 0);
+  const layanan = saring.reduce((n, r) => n + b.layananPer(r), 0);
+  const jasa = saring.reduce((n, r) => n + b.jasaPer(r), 0);
   return (
     <section className="card" aria-label="Baris pelayanan">
       <div className="between"><h2>Baris pelayanan</h2><span className="small muted">satu baris per kunjungan selesai · tanpa diagnosis{b.lihatKlinis ? "" : " · tanpa nama"}</span></div>
       <div className="bi-kotak-baris"><Kotak label={`${periodeTeks}${penanggung !== "semua" ? ` · ${NAMA_PENANGGUNG[penanggung as keyof typeof NAMA_PENANGGUNG]}` : ""}`} nilai={`${total} kunjungan`} />
-        <Kotak label="Biaya obat" nilai={rp(saring.reduce((n, r) => n + r.obat.reduce((m, o) => m + o.biaya, 0), 0))} /><Kotak label="Baris" nilai={String(total)} /></div>
+        <Kotak label="Biaya obat" nilai={rp(obat)} /><Kotak label="Biaya layanan" nilai={rp(layanan)} /><Kotak label="Rata-rata / kunjungan" nilai={rp(total ? Math.round((obat + layanan) / total) : 0)} /></div>
+      <p className="small muted">Nilai jasa perawat (memo): {rp(jasa)}</p>
       <form className="row bi-saring" method="get"><input type="hidden" name="tab" value="baris" />
         <input type="search" name="q" defaultValue={q} aria-label="Cari kunjungan" placeholder={b.lihatKlinis ? "Cari nama atau nomor…" : "Cari nomor kunjungan…"} />
         <span className="seg">{(["semua", ...PENANGGUNG] as const).map((p) => <Link key={p} href={ringkasHref({ tab: "baris", q, penanggung: p })} className={penanggung === p ? "on" : ""} aria-current={penanggung === p}>{p === "semua" ? "Semua" : p === "tamu" ? "Tamu" : NAMA_PENANGGUNG[p]}</Link>)}</span></form>
-      <div className="tbl geser"><table><thead><tr><th>Kunjungan</th><th>{b.lihatKlinis ? "Pasien" : "Penanggung"}</th><th className="r">Obat</th><th className="r">Layanan</th></tr></thead>
+      <div className="tbl geser"><table><thead><tr><th>Kunjungan</th><th>{b.lihatKlinis ? "Pasien" : "Penanggung"}</th><th className="r">Obat</th><th className="r">Layanan</th><th className="r">Jasa (memo)</th></tr></thead>
         <tbody>
           {tampil.length ? tampil.map((r) => (
             <tr key={r.id}><td><b>{r.nomor}</b><div className="small muted">{tglLengkap(r.tanggal)} · {r.jam}</div></td>
               <td>{b.lihatKlinis ? <>{r.pasien}<div className="small muted">{NAMA_PENANGGUNG[r.penanggung]}</div></> : NAMA_PENANGGUNG[r.penanggung]}</td>
               <td className="r">{rp(r.obat.reduce((n, o) => n + o.biaya, 0))}{b.lihatKlinis && <div className="small muted">{r.obatNama?.length ? r.obatNama.join(", ") : "—"}</div>}</td>
-              <td className="r">{rp(b.layananPer(r))}{b.lihatKlinis && r.tindakan.length > 0 && <div className="small muted">{r.tindakan.join(", ")}</div>}</td></tr>
-          )) : <tr><td colSpan={4} className="muted">Tidak ada.</td></tr>}
+              <td className="r">{rp(b.layananPer(r))}{b.lihatKlinis && r.tindakan.length > 0 && <div className="small muted">{r.tindakan.join(", ")}</div>}</td>
+              <td className="r">{rp(b.jasaPer(r))}</td></tr>
+          )) : <tr><td colSpan={5} className="muted">Tidak ada.</td></tr>}
         </tbody></table></div>
       {total > PER_HALAMAN && (
         <div className="between"><span className="small muted">{(halaman - 1) * PER_HALAMAN + 1}–{Math.min(total, halaman * PER_HALAMAN)} dari {total}</span>
@@ -133,12 +146,22 @@ export function TabKunjungan({ b, q, penanggung, hal, periodeTeks, ringkasHref }
   );
 }
 
+/** Nilai pengurang bertanda minus; nol ditulis Rp 0, bukan "Rp -0". */
+const pengurang = (n: number) => (n === 0 ? rp(0) : rpBertanda(-n));
+
 function CekCocok({ b }: { b: Biaya }) {
   const c = b.cek;
   if (!c) return <p className="small muted">Cek cocok persediaan tersedia setelah ada opname bulan lalu yang disetujui. Buka Stok › Opname.</p>;
+  const perubahan = b.lpj.belanja - b.lpj.obat - b.lpj.rusak;
   return (
-    <>
-      <h3>Cek cocok persediaan</h3>
+    <section className="card" aria-label="Cek cocok persediaan">
+      <div className="between"><h2>Cek cocok persediaan</h2>{c.bermakna ? <span className="tag t-kuning">Selisih {rpBertanda(c.selisih)}</span> : <span className="tag t-ok">Cocok</span>}</div>
+      <div className="tbl"><table><tbody>
+        <tr><td>Belanja {bulanPenuh(b.lpj.bulan)}</td><td className="r"><b>{rp(b.lpj.belanja)}</b></td></tr>
+        <tr><td>− Biaya obat</td><td className="r">{pengurang(b.lpj.obat)}</td></tr>
+        <tr><td>− Obat rusak/kedaluwarsa</td><td className="r">{pengurang(b.lpj.rusak)}</td></tr>
+        <tr><td><b>= Perubahan persediaan (hitungan)</b></td><td className="r"><b>{rpBertanda(perubahan)}</b></td></tr>
+      </tbody></table></div>
       <div className="tbl"><table><tbody>
         <tr><td>Persediaan awal bulan (opname terakhir)</td><td className="r">{rp(c.awal)}</td></tr>
         <tr><td>Persediaan menurut catatan <span className="small muted">(awal + belanja − obat terpakai − rusak)</span></td><td className="r">{rp(c.menurutCatatan)}</td></tr>
@@ -147,23 +170,38 @@ function CekCocok({ b }: { b: Biaya }) {
       {c.bermakna
         ? <p className="small" style={{ color: "var(--warning)", fontWeight: 700 }}>Selisih {rpBertanda(c.selisih)}: {c.selisih < 0 ? "ada barang keluar yang belum tercatat" : "stok lebih banyak dari catatan"}. Dicek saat opname berikutnya.</p>
         : <p className="small muted">Cocok: belanja, pemakaian, dan stok sejalan.</p>}
-    </>
+    </section>
   );
 }
 
 export function TabLpj({ b }: { b: Biaya }) {
   const l = b.lpj;
+  const bulanIni = l.bulan === b.bulan;
   return (
-    <section className="card" aria-label="Tambahan di LPJ">
-      <div className="between"><h2>Tambahan di LPJ {bulanPenuh(b.bulan)}</h2><span className="small muted">baris baru</span></div>
-      <div className="tbl"><table><tbody>
-        <tr><td>Belanja</td><td className="r">{rp(l.belanja)}</td></tr><tr><td>Biaya obat</td><td className="r">{rp(l.obat)}</td></tr>
-        <tr><td>Biaya layanan (BHP)</td><td className="r">{rp(l.layanan)}</td></tr><tr><td>Obat rusak/kedaluwarsa</td><td className="r">{rp(l.rusak)}</td></tr>
-        <tr><td>Nilai persediaan akhir (obat)</td><td className="r">{rp(l.persediaanAkhir)}</td></tr><tr><td><i>Nilai jasa perawat (memo)</i></td><td className="r"><i>{rp(l.jasa)}</i></td></tr>
-      </tbody></table></div>
-      <p className="small muted">Kalimat di LPJ: “Selama {bulanPenuh(b.bulan)}, UKK memberikan {l.n} pelayanan gratis senilai {rp(l.obat + l.layanan + l.jasa)} (obat, bahan, dan jasa perawat).”</p>
-      <CekCocok b={b} />
-      {b.lihatAnggaran && <Link className="btn sm" href="/anggaran">Buka LPJ di Anggaran ›</Link>}
+    <div className="bi-grid bi-lpj">
+      {bulanIni ? <CekCocok b={b} /> : <section className="card" aria-label="Cek cocok persediaan"><h2>Cek cocok persediaan</h2><p className="small muted">Cek cocok dihitung dari stok sekarang, jadi hanya tersedia untuk bulan berjalan. Untuk bulan lalu, lihat hasil opname di Stok › Riwayat opname.</p></section>}
+      <section className="card" aria-label="Tambahan di LPJ">
+        <div className="between"><h2>Tambahan di LPJ {bulanPenuh(l.bulan)}</h2><span className="small muted">baris baru</span></div>
+        <div className="tbl"><table><tbody>
+          <tr><td>Belanja</td><td className="r">{rp(l.belanja)}</td></tr><tr><td>Biaya obat</td><td className="r">{rp(l.obat)}</td></tr>
+          <tr><td>Biaya layanan (BHP)</td><td className="r">{rp(l.layanan)}</td></tr><tr><td>Obat rusak/kedaluwarsa</td><td className="r">{rp(l.rusak)}</td></tr>
+          <tr><td>Nilai persediaan akhir (obat)</td><td className="r">{l.akhirDiketahui ? rp(l.persediaanAkhir) : "—"}</td></tr><tr><td><i>Nilai jasa perawat (memo)</i></td><td className="r"><i>{rp(l.jasa)}</i></td></tr>
+        </tbody></table></div>
+        <p className="small muted">Kalimat di LPJ: “Selama {bulanPenuh(l.bulan)}, UKK memberikan {l.n} pelayanan gratis senilai {rp(l.obat + l.layanan + l.jasa)} (obat, bahan, dan jasa perawat).”</p>
+        {b.lihatAnggaran && <Link className="btn sm" href="/anggaran">Buka LPJ di Anggaran ›</Link>}
+      </section>
+    </div>
+  );
+}
+
+/** Bilah bulan (biaya.md §3.3) untuk tab Cek keuangan dan Persediaan & LPJ: daftar bulan tahun ini, berjalan di atas. */
+export function BilahBulan({ bulanBerjalan, bulanDipilih, tab }: { bulanBerjalan: number; bulanDipilih: number; tab: string }) {
+  const bulan = Array.from({ length: bulanBerjalan }, (_, i) => bulanBerjalan - i);
+  const opsi = Object.fromEntries(bulan.map((m) => [m, `${bulanPenuh(m)}${m === bulanBerjalan ? " (berjalan)" : ""}`]));
+  return (
+    <section className="card sp bi-periode" aria-label="Bulan">
+      <PilihBulan tab={tab} bulan={bulan} dipilih={bulanDipilih} opsi={opsi} />
+      <span className="small muted">{tab === "cek" && bulanDipilih !== bulanBerjalan ? "Temuan dihitung untuk bulan berjalan; pilih bulan lain di tab Persediaan & LPJ." : "Cek persediaan & LPJ dihitung per bulan penuh."}</span>
     </section>
   );
 }

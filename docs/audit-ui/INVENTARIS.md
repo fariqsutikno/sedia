@@ -118,14 +118,14 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [ ] HP
 
 ## 7. Biaya pelayanan · PROTO biaya.html · APP `components/biaya/*`
-- [~] Hero + tab Ringkasan / Cek keuangan ✦ / Per kunjungan / Persediaan & LPJ
-- [~] Bilah periode (tanggal, Hari ini/7 hari/Bulan ini) atau pilih bulan
-- [~] Ringkasan: Biaya pelayanan (4 angka, memo jasa, Tarif & BHP), Per penanggung, Biaya obat per kelompok obat (bar), Tabel silang
-- [ ] Perkiraan biaya ✦ SEDIA (kotak, tabel bulan, Cara menghitung · per kelompok penyakit)
-- [ ] Utang ke perawat (nota, Ganti …)
-- [ ] Cek keuangan: kartu temuan (aksi per temuan), Cek cocok persediaan · `kartuCek`, `kartuCocok`
-- [ ] Per kunjungan: seg penanggung (Mahasiswi/Pegawai/Tamu), tabel baris pelayanan (kolom obat/layanan/jasa memo), pager
-- [ ] Persediaan & LPJ: Tambahan di LPJ, Buka LPJ di Anggaran
+- [x] Hero + tab Ringkasan / Cek keuangan ✦ / Per kunjungan / Persediaan & LPJ
+- [x] Bilah periode (tanggal, Hari ini/7 hari/Bulan ini) atau pilih bulan
+- [x] Ringkasan: Biaya pelayanan (4 angka, memo jasa, Tarif & BHP), Per penanggung, Biaya obat per kelompok obat (bar), Tabel silang
+- [x] Perkiraan biaya ✦ SEDIA (kotak, tabel bulan, Cara menghitung · per kelompok penyakit)
+- [x] Utang ke perawat (nota, Ganti …)
+- [x] Cek keuangan: kartu temuan (aksi per temuan), Cek cocok persediaan · `kartuCek`, `kartuCocok`
+- [x] Per kunjungan: seg penanggung (Mahasiswi/Pegawai/Tamu), tabel baris pelayanan (kolom obat/layanan/jasa memo), pager
+- [x] Persediaan & LPJ: Tambahan di LPJ, Buka LPJ di Anggaran
 
 ## 8. Laporan · PROTO laporan.html · APP `components/laporan/*`
 - [~] Hero: seg Bulan/Triwulan/Tahun, pilih periode, banding

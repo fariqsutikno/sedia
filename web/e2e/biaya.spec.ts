@@ -34,3 +34,11 @@ test("Keuangan: tanpa nama pasien, dapat melihat utang dan anggaran", async ({ p
   await expect(page.getByRole("region", { name: "Utang ke perawat" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Perkiraan biaya" })).toContainText("SEDIA ✦");
 });
+
+test("Persediaan & LPJ: bulan bisa dipilih, bulan lalu tanpa cek cocok dan tanpa nilai persediaan akhir", async ({ page }) => {
+  await masukSebagai(page, "laila", "/biaya?tab=lpj");
+  await expect(page.getByRole("region", { name: "Bulan" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Bulan" }).selectOption({ label: "Oktober" });
+  await expect(page.getByRole("heading", { name: "Tambahan di LPJ Oktober" })).toBeVisible();
+  await expect(page.getByText(/hanya tersedia untuk bulan berjalan/)).toBeVisible();
+});

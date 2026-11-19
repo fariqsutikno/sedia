@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "../../../db";
-import { CekKeuangan, KartuBiaya, KartuPerkiraan, KartuUtang, TabelSilang, TabKunjungan, TabLpj } from "../../../components/biaya/Biaya";
+import { BilahBulan, CekKeuangan, KartuBiaya, KartuPerkiraan, KartuUtang, TabelSilang, TabKunjungan, TabLpj } from "../../../components/biaya/Biaya";
 import { PeriodeTanggal } from "../../../components/biaya/PeriodeTanggal";
 import { Hero } from "../../../components/shell/Hero";
 import { rp, rpJt } from "../../../lib/format";
@@ -25,7 +25,8 @@ export default async function BiayaHalaman({ searchParams }: { searchParams: Pro
   const pilihan = satu("p");
   const periode = pilihan === "hari" ? periodeHariIni(hari) : pilihan === "7" ? periode7Hari(hari, awal) : pilihan === "bulan" ? periodeBulanIni(hari) : aturPeriode(satu("dari") || undefined, satu("sampai") || undefined, awal, hari);
   const tab = TAB.some(([k]) => k === satu("tab")) ? satu("tab") : "ringkasan";
-  const b = await bacaBiaya(db, sesi, sekarang, periode);
+  const bulanMinta = Number(satu("bulan")) || undefined;
+  const b = await bacaBiaya(db, sesi, sekarang, periode, bulanMinta);
 
   const href = (o: Record<string, string>) => `/biaya?${new URLSearchParams(Object.entries({ p: pilihan, dari: periode.dari, sampai: periode.sampai, ...o }).filter(([, v]) => v)).toString()}`;
   const periodeTeks = periode.dari === periode.sampai ? tglLengkap(periode.dari) : `${tglLengkap(periode.dari)} – ${tglLengkap(periode.sampai)}`;
@@ -44,6 +45,7 @@ export default async function BiayaHalaman({ searchParams }: { searchParams: Pro
             <Link key={k} href={`/biaya?tab=${tab}&p=${k}`} className={aktif(p) ? "on" : ""} aria-current={aktif(p)}>{label}</Link>))}</span>
         </section>
       )}
+      {(tab === "cek" || tab === "lpj") && <BilahBulan bulanBerjalan={b.bulan} bulanDipilih={b.lpj.bulan} tab={tab} />}
       {tab === "ringkasan" && (
         <div className="bi-grid"><div className="bi-kolom"><KartuBiaya b={b} periodeTeks={periodeTeks} /><TabelSilang b={b} periodeTeks={periodeTeks} /></div>
           <div className="bi-kolom"><KartuPerkiraan b={b} /><KartuUtang b={b} /></div></div>
