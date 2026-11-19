@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { cariHalaman } from "../../lib/halaman";
 import { tumpukBaru, type IsiLaci, type JenisProfil } from "../../lib/tumpukLaci";
@@ -21,6 +21,7 @@ const TUJUAN: Record<JenisProfil, { halaman: string; href: (id: string) => strin
 export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly string[]; children: React.ReactNode }) {
   const [tumpuk, setTumpuk] = useState<IsiLaci[]>([]);
   const router = useRouter();
+  const pathname = usePathname();
   const tutup = () => setTumpuk([]);
   useEffect(() => {
     if (!tumpuk.length) return;
@@ -31,7 +32,8 @@ export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly 
 
   const atas = tumpuk.at(-1);
   const tujuan = atas && TUJUAN[atas.jenis];
-  const tombolBuka = tujuan && halamanBoleh.includes(tujuan.halaman) ? { label: `Buka di ${cariHalaman(tujuan.halaman)!.label}`, href: tujuan.href(atas.id) } : null;
+  const sudahDiTujuan = tujuan && pathname.startsWith(`/${tujuan.halaman}`);
+  const tombolBuka = tujuan && !sudahDiTujuan && halamanBoleh.includes(tujuan.halaman) ? { label: `Buka di ${cariHalaman(tujuan.halaman)!.label}`, href: tujuan.href(atas.id) } : null;
 
   return (
     <KonteksLaci value={{ buka: (isi, dariLaci) => setTumpuk((t) => tumpukBaru(t, isi, dariLaci)), tutup }}>
@@ -40,17 +42,19 @@ export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly 
         <>
           <div className="tirai" onClick={tutup} />
           <aside className="laci" role="dialog" aria-modal="true" aria-label="Profil">
-            <div className="laci-h">
-              {tumpuk.length > 1 && <button onClick={() => setTumpuk((t) => t.slice(0, 1))}>‹ Kembali</button>}
-              <span className="judul">{JUDUL_LACI[atas.jenis]}</span>
-              {tombolBuka && <button onClick={() => { tutup(); router.push(tombolBuka.href); }}>{tombolBuka.label}</button>}
-              <button className="x" aria-label="Tutup" onClick={tutup} autoFocus>✕</button>
-            </div>
+            {atas.jenis !== "orang" && (
+              <div className="laci-h">
+                {tumpuk.length > 1 && <button onClick={() => setTumpuk((t) => t.slice(0, 1))}>‹ Kembali</button>}
+                <span className="judul">{JUDUL_LACI[atas.jenis]}</span>
+                {tombolBuka && <button onClick={() => { tutup(); router.push(tombolBuka.href); }}>{tombolBuka.label}</button>}
+                <button className="x" aria-label="Tutup" onClick={tutup} autoFocus>✕</button>
+              </div>
+            )}
             <div className="laci-b">
               <DalamLaci value>
                 {atas.jenis === "orang"
                   // key: laci baru untuk orang lain memuat ulang profil, bukan memakai keadaan orang sebelumnya
-                  ? <ProfilOrang key={atas.id} nomor={atas.id} />
+                  ? <ProfilOrang key={atas.id} nomor={atas.id} kembali={tumpuk.length > 1 ? () => setTumpuk((t) => t.slice(0, 1)) : undefined} bukaDi={tombolBuka ?? undefined} />
                   // ponytail: judul saja; isi profil obat, penyakit, pemasok menyusul bersama halaman Katalog
                   : <h3>{atas.nama}</h3>}
               </DalamLaci>

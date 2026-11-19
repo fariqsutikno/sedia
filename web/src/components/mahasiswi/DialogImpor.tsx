@@ -59,18 +59,17 @@ export function DialogImpor({ tutup, selesai }: { tutup: () => void; selesai: (p
   const galatPeta = berkas ? galatPemetaan(peta) : [];
 
   return (
-    <Modal judul="Impor data akademik" tutup={tutup} lebar={860}>
-      <div className="row" style={{ marginBottom: 12 }}>{LANGKAH.map((l, i) => <span key={l} className={`tag ${i === langkah ? "t-biru" : "t-abu"}`} aria-current={i === langkah ? "step" : undefined}>{l}</span>)}</div>
+    <Modal judul="Impor data akademik" tutup={tutup} lebar={860} tanpaTutup kepala={<div className="langkah">{LANGKAH.map((l, i) => <span key={l} className={i === langkah ? "on" : undefined} aria-current={i === langkah ? "step" : undefined}>{l}</span>)}</div>}>
       {pesan && <p className="note n-bad" role="alert">{pesan}</p>}
 
       {langkah === 0 && (
         <>
-          <div className="note n-info">CSV dari bagian akademik (di Excel: Simpan sebagai › CSV). Kunci: NIM (format 2023.03.2532: tahun masuk, kode prodi, nomor urut).</div>
-          <div style={{ border: "1px dashed var(--line-strong)", borderRadius: 12, padding: 16, margin: "12px 0" }} className="between">
-            <span>{berkas ? `${berkas.nama} · ${n(berkas.baris)} baris · ${berkas.header.length} kolom` : "Belum ada file"}</span>
+          <div className="ket">CSV dari bagian akademik (di Excel: Simpan sebagai › CSV). Kunci: NIM (format 2023.03.2532: tahun masuk, kode prodi, nomor urut).</div>
+          <div className="card impor-berkas">
+            <b className="impor-nama">{berkas ? `${berkas.nama} · ${n(berkas.baris)} baris · ${berkas.header.length} kolom` : "Belum ada file"}</b>
             <label className="btn">Pilih file…<input type="file" accept=".csv,text/csv" onChange={pilih} style={{ display: "none" }} /></label>
           </div>
-          <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn pri" disabled={!berkas} onClick={() => setLangkah(1)}>Lanjut</button></div>
+          <div className="row" style={{ justifyContent: "flex-end" }}><button className="btn ghost" onClick={tutup}>Tutup</button><button className="btn pri" disabled={!berkas} onClick={() => setLangkah(1)}>Lanjut</button></div>
         </>
       )}
 

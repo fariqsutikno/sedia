@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ASRAMA, DAFTAR_ALERGI, DAFTAR_HUBUNGAN, GOLONGAN_DARAH, PRODI, formatHp, linkTelepon, linkWhatsApp, namaWali, tanpaSapaan } from "../../lib/mahasiswi/identitas";
 import type { Blok } from "../../lib/mahasiswi/validasi";
+import { Ikon } from "../shell/Ikon";
 import { BlokProfil } from "./BlokProfil";
 import { Isian } from "./Modal";
 import type { Galat, ProfilWire, WaliWire } from "./tipe";
@@ -12,9 +13,8 @@ export const tampilTanggal = (iso: string | null) => (iso ? tglPanjang.format(ne
 const kosong = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : String(v));
 
 function Kv({ k, v, penuh }: { k: string; v: React.ReactNode; penuh?: boolean }) {
-  return <div style={penuh ? { gridColumn: "1 / -1" } : undefined}><div className="small muted">{k}</div><div>{v}</div></div>;
+  return <div style={penuh ? { gridColumn: "1 / -1" } : undefined}><span className="pf-l">{k}</span><b>{v}</b></div>;
 }
-const GRID = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 12px" } as const;
 
 export function BlokData({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) {
   const [d, setD] = useState({ tanggalLahir: p.tanggal_lahir ?? "", tempatLahir: p.tempat_lahir ?? "", prodi: p.unit, angkatan: String(p.angkatan ?? ""), asrama: p.asrama ?? "", kamar: p.kamar ?? "", alamat: p.alamat ?? "", hp: p.hp ?? "" });
@@ -32,9 +32,9 @@ export function BlokData({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
       selesai={selesai} setGalat={setGalat}
       ambilNilai={() => ({ ...d, angkatan: Number(d.angkatan) || null, diAsrama: !!d.asrama })}>
       {!sedang ? (
-        <div style={GRID}>
+        <div className="pf">
           {pegawai ? <><Kv k="NIP" v={p.nomor} /><Kv k="Jabatan" v={kosong(p.unit)} penuh /></> : <>
-            <Kv k="NIM" v={<span className="num">{p.nomor}</span>} /><Kv k="Angkatan" v={kosong(p.angkatan)} />
+            <Kv k="NIM" v={p.nomor} /><Kv k="Angkatan" v={kosong(p.angkatan)} />
             <Kv k="Program studi" v={p.unit} penuh /><Kv k="Asrama" v={kosong(p.asrama)} /><Kv k="Kamar" v={kosong(p.kamar)} />
             <Kv k="Tempat, tanggal lahir" v={p.tempat_lahir || p.tanggal_lahir ? `${p.tempat_lahir ?? "—"}, ${tampilTanggal(p.tanggal_lahir)}` : "—"} penuh />
             <Kv k="HP pasien" v={kosong(p.hp)} penuh /><Kv k="Alamat rumah" v={kosong(p.alamat)} penuh />
@@ -42,7 +42,7 @@ export function BlokData({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
         </div>
       ) : (
         <div className="fm-edit">
-          <Kv k="NIM (tidak bisa diubah)" v={<span className="num">{p.nomor}</span>} />
+          <Kv k="NIM (tidak bisa diubah)" v={p.nomor} />
           <fieldset className="fm-sub">
             <legend>Akademik</legend>
             <div className="fm-dua">
@@ -110,7 +110,7 @@ export function BlokKesehatan({ p, ubah, setUbah, batal, selesai, bolehUbah }: U
   return (
     <BlokProfil judul="Kesehatan" blok="kesehatan" nomor={p.nomor} bolehUbah={bolehUbah} sedangUbah={sedang} bukaUbah={() => setUbah("kesehatan")} batal={batal} selesai={selesai} setGalat={setGalat} ambilNilai={() => d}>
       {!sedang ? (
-        <div style={GRID}>
+        <div className="pf">
           <Kv penuh k="Alergi obat" v={k.alergi === null ? <span className="tag t-kuning">Belum dijawab</span> : k.alergi.length ? k.alergi.map((a) => <span key={a} className="tag t-merah" style={{ marginRight: 4 }}>{a}</span>) : <b>Tidak ada</b>} />
           <Kv k="Golongan darah" v={kosong(k.golongan_darah)} />
           <Kv k="Penyakit menahun" v={k.kondisi_kronis === null ? "Belum dijawab" : k.kondisi_kronis.length ? k.kondisi_kronis.join(", ") : "Tidak ada"} />
@@ -145,14 +145,14 @@ export function BlokWali({ p, ubah, setUbah, batal, selesai, bolehUbah }: Umum) 
         <>
           {p.wali.length === 0 && <div className="note n-warn">Belum ada kontak.</div>}
           {p.wali.map((w, i) => (
-            <div key={w.urutan} className="list-row" style={{ padding: "8px 0" }}>
+            <div key={w.urutan} className="wl">
               <div>
-                <b>{namaWali(w)}</b> <span className="tag t-abu">{w.hubungan}</span>{i === 0 && p.wali.length > 1 && <span className="tag t-biru" style={{ marginLeft: 4 }}>utama</span>}
-                <div className="small muted num">{w.hp}</div>
+                <b>{namaWali(w)}</b> <span className="tag t-abu">{w.hubungan}</span>{i === 0 && p.wali.length > 1 && <> <span className="tag t-biru">utama</span></>}
+                <div className="small muted">{w.hp}</div>
               </div>
-              <div className="row">
-                <a className="btn sm" href={linkTelepon(w.hp)}>Telepon</a>
-                <a className="btn sm" href={linkWhatsApp(w.hp)} target="_blank" rel="noopener noreferrer" style={{ color: "#0B7A3E" }}>WhatsApp</a>
+              <div className="kontak">
+                <a href={linkTelepon(w.hp)}><Ikon nama="phone" ukuran={18} /> Telepon</a>
+                <a className="wa" href={linkWhatsApp(w.hp)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
               </div>
             </div>
           ))}

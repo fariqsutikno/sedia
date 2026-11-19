@@ -57,7 +57,7 @@
 .laci-h .judul{flex:1;font-weight:800}
 .laci-h button{border:1px solid var(--line-2);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;cursor:pointer}
 .laci-h button.x{width:40px;padding:0}
-.laci-b{flex:1;padding:16px;overflow:auto}
+.laci-b{flex:1;padding:18px;overflow:auto}
 .laci-b h3{margin:0}
 
 /* HP */
@@ -75,3 +75,8 @@
   .laci{top:8vh;width:100%;border-radius:22px 22px 0 0;box-shadow:0 -12px 32px rgba(20,50,100,.2)}
   .laci-h{border-radius:22px 22px 0 0}
 }
+
+/* kotak kamera Pindai KTM (prototipe .kamera) */
+.kamera{height:180px;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(45deg,#1B2A40,#1B2A40 10px,#22344F 10px,#22344F 20px);display:grid;place-items:center;color:#fff;font-weight:700;text-align:center}
+.kamera video{width:100%;height:100%;object-fit:cover}
+.kamera-isi{display:grid;gap:8px;justify-items:center;padding:0 16px}

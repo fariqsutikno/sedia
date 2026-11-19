@@ -1,0 +1,63 @@
+/* Laci profil orang (prototipe mahasiswi.html: .phead .blok .pena .pf .wl .kontak .rwB .pil). Dimuat bersama ProfilOrang, jadi ikut di semua halaman yang membuka laci. */
+.phead{display:flex;gap:12px;align-items:center}
+.pf-ava{width:60px;height:60px;border-radius:16px;background:linear-gradient(135deg,var(--primary-2),var(--primary));color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.pf-judul{flex:1;min-width:0}
+.pf-judul h2{margin:0;font-size:18px;line-height:26px;font-weight:800}
+.blok{border-top:1px solid var(--line);padding-top:12px}
+.blok-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.blok-h h3{margin:0;font-size:16px;line-height:24px;font-weight:800}
+.pena{border:1px solid var(--line-2);background:#fff;border-radius:10px;min-height:36px;min-width:36px;padding:0 10px;font-weight:700;cursor:pointer;color:var(--primary-ink);display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.pf{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.pf-l{display:block;font-size:12px;line-height:18px;color:var(--ink-muted);font-weight:600}
+.wl{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:8px;background:#fff;margin-bottom:8px}
+.kontak{display:flex;gap:6px;flex-wrap:wrap}
+.kontak a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line-2);text-decoration:none;font-weight:700;background:#fff;color:var(--primary-ink)}
+.kontak a.wa{color:#0B7A3E;border-color:#A8DDBF}
+.pf-saring{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.pf-saring .field>span{font-size:12px;line-height:18px;font-weight:600;color:var(--ink-muted)}
+.rwb{width:100%;text-align:left;border:0;background:none;cursor:pointer;color:inherit;display:flex;gap:12px;align-items:flex-start;padding:10px 6px 10px 4px;position:relative;line-height:21px;font:inherit}
+.rwb:hover,.rwb.on{background:#F4F8FF}
+.rwb::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line-2)}
+.rwb-titik{width:12px;height:12px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 0 0 2px var(--primary);flex:none;margin:5px 0 0 4px;position:relative}
+.rwb-isi{flex:1;min-width:0}
+.rwd{background:#F4F8FF;border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.pil{display:flex;gap:6px;flex-wrap:wrap}
+.pil button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:0 12px;min-height:36px;font-weight:600;font-size:13px;cursor:pointer}
+.pil button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.ket{background:#F4F8FF;border-radius:12px;padding:8px 10px;font-size:12px;line-height:18px;color:var(--ink-muted)}
+.peringatan{background:var(--danger-tint,#FCE8E6);color:var(--danger);border-radius:12px;padding:8px 12px;font-weight:600}
+.pf-versi{border-top:1px solid var(--line);padding:6px 0}
+@media (max-width:760px){.pf{grid-template-columns:1fr}}
+
+/* Form ubah (dipakai laci dan dialog Tambah) */
+.fm-edit{display:grid;gap:12px}
+.fm-sub{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0;display:grid;gap:10px;min-width:0}
+.fm-sub>legend{padding:0 6px;font-size:13px;font-weight:700;color:var(--ink)}
+.fm-aksi-blok{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.radio-row{gap:8px}
+.radio-row label,.fm-cek{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;background:var(--surface-0);font-size:14px;color:var(--ink)}
+.radio-row label:has(input:checked),.fm-cek:has(input:checked){border-color:var(--primary);background:var(--primary-tint);color:var(--primary-ink);font-weight:600}
+input[type=radio],input[type=checkbox]{accent-color:var(--primary);margin:0}
+
+/* Dialog Impor (prototipe .langkah, kotak file) */
+.langkah{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700}
+.langkah span{padding:2px 10px;border-radius:999px;background:var(--neutral-tint);color:var(--neutral-status)}
+.langkah span.on{background:var(--primary);color:#fff}
+.impor-berkas{display:grid;justify-items:center;gap:12px;padding:20px 16px;background:#fff;box-shadow:none}
+.impor-nama{color:var(--primary-ink)}
+
+/* Kartu berobat ukuran KTP (prototipe .kartu-b); ukuran huruf ikut lebar kartu (cqw) */
+.kartu-b{container-type:inline-size;width:min(520px,100%);aspect-ratio:85.6/54;border-radius:3.5cqw;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px rgba(20,50,100,.18);position:relative;overflow:hidden;font-family:"Open Sans",system-ui,sans-serif;color:#14233A}
+.kartu-b .logo{position:absolute;left:5cqw;top:4.5cqw;width:34cqw;height:8cqw;background:url(/kop-stdi.png) no-repeat;background-size:83.6cqw auto;background-position:-5.03cqw -4.14cqw}
+.kartu-b .jdl{position:absolute;right:5cqw;top:4.6cqw;text-align:right;font-size:2.6cqw;line-height:3.4cqw;font-weight:800;color:#1553B8;letter-spacing:.06em}
+.kartu-b .jdl small{display:block;font-weight:600;color:#B8913F;letter-spacing:0;font-size:2.2cqw}
+.kartu-b .isi{position:absolute;left:5cqw;right:30cqw;top:17cqw;display:grid;gap:1.2cqw}
+.kartu-b .nama{font-size:4.6cqw;line-height:5.6cqw;font-weight:800}
+.kartu-b .kv{display:grid;grid-template-columns:17cqw 1fr;gap:4px 12px;font-size:2.5cqw;line-height:3.6cqw}
+.kartu-b .kv span{color:#516178}.kartu-b .kv b{font-weight:700}
+.kartu-b .alg{display:inline-block;background:#FCE8E6;color:#B3261E;border-radius:1cqw;padding:0 1.4cqw;font-weight:800}
+.kartu-b .qr{position:absolute;right:5cqw;top:18cqw;width:22cqw;height:22cqw}
+.kartu-b .qr svg{width:100%;height:100%;display:block}
+.kartu-b .kaki{position:absolute;left:0;right:0;bottom:0;height:7.5cqw;background:linear-gradient(90deg,#A97F35,#D4B064 42%,transparent 42%),linear-gradient(90deg,#5E9BD6,#0E47B8 60%,#0A1F8F);display:flex;align-items:center;justify-content:flex-end;padding:0 5cqw;color:#fff;font-size:2.3cqw;font-weight:700;gap:1cqw}
+.kartu-b .kaki .s{color:#E2F3F1}
+@media print{body *{visibility:hidden}.kartu-b,.kartu-b *{visibility:visible}.kartu-b{position:fixed;left:0;top:0;width:85.6mm;box-shadow:none}}

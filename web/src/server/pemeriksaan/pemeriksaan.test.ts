@@ -125,6 +125,11 @@ describe("selesai", () => {
     expect(h.berikutTerakhir).toMatchObject({ kode: ["J06.9"], obat: [{ nama: "Parasetamol 500 mg", jumlah: 2 }] });
   }));
 
+  it("jumlah_yang_bisa_dicari_menghitung_orang_aktif_per_jenis", () => dalamTx(async (tx, k, u) => {
+    await orang(tx, k, u, "1");
+    expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).dicari).toEqual({ mahasiswi: 1, pegawai: 0 });
+  }));
+
   it("ditolak_tanpa_kode_alergi_obat_keras_stok_kurang_dan_rujuk_tanpa_alasan", () => dalamTx(async (tx, k, u) => {
     const p = { klinikId: k, penggunaId: u };
     const { o, masuk } = await obatDenganBatch(tx, k, "bebas", "Amoksisilin 500 mg");

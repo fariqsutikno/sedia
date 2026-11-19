@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Ikon } from "../shell/Ikon";
 import { kirim } from "./kirim";
 import { keWire } from "../../lib/mahasiswi/wire";
 import type { Blok } from "../../lib/mahasiswi/validasi";
@@ -21,14 +22,14 @@ export function BlokProfil({ judul, blok, nomor, bolehUbah, sedangUbah, bukaUbah
     else setPesan(r.pesan);
   }
   return (
-    <section className="card" style={{ padding: 14, marginTop: 12 }} aria-label={judul}>
-      <div className="between" style={{ marginBottom: 8 }}>
-        <h4 style={{ margin: 0 }}>{judul}</h4>
-        {bolehUbah && !sedangUbah && <button className="btn sm" onClick={bukaUbah} aria-label={`Ubah ${judul}`}>✎ Ubah</button>}
+    <section className="blok" aria-label={judul}>
+      <div className="blok-h">
+        <h3>{judul}</h3>
+        {bolehUbah && !sedangUbah && <button className="pena" onClick={bukaUbah} aria-label={`Ubah ${judul}`} title="Ubah"><Ikon nama="pencil-square" ukuran={18} /></button>}
       </div>
       {pesan && <p className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{pesan}</p>}
       {children}
-      {bolehUbah && sedangUbah && <div className="fm-aksi-blok"><button className="btn" onClick={batal} disabled={sibuk}>Batal</button><button className="btn pri" onClick={simpan} disabled={sibuk}>✓ Simpan</button></div>}
+      {bolehUbah && sedangUbah && <div className="fm-aksi-blok"><button className="btn" onClick={batal} disabled={sibuk}>Batal</button><button className="btn pri" onClick={simpan} disabled={sibuk}><Ikon nama="check" ukuran={16} /> Simpan</button></div>}
     </section>
   );
 }

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 const FOKUS = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /** Dialog di tengah layar. Esc menutup dialog saja (bukan laci di bawahnya); Tab berputar di dalam. Mahasiswi.md §5. */
-export function Modal({ judul, tutup, lebar = 560, children }: { judul: string; tutup: () => void; lebar?: number; children: React.ReactNode }) {
+export function Modal({ judul, tutup, lebar = 460, tanpaTutup, kepala, children }: { judul: string; tutup: () => void; lebar?: number; tanpaTutup?: boolean; kepala?: React.ReactNode; children: React.ReactNode }) {
   const id = useId();
   const kotak = useRef<HTMLDivElement>(null);
   useEffect(() => { (kotak.current?.querySelector<HTMLElement>("input, select, textarea") ?? kotak.current?.querySelector<HTMLElement>("button"))?.focus(); }, []);
@@ -22,9 +22,10 @@ export function Modal({ judul, tutup, lebar = 560, children }: { judul: string; 
   return createPortal(
     <div className="modal-bg" style={{ zIndex: 60 }} onKeyDown={tombol}>
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby={id} ref={kotak} style={{ width: `min(${lebar}px,100%)` }}>
-        <div className="between" style={{ marginBottom: 12 }}>
-          <h2 id={id} style={{ margin: 0, fontSize: 18 }}>{judul}</h2>
-          <button className="btn sm" type="button" onClick={tutup}>Tutup</button>
+        <div className="between">
+          <h2 id={id}>{judul}</h2>
+          {kepala}
+          {!tanpaTutup && <button className="btn sm" type="button" onClick={tutup}>Tutup</button>}
         </div>
         {children}
       </div>

@@ -22,15 +22,15 @@ export function DialogStatus({ p, baru, tutup, selesai }: { p: ProfilWire; baru:
     else setGalat(r.isian?.alasan ?? r.pesan);
   }
   return (
-    <Modal judul={`Ubah status ${p.nama}?`} tutup={tutup} lebar={480}>
-      <div className="row" style={{ marginBottom: 8 }}>
-        <span className={`tag ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span> → <span className={`tag ${NADA_STATUS[baru]}`}>{LABEL_STATUS[baru]}</span>
+    <Modal judul={`Ubah status ${p.nama}?`} tutup={tutup} lebar={440} tanpaTutup>
+      <div className="row">
+        <span className={`tag ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span><span className="muted">→</span><span className={`tag ${NADA_STATUS[baru]}`}>{LABEL_STATUS[baru]}</span>
       </div>
-      <div className="note n-info" style={{ marginBottom: 8 }}>{AKIBAT[baru]}</div>
+      <div className="ket">{AKIBAT[baru]}</div>
       <Isian label="Alasan (wajib, masuk Catatan aktivitas)" untuk="ds-alasan" galat={galat}>
         <textarea id="ds-alasan" value={alasan} onChange={(e) => setAlasan(e.target.value)} placeholder="mis. lulus wisuda Okt 2026 / cuti akademik semester ganjil" />
       </Isian>
-      <div className="row" style={{ justifyContent: "flex-end", marginTop: 12 }}>
+      <div className="row" style={{ justifyContent: "flex-end" }}>
         <button className="btn" onClick={tutup}>Batal</button>
         <button className="btn pri" onClick={ubah} disabled={!alasan.trim() || sibuk}>Ubah status</button>
       </div>

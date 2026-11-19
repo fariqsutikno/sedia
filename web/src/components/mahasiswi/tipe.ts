@@ -3,6 +3,7 @@ export type WaliWire = { urutan: number; hubungan: string; nama: string; hp: str
 export type RiwayatWire = {
   id: string; mulai: string; kode_penyakit: string[] | null; keluhan: string | null; vital: Record<string, string | number> | null; tindakan: string[] | null;
   hasil: "kembali" | "istirahat" | "rujuk" | "cukup" | "datang" | null; hari_surat: number | null; rujuk_tujuan: string | null; alasan_rujuk: string | null; perawat: string | null;
+  nama_penyakit: string[]; obat: { nama: string; jumlah: number }[];
 };
 export type ProfilWire = {
   nomor: string; nama: string; jenis: "mahasiswi" | "pegawai" | "tamu"; unit: string; angkatan: number | null; asrama: string | null; kamar: string | null;

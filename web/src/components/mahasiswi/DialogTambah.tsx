@@ -122,7 +122,7 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
   
   const sisa = urutan.length + (kembar ? 1 : 0);
   return (
-    <Modal judul="Tambah pasien" tutup={tutup} lebar={640}>
+    <Modal judul="Tambah pasien" tutup={tutup} lebar={640} tanpaTutup>
       <form onSubmit={simpan} noValidate className="fm">
         <ol className="fm-langkah" aria-label="Langkah pengisian">
           {LANGKAH.map((nama, i) => {

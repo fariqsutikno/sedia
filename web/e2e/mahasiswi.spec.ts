@@ -107,7 +107,7 @@ test("Laila: profil di laci, ubah data diri tercatat sebagai versi, ubah status 
 
   await laci.getByRole("button", { name: "Ubah Data pasien" }).click();
   await laci.getByLabel("Kamar").fill("A-9");
-  await laci.getByRole("button", { name: "✓ Simpan" }).click();
+  await laci.getByRole("button", { name: "Simpan" }).click();
   await expect(page.locator(".toast")).toHaveText("Tersimpan sebagai versi baru. Nilai lama tetap di riwayat.");
   await laci.getByText(/Riwayat perubahan data \(1\)/).click();
   await expect(laci.getByText("Kamar:")).toBeVisible();

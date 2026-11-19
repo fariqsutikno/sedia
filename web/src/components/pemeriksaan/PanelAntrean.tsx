@@ -59,7 +59,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
           </button>
           <button type="button" className="btn ghost sm" title="Dipanggil tidak datang" onClick={() => kerjakan("lewati", b.id, `${b.nomor} dilewati. Ada di tab Dilewati; bisa dipanggil lagi.`)}>Lewati</button>
         </div>
-      )) : <p className="note">Tidak ada yang menunggu.</p>)}
+      )) : <p className="pm-ket">Tidak ada yang menunggu.</p>)}
       {tab === "selesai" && selesai.map((s) => (
         <div key={s.id} className="pm-baris"><span className="pm-ok" aria-hidden>✓</span>
           <div className="pm-selesai-isi">
@@ -72,7 +72,7 @@ export function PanelAntrean({ menunggu, dilewati, selesai, sedang, namaKode }: 
       {tab === "dilewati" && (dilewati.length ? dilewati.map((b) => (
         <div key={b.id} className="pm-baris"><span><b>{b.nomor}</b> <button type="button" className="nama-profil" onClick={() => buka?.({ jenis: "orang", id: b.orang.nomorIdentitas, nama: b.orang.nama })}>{b.orang.nama}</button><span className="small muted pm-blok">dipanggil 2×, tidak datang</span></span>
           <button type="button" className="btn sm" onClick={() => kerjakan("panggil", b.id, `Memanggil ${b.nomor} · ${b.orang.nama}`)}>Panggil lagi</button></div>
-      )) : <p className="note">Tidak ada.</p>)}
+      )) : <p className="pm-ket">Tidak ada.</p>)}
       </div>
     {suratId && <DialogSurat kunjunganId={suratId} tutup={() => setSuratId(null)} />}
     </section>

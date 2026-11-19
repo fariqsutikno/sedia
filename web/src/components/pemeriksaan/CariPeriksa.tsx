@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import type { HasilCari } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
+import { KameraPindai } from "../shell/KameraPindai";
 import { Ikon } from "../shell/Ikon";
 import { DialogWakil } from "./DialogWakil";
 import { kirimPeriksa } from "./kirim";
@@ -16,7 +17,7 @@ type Dialog = "pindai" | "darurat" | null;
 const Lapis = ({ children }: { children: React.ReactNode }) => createPortal(children, document.body);
 
 /** Kotak cari, Pindai KTM, Darurat, dan dialog-dialognya (pemeriksaan.md §3.1, §3.2, §5). `menunggu` dan `sedang` menentukan pilihan di dialog "belum antre". */
-export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: string | null }) {
+export function CariPeriksa({ menunggu, sedang, dicari }: { menunggu: number; sedang: string | null; dicari: { mahasiswi: number; pegawai: number } }) {
   const router = useRouter();
   const kotak = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
@@ -47,15 +48,15 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
   }
   const pilihBaris = (h: HasilCari) => (darurat || h.antreanId || (!menunggu && !sedang) ? mulai(h, "sekarang") : setCalon(h));
 
-  async function pindai(e: React.FormEvent) {
-    e.preventDefault();
-    const nim = kodePindai.trim().replace(AWALAN_KARTU, "");
+  async function cariKode(kode: string) {
+    const nim = kode.trim().replace(AWALAN_KARTU, "");
     const r = await fetch(`/api/v1/pemeriksaan/cari?q=${encodeURIComponent(nim)}`).then((x) => x.json()).catch(() => null);
     const temu: HasilCari[] = r?.hasil ?? [];
     if (temu.length !== 1) { toast("Tidak ditemukan. Coba NIM atau pindai KTM."); return; }
     setDialog(null); setKodePindai("");
     pilihBaris(temu[0]);
   }
+  const pindai = (e: React.FormEvent) => { e.preventDefault(); void cariKode(kodePindai); };
   async function mulaiTamu() {
     const nama = tamu?.trim();
     if (!nama) return;
@@ -79,7 +80,7 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
           placeholder={darurat ? "Darurat: ketik nama atau NIM, lalu pilih" : "Cari nama, NIM, atau kamar pasien… (tekan /)"} />
         {hasil && q.trim().length >= CARI_MINIMAL && !calon && !wakil && (
           <div className="pm-hasil" role="listbox">
-            <div className="pm-hasil-h">{hasil.length ? "↑↓ lalu Enter" : "Tidak ditemukan. Coba NIM atau pindai KTM."}</div>
+            <div className="pm-hasil-h">{hasil.length ? `Dari ${dicari.mahasiswi.toLocaleString("id-ID")} mahasiswi dan ${dicari.pegawai.toLocaleString("id-ID")} pegawai · ↑↓ lalu Enter` : "Tidak ditemukan. Coba NIM atau pindai KTM."}</div>
             {hasil.map((h, i) => {
               const rincian = <><b>{h.nama}</b>{h.adaAlergi && <> <span className="tag t-merah">alergi</span></>}<br />
                 <span className="small muted">{h.nomorIdentitas}{h.kamar ? ` · Kamar ${h.kamar}` : ""} · {h.unit}</span></>;
@@ -118,7 +119,8 @@ export function CariPeriksa({ menunggu, sedang }: { menunggu: number; sedang: st
       {dialog === "pindai" && (
         <Lapis><div className="modal-bg"><form className="modal" role="dialog" aria-modal="true" aria-label="Pindai KTM" onSubmit={pindai}>
           <h2>Pindai KTM</h2>
-          <p className="small muted pm-ket-nol">Arahkan pemindai barcode USB ke KTM atau kartu berobat: kodenya langsung terisi. Bisa juga ketik NIM.</p>
+          <KameraPindai saatTerbaca={(k) => void cariKode(k)} />
+          <p className="small muted pm-ket-nol">Bisa juga dengan pemindai barcode USB: cukup arahkan, kodenya langsung terisi. Atau ketik NIM.</p>
           <input autoFocus value={kodePindai} onChange={(e) => setKodePindai(e.target.value)} aria-label="Kode KTM atau NIM" autoComplete="off" />
           <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={() => setDialog(null)}>Tutup</button>
             <button className="btn pri" disabled={!kodePindai.trim()}>Cari</button></div>

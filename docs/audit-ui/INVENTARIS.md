@@ -61,22 +61,22 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] HP: seg Antrean/Profil (hpNav) dan susunan satu kolom
 
 ## 3. Pasien (Mahasiswi/Pegawai) · PROTO mahasiswi.html · APP `components/mahasiswi/*`
-- [~] Hero: judul, subjudul, cari, Pindai KTM, Impor data akademik, + Tambah, ringkasan jumlah
-- [ ] 4 kartu ringkasan (belum lengkap, belum setuju wali, alergi, penyakit menahun): bisa diklik jadi saringan
-- [ ] Panel Saring: seg Mahasiswi/Pegawai (+ jumlah), Asrama, Angkatan, Prodi, Status (Aktif/Alumni/Nonaktif/Semua), "Tampilkan yang" (4 chip), Hapus saringan
-- [~] Tabel: kolom Nama (tag alergi/belum lengkap/kronis), NIM, Kamar, Prodi · angkatan; baris diklik membuka profil; pager; kosong; hitungan
+- [x] Hero (ikon scan; "Pasien" sengaja): judul, subjudul, cari, Pindai KTM, Impor data akademik, + Tambah, ringkasan jumlah
+- [x] 4 kartu ringkasan (belum lengkap, belum setuju wali, alergi, penyakit menahun): bisa diklik jadi saringan
+- [x] Panel Saring: seg Mahasiswi/Pegawai (+ jumlah), Asrama, Angkatan, Prodi, Status (Aktif/Alumni/Nonaktif/Semua), "Tampilkan yang" (4 chip), Hapus saringan
+- [x] Tabel (HP: nama + NIM kanan, kamar bawah): kolom Nama (tag alergi/belum lengkap/kronis), NIM, Kamar, Prodi · angkatan; baris diklik membuka profil; pager; kosong; hitungan
 - [ ] Panel hasil "N ditemukan" dan "Baru dibuka"
-- [ ] Laci profil Mahasiswi: kepala (avatar, nama, tag), blok Data (lihat/ubah, alasan), blok Kesehatan (alergi tambah/hapus, kronis, golongan darah), blok Kontak wali (tambah, jadikan utama, hapus, izin dikabari, Telepon/WhatsApp), Riwayat berobat (baris, buka rincian, Lihat surat, Koreksi kunjungan, filter), blok Status (Aktif/Alumni/Nonaktif), Mulai kunjungan, Cetak kartu berobat · APP `ProfilOrang`, `BlokIsi`, `BlokProfil`, `RiwayatBerobat`
-- [ ] Laci profil Pegawai dan Tamu (versi ringkas)
+- [x] Laci profil Mahasiswi (kepala + Tutup, blok rata, pensil ikon, kartu wali, garis waktu riwayat dengan penyakit+obat, Status). Belum: Koreksi kunjungan, Lihat surat. Form ubah tetap berkelompok (permintaan pemilik): kepala (avatar, nama, tag), blok Data (lihat/ubah, alasan), blok Kesehatan (alergi tambah/hapus, kronis, golongan darah), blok Kontak wali (tambah, jadikan utama, hapus, izin dikabari, Telepon/WhatsApp), Riwayat berobat (baris, buka rincian, Lihat surat, Koreksi kunjungan, filter), blok Status (Aktif/Alumni/Nonaktif), Mulai kunjungan, Cetak kartu berobat · APP `ProfilOrang`, `BlokIsi`, `BlokProfil`, `RiwayatBerobat`
+- [x] Laci profil Pegawai dan Tamu dan Tamu (versi ringkas)
 - [~] Dialog Tambah pasien (aplikasi: 4 langkah; prototipe `mahasiswa-tambah` memuat satu halaman + validasi hidup + NIM kembar + isi contoh) · APP `DialogTambah`
-- [ ] Dialog Ubah status (alasan wajib) · APP `DialogStatus`
-- [ ] Dialog Kartu berobat (Unduh PDF, Cetak kartu) · APP `KartuBerobat`
-- [ ] Dialog Pindai KTM · APP `DialogPindai`
-- [ ] Dialog Impor data akademik: langkah file → pemetaan kolom → pratinjau → terapkan; bentrok (Pakai data file / Pertahankan SEDIA); hasil · APP `DialogImpor`
+- [x] Dialog Ubah status (alasan wajib) · APP `DialogStatus`
+- [x] Dialog Kartu berobat (kartu KTP, QR asli). Unduh PDF tidak ada (tanpa alur backend) (Unduh PDF, Cetak kartu) · APP `KartuBerobat`
+- [x] Dialog Pindai KTM (kamera BarcodeDetector; peramban tanpa dukungan jatuh ke USB/ketik). Tombol contoh prototipe tidak dibuat · APP `DialogPindai`
+- [x] Dialog Impor (langkah di kepala, kotak file, Tutup) data akademik: langkah file → pemetaan kolom → pratinjau → terapkan; bentrok (Pakai data file / Pertahankan SEDIA); hasil · APP `DialogImpor`
 - [ ] Dialog Surat (revisi, Batalkan surat, Terbitkan revisi, Cetak ulang) · APP belum ada pembatalan/revisi surat
 - [ ] Dialog Koreksi kunjungan (penyakit, obat, hasil, alasan) · APP belum ada
 - [ ] Dialog Surat rujukan / istirahat (kertas) 
-- [ ] HP: tabel jadi kartu, panel saring jadi laci
+- [x] HP: tabel jadi kartu, panel saring jadi laci
 
 ## 4. Stok · PROTO stok.html · APP `components/stok/*`
 - [~] Hero: judul, ringkasan, cari obat/batch, Mulai opname, Lapor rusak / ED (aplikasi menyembunyikan karena belum ada alurnya)

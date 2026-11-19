@@ -1,8 +1,10 @@
-import { and, desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { pengguna } from "../../db/schema/orang";
-import { kunjungan } from "../../db/schema/pasien";
+import { obat } from "../../db/schema/obat";
+import { kunjungan, kunjunganObat } from "../../db/schema/pasien";
+import { penyakit } from "../../db/schema/penyakit";
 import type { Blok } from "../../lib/mahasiswi/validasi";
 import { GalatSedia } from "../galat";
 import { cariPasienByNomor, type Pasien, type Wali } from "../pasien/pasien";
@@ -12,7 +14,7 @@ type Conn = Tx | typeof db;
 
 export const APA_BLOK: Record<Blok, string> = { diri: "Ubah data diri", kesehatan: "Ubah kesehatan", wali: "Ubah kontak wali" };
 
-export type Riwayat = Pick<typeof kunjungan.$inferSelect, "id" | "mulai" | "kodePenyakit" | "keluhan" | "vital" | "tindakan" | "hasil" | "hariSurat" | "rujukTujuan" | "alasanRujuk"> & { perawat: string | null };
+export type Riwayat = Pick<typeof kunjungan.$inferSelect, "id" | "mulai" | "kodePenyakit" | "keluhan" | "vital" | "tindakan" | "hasil" | "hariSurat" | "rujukTujuan" | "alasanRujuk"> & { perawat: string | null; namaPenyakit: string[]; obat: { nama: string; jumlah: number }[] };
 export type Versi = { kapan: Date; oleh: string | null; blok: Blok; perubahan: { label: string; lama: string; baru: string }[] };
 /** Bagian kesehatan: ada hanya bila sesi punya izin `pasien` (Keuangan tidak menerimanya sama sekali, bukan disembunyikan). */
 export type Klinis = { alergi: string[] | null; kondisiKronis: string[] | null; golonganDarah: string | null; riwayat: Riwayat[] };
@@ -69,5 +71,22 @@ export async function bacaProfil(sesi: SesiMahasiswi, nomor: string, conn: Conn 
   }).from(kunjungan).leftJoin(pengguna, eq(pengguna.id, kunjungan.perawatId))
     .where(and(eq(kunjungan.klinikId, sesi.klinikId), eq(kunjungan.pasienId, p.id), eq(kunjungan.status, "selesai")))
     .orderBy(desc(kunjungan.mulai)).limit(RIWAYAT_MAKS);
-  return { ...profil, klinis: { alergi: p.alergi, kondisiKronis: p.kondisiKronis, golonganDarah: p.golonganDarah, riwayat } };
+  return { ...profil, klinis: { alergi: p.alergi, kondisiKronis: p.kondisiKronis, golonganDarah: p.golonganDarah, riwayat: await lengkapiRiwayat(conn, sesi.klinikId, riwayat) } };
+}
+
+/** Nama penyakit dan obat yang dibawa pulang, supaya baris riwayat terbaca tanpa dibuka (hanya baca). */
+async function lengkapiRiwayat(conn: Conn, klinikId: string, baris: Omit<Riwayat, "namaPenyakit" | "obat">[]): Promise<Riwayat[]> {
+  if (!baris.length) return [];
+  const kode = [...new Set(baris.flatMap((r) => r.kodePenyakit ?? []))];
+  const [namaKode, obatKunjungan] = await Promise.all([
+    kode.length ? conn.select({ kode: penyakit.kode, nama: penyakit.nama }).from(penyakit).where(and(eq(penyakit.klinikId, klinikId), inArray(penyakit.kode, kode))) : [],
+    conn.select({ kunjunganId: kunjunganObat.kunjunganId, nama: obat.nama, jumlah: kunjunganObat.jumlah }).from(kunjunganObat)
+      .innerJoin(obat, eq(obat.id, kunjunganObat.obatId)).where(and(eq(kunjunganObat.klinikId, klinikId), inArray(kunjunganObat.kunjunganId, baris.map((r) => r.id)))),
+  ]);
+  const nama = new Map(namaKode.map((n) => [n.kode, n.nama]));
+  return baris.map((r) => ({
+    ...r,
+    namaPenyakit: (r.kodePenyakit ?? []).map((k) => nama.get(k) ?? k),
+    obat: obatKunjungan.filter((o) => o.kunjunganId === r.id).map((o) => ({ nama: o.nama, jumlah: Number(o.jumlah) })),
+  }));
 }

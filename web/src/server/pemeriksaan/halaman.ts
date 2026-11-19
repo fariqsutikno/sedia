@@ -31,6 +31,8 @@ export type Aktif = BarisAntre & {
 export type ObatPilih = { id: string; nama: string; isi: string; satuan: string; golongan: "bebas" | "bebas_terbatas" | "keras"; stok: number };
 export type HalamanPemeriksaan = {
   hari: string; menunggu: BarisAntre[]; dilewati: BarisAntre[]; selesai: BarisSelesai[]; aktif: Aktif | null; obat: ObatPilih[]; berikutTerakhir: TerakhirBerobat | null;
+  /** Orang aktif yang bisa dicari di kolom cari (tamu tidak terdaftar). */
+  dicari: { mahasiswi: number; pegawai: number };
 };
 
 /** Seed lama punya kunjungan selesai tanpa jam selesai; waktu mulai menggantikan. */
@@ -76,8 +78,12 @@ export async function bacaHalamanPemeriksaan(conn: Conn, klinikId: string, sekar
   ]);
   const pertama = antre.find((r) => r.a.status === "menunggu");
   const berikutTerakhir = pertama ? (await riwayatSelesai(conn, klinikId, pertama.pasienId, sekarang)).terakhir : null;
+  const [dicari] = await conn.select({
+    mahasiswi: sql<number>`count(*) filter (where ${pasien.jenis} = 'mahasiswi')::int`,
+    pegawai: sql<number>`count(*) filter (where ${pasien.jenis} = 'pegawai')::int`,
+  }).from(pasien).where(and(eq(pasien.klinikId, klinikId), eq(pasien.status, "aktif")));
   return {
-    hari: tanggal, aktif, berikutTerakhir,
+    hari: tanggal, aktif, berikutTerakhir, dicari,
     menunggu: antre.filter((r) => r.a.status === "menunggu").map(baris),
     dilewati: antre.filter((r) => r.a.status === "dilewati").map(baris),
     selesai: selesaiHariIni.map(({ k, a, nama, nomorIdentitas, jenis }) => ({

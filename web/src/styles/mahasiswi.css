@@ -24,19 +24,33 @@
 .fm-lg[data-selesai=true] .fm-no{background:var(--ok,#1f8a4c);color:#fff}
 .fm-lg[data-galat=true] .fm-no{background:var(--danger);color:#fff}
 @media(max-width:560px){.fm-nama{display:none}.fm-lg[aria-current=step] .fm-nama{display:inline}.fm-langkah li:has([aria-current=step]){flex:3}.fm-lg{justify-content:center}}
-.fm-edit{display:grid;gap:12px}
-.fm-sub{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:0;display:grid;gap:10px;min-width:0}
-.fm-sub>legend{padding:0 6px;font-size:13px;font-weight:700;color:var(--ink)}
-.fm-aksi-blok{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .fm-seksi{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin:0;display:grid;gap:12px;min-width:0}
 .fm-seksi>legend{padding:0 6px;font-size:14px;font-weight:700;color:var(--ink)}
 .fm-dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .fm-tanya{border:0;padding:0;margin:0;display:grid;gap:6px;min-width:0}
 .fm-tanya>legend{padding:0;font-size:12px;font-weight:500;color:var(--ink-muted)}
-.radio-row{gap:8px}
-.radio-row label,.fm-cek{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line-strong);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;background:var(--surface-0);font-size:14px;color:var(--ink)}
-.radio-row label:has(input:checked),.fm-cek:has(input:checked){border-color:var(--primary);background:var(--primary-tint);color:var(--primary-ink);font-weight:600}
-input[type=radio],input[type=checkbox]{accent-color:var(--primary);margin:0}
 .fm-aksi{position:sticky;bottom:-20px;background:var(--surface-0);border-top:1px solid var(--line);padding-top:12px;margin:0 -20px -20px;padding:12px 20px}
 .mhs-sub{flex:1 1 100%}
 .mhs-baris .nama-profil{text-decoration:none}
+
+/* Selaras prototipe mahasiswi.html: .rk .saringK .pil .tbl */
+.mhs-kartu{padding:10px 14px;border-radius:16px;min-height:72px}
+.mhs-saring select{min-height:40px}
+.mhs-saring .field>span{font-weight:600}
+.mhs-saring .chips{gap:6px}
+.mhs-saring .chip{min-height:36px;padding:0 12px;font-weight:600}
+@media (min-width:701px){
+.mhs-grid .rtable{width:100%;border-collapse:collapse}
+.mhs-grid .rtable th{text-align:left;font-size:12px;color:var(--ink-muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+.mhs-grid .rtable td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+}
+.hero .mhs-sub{line-height:18px;margin-top:-2px}
+.mhs-saring .field{gap:2px}
+/* HP: baris tabel ringkas seperti prototipe (nama + NIM di kanan, kamar di bawah) */
+@media (max-width:700px){
+  .mhs-grid .rtable tr{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 0}
+  .mhs-grid .rtable td::before{display:none}
+  .mhs-grid .rtable td[data-label=Nama]{grid-column:1;grid-row:1}
+  .mhs-grid .rtable td[data-label=NIM]{grid-column:2;grid-row:1;text-align:right}
+  .mhs-grid .rtable td[data-label=Kamar]{grid-column:1;grid-row:2}
+}

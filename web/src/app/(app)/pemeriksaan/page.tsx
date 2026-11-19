@@ -26,7 +26,7 @@ export default async function Pemeriksaan() {
     <>
       <Hero judul="Pemeriksaan" kalimat={`${h.menunggu.length} menunggu · ${h.selesai.length} selesai hari ini · cara antre: ambil nomor di meja depan`}
       >
-        <CariPeriksa menunggu={h.menunggu.length} sedang={sedang?.nomor ?? null} />
+        <CariPeriksa menunggu={h.menunggu.length} sedang={sedang?.nomor ?? null} dicari={h.dicari} />
       </Hero>
       <GridPemeriksaan key={sedang?.id ?? "kosong"} jumlahMenunggu={h.menunggu.length} sedang={sedang ? { nomorIdentitas: sedang.orang.nomorIdentitas, nama: sedang.orang.nama, jenis: sedang.orang.jenis } : null}
         antre={<PanelAntrean menunggu={h.menunggu} dilewati={h.dilewati} selesai={h.selesai} sedang={sedang} namaKode={acuan.nama} />}

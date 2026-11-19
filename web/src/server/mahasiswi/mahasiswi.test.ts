@@ -118,7 +118,7 @@ describe("privasi Keuangan", () => {
     expect(json).not.toContain("Jl. Baru 9");
 
     const perawat = await bacaProfil(p, nim, tx);
-    expect(perawat.klinis).toMatchObject({ alergi: ["Zatrahasia", "Zatbaru"], golonganDarah: "AB", riwayat: [{ kodePenyakit: ["Z99.9"] }] });
+    expect(perawat.klinis).toMatchObject({ alergi: ["Zatrahasia", "Zatbaru"], golonganDarah: "AB", riwayat: [{ kodePenyakit: ["Z99.9"], namaPenyakit: ["Z99.9"], obat: [] }] });
     expect(perawat.versi.map((v) => v.blok).sort()).toEqual(["diri", "kesehatan"]);
   }));
 

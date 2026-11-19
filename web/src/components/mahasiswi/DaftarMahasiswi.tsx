@@ -96,10 +96,10 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
           <Ikon nama="magnifying-glass" ukuran={20} className="ico" />
           <input ref={cariRef} type="search" aria-label="Cari nama, NIM, atau kamar" placeholder="Cari nama, NIM, atau kamar… (tekan /)" value={teks} onChange={(e) => setTeks(e.target.value)} />
         </div>
-        <button className="hbtn" onClick={() => setDialog("pindai")}><Ikon nama="identification" /> Pindai KTM</button>
+        <button className="hbtn" onClick={() => setDialog("pindai")}><Ikon nama="scan" /> Pindai KTM</button>
         <button className="hbtn" onClick={() => setDialog("impor")}>Impor data akademik</button>
         <button className="hbtn" onClick={() => setDialog("tambah")}>+ Tambah</button>
-        <div className="sub kecil mhs-sub">
+        <div className="sub small mhs-sub">
           {angka(ringkasan.aktif)} pasien aktif · {angka(ringkasan.totalPegawai)} pegawai · impor terakhir {ringkasan.imporTerakhir ? tgl.format(new Date(ringkasan.imporTerakhir)) : "belum ada"}
         </div>
       </Hero>
@@ -115,14 +115,14 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
       )}
 
       <div className="mhs-grid">
-        <section className="card mhs-saring" aria-label="Saring">
+        <section className="card mhs-saring st" aria-label="Saring">
           <div className="seg" role="tablist">
             {([["mahasiswi", "Mahasiswi", ringkasan.totalMahasiswi], ["pegawai", "Pegawai", ringkasan.totalPegawai]] as const).map(([t, l, n]) => (
               <button key={t} role="tab" aria-selected={param.tab === t} className={param.tab === t ? "on" : ""} onClick={() => ke({ ...PARAM_BAWAAN, cari: param.cari, tab: t })}>{l}<span className="n">{angka(n)}</span></button>
             ))}
           </div>
-          <h3 style={{ margin: "0 0 8px" }}>Saring</h3>
-          <div style={{ display: "grid", gap: 10 }}>
+          <h2>Saring</h2>
+          <div className="st">
             {mhs && <>
               <label className="field"><span className="small muted">Asrama</span>
                 <select value={param.asrama} onChange={(e) => ke({ asrama: e.target.value })}><option value="">Semua</option>{ASRAMA.map((a) => <option key={a.huruf}>{a.nama}</option>)}</select></label>
@@ -141,7 +141,7 @@ export function DaftarMahasiswi({ param, baris, jumlah, ringkasan, bukaAwal }: {
         </section>
 
         <section className="card" aria-label="Hasil">
-          <div className="between"><h3 style={{ margin: 0 }}>{angka(jumlah)} {mhs ? "mahasiswi" : "pegawai"}</h3><span className="small muted">Ketuk nama untuk membuka profil</span></div>
+          <div className="between"><h2>{angka(jumlah)} {mhs ? "mahasiswi" : "pegawai"}</h2><span className="small muted">Ketuk nama untuk membuka profil</span></div>
           {!mhs && <div className="note n-info" style={{ margin: "8px 0" }}>Dosen, tendik, dan musyrifah. Berobat gratis, ditanggung kampus. Tamu tidak didaftarkan; hanya lewat Darurat.</div>}
           {baris.length === 0 ? <div className="note n-info" style={{ marginTop: 8 }}>{PESAN_TIDAK_KETEMU}</div> : (
             <div className="tbl" style={{ marginTop: 8 }}>

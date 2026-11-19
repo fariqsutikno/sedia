@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import "../../styles/profil.css";
 import { useTutupLaci } from "../shell/LaciProfil";
 import { inisialDari } from "../../lib/nama";
 import type { Blok } from "../../lib/mahasiswi/validasi";
@@ -16,7 +17,7 @@ const HTTP_TIDAK_DITEMUKAN = 404;
 const kapan = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Isi laci profil (mahasiswi.md §3.5 dan §3.6). Server menentukan bagian apa yang dikirim; `klinis` kosong = peran tanpa izin pasien. */
-export function ProfilOrang({ nomor }: { nomor: string }) {
+export function ProfilOrang({ nomor, kembali, bukaDi }: { nomor: string; kembali?: () => void; bukaDi?: { label: string; href: string } }) {
   const router = useRouter();
   const tutupLaci = useTutupLaci();
   const { tampil, node } = useToast();
@@ -48,15 +49,18 @@ export function ProfilOrang({ nomor }: { nomor: string }) {
   const pilihStatus = (s: keyof typeof LABEL_STATUS) => (s === p.status ? tampil(`${p.nama} sudah ${LABEL_STATUS[s]}. Pilih status lain untuk mengubah.`) : setStatusBaru(s));
 
   return (
-    <div>
+    <div className="st">
       {node}
-      <div className="row" style={{ gap: 12 }}>
-        <div className="icirc" aria-hidden="true">{inisialDari(p.nama)}</div>
-        <div><div style={{ fontSize: 18, fontWeight: 800 }}>{p.nama}</div><div className="small muted">{mhs ? `Mahasiswi · ${p.unit} ${p.angkatan ?? ""}` : p.unit}</div></div>
+      <div className="phead">
+        <div className="pf-ava" aria-hidden="true">{inisialDari(p.nama)}</div>
+        <div className="pf-judul"><h2>{p.nama}</h2><div className="small muted">{mhs ? `Mahasiswi · ${p.unit} ${p.angkatan ?? ""}` : p.unit}</div></div>
+        {kembali && <button className="btn sm" onClick={kembali}>‹ Kembali</button>}
+        {bukaDi && <button className="btn sm" onClick={() => { tutupLaci(); router.push(bukaDi.href); }}>{bukaDi.label}</button>}
+        <button className="btn sm" onClick={tutupLaci} autoFocus>Tutup</button>
       </div>
 
       {k && (
-        <div className="row" style={{ marginTop: 10 }}>
+        <div className="row">
           {k.alergi === null ? <span className="tag t-kuning">Alergi belum dijawab</span>
             : k.alergi.length ? k.alergi.map((a) => <span key={a} className="tag t-merah">Alergi {a}</span>) : <span className="tag t-ok">Tidak ada alergi</span>}
           {k.kondisi_kronis?.map((x) => <span key={x} className="tag t-kuning">{x}</span>)}
@@ -67,14 +71,14 @@ export function ProfilOrang({ nomor }: { nomor: string }) {
       <BlokData key={`data-${generasi}`} {...umum} />
       {k && mhs && <BlokKesehatan key={`kes-${generasi}`} {...umum} />}
       {mhs && <BlokWali key={`wali-${generasi}`} {...umum} />}
-      {!k && mhs && <div className="note n-info" style={{ marginTop: 12 }}>Kesehatan dan riwayat berobat hanya untuk perawat.</div>}
+      {!k && mhs && <div className="ket">Kesehatan dan riwayat berobat hanya untuk perawat.</div>}
       {k && <RiwayatBerobat riwayat={k.riwayat} />}
 
       {p.versi.length > 0 && (
-        <details className="card" style={{ padding: 14, marginTop: 12 }}>
-          <summary>Riwayat perubahan data ({p.versi.length})</summary>
+        <details className="blok">
+          <summary className="tebal">Riwayat perubahan data ({p.versi.length})</summary>
           {p.versi.map((v, i) => (
-            <div key={i} style={{ marginTop: 8 }}>
+            <div key={i} className="small pf-versi">
               <b>{{ diri: "Data diri", kesehatan: "Kesehatan", wali: "Kontak wali" }[v.blok]}</b> <span className="small muted">· {kapan.format(new Date(v.kapan))} · {v.oleh ?? "Sistem"}</span>
               {v.perubahan.map((c) => <div key={c.label} className="small">{c.label}: <s className="muted">{c.lama}</s> → <b>{c.baru}</b></div>)}
             </div>
@@ -82,18 +86,18 @@ export function ProfilOrang({ nomor }: { nomor: string }) {
         </details>
       )}
 
-      {!mhs && <div className="note n-info" style={{ marginTop: 12 }}>Pegawai berobat ditanggung kampus, tidak ditagih.</div>}
+      {!mhs && <div className="ket">Pegawai berobat ditanggung kampus, tidak ditagih.</div>}
 
       {k && (
-        <section className="card" style={{ padding: 14, marginTop: 12 }} aria-label="Status">
-          <div className="between"><h4 style={{ margin: 0 }}>Status</h4><span className={`tag ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span></div>
-          <div className="row" style={{ margin: "8px 0" }}>
+        <section className="blok st8" aria-label="Status">
+          <div className="blok-h"><h3>Status</h3><span className={`tag ${NADA_STATUS[p.status]}`}>{LABEL_STATUS[p.status]}</span></div>
+          <div className="pil">
             {(Object.keys(LABEL_STATUS) as (keyof typeof LABEL_STATUS)[]).map((s) => (
-              <button key={s} className="btn sm" aria-current={s === p.status ? "true" : undefined} style={s === p.status ? { background: "var(--primary-tint)", borderColor: "var(--primary)" } : undefined} onClick={() => pilihStatus(s)}>{s === "nonaktif" ? "Nonaktif" : LABEL_STATUS[s]}</button>
+              <button key={s} className={s === p.status ? "on" : undefined} aria-current={s === p.status ? "true" : undefined} onClick={() => pilihStatus(s)}>{s === "nonaktif" ? "Nonaktif" : LABEL_STATUS[s]}</button>
             ))}
           </div>
-          <p className="small muted">Alumni &amp; nonaktif tidak muncul di pencarian Pemeriksaan, tetapi riwayatnya tetap tersimpan.</p>
-          {mhs && p.kurang.length > 0 && <div className="note n-bad" style={{ marginBottom: 8 }}>Belum ada {p.kurang.join(" dan ")}. Lengkapi lewat tombol Ubah.</div>}
+          <div className="small muted">Alumni &amp; nonaktif tidak muncul di pencarian Pemeriksaan, tetapi riwayatnya tetap tersimpan.</div>
+          {mhs && p.kurang.length > 0 && <div className="peringatan">Belum ada {p.kurang.join(" dan ")}. Lengkapi lewat tombol Ubah.</div>}
           <div className="row">
             <button className="btn pri" disabled={p.status !== "aktif"} onClick={() => { tutupLaci(); router.push(`/pemeriksaan?mulai=${encodeURIComponent(p.nomor)}`); }}>Mulai kunjungan</button>
             <button className="btn" onClick={() => setKartu(true)}>Cetak kartu berobat</button>
