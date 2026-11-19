@@ -1,13 +1,20 @@
 import Link from "next/link";
 import { GalatSedia, KATALOG_GALAT } from "../../../server/galat";
 import { Hero } from "../../../components/shell/Hero";
-import { GrafikPerkiraan } from "../../../components/perkiraan/GrafikPerkiraan";
-import { LencanaMode } from "../../../components/perkiraan/LencanaMode";
-import { KartuAkurasi } from "../../../components/perkiraan/KartuAkurasi";
+import { Analisis } from "../../../components/perkiraan/Analisis";
+import { ArtinyaUkk } from "../../../components/perkiraan/ArtinyaUkk";
+import { CaraMenebak } from "../../../components/perkiraan/CaraMenebak";
+import { KartuPrediksi } from "../../../components/perkiraan/KartuPrediksi";
+import { PitaInfo } from "../../../components/perkiraan/PitaInfo";
+import { SeberapaTepat } from "../../../components/perkiraan/SeberapaTepat";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import "../../../styles/perkiraan.css";
-import { bacaPerkiraan } from "../../../server/perkiraan/baca";
+import { faktorObat, gabung } from "../../../lib/rumus/perkiraan";
+import { bacaKebutuhan } from "../../../server/perkiraan/kebutuhan";
+import { bacaRingkasan } from "../../../server/perkiraan/ringkasan";
+import { bacaSebaran } from "../../../server/perkiraan/sebaran";
+import { bacaSumber } from "../../../server/perkiraan/sumber";
 
 const JUDUL = "Perkiraan kunjungan & kebutuhan";
 const KALIMAT = "Berapa pasien yang akan datang 4 minggu ke depan, dan apa artinya untuk obat dan antrean";
@@ -20,13 +27,16 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
 
   const sp = await searchParams;
   const dipilih = Array.isArray(sp.kelompok) ? sp.kelompok[0] : sp.kelompok;
-  let p;
-  try { p = await bacaPerkiraan(sesi.klinikId, dipilih); } catch (e) {
+  let r;
+  try { r = await bacaRingkasan(sesi.klinikId); } catch (e) {
     if (e instanceof GalatSedia && e.kode === "TIDAK_DITEMUKAN") return <Hero judul={JUDUL} kalimat={KATALOG_GALAT.TIDAK_DITEMUKAN.pesan} />;
     throw e;
   }
+  const terpilih = dipilih ? r.kelompok.find((k) => k.id === dipilih) : undefined;
+  if (dipilih && !terpilih) return <Hero judul={JUDUL} kalimat={KATALOG_GALAT.TIDAK_DITEMUKAN.pesan} />;
+  const daftar = terpilih ? [terpilih] : r.kelompok.filter((k) => k.hitung);
 
-  if (p.tahap === "Stok minimum") {
+  if (daftar.length === 0 || (terpilih && !terpilih.hitung)) {
     return (
       <>
         <Hero judul={JUDUL} kalimat={KALIMAT} />
@@ -34,7 +44,7 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
           <span className="slot" data-slot="ilustrasi/perkiraan_belum" data-size="120x84" style={{ width: 120, height: 84 }} dangerouslySetInnerHTML={{ __html: ILUSTRASI }} />
           {/* 3 and 12 months mirror worker faktor.BULAN_RATA_RATA / BULAN_PERKIRAAN. */}
           <h2>Perkiraan SEDIA belum aktif</h2>
-          <p className="muted" style={{ margin: 0 }}>Klinik Anda baru punya data {p.bulanData} bulan. Saat ini usulan pesanan memakai <b>stok minimum</b>. Setelah 3 bulan memakai <b>rata-rata pemakaian</b>, dan setelah 12 bulan ditambah <b>perkiraan SEDIA</b>.</p>
+          <p className="muted" style={{ margin: 0 }}>Klinik Anda baru punya data {r.bulanData} bulan. Saat ini usulan pesanan memakai <b>stok minimum</b>. Setelah 3 bulan memakai <b>rata-rata pemakaian</b>, dan setelah 12 bulan ditambah <b>perkiraan SEDIA</b>.</p>
           {/* [ASUMSI] Q38-style: import arrives in Rencana 8. */}
           <div className="row"><button className="btn pri" disabled aria-describedby="alasan-impor">Impor data Excel lama</button><span id="alasan-impor" className="small muted">Belum tersedia. Fitur impor menyusul di pembaruan berikutnya.</span></div>
         </div>
@@ -42,23 +52,42 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
     );
   }
 
+  const sekarang = new Date();
+  const g = gabung(terpilih?.nama ?? "Semua penyakit", daftar.map((k) => k.hitung!));
+  const faktorPerKelompok = new Map(daftar.map((k) => [k.id, faktorObat(k.hitung!.depan, k.hitung!.nyata)]));
+  const [kebutuhan, sebaran, sumber] = await Promise.all([
+    bacaKebutuhan(sesi.klinikId, faktorPerKelompok, sekarang),
+    bacaSebaran(sesi.klinikId, daftar.map((k) => k.id), sekarang),
+    bacaSumber(sesi.klinikId, sekarang),
+  ]);
+  const mingguNyata = daftar[0].mingguNyata;
+  const mingguDepan = daftar[0].mingguDepan;
+
   return (
     <>
       <Hero judul={JUDUL} kalimat={KALIMAT}>
         <nav className="seg" aria-label="Kelompok penyakit">
-          {p.kelompok.map((k) => <Link key={k.id} href={`?kelompok=${k.id}`} className={k.id === p.dipilih ? "on" : ""} aria-current={k.id === p.dipilih ? "page" : undefined}>{k.nama}</Link>)}
+          {r.kelompok.map((k) => <Link key={k.id} href={`?kelompok=${k.id}`} className={k.id === terpilih?.id ? "on" : ""} aria-current={k.id === terpilih?.id ? "page" : undefined}>{k.nama}</Link>)}
         </nav>
       </Hero>
-      <div className="ai" style={{ marginBottom: 16 }}>
-        <div className="lbl">PERKIRAAN SEDIA · 4 MINGGU KE DEPAN</div>
-        <div style={{ fontSize: 16, marginTop: 4 }}>
-          {p.faktor > 1 ? <b>{p.alasan}.</b> : `${p.alasan}.`}{p.kalimatRentang && ` ${p.kalimatRentang}`}{p.kasar && " (perkiraan kasar)"}<LencanaMode mode={p.mode} />
-        </div>
-        {/* [ASUMSI] Q48 */}
-        <div className="small muted" style={{ marginTop: 4 }}>Dasar: {p.bulanData} bulan data klinik + kalender kejadian. Model terpilih lewat uji ulang data lama.</div>
+      <PitaInfo p={{ mingguDepan, dihitung: sumber.dihitungPada, awalData: r.awalData, akhirData: r.akhirData, bulanData: r.bulanData, kunjungan: r.kunjunganNyata, sumber }} />
+      <div className="small muted pk-catatan">
+        <span className="ai-nama">✦ SEDIA</span> menghitung semua ini dari data lama, jadi <b>bisa meleset</b>
+        {g.meleset !== null && <> (selama ini rata-rata {g.meleset}%, lihat “Seberapa tepat SEDIA” di bawah)</>}. Keputusan beli dan tindakan tetap di perawat dan keuangan.
       </div>
-      <GrafikPerkiraan nyata={p.nyata} ramalan={p.ramalan} />
-      {p.akurasi && <KartuAkurasi akurasi={p.akurasi} />}
+      <div className="grid pk-utama">
+        <div className="st">
+          <KartuPrediksi g={g} semua={r.kelompok} terpilih={terpilih} daftar={daftar} mingguNyata={mingguNyata} mingguDepan={mingguDepan} bulanData={r.bulanData} />
+          <Analisis daftar={daftar} terpilih={terpilih} mingguNyata={mingguNyata} sebaran={sebaran} />
+        </div>
+        <div className="st pk-sticky">
+          <ArtinyaUkk nama={g.nama} k={kebutuhan} g={g} sebaran={sebaran} perawat={levelCukup(sesi.izin.pemeriksaan, "lihat")} />
+        </div>
+      </div>
+      <div className="grid pk-bawah">
+        <SeberapaTepat semua={r.kelompok} daftar={daftar} g={g} />
+        <CaraMenebak g={g} k={kebutuhan} namaKelompok={Object.fromEntries(r.kelompok.map((k) => [k.id, k.nama]))} />
+      </div>
     </>
   );
 }

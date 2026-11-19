@@ -10,3 +10,15 @@ export function bacaMode(metrics: unknown, nMinggu: number): ModePerkiraan {
       : `Data baru ${nMinggu} minggu. Untuk kelompok ini, perkiraan AI belum terbukti lebih tepat daripada rata-rata, jadi SEDIA memakai rata-rata dulu. AI aktif otomatis begitu terbukti lebih tepat.`;
   return { mode: ai ? "AI" : "Dasar", alasan };
 }
+
+/** Nama awam cara yang dipakai kelompok, ditulis worker di metrics.mode.cara; null bila tak ada. */
+export function bacaCara(metrics: unknown): string | null {
+  const cara = (metrics as { mode?: { cara?: unknown } } | null)?.mode?.cara;
+  return typeof cara === "string" && cara ? cara : null;
+}
+
+/** Residu relatif h=1 model terpilih (metrics.residu["1"]); kosong bila tak ada. */
+export function bacaResidu(metrics: unknown): number[] {
+  const residu = (metrics as { residu?: Record<string, unknown> } | null)?.residu?.["1"];
+  return Array.isArray(residu) ? residu.filter((r): r is number => typeof r === "number") : [];
+}
