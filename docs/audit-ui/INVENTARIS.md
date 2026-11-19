@@ -138,15 +138,15 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] HP: pratinjau pindah ke bawah
 
 ## 9. Perkiraan · PROTO perkiraan.html · APP `components/perkiraan/*`
-- [~] Hero + seg penyakit (Batuk pilek, Lambung, Diare, Kulit, Nyeri & demam)
-- [ ] Kotak SEDIA (kalimat utama, Dasar, penafian) + grafik garis (nyata, perkiraan, rentang biasa, "Hari ini")
-- [ ] Kartu Seberapa tepat SEDIA (rata-rata, cara lama, kejadian dalam rentang)
-- [ ] Kenapa …? (rincian), Tambahan kunjungan per pekan menurut penyakit
-- [ ] Analisis (angkatan, hari datang, datang berulang)
-- [ ] Artinya untuk UKK (Obat, Antrean, Tindakan perawat)
-- [ ] Seberapa tepat: Perkiraan vs terpakai, nilai tiap cara menebak, uji coba belanja pada data lama
-- [ ] Cara SEDIA menebak
-- [ ] Keadaan model belum aktif / data kurang
+- [x] Hero + seg penyakit (Batuk pilek, Lambung, Diare, Kulit, Nyeri & demam)
+- [x] Kotak SEDIA (kalimat utama, Dasar, penafian) + grafik garis (nyata, perkiraan, rentang biasa, "Hari ini")
+- [x] Kartu Seberapa tepat SEDIA (rata-rata, cara lama, kejadian dalam rentang)
+- [x] Kenapa …? (rincian), Tambahan kunjungan per pekan menurut penyakit
+- [x] Analisis (angkatan, hari datang, datang berulang)
+- [x] Artinya untuk UKK (Obat, Antrean, Tindakan perawat)
+- [~] Seberapa tepat: Perkiraan vs terpakai (disembunyikan: tidak ada perkiraan pemakaian per obat tersimpan; uji coba belanja tidak disimpan), nilai tiap cara menebak, uji coba belanja pada data lama
+- [x] Cara SEDIA menebak
+- [x] Keadaan model belum aktif / data kurang
 
 ## 10. Katalog · PROTO katalog.html (+ halaman-baru/katalog-tindakan) · APP `components/katalog/*`
 - [~] Hero: tab Penyakit/Obat/Pemasok + cari
