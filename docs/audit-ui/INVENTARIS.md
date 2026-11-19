@@ -149,14 +149,14 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] Keadaan model belum aktif / data kurang
 
 ## 10. Katalog · PROTO katalog.html (+ halaman-baru/katalog-tindakan) · APP `components/katalog/*`
-- [~] Hero: tab Penyakit/Obat/Pemasok + cari
-- [~] Penyakit: "Paling sering di UKK", kartu (kode, nama medis, ±/bulan, tag "naik N%", chip paket), + Tambah penyakit, Tampilkan semua, diarsipkan
-- [ ] Obat: kartu (golongan, stok, harga), + Tambah obat
-- [ ] Pemasok: kartu (obat langganan), + Tambah pemasok
-- [ ] Laci Penyakit (lihat/ubah): kode ICD (saran ICD, pakaiIcd, Salin prompt), nama di UKK, nama medis, kata keluhan, paket obat (+/hapus), arsipkan · APP `Profil`, `FormKatalog`
-- [ ] Laci Obat: nama, isi zat, golongan (riwayat), harga (riwayat, tabel harga per pemasok), isi sama/pengganti, penyakit terkait
-- [ ] Laci Pemasok: nama, HP/WhatsApp, alamat, NPWP, catatan, tabel harga (Obat, Di sini, Termurah)
-- [ ] Tindakan (halaman-baru): tabel, editor (nama, ICD-9, kategori, boleh dikerjakan, tanda vital, tombol cepat, urutan) · APP tidak ada
+- [x] Hero: tab Penyakit/Obat/Pemasok + cari
+- [x] Penyakit: "Paling sering di UKK", kartu (kode, nama medis, ±/bulan, tag "naik N%", chip paket), + Tambah penyakit, Tampilkan semua, diarsipkan
+- [x] Obat: kartu (golongan, stok, harga), + Tambah obat
+- [x] Pemasok: kartu (obat langganan), + Tambah pemasok
+- [x] Laci Penyakit (lihat/ubah): kode ICD (saran ICD, pakaiIcd, Salin prompt), nama di UKK, nama medis, kata keluhan, paket obat (+/hapus), arsipkan · APP `Profil`, `FormKatalog`
+- [x] Laci Obat: nama, isi zat, golongan (riwayat), harga (riwayat, tabel harga per pemasok), isi sama/pengganti, penyakit terkait
+- [x] Laci Pemasok: nama, HP/WhatsApp, alamat, NPWP, catatan, tabel harga (Obat, Di sini, Termurah)
+- [x] Tindakan (halaman-baru): tabel, editor, urutan; tarif tetap di Pengaturan; "perlu tanda vital" tersimpan tetapi belum mengubah form Pemeriksaan
 
 ## 11. Catatan aktivitas · PROTO aktivitas.html · APP `components/aktivitas/*`
 - [~] Hero; seg Semua catatan / Perlu dicek (✦ penanda)

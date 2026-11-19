@@ -2,6 +2,8 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 
+/** Di atas laci profil (65) agar dialog yang dibuka dari laci terlihat dan bisa diklik; di bawah toast (70). */
+const Z_DIALOG = 68;
 const FOKUS = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /** Dialog di tengah layar. Esc menutup dialog saja (bukan laci di bawahnya); Tab berputar di dalam. Mahasiswi.md §5. */
@@ -20,7 +22,7 @@ export function Modal({ judul, tutup, lebar = 460, tanpaTutup, kepala, children 
     else if (!e.shiftKey && aktif === f.at(-1)) { e.preventDefault(); f[0].focus(); }
   }
   return createPortal(
-    <div className="modal-bg" style={{ zIndex: 60 }} onKeyDown={tombol}>
+    <div className="modal-bg" style={{ zIndex: Z_DIALOG }} onKeyDown={tombol}>
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby={id} ref={kotak} style={{ width: `min(${lebar}px,100%)` }}>
         <div className="between">
           <h2 id={id}>{judul}</h2>
