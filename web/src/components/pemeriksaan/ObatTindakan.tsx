@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { aturanAwal, type AcuanPenyakit } from "../../lib/acuanPemeriksaan";
-import { alergiKena, batasJumlah, cariPengganti, saranPaket, type Pengganti } from "../../lib/rumus/pemeriksaan";
+import { alergiKena, batasJumlah, bolehDiwakilkan, cariPengganti, saranPaket, type Pengganti } from "../../lib/rumus/pemeriksaan";
 import type { DrafTampil, ObatPilih } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
 import { Ikon } from "../shell/Ikon";
@@ -13,12 +13,12 @@ const JUMLAH_BAWAAN = 6;
 const PENGGANTI_MAKS = 2;
 const JUMLAH_MINIMAL = 1;
 
-type Props = { acuan: AcuanPenyakit; draf: DrafTampil; ubah: (p: Partial<DrafTampil>) => void; katalog: ObatPilih[]; alergi: string[]; diwakilkan: boolean; aturan: string[]; tindakanBaku: string[]; maksWakil: number };
+type Props = { acuan: AcuanPenyakit; draf: DrafTampil; ubah: (p: Partial<DrafTampil>) => void; katalog: ObatPilih[]; alergi: string[]; diwakilkan: boolean; aturan: string[]; tindakanBaku: string[]; maksWakil: number; obatWakil: string[] | null };
 
 /** ③ Obat dan tindakan (pemeriksaan.md §3.8). Saran paket dan pengganti menyusul di irisan 2. */
-export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, aturan, tindakanBaku, maksWakil }: Props) {
-  const syarat = { diwakilkan, maksWakil };
-  const terkunci = (o: ObatPilih) => (diwakilkan ? o.golongan !== "bebas" : o.golongan === "keras");
+export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, aturan, tindakanBaku, maksWakil, obatWakil }: Props) {
+  const syarat = { diwakilkan, maksWakil, obatWakil };
+  const terkunci = (o: ObatPilih) => (diwakilkan ? !bolehDiwakilkan(o, obatWakil) : o.golongan === "keras");
   const [cari, setCari] = useState("");
   const [lain, setLain] = useState("");
   const dipilih = new Set(draf.obat.map((o) => o.obatId));
@@ -76,7 +76,7 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
               return (
                 <button key={o.id} type="button" disabled={terkunci(o)} onClick={() => tambah(o)}>
                   <span><b>{o.nama}</b> <span className="small muted">stok {o.stok} {o.satuan}</span></span>
-                  <span>{kena && <span className="tag t-merah">Alergi {kena}</span>} <span className={`tag ${kelas}`}>{o.golongan === "keras" ? `🔒 ${labelGol}` : terkunci(o) ? "🔒 bukan obat bebas · diwakilkan" : labelGol}</span></span>
+                  <span>{kena && <span className="tag t-merah">Alergi {kena}</span>} <span className={`tag ${kelas}`}>{o.golongan === "keras" ? `🔒 ${labelGol}` : terkunci(o) ? "🔒 tidak boleh diambilkan teman" : labelGol}</span></span>
                 </button>
               );
             }) : <p className="note">Tidak ada. Cek ejaan atau nama dagang.</p>}

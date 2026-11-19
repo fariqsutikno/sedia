@@ -85,7 +85,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
       orang: { nama: orang.nama, nomorIdentitas: orang.nomorIdentitas, jenis: orang.jenis, unit: orang.unit, angkatan: orang.angkatan, kamar: [orang.asrama, orang.kamar].filter(Boolean).join(" ") || null,
         tempatTglLahir: [orang.tempatLahir, orang.tanggalLahir].filter(Boolean).join(", "), alamat: orang.alamat ?? "", alergi: orang.alergi },
       keluhan: draf.keluhan, vital: ringkasVital(draf.vital),
-      penanganan: [draf.obat.map((b) => `${katalog.find((o) => o.id === b.obatId)?.nama ?? ""} ${b.jumlah}`).join(", "), draf.tindakan.join(", ")].filter(Boolean).join("; "), perawat: namaPerawat, qr: null, status: "berlaku", revisi: 0, jejak: [],
+      penanganan: [draf.obat.map((b) => `${katalog.find((o) => o.id === b.obatId)?.nama ?? ""} ${b.jumlah}`).join(", "), draf.tindakan.join(", ")].filter(Boolean).join("; "), perawat: namaPerawat, jabatanTtd: "", hijriah: null, qr: null, status: "berlaku", revisi: 0, jejak: [],
     });
   };
   const ringkas = [draf.kode.length ? draf.kode.map((k) => NAMA_KODE[k]).join(", ") : "penyakit belum dipilih", draf.obat.length ? `${draf.obat.length} obat` : "", draf.tindakan.length ? `${draf.tindakan.length} tindakan` : ""].filter(Boolean).join(" · ");
@@ -151,7 +151,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
 
       </div>
       <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">3</span><h3>Obat dan tindakan</h3><span className="small muted">keduanya boleh diisi bersamaan</span></div>
-      <ObatTindakan acuan={acuan} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} diwakilkan={wakil} aturan={pengaturan.aturan} tindakanBaku={pengaturan.tindakan} maksWakil={pengaturan.maksWakil} />
+      <ObatTindakan acuan={acuan} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} diwakilkan={wakil} aturan={pengaturan.aturan} tindakanBaku={pengaturan.tindakan} maksWakil={pengaturan.maksWakil} obatWakil={pengaturan.obatWakil} />
 
       </div>
       <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">4</span><h3>Hasil kunjungan</h3></div>

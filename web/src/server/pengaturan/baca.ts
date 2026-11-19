@@ -1,4 +1,4 @@
-import { and, desc, eq, like } from "drizzle-orm";
+import { and, desc, eq, like, lte } from "drizzle-orm";
 import type { db, Tx } from "../../db";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { klinik } from "../../db/schema/klinik";
@@ -6,7 +6,7 @@ import { pengguna } from "../../db/schema/orang";
 import { pengaturan, pengaturanVersi } from "../../db/schema/pengaturan";
 import { TARIF_AWAL, type TarifVersi } from "../../lib/acuanBiaya";
 import { namaTindakanBerlaku } from "../katalog/tindakan";
-import { BAGIAN, KUNCI_TERSIMPAN, NILAI_BAWAAN, type KunciTersimpan, type NilaiPengaturan } from "../../lib/pengaturan";
+import { BAGIAN, KUNCI_BERVERSI, KUNCI_TERSIMPAN, NILAI_BAWAAN, type NilaiPengaturan } from "../../lib/pengaturan";
 
 type Conn = Tx | typeof db;
 export type VersiTampil = { nomor: number; berlakuMulai: string; apa: string; oleh: string | null };
@@ -19,17 +19,31 @@ export async function bacaNilai(conn: Conn, klinikId: string): Promise<NilaiPeng
     conn.select({ nama: klinik.nama, alamat: klinik.alamat, npwp: klinik.npwp }).from(klinik).where(eq(klinik.id, klinikId)),
     namaTindakanBerlaku(conn, klinikId),
   ]);
-  const hasil: NilaiPengaturan = { ...NILAI_BAWAAN, tindakan: tindakan.semua, tindakanCepat: tindakan.cepat, ukk: { nama: k?.nama ?? "", alamat: k?.alamat ?? "", npwp: k?.npwp ?? "" } };
+  const hasil: NilaiPengaturan = { ...NILAI_BAWAAN, tindakan: tindakan.semua, tindakanCepat: tindakan.cepat, ukk: { ...NILAI_BAWAAN.ukk, nama: k?.nama ?? "", alamat: k?.alamat ?? "", npwp: k?.npwp ?? "" } };
   for (const r of rows) if ((KUNCI_TERSIMPAN as readonly string[]).includes(r.kunci)) (hasil as Record<string, unknown>)[r.kunci] = r.isi;
+  // Nilai tersimpan sebelum ada kolom baru tidak memuatnya: lengkapi dari bawaan.
+  hasil.ukk = { ...NILAI_BAWAAN.ukk, ...hasil.ukk };
+  hasil.kalender = { ...NILAI_BAWAAN.kalender, ...hasil.kalender };
+  hasil.wakil = { ...NILAI_BAWAAN.wakil, ...hasil.wakil };
   return hasil;
 }
 
+/**
+ * Nilai satu bagian berversi seperti berlaku pada `tanggal` (YYYY-MM-DD): versi terakhir yang berlakuMulai ≤ tanggal, atau nilai bawaan bila belum ada.
+ * Dipakai surat, laporan, dan LPJ supaya dokumen lama tidak berubah ketika pengaturan diubah kemudian.
+ */
+export async function nilaiBerlakuPada<K extends "ukk" | "kalender">(conn: Conn, klinikId: string, kunci: K, tanggal: string): Promise<NilaiPengaturan[K]> {
+  const [versi] = await conn.select({ isi: pengaturanVersi.isi }).from(pengaturanVersi)
+    .where(and(eq(pengaturanVersi.klinikId, klinikId), eq(pengaturanVersi.kunci, kunci), lte(pengaturanVersi.berlakuMulai, tanggal))).orderBy(desc(pengaturanVersi.nomor)).limit(1);
+  return { ...NILAI_BAWAAN[kunci], ...(versi?.isi as object | undefined) } as NilaiPengaturan[K];
+}
+
 /** Riwayat versi per bagian, terbaru di atas. Versi 0 = nilai awal (tidak disimpan, ditambahkan di UI). */
-export async function bacaVersi(conn: Conn, klinikId: string): Promise<Record<KunciTersimpan, VersiTampil[]>> {
+export async function bacaVersi(conn: Conn, klinikId: string): Promise<Record<string, VersiTampil[]>> {
   const rows = await conn.select({ v: pengaturanVersi, oleh: pengguna.namaPendek, lengkap: pengguna.nama }).from(pengaturanVersi)
     .leftJoin(pengguna, eq(pengguna.id, pengaturanVersi.oleh)).where(eq(pengaturanVersi.klinikId, klinikId)).orderBy(desc(pengaturanVersi.nomor));
-  const hasil = Object.fromEntries(KUNCI_TERSIMPAN.map((k) => [k, [] as VersiTampil[]])) as Record<KunciTersimpan, VersiTampil[]>;
-  for (const { v, oleh, lengkap } of rows) hasil[v.kunci as KunciTersimpan]?.push({ nomor: v.nomor, berlakuMulai: v.berlakuMulai, apa: v.apa, oleh: oleh ?? lengkap });
+  const hasil: Record<string, VersiTampil[]> = Object.fromEntries(KUNCI_BERVERSI.map((k) => [k, []]));
+  for (const { v, oleh, lengkap } of rows) hasil[v.kunci]?.push({ nomor: v.nomor, berlakuMulai: v.berlakuMulai, apa: v.apa, oleh: oleh ?? lengkap });
   return hasil;
 }
 

@@ -12,9 +12,9 @@ mark{background:#FFF2B3;border-radius:3px}
 .pg-biru{color:var(--primary-ink);font-weight:700;font-size:13px}
 .pg-kuning{color:var(--warning)}
 .pg-jejak{border-top:1px dashed var(--line);padding-top:8px;margin-top:12px}
-.pg-pil{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.pg-pilitem{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 6px 4px 12px}
-.pg-pilitem button{border:0;background:var(--surface-200);border-radius:50%;width:24px;height:24px;cursor:pointer}
+.pg-pil{display:flex;flex-wrap:wrap;gap:8px}
+.pg-pilitem{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:0 6px 0 14px;min-height:40px;font-weight:600}
+.pg-pilitem button{border:0;background:var(--surface-200);border-radius:999px;width:28px;height:28px;cursor:pointer;color:var(--ink-muted)}
 .pg-sempit input{max-width:260px}
 .pg-angka{max-width:140px;text-align:right}
 .pg-form{display:flex;flex-direction:column;gap:12px;max-width:560px}
@@ -32,3 +32,92 @@ mark{background:#FFF2B3;border-radius:3px}
 .pg-cara{border:0;padding:0;display:flex;flex-direction:column;gap:8px}.pg-cara label{display:block;border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px}
 .pg-bar{width:100%;height:8px;accent-color:var(--primary);margin:6px 0 10px}
 .pg-cara label:has(input:checked){border:2px solid var(--primary);background:var(--primary-tint)}
+/* Kerangka kartu bagian = prototipe (.card.st: jarak 12; keterangan rapat di bawah judul; kotak kunci kecil abu-abu) */
+.pg-kartu{display:grid;gap:12px}
+.pg-kartu p{margin:0}
+.pg-kartu .pg-kunci{background:#F4F6F9;font-size:12px;line-height:18px;color:var(--ink-muted)}
+.pg-kartu .pg-jejak{margin:0;padding-top:10px}
+.pg-kartu .pg-versi{margin:0}
+.pg-kartu .pg-versi summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:700}
+.pg-versi-baris{border-top:1px solid var(--line);padding:6px 0;align-items:flex-start}
+.pg-isi-bagian{display:grid;gap:8px}
+.pg-isi-bagian .tbl{margin:0}
+.pg-konten input:disabled,.pg-konten select:disabled,.pg-konten textarea:disabled{background:#F4F6F9;color:var(--ink-muted)}
+.pg-isi-bagian .pg-angka{width:84px;min-height:36px;padding:8px 12px}
+.pg-opsi{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line-2);border-radius:14px;padding:12px;cursor:pointer;background:#fff}
+.pg-opsi.on{border:2px solid var(--primary);background:var(--primary-tint);padding:11px}
+.pg-opsi input[type=radio]{margin-top:4px}
+.pg-opsi-isi{flex:1;min-width:0}
+.pg-nominal{display:flex;width:100%;gap:8px;align-items:center;margin-top:8px}
+.pg-nominal input{flex:1;min-width:120px;max-width:200px}
+.pg-dua{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pg-label,.pg-dua .field label{font-size:13px;line-height:18px;font-weight:700;color:var(--ink)}
+.pg-dua select{font-weight:700}
+.pg-kartu .pg-periode{font-size:14px;line-height:22px;color:var(--ink);min-height:44px;display:flex;align-items:center}
+@media (max-width:800px){.pg-dua{grid-template-columns:1fr}}
+
+/* Pemeriksaan: daftar pilihan (rujukan, aturan pakai), obat yang boleh diambilkan teman, tarif BHP */
+.pg-isi-daftar{display:grid;gap:12px}
+.pg-tambah-baris{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+.pg-tambah-baris input{flex:1;min-width:0}
+.pg-obat-wakil{display:grid;gap:8px}
+.pg-obat-wakil .tbl td{vertical-align:middle;padding:8px}
+.pg-obat-wakil .tbl{margin:0}
+.pg-sempit>label{font-weight:700;font-size:13px}
+.pg-obat-wakil label{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.pg-obat-wakil .r{text-align:right}
+.pg-tarif td{padding:8px;vertical-align:middle}
+.pg-tarif th{padding:6px 8px}
+.pg-tarif .pg-angka{height:40px}
+.pg-sebaris{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* Pengguna & hak */
+.pg-akses{display:flex;flex-direction:column;gap:12px}
+.pg-daftar{display:flex;flex-direction:column;gap:8px}
+.pg-baris{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.pg-tengah{text-align:center}
+.pg-akses td input[type=checkbox]{width:20px;height:20px;accent-color:var(--primary)}
+.pg-kanan{justify-content:flex-end}
+.pg-sandi{display:flex;justify-content:space-between;align-items:center;gap:12px;border:2px dashed var(--primary);border-radius:var(--radius-md);padding:12px;background:var(--primary-tint)}
+.pg-sandi code{font-size:18px;font-weight:700;letter-spacing:.04em;word-break:break-all}
+/* Antre, Kalender, Data UKK: tata letak formulir seperti prototipe (.st, .st8, .g2, label.f, .opsi). */
+.pg-st{display:grid;gap:12px;max-width:none;min-width:0}.pg-st8{display:grid;gap:8px;min-width:0}
+.pg-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-width:0}.pg-g2>*{min-width:0}
+.pg-f{display:grid;gap:4px;font-weight:700;font-size:13px;line-height:22px;align-content:start}
+.pg-bantu{font-weight:400;font-size:12px;line-height:18px;color:var(--ink-muted)}
+.pg-opsi{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line-2);border-radius:14px;padding:12px;cursor:pointer;background:#fff}
+.pg-opsi.on{border:2px solid var(--primary);background:#F4F8FF}
+.pg-opsi input{margin-top:4px;width:22px;height:22px;accent-color:var(--primary);flex:none;cursor:pointer}
+fieldset:disabled .pg-opsi{cursor:default}
+.pg-kosong{border:0;padding:0;margin:0;min-width:0}
+.pg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pg-galat{color:var(--danger);font-size:12px;line-height:18px;font-weight:700}
+.pg-judul-kecil{font-weight:700}
+.pg-aksi-baris{white-space:nowrap}
+.pg-lewat summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.pg-tanggal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;min-width:0}
+.pg-st .pg-kop{max-width:640px}
+input[aria-invalid="true"]{border-color:var(--danger);background:#FFF8F7}
+@media (max-width:800px){.pg-g2{grid-template-columns:minmax(0,1fr)}.pg-aksi-baris{white-space:normal}.pg-tanggal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pg-tanggal .btn{grid-column:1/-1}}
+/* Ekspor & cadangan */
+.pg-grup{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.pg-riwayat-baris{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:6px 0}
+/* Impor */
+.pg-pilih{display:flex;gap:8px;flex-wrap:wrap}
+.pg-pilih button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.pg-pilih button.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.pg-langkah{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700}
+.pg-langkah span{padding:2px 10px;border-radius:999px;background:var(--neutral-tint);color:var(--neutral-status)}
+.pg-langkah span.on{background:var(--primary);color:#fff}
+.pg-lepas{display:grid;justify-items:center;gap:12px;padding:20px 16px;border:2px dashed var(--line);border-radius:14px;background:#fff;text-align:center}
+.pg-lepas.seret{border-color:var(--primary);background:var(--primary-tint)}
+.pg-sembunyi{display:none}
+.pg-peringatan{color:var(--danger);font-weight:700;font-size:13px;margin:0}
+.pg-atas{margin-top:6px}
+.btn.pg-terpilih{background:var(--primary-tint);border-color:var(--primary)}
+/* Setup awal */
+.pg-lgk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.pg-lgk button{display:flex;gap:8px;align-items:center;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 10px;font-weight:600;text-align:left;cursor:pointer}
+.pg-lgk button.on{border:2px solid var(--primary);background:#F4F8FF;font-weight:800}
+.pg-lgk .no{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:999px;background:var(--primary-tint);color:var(--primary-ink);font-size:12px;font-weight:800}
+.pg-ringkas-grup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.pg-ringkas{display:flex;flex-direction:column;gap:2px;background:var(--surface-200);border-radius:var(--radius-md);padding:8px 12px}

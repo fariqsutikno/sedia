@@ -4,10 +4,15 @@ import { berkasBelanja, nota } from "../../db/schema/belanja";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { kunjungan, pasien } from "../../db/schema/pasien";
 import { kunjunganObat } from "../../db/schema/pasien";
+import { pengguna } from "../../db/schema/orang";
 import { pemasok } from "../../db/schema/pengadaan";
+import { danaMasuk, talangan } from "../../db/schema/uang";
+import { biayaLayanan, biayaObat, nilaiJasa } from "../../lib/rumus/biaya";
 import { hariIni } from "../../lib/rumus/stok";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { catatAktivitas } from "../audit/catat";
+import { bacaBaris } from "../biaya/baca";
+import { daftarTarif } from "../pengaturan/baca";
 
 type Conn = Tx | typeof db;
 export type Dataset = { id: string; nama: string; ket: string; kesehatan: boolean; uang: boolean; berkas: string };
@@ -21,13 +26,16 @@ export const DATASET: readonly Dataset[] = [
   { id: "katalog", nama: "Katalog obat", ket: "Obat, golongan, satuan", kesehatan: false, uang: false, berkas: "katalog-obat" },
   { id: "pemasok", nama: "Pemasok", ket: "Tempat beli, kontak, lama kirim", kesehatan: false, uang: false, berkas: "pemasok" },
   { id: "belanja", nama: "Belanja & nota", ket: "Nota belanja dan nilainya", kesehatan: false, uang: true, berkas: "nota-belanja" },
+  { id: "kas", nama: "Buku kas", ket: "Dana masuk dan talangan perawat", kesehatan: false, uang: true, berkas: "buku-kas" },
+  { id: "biaya", nama: "Biaya pelayanan", ket: "Biaya obat, layanan, dan nilai jasa per kunjungan", kesehatan: false, uang: true, berkas: "biaya-pelayanan" },
 ];
 export const cariDataset = (id: string): Dataset | undefined => DATASET.find((d) => d.id === id);
 
+const SEJAK_AWAL = "2000-01-01"; // sebelum SEDIA dipakai: semua kunjungan selesai
 const tanggalLokal = (kolom: typeof kunjungan.mulai) => sql<string>`(${kolom} AT TIME ZONE ${sql.raw(`'${ZONA_KLINIK}'`)})::date::text`;
 
 /** Isi berkas ekspor. Harga hanya bila `lihatRupiah`. Dibuat di server: yang tidak berhak tidak pernah menerima kolom itu. */
-export async function bangunEkspor(conn: Conn, klinikId: string, id: string, lihatRupiah: boolean): Promise<Berkas> {
+export async function bangunEkspor(conn: Conn, klinikId: string, id: string, lihatRupiah: boolean, sekarang = new Date()): Promise<Berkas> {
   switch (id) {
     case "mhs": {
       const rows = await conn.select().from(pasien).where(and(eq(pasien.klinikId, klinikId), inArray(pasien.jenis, ["mahasiswi", "pegawai"]))).orderBy(pasien.nama);
@@ -63,6 +71,21 @@ export async function bangunEkspor(conn: Conn, klinikId: string, id: string, lih
       const rows = await conn.select({ no: nota.no, berkas: berkasBelanja.no, tanggal: nota.tanggal, tempat: nota.tempatBeli, nilai: nota.nilai, sumber: nota.sumber }).from(nota)
         .innerJoin(berkasBelanja, eq(berkasBelanja.id, nota.berkasId)).where(eq(nota.klinikId, klinikId)).orderBy(asc(nota.tanggal), asc(nota.no));
       return { kepala: ["Nota", "Berkas", "Tanggal", "Tempat beli", "Nilai", "Sumber"], baris: rows.map((r) => [r.no, r.berkas, r.tanggal, r.tempat, r.nilai, r.sumber]) };
+    }
+    case "kas": {
+      const [masuk, talang] = await Promise.all([
+        conn.select().from(danaMasuk).where(eq(danaMasuk.klinikId, klinikId)),
+        conn.select({ t: talangan, oleh: pengguna.nama }).from(talangan).innerJoin(pengguna, eq(pengguna.id, talangan.dibayarOleh)).where(eq(talangan.klinikId, klinikId)),
+      ]);
+      const baris: [string, string, string, number, string][] = [
+        ...masuk.map((m): [string, string, string, number, string] => [m.tanggal, "Dana masuk", m.keterangan, m.jumlah, "Diterima"]),
+        ...talang.map(({ t, oleh }): [string, string, string, number, string] => [hariIni(t.dibayarPada), "Talangan", `${t.tempatBeli} (${oleh})`, -t.nilai, t.digantiPada ? `Diganti ${t.digantiPada}` : "Belum diganti"]),
+      ];
+      return { kepala: ["Tanggal", "Jenis", "Keterangan", "Jumlah (masuk +, keluar −)", "Status"], baris: baris.sort((a, b) => a[0].localeCompare(b[0])) };
+    }
+    case "biaya": {
+      const [rows, versi] = await Promise.all([bacaBaris(conn, klinikId, SEJAK_AWAL, hariIni(sekarang), false), daftarTarif(conn, klinikId)]);
+      return { kepala: ["Tanggal", "Nomor", "Penanggung", "Biaya obat", "Biaya layanan", "Nilai jasa (memo)"], baris: rows.map((r) => [r.tanggal, r.nomor, r.penanggung, biayaObat(r), biayaLayanan(r, versi), nilaiJasa(r, versi)]) };
     }
   }
   return { kepala: [], baris: [] };

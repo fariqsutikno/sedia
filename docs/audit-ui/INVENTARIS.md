@@ -168,24 +168,26 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - Selisih sengaja: warna avatar per orang dari hash (prototipe hanya 2 warna tetap); data nyata penuh catatan "Masuk berhasil" sehingga linimasa tampak lebih panjang dari prototipe; tab Perlu dicek hanya Keuangan dan memakai ✦ (hak `selisih_stok`)
 
 ## 12. Pengaturan · PROTO pengaturan.html (+ halaman-baru/pengaturan-*) · APP `components/pengaturan/*`
-- [~] Hero + cari pengaturan; kiri: 16 bagian berkelompok; kanan: isi bagian; HP: daftar → bagian ("‹ Semua pengaturan")
+- [x] Hero + cari pengaturan; kiri: 16 bagian berkelompok; kanan: isi bagian; HP: daftar → bagian ("‹ Semua pengaturan")
 - Tiap bagian: isi form, tag "Diatur keuangan/perawat", kartu pilihan dengan keterangan, "Riwayat versi", catatan "Belum pernah diubah", keadaan terkunci (tanpa hak)
-- [ ] Batas persetujuan belanja (2 kartu radio + keterangan)
-- [ ] Periode anggaran (bulan mulai)
-- [ ] Tarif acuan jasa perawat (tabel tarif, riwayat versi, BHP per tindakan)
-- [ ] Diambilkan teman (paling banyak per obat)
-- [ ] Tujuan rujukan (daftar edit)
-- [ ] Pilihan aturan pakai (daftar edit)
-- [ ] Saran obat per penyakit
-- [ ] Pilihan tindakan
-- [ ] Bahan habis pakai per tindakan
-- [ ] Cara antre & layar TV (Nomor/Nomor + inisial, judul TV, tampil, teks berjalan)
-- [ ] Kalender akademik & Hijriah (kegiatan, mulai, selesai, penyesuaian)
-- [ ] Data UKK & kop surat (nama, alamat, NPWP, penanda tangan, mengetahui LPJ, ganti gambar kop)
-- [ ] Pengguna & hak (tabel hak Perawat/Keuangan; prototipe lengkap di `pengaturan-akses`: tambah pengguna, atur ulang sandi, hak khusus, peran)
-- [ ] Setup awal (wizard langkah, Lewati dulu, Kembali)
-- [ ] Impor Excel/CSV (pilih file, tarik, unduh templat, pemetaan, pratinjau, bentrok, terapkan)
-- [ ] Ekspor & cadangan (Buat cadangan, Unduh)
+- [x] Batas persetujuan belanja (2 kartu radio + keterangan)
+- [x] Periode anggaran (bulan mulai)
+- [x] Tarif acuan jasa perawat (tabel tarif, riwayat versi, BHP per tindakan)
+- [x] Diambilkan teman (paling banyak per obat)
+- [x] Tujuan rujukan (daftar edit)
+- [x] Pilihan aturan pakai (daftar edit)
+- [x] Saran obat per penyakit
+- [x] Pilihan tindakan
+- [x] Bahan habis pakai per tindakan
+- [x] Cara antre & layar TV (Nomor/Nomor + inisial, judul TV, tampil, teks berjalan)
+- [x] Kalender akademik & Hijriah (kegiatan, mulai, selesai, penyesuaian)
+- [x] Data UKK & kop surat (nama, alamat, NPWP, penanda tangan, mengetahui LPJ, ganti gambar kop)
+- [x] Pengguna & hak (tabel hak Perawat/Keuangan; prototipe lengkap di `pengaturan-akses`: tambah pengguna, atur ulang sandi, hak khusus, peran)
+- [x] Setup awal (wizard langkah, Lewati dulu, Kembali)
+- [x] Impor Excel/CSV (pilih file, tarik, unduh templat, pemetaan, pratinjau, bentrok, terapkan)
+- [x] Ekspor & cadangan (Buat cadangan, Unduh)
+- Selisih sengaja: Batas belanja memakai Simpan + PIN (server mewajibkan PIN); Periode anggaran tersimpan dan berversi tetapi Anggaran/Biaya/LPJ masih memakai tahun kalender (refactor terpisah, `lib/rumus/periode.ts` siap sebagai sumber tunggal); sandi sementara tidak dipaksa diganti saat masuk pertama (auth belum punya mekanismenya); "Hak khusus" per pengguna belum ada; tabel hak 7 baris (hak turunan dari izin yang sama); ekspor hanya CSV/ZIP; "Tarik dari Sisita" tidak ada integrasi; pratinjau surat sebelum Selesai belum memakai penanda tangan/Hijriah dari pengaturan; kop unggahan tidak dipakai kartu berobat
+- halaman-baru pengaturan-penomoran/templat/identitas bukan bagian dari 16 bagian dan belum dibangun
 
 ## 13. Layar TV · PROTO antrean-tv.html · APP `kios/LayarTv`
 - [ ] Nomor dipanggil besar + "silakan ke Ruang Periksa", daftar Berikutnya, kartu angka (menunggu, menit tunggu), teks berjalan, jam dan tanggal Hijriah, keadaan kosong, panggilan ulang, bunyi dentang, suara, skala layar

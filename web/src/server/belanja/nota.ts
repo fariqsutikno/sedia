@@ -17,6 +17,7 @@ import { buatBerkas } from "./berkas";
 import { nomorBerikut } from "./nomor";
 import { masukkanStok } from "./penerimaan";
 import { saranBelanja } from "./saran";
+import { tambahVersi } from "../pengaturan/versi";
 
 type Nota = typeof nota.$inferSelect;
 const tolak = (pesan: string) => new GalatSedia("BELANJA_TIDAK_SAH", { pesan });
@@ -148,14 +149,18 @@ export async function bacaBatasTalangan(tx: Tx | typeof db, klinikId: string): P
   return r?.batas ?? null;
 }
 
-export async function setBatasTalangan(tx: Tx, p: Pelaku, batas: number | null): Promise<void> {
+export async function setBatasTalangan(tx: Tx, p: Pelaku, batas: number | null, sekarang: Date): Promise<void> {
   if (batas !== null && !bulat(batas)) throw new GalatSedia("DATA_TIDAK_SAH");
   const lama = await bacaBatasTalangan(tx, p.klinikId);
+  if (lama === batas) return;
   await tx.insert(pengaturanUang).values({ klinikId: p.klinikId, batasTalangan: batas, createdBy: p.penggunaId })
     .onConflictDoUpdate({ target: pengaturanUang.klinikId, set: { batasTalangan: batas, ...jejakUbah(pengaturanUang, p.penggunaId) } });
+  const teksBatas = (b: number | null) => (b === null ? "Tidak dibatasi" : rp(b));
+  const ringkas = `${teksBatas(lama)} → ${teksBatas(batas)}`;
+  await tambahVersi(tx, p, "batas", { batas }, ringkas, sekarang);
   await catatAktivitas(tx, {
-    klinikId: p.klinikId, penggunaId: p.penggunaId, jenis: "Talangan", objekJenis: "pengaturan_uang", objekId: null,
-    apa: `Batas talangan: ${batas === null ? "tidak dibatasi" : rp(batas)}`, sebelum: { batas: lama }, sesudah: { batas },
+    klinikId: p.klinikId, penggunaId: p.penggunaId, jenis: "Pengaturan", objekJenis: "pengaturan:batas", objekId: null,
+    apa: `Batas persetujuan belanja · Ubah batas: ${ringkas}`, sebelum: { batas: lama }, sesudah: { batas },
   });
 }
 

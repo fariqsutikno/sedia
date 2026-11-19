@@ -3,7 +3,7 @@ import type { Tx } from "../../db";
 import { obat } from "../../db/schema/obat";
 import { antrean, HARI_SURAT_MAKS, kunjungan, kunjunganObat, pasien } from "../../db/schema/pasien";
 import { kodeAktif } from "../katalog/penyakit";
-import { alergiKena, BATAS_WAKIL, formatNomor, type Vital } from "../../lib/rumus/pemeriksaan";
+import { alergiKena, BATAS_WAKIL, bolehDiwakilkan, formatNomor, type Vital } from "../../lib/rumus/pemeriksaan";
 import { catatAktivitas } from "../audit/catat";
 import { jejakUbah, type Pelaku } from "../belanja/dasar";
 import type { Masukan } from "../belanja/masukan";
@@ -70,7 +70,7 @@ export async function simpanDraf(tx: Tx, p: Pelaku, antreanId: string, d: Draf):
 }
 
 /** §4.3: periksa dulu, lalu stok keluar (ED terdekat dulu), kunjungan dan antrean selesai, semua dalam satu transaksi. */
-export async function selesaikan(tx: Tx, p: Pelaku, antreanId: string, d: Draf, sekarang: Date, maksWakil = BATAS_WAKIL): Promise<void> {
+export async function selesaikan(tx: Tx, p: Pelaku, antreanId: string, d: Draf, sekarang: Date, wakilAturan: { maks: number; obat: string[] | null } = { maks: BATAS_WAKIL, obat: null }): Promise<void> {
   if (!d.kode.length) throw tolak('Pilih minimal satu penyakit (boleh "Belum pasti").');
   await pastikanKodeSah(tx, p.klinikId, d.kode).catch(() => { throw tolak('Pilih minimal satu penyakit (boleh "Belum pasti").'); });
   if (d.hasil === "istirahat" && (d.hariSurat < 1 || d.hariSurat > HARI_SURAT_MAKS)) throw new GalatSedia("DATA_TIDAK_SAH");
@@ -84,7 +84,8 @@ export async function selesaikan(tx: Tx, p: Pelaku, antreanId: string, d: Draf, 
   for (const o of d.obat) {
     const obatTercatat = daftarObat.find((x) => x.id === o.obatId);
     if (!obatTercatat || o.jumlah < 1) throw new GalatSedia("DATA_TIDAK_SAH");
-    if (wakil && (obatTercatat.golongan !== "bebas" || o.jumlah > maksWakil)) throw tolak(`Diwakilkan: hanya obat bebas, paling banyak ${maksWakil} per obat.`);
+    if (wakil && !bolehDiwakilkan(obatTercatat, wakilAturan.obat)) throw tolak(`Diwakilkan: ${obatTercatat.nama} tidak termasuk obat yang boleh diambilkan teman (hanya obat bebas pilihan perawat).`);
+    if (wakil && o.jumlah > wakilAturan.maks) throw tolak(`Diwakilkan: paling banyak ${wakilAturan.maks} per obat.`);
     if (obatTercatat.golongan === "keras") throw tolak(`${obatTercatat.nama} obat keras: perlu pelimpahan dokter.`);
     const kena = alergiKena(orang?.alergi ?? [], obatTercatat.nama);
     if (kena) throw tolak(`Ada obat yang cocok dengan alergi ${kena}. Hapus dulu.`);

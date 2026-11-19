@@ -50,7 +50,7 @@ export async function kerjakanAksiPemeriksaan(conn: typeof db, s: SesiPemeriksaa
       case "lewati": await a.lewati(tx, p, id); break;
       case "jeda": await simpanDraf(tx, p, id, bacaDraf(m, aturan.aturan)); await a.jeda(tx, p, id); break;
       case "batal": await a.batalkan(tx, p, id, m.pilihan("alasan", ALASAN_BATAL)); break;
-      case "selesai": await selesaikan(tx, p, id, bacaDraf(m, aturan.aturan), sekarang, aturan.wakil.maks); break;
+      case "selesai": await selesaikan(tx, p, id, bacaDraf(m, aturan.aturan), sekarang, aturan.wakil); break;
     }
     return { antreanId: hasil?.id ?? id, nomor: hasil ? formatNomor(hasil.seri, hasil.urut) : "" };
   });

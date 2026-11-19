@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { tglPanjang } from "../../lib/tanggal";
+import type { CapDokumen } from "../../server/pengaturan/dokumen";
 
 /** Pratinjau cetak berkop (laporan.md §3.8). "Kepada" mengubah kertas langsung; PDF dan Cetak sama-sama membuka dialog cetak peramban (PDF = pilih "Simpan sebagai PDF"). */
-export function Pratinjau({ nomor, judul, periode, tanggal, jam, penerimaAwal, mengetahui, perawat, children }: {
-  nomor: string; judul: string; periode: string; tanggal: string; jam: string; penerimaAwal: string; mengetahui: string; perawat: string; children: React.ReactNode;
+export function Pratinjau({ nomor, judul, periode, tanggal, jam, penerimaAwal, mengetahui, perawat, cap, children }: {
+  nomor: string; judul: string; periode: string; tanggal: string; jam: string; penerimaAwal: string; mengetahui: string; perawat: string; cap: CapDokumen; children: React.ReactNode;
 }) {
   const [kepada, setKepada] = useState(penerimaAwal);
   return (
@@ -20,9 +21,9 @@ export function Pratinjau({ nomor, judul, periode, tanggal, jam, penerimaAwal, m
           <p>Kepada Yth. {kepada}</p>
           {children}
           <div className="lp-ttd">
-            <div><div>Mengetahui,</div><div>Keuangan kampus</div><div className="lp-ruang" /><b className="lp-nama">{mengetahui}</b></div>
-            <div><div>Jember, {tglPanjang(tanggal)}</div><div>Perawat UKK,</div>
-              <div className="lp-kotak">✓ Ditandatangani secara elektronik<br />{tglPanjang(tanggal)}, {jam} WIB</div><b className="lp-nama">{perawat}</b></div>
+            <div><div>Mengetahui,</div><div>{cap.ukk.tahuJabatan || "Keuangan kampus"}</div><div className="lp-ruang" /><b className="lp-nama">{cap.ukk.tahuNama || mengetahui}</b></div>
+            <div><div>Jember, {tglPanjang(tanggal)}{cap.hijriah && <> / {cap.hijriah}</>}</div><div>{cap.ukk.ttdJabatan || "Perawat UKK"},</div>
+              <div className="lp-kotak">✓ Ditandatangani secara elektronik<br />{tglPanjang(tanggal)}, {jam} WIB</div><b className="lp-nama">{cap.ukk.ttdNama || perawat}</b></div>
           </div>
         </div>
       </article>

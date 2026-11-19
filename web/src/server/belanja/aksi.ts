@@ -82,7 +82,7 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
   koreksi: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ notaId: m.uuid("nota_id"), nilai: m.bulat("nilai"), alasan: m.teks("alasan") }),
     jalankan: async (tx, p, id, i, sekarang) => { await nota.koreksiNota(tx, p, id, i.notaId, i.nilai, i.alasan, sekarang); return berkasIni(id); } }),
   batas: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ batas: m.mentah("batas") === null ? null : m.bulat("batas") }),
-    jalankan: async (tx, p, _id, i) => { await nota.setBatasTalangan(tx, p, i.batas); return { id: "" }; } }),
+    jalankan: async (tx, p, _id, i, sekarang) => { await nota.setBatasTalangan(tx, p, i.batas, sekarang); return { id: "" }; } }),
 };
 
 /**

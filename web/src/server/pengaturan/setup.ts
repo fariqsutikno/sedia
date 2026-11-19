@@ -5,6 +5,7 @@ import { pengguna } from "../../db/schema/orang";
 import { pasien } from "../../db/schema/pasien";
 import { pemasok } from "../../db/schema/pengadaan";
 import { hariIni } from "../../lib/rumus/stok";
+import { catatAktivitas } from "../audit/catat";
 import { anggaranBerlaku } from "../uang/anggaran";
 import { bacaNilai } from "./baca";
 import { daftarKalender } from "./kalender";
@@ -39,4 +40,14 @@ export async function bacaSetup(conn: Conn, klinikId: string, sekarang: Date): P
     { no: 6, judul: "Anggaran tahun berjalan", siap: anggaran !== null, ket: anggaran ? `Anggaran ${tahun} sudah ditetapkan.` : `Anggaran ${tahun} belum ditetapkan.`, href: "/anggaran", tombol: "Buka Anggaran" },
     { no: 7, judul: "Kalender akademik", siap: kalender.length > 0, ket: `${kalender.length} kegiatan.`, href: "/pengaturan?bagian=kalender", tombol: "Atur Kalender akademik" },
   ];
+}
+
+/** "Selesai setup": hanya catatan di Catatan aktivitas (status langkah dihitung dari data, bukan disimpan). Dicatat atas nama pengguna yang menekan tombolnya. */
+export async function tandaiSetupSelesai(conn: typeof db, s: { klinikId: string; penggunaId: string }, sekarang: Date): Promise<void> {
+  await conn.transaction(async (trx) => {
+    const tx = trx as unknown as Tx;
+    const langkah = await bacaSetup(tx, s.klinikId, sekarang);
+    await catatAktivitas(tx, { klinikId: s.klinikId, penggunaId: s.penggunaId, jenis: "Pengaturan", objekJenis: "pengaturan:setup", objekId: null,
+      apa: `Setup awal ditandai selesai: ${langkah.filter((l) => l.siap).length} dari ${langkah.length} langkah siap` });
+  });
 }

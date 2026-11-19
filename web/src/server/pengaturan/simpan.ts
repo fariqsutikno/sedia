@@ -3,16 +3,21 @@ import type { db, Tx } from "../../db";
 import { klinik } from "../../db/schema/klinik";
 import { pengaturan, pengaturanVersi } from "../../db/schema/pengaturan";
 import {
-  CARA_ANTRE, cariBagian, KUNCI_TERSIMPAN, MAKS_TEKS_JALAN, TAMPIL_TV, nilaiTarif, npwpSah, wakilSah, type KunciTersimpan, type NilaiPengaturan, type Pemilik,
+  CARA_ANTRE, cariBagian, KUNCI_TERSIMPAN, MAKS_TEKS_JALAN, TAMPIL_TV, nilaiTarif, npwpSah, type KunciTersimpan, type NilaiPengaturan, type Pemilik,
 } from "../../lib/pengaturan";
 import { rp } from "../../lib/format";
+import { bulanMulaiSah, NAMA_BULAN } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
 import { catatAktivitas } from "../audit/catat";
 import { levelCukup, type IzinPenuh } from "../auth/izin";
 import type { Pelaku } from "../belanja/dasar";
 import { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
+import { GESER_HIJRIAH, type GeserHijriah } from "../../lib/rumus/hijriah";
 import { bacaNilai } from "./baca";
+import { bacaObatWakil } from "./obatWakil";
+import { bacaWakil } from "./wakil";
+import { kunciKopMilikKlinik } from "./kop";
 
 export type SesiPengaturan = Pelaku & { izin: IzinPenuh };
 const MAKS_PILIHAN = 40;
@@ -35,7 +40,7 @@ const petaTarif = (m: Masukan, kunci: string): Record<string, number> => {
   return hasil;
 };
 
-type Baca = { baru: unknown; aksi: string; ringkas: (lama: unknown, baru: unknown) => string };
+export type Baca = { baru: unknown; aksi: string; ringkas: (lama: unknown, baru: unknown) => string };
 const diff = (lama: string[], baru: string[]): string => {
   const tambah = baru.filter((x) => !lama.includes(x));
   const buang = lama.filter((x) => !baru.includes(x));
@@ -46,11 +51,11 @@ const diffPeta = (lama: Record<string, number>, baru: Record<string, number>): s
   return `${k}: ${rp(lama[k] ?? 0)} → ${rp(baru[k] ?? 0)}`;
 };
 
-const BACA: Record<KunciTersimpan, (m: Masukan, lama: NilaiPengaturan) => Baca> = {
-  wakil: (m, lama) => {
-    const maks = wakilSah(m.mentah("maks"));
-    if (maks === null) throw tolak("Isi 1 sampai 20.");
-    return { baru: { maks }, aksi: "Ubah jumlah maksimal", ringkas: () => `${lama.wakil.maks} → ${maks}` };
+const BACA: Record<Exclude<KunciTersimpan, "wakil">, (m: Masukan, lama: NilaiPengaturan, klinikId: string) => Baca> = {
+  periode: (m, lama) => {
+    const bulanMulai = m.mentah("bulan_mulai");
+    if (!bulanMulaiSah(bulanMulai)) throw tolak("Pilih bulan mulai dari Januari sampai Desember.");
+    return { baru: { bulanMulai }, aksi: "Ubah bulan mulai", ringkas: () => `${NAMA_BULAN[lama.periode.bulanMulai - 1]} → ${NAMA_BULAN[bulanMulai - 1]}` };
   },
   rujukan: (m, lama) => { const b = daftarTeks(m, "daftar", 1); return { baru: b, aksi: b.length > lama.rujukan.length ? "Tambah pilihan" : "Hapus pilihan", ringkas: () => diff(lama.rujukan, b) }; },
   aturan: (m, lama) => { const b = daftarTeks(m, "daftar", 1); return { baru: b, aksi: b.length > lama.aturan.length ? "Tambah pilihan" : "Hapus pilihan", ringkas: () => diff(lama.aturan, b) }; },
@@ -66,13 +71,42 @@ const BACA: Record<KunciTersimpan, (m: Masukan, lama: NilaiPengaturan) => Baca> 
     const a = lama.antre;
     return { baru, aksi: "Ubah cara antre & layar TV", ringkas: () => [baru.cara !== a.cara && `Cara: ${a.cara} → ${baru.cara}`, baru.judulTv !== a.judulTv && `Judul TV: ${a.judulTv || "—"} → ${baru.judulTv || "—"}`, baru.tampil !== a.tampil && `Tampil: ${a.tampil} → ${baru.tampil}`, baru.teksJalan !== a.teksJalan && "Teks berjalan diubah"].filter(Boolean).join("; ") };
   },
-  ukk: (m, lama) => {
-    const nama = m.teks("nama").trim();
-    const alamat = m.teks("alamat", { kosong: true }).trim();
-    const npwp = m.teks("npwp", { kosong: true }).replace(/\D/g, "");
-    if (nama.length > MAKS_TEKS || alamat.length > MAKS_ALAMAT) throw new GalatSedia("DATA_TIDAK_SAH");
+  ukk: (m, lama, klinikId) => {
+    // Kolom yang tidak dikirim tetap; satu formulir dan unggah kop memakai jalur yang sama.
+    const teksAtauLama = (kunci: string, nilaiLama: string, maks = MAKS_TEKS) => {
+      const t = m.teksOpsional(kunci)?.trim();
+      if (t === undefined) return nilaiLama;
+      if (t.length > maks) throw new GalatSedia("DATA_TIDAK_SAH");
+      return t;
+    };
+    const l = lama.ukk;
+    const nama = teksAtauLama("nama", l.nama);
+    if (!nama) throw tolak("Isi nama UKK.");
+    const npwp = m.teksOpsional("npwp") === undefined ? l.npwp : m.teks("npwp", { kosong: true }).replace(/\D/g, "");
     if (npwp && !npwpSah(npwp)) throw tolak("NPWP harus 15 atau 16 angka.");
-    return { baru: { nama, alamat, npwp }, aksi: "Ubah data UKK", ringkas: () => [nama !== lama.ukk.nama && `Nama: ${lama.ukk.nama || "—"} → ${nama}`, alamat !== lama.ukk.alamat && `Alamat: ${lama.ukk.alamat || "—"} → ${alamat || "—"}`, npwp !== lama.ukk.npwp && `NPWP: ${lama.ukk.npwp || "—"} → ${npwp || "—"}`].filter(Boolean).join("; ") };
+    const kop = m.teksOpsional("kop") ?? l.kop;
+    if (kop && !kunciKopMilikKlinik(klinikId, kop)) throw new GalatSedia("DATA_TIDAK_SAH");
+    const baru: NilaiPengaturan["ukk"] = {
+      nama, alamat: teksAtauLama("alamat", l.alamat, MAKS_ALAMAT), npwp,
+      ttdNama: teksAtauLama("ttd_nama", l.ttdNama), ttdJabatan: teksAtauLama("ttd_jabatan", l.ttdJabatan), tahuNama: teksAtauLama("tahu_nama", l.tahuNama), tahuJabatan: teksAtauLama("tahu_jabatan", l.tahuJabatan), kop,
+    };
+    const baris = (judul: string, a: string, b: string) => a !== b && `${judul}: ${a || "—"} → ${b || "—"}`;
+    return { baru, aksi: baru.kop !== l.kop ? "Ganti kop surat" : "Ubah data UKK", ringkas: () => [
+      baris("Nama", l.nama, baru.nama), baris("Alamat", l.alamat, baru.alamat), baris("NPWP", l.npwp, baru.npwp),
+      baris("Penanda tangan surat", l.ttdNama, baru.ttdNama), baris("Jabatan penanda tangan", l.ttdJabatan, baru.ttdJabatan), baris("Mengetahui (LPJ)", l.tahuNama, baru.tahuNama), baris("Jabatan mengetahui", l.tahuJabatan, baru.tahuJabatan),
+      baru.kop !== l.kop && (baru.kop ? "Kop surat diganti" : "Kop surat kembali ke bawaan"),
+    ].filter(Boolean).join("; ") };
+  },
+  kalender: (m, lama) => {
+    const tampil = m.mentah("tampil");
+    const geser = m.mentah("geser");
+    if (typeof tampil !== "boolean" || !(GESER_HIJRIAH as readonly unknown[]).includes(geser)) throw new GalatSedia("DATA_TIDAK_SAH");
+    const baru = { tampil, geser: geser as GeserHijriah };
+    const l = lama.kalender;
+    return { baru, aksi: "Ubah tanggal Hijriah", ringkas: () => [
+      baru.tampil !== l.tampil && `Tampilkan Hijriah: ${l.tampil ? "ya" : "tidak"} → ${baru.tampil ? "ya" : "tidak"}`,
+      baru.geser !== l.geser && `Penyesuaian: ${l.geser} → ${baru.geser} hari`,
+    ].filter(Boolean).join("; ") };
   },
 };
 
@@ -88,7 +122,7 @@ export async function simpanBagian(conn: typeof db, s: SesiPengaturan, kunci: st
   return conn.transaction(async (trx) => {
     const tx = trx as unknown as Tx;
     const lama = await bacaNilai(tx, s.klinikId);
-    const { baru, aksi, ringkas } = BACA[kunci as KunciTersimpan](m, lama);
+    const { baru, aksi, ringkas } = kunci === "wakil" ? bacaWakil(m, lama, await bacaObatWakil(tx, s.klinikId)) : BACA[kunci as Exclude<KunciTersimpan, "wakil">](m, lama, s.klinikId);
     const sebelum = lama[kunci as KunciTersimpan];
     if (JSON.stringify(sebelum) === JSON.stringify(baru)) return false;
     const apa = ringkas(sebelum, baru);

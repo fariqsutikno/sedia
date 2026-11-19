@@ -10,6 +10,7 @@ import { namaPenyakit } from "../katalog/penyakit";
 import { formatNomorSurat, namaSamar, nomorDenganRevisi, ringkasVital, statusSurat, type JenisSurat, type StatusSurat, type Vital } from "../../lib/rumus/pemeriksaan";
 import { hariIni } from "../../lib/rumus/stok";
 import type { Pelaku } from "../belanja/dasar";
+import { bacaCapDokumen } from "../pengaturan/dokumen";
 
 type Conn = Tx | typeof db;
 const LEBAR_QR_PX = 256;
@@ -19,6 +20,8 @@ export type SuratData = {
   jenis: JenisSurat; nomor: string | null; kode: string | null; tanggal: string; jam: string; hari: number | null; penyakit: string | null; tujuan: string; alasan: string;
   orang: { nama: string; nomorIdentitas: string; jenis: "mahasiswi" | "pegawai" | "tamu"; unit: string; angkatan: number | null; kamar: string | null; tempatTglLahir: string; alamat: string; alergi: string[] };
   keluhan: string; vital: string; penanganan: string; perawat: string; qr: string | null;
+  /** Jabatan penanda tangan bila diatur di Data UKK; kosong = "Perawat UKK". */
+  jabatanTtd: string; hijriah: string | null;
   /** `nomor` sudah memuat akhiran -R{n} bila direvisi. */
   status: StatusSurat["status"]; revisi: number; jejak: JejakSurat[];
 };
@@ -64,6 +67,7 @@ export async function bacaSurat(conn: Conn, klinikId: string, kunjunganId: strin
     .from(jejakSurat).leftJoin(pengguna, eq(pengguna.id, jejakSurat.createdBy)).where(and(eq(jejakSurat.klinikId, klinikId), eq(jejakSurat.suratId, s.s.id))).orderBy(desc(jejakSurat.createdAt));
   const st = statusSurat(jejakBaris);
   const { k, o } = s;
+  const cap = await bacaCapDokumen(conn, klinikId, hariIni(s.s.terbit));
   const kodeUtama = k.kodePenyakit?.[0];
   const namaUtama = kodeUtama ? (await namaPenyakit(conn, klinikId, [kodeUtama])).get(kodeUtama) : undefined;
   return {
@@ -75,7 +79,7 @@ export async function bacaSurat(conn: Conn, klinikId: string, kunjunganId: strin
     },
     keluhan: k.keluhan ?? "", vital: ringkasVital((k.vital as Vital | null) ?? {}),
     penanganan: [daftarObat.map((d) => `${d.nama} ${Number(d.jumlah)}`).join(", "), (k.tindakan ?? []).join(", ")].filter(Boolean).join("; "),
-    perawat: s.perawat ?? "", ...st,
+    perawat: cap.ukk.ttdNama || (s.perawat ?? ""), jabatanTtd: cap.ukk.ttdJabatan, hijriah: cap.hijriah, ...st,
     jejak: jejakBaris.map((j) => ({ apa: apaJejak(j.aksi, j.revisi), kapan: j.kapan, oleh: j.oleh, alasan: j.alasan })),
     qr: await QRCode.toString(`${asal}${TARGET_CEK}${s.s.kodeCek}`, { type: "svg", width: LEBAR_QR_PX, errorCorrectionLevel: "M", margin: 0 }),
   };

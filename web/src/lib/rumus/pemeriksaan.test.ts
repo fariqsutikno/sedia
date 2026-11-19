@@ -31,7 +31,7 @@ describe("pemeriksaan", () => {
   });
 });
 
-import { cariPengganti, saranPaket, type ObatKatalog } from "./pemeriksaan";
+import { bolehDiwakilkan, cariPengganti, saranPaket, type ObatKatalog } from "./pemeriksaan";
 const ob = (nama: string, isi: string, stok: number, golongan: ObatKatalog["golongan"] = "bebas"): ObatKatalog => ({ id: nama, nama, isi, satuan: "tablet", golongan, stok });
 const KATALOG = [ob("Parasetamol 500 mg", "para", 900), ob("Ambroksol 30 mg", "ambro", 300), ob("Setirizin 10 mg", "setirizin", 3), ob("Ozen 10 mg", "setirizin", 50),
   ob("Klorfeniramin (CTM) 4 mg", "ctm", 900), ob("Omeprazol 20 mg", "omep", 90, "keras"), ob("Mikonazol krim 2%", "miko", 12)];
@@ -52,6 +52,14 @@ describe("saran paket", () => {
     const { saran, kenaAlergi } = saranPaket(ACUAN_BAWAAN.paket, ["J06.9"], KATALOG, ["Parasetamol"], []);
     expect(saran.map((s) => s.obat.nama)).toEqual(["Ambroksol 30 mg"]);
     expect(kenaAlergi[0]).toMatchObject({ nama: "Parasetamol 500 mg", alergi: "Parasetamol", pengganti: [] });
+  });
+  it("diwakilkan: daftar perawat menentukan, obat keras tidak pernah", () => {
+    const [para, ambro, , , , keras] = KATALOG;
+    const terbatas = ob("Dekstrometorfan 15 mg", "dxm", 90, "bebas_terbatas");
+    expect([para, terbatas, keras].map((o) => bolehDiwakilkan(o, null))).toEqual([true, false, false]);
+    expect([para, terbatas, keras].map((o) => bolehDiwakilkan(o, [terbatas.id, keras.id]))).toEqual([false, true, false]);
+    const saran = saranPaket(ACUAN_BAWAAN.paket, ["J06.9"], KATALOG, [], [], { diwakilkan: true, obatWakil: [ambro.id] }).saran;
+    expect(saran.map((s) => s.obat.nama)).toEqual(["Ambroksol 30 mg"]);
   });
   it("pengganti: isi sama dulu lalu fungsi, hanya yang ada stok", () => {
     const p = cariPengganti(KATALOG[2], KATALOG, [], new Set());

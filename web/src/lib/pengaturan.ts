@@ -1,7 +1,8 @@
 // Daftar bagian Pengaturan, pemilik, nilai bawaan, dan aturan isian (docs/prd-ukk/halaman/pengaturan.md §3, §5, §8). Tanpa akses data.
 import { ATURAN_PAKAI, TINDAKAN_BAKU, TUJUAN_RUJUKAN } from "./acuanPemeriksaan";
 import { TARIF_AWAL } from "./acuanBiaya";
-import { levelCukup, type IzinPenuh } from "../server/auth/izin";
+import { BULAN_MULAI_AWAL } from "./rumus/periode";
+import type { GeserHijriah } from "./rumus/hijriah";
 
 export type Pemilik = "perawat" | "keuangan" | "peran";
 export type IdBagian = "batas" | "periode" | "jasa" | "wakil" | "rujukan" | "aturan" | "paket" | "tindakan" | "bhp" | "antre" | "kalender" | "ukk" | "pengguna" | "setup" | "impor" | "ekspor";
@@ -9,7 +10,7 @@ export type Bagian = { id: IdBagian; grup: string; judul: string; pemilik: Pemil
 
 export const BAGIAN: readonly Bagian[] = [
   { id: "batas", grup: "Uang", judul: "Batas persetujuan belanja", pemilik: "keuangan", ket: "Di atas batas, talangan perlu disetujui dulu.", kata: "talangan limit plafon rupiah setuju", tersedia: true },
-  { id: "periode", grup: "Uang", judul: "Periode anggaran", pemilik: "keuangan", ket: "Tahun anggaran dan LPJ bulanan mengikuti ini.", kata: "tahun anggaran januari desember lpj", tersedia: false },
+  { id: "periode", grup: "Uang", judul: "Periode anggaran", pemilik: "keuangan", ket: "Tahun anggaran dan LPJ bulanan mengikuti ini.", kata: "tahun anggaran januari desember lpj", tersedia: true },
   { id: "jasa", grup: "Uang", judul: "Tarif acuan jasa perawat", pemilik: "keuangan", ket: "Hanya memo LPJ, bukan beban.", kata: "tarif jasa perawat memo lpj nilai layanan gratis", tersedia: true },
   { id: "wakil", grup: "Pemeriksaan", judul: "Diambilkan teman", pemilik: "perawat", ket: "Yang sakit tidak diperiksa, jadi dibatasi.", kata: "wakil diwakilkan obat bebas jumlah maksimal", tersedia: true },
   { id: "rujukan", grup: "Pemeriksaan", judul: "Tujuan rujukan", pemilik: "perawat", ket: "Muncul di surat rujukan.", kata: "rujuk puskesmas rs klinik igd", tersedia: true },
@@ -31,10 +32,12 @@ export const NAMA_PEMILIK: Record<Pemilik, { tanda: string; kelas: string }> = {
 };
 
 /** Bagian berversi menyimpan riwayat (semua yang punya nilai di tabel pengaturan). */
-export const KUNCI_TERSIMPAN = ["wakil", "rujukan", "aturan", "bhp", "jasa", "ukk", "antre"] as const;
+export const KUNCI_TERSIMPAN = ["periode", "wakil", "rujukan", "aturan", "bhp", "jasa", "ukk", "antre", "kalender"] as const;
 export type KunciTersimpan = (typeof KUNCI_TERSIMPAN)[number];
+/** Batas persetujuan belanja tetap disimpan di pengaturan_uang (dipakai alur talangan), tetapi riwayat versinya di tabel versi. */
+export const KUNCI_BERVERSI = [...KUNCI_TERSIMPAN, "batas"] as const;
 
-export type PengaturanPeriksa = { aturan: string[]; tindakan: string[]; rujukan: string[]; maksWakil: number };
+export type PengaturanPeriksa = { aturan: string[]; tindakan: string[]; rujukan: string[]; maksWakil: number; obatWakil: string[] | null };
 export const WAKIL_MIN = 1;
 export const WAKIL_MAKS = 20;
 export const WAKIL_AWAL = 6;
@@ -42,19 +45,26 @@ export const CARA_ANTRE = ["masuk", "nomor"] as const;
 export const TAMPIL_TV = ["nomor", "inisial"] as const;
 export type Antre = { cara: (typeof CARA_ANTRE)[number]; judulTv: string; tampil: (typeof TAMPIL_TV)[number]; teksJalan: string };
 export const MAKS_TEKS_JALAN = 160;
+/** Kosong = pakai nama yang tercatat di sistem (perawat yang memeriksa, pengguna keuangan). `kop` = kunci berkas unggahan; kosong = kop-stdi.png bawaan. */
+export type Ukk = { nama: string; alamat: string; npwp: string; ttdNama: string; ttdJabatan: string; tahuNama: string; tahuJabatan: string; kop: string };
+export type PengaturanHijriah = { tampil: boolean; geser: GeserHijriah };
 export type NilaiPengaturan = {
-  wakil: { maks: number }; rujukan: string[]; aturan: string[];
+  periode: { bulanMulai: number };
+  /** `obat`: id obat yang boleh diambilkan teman; null = belum pernah diatur (semua obat bebas). Obat keras tidak pernah ada di sini. */
+  wakil: { maks: number; obat: string[] | null }; rujukan: string[]; aturan: string[];
   /** Dibaca dari tabel `tindakan` (Katalog), bukan disimpan di pengaturan: semua yang aktif, dan yang tampil sebagai tombol cepat. */
   tindakan: string[]; tindakanCepat: string[];
   bhp: Record<string, number>; jasa: { dasar: number; tindakan: Record<string, number> };
-  ukk: { nama: string; alamat: string; npwp: string }; antre: Antre;
+  ukk: Ukk; antre: Antre; kalender: PengaturanHijriah;
 };
 /** Nilai bawaan ukk diambil dari baris klinik, bukan dari kode. */
 export const NILAI_BAWAAN: NilaiPengaturan = {
-  ukk: { nama: "", alamat: "", npwp: "" },
+  periode: { bulanMulai: BULAN_MULAI_AWAL },
+  ukk: { nama: "", alamat: "", npwp: "", ttdNama: "", ttdJabatan: "", tahuNama: "", tahuJabatan: "", kop: "" },
+  kalender: { tampil: false, geser: 0 },
   // Bawaan "nomor" (bukan "masuk" seperti PRD): kios dan layar TV sudah dipakai dengan alur ambil nomor.
   antre: { cara: "nomor", judulTv: "", tampil: "nomor", teksJalan: "Mohon menunggu dengan tenang. Darurat? Langsung ketuk pintu." },
-  wakil: { maks: WAKIL_AWAL }, rujukan: [...TUJUAN_RUJUKAN], aturan: [...ATURAN_PAKAI], tindakan: [...TINDAKAN_BAKU], tindakanCepat: [...TINDAKAN_BAKU],
+  wakil: { maks: WAKIL_AWAL, obat: null }, rujukan: [...TUJUAN_RUJUKAN], aturan: [...ATURAN_PAKAI], tindakan: [...TINDAKAN_BAKU], tindakanCepat: [...TINDAKAN_BAKU],
   bhp: { ...TARIF_AWAL.bhp }, jasa: { dasar: TARIF_AWAL.jasaDasar, tindakan: { ...TARIF_AWAL.jasaTindakan } },
 };
 
@@ -87,13 +97,5 @@ export function cocokBagian(b: Bagian, kata: string): boolean {
   return !k || `${b.grup} ${b.judul} ${b.kata} ${b.ket}`.toLowerCase().includes(k);
 }
 
-/** Hak yang ditampilkan di Pengguna & hak (PRD §3.13), dibaca dari hak peran (data), bukan dari nama peran. */
-export const HAK: readonly { judul: string; dipegang: (i: IzinPenuh) => boolean }[] = [
-  { judul: "Memeriksa & menulis surat", dipegang: (i) => levelCukup(i.pemeriksaan, "kerjakan") },
-  { judul: "Mengubah alergi & data kesehatan", dipegang: (i) => levelCukup(i.pasien, "kerjakan") },
-  { judul: "Stok & opname (menghitung)", dipegang: (i) => levelCukup(i.stok, "kerjakan") && levelCukup(i.opname, "kerjakan") },
-  { judul: "Menyetujui selisih opname", dipegang: (i) => levelCukup(i.selisih_stok, "setujui") },
-  { judul: "Menyusun usulan belanja & talangan", dipegang: (i) => levelCukup(i.pesanan, "kerjakan") },
-  { judul: "Menyetujui belanja & mengganti talangan", dipegang: (i) => levelCukup(i.persetujuan_pesanan, "setujui") },
-  { judul: "Laporan (melihat)", dipegang: (i) => levelCukup(i.laporan, "lihat") },
-];
+/** Hak yang ditampilkan di Pengguna & hak (PRD §3.13): dibaca dari hak peran (data), didefinisikan di akses.ts. */
+export { HAK } from "./akses";

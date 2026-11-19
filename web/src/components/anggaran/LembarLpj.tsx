@@ -6,10 +6,12 @@ import { bulanPenuh, tglLengkap } from "../../lib/tanggal";
 import { toast } from "../belanja/kirim";
 import { serahkanLpj } from "./DialogUang";
 import type { rekapBulanKas } from "../../lib/rumus/anggaran";
+import type { CapDokumen } from "../../server/pengaturan/dokumen";
 
 const PENERIMA_BAWAAN = "Atasan UKK dan yayasan";
 
 export type DataLembar = {
+  cap: CapDokumen;
   bulan: number; tahun: number; klinikNama: string; perawatNama: string | null; keuanganNama: string; hari: string;
   rekap: ReturnType<typeof rekapBulanKas>; jumlahNota: number; tanpaFoto: number; anggaran: number; terpakaiSd: number;
   diserahkan: { diserahkanPada: string; kepada: string } | null; tutupHref: string;
@@ -60,8 +62,8 @@ export function LembarLpj({ d }: { d: DataLembar }) {
               {!d.rekap.rincianKeluar.length && <tr><td colSpan={4} className="muted">Tidak ada belanja bulan ini.</td></tr>}</tbody></table>
           <p>Anggaran {d.tahun} {rp(d.anggaran)} · terpakai s.d. {nama} {rp(d.terpakaiSd)} · sisa {rp(d.anggaran - d.terpakaiSd)}.</p>
           <div className="ttd">
-            <div>Mengetahui,<br />Perawat UKK<br /><br /><br /><b>{d.perawatNama ?? "—"}</b></div>
-            <div>{d.diserahkan ? tglLengkap(d.diserahkan.diserahkanPada) : tglLengkap(d.hari)}<br />Keuangan kampus<br /><br /><br /><b>{d.keuanganNama}</b></div>
+            <div>Mengetahui,<br />{d.cap.ukk.tahuJabatan || "Perawat UKK"}<br /><br /><br /><b>{d.cap.ukk.tahuNama || (d.perawatNama ?? "—")}</b></div>
+            <div>{d.diserahkan ? tglLengkap(d.diserahkan.diserahkanPada) : tglLengkap(d.hari)}{d.cap.hijriah && <> / {d.cap.hijriah}</>}<br />Keuangan kampus<br /><br /><br /><b>{d.keuanganNama}</b></div>
           </div>
         </article>
         {!d.diserahkan && (

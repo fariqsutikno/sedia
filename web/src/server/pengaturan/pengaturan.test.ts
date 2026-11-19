@@ -6,6 +6,7 @@ import { DATABASE_URL_TEST } from "../../db/env";
 import type { Tx } from "../../db";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { klinik } from "../../db/schema/klinik";
+import { obat } from "../../db/schema/obat";
 import { pengguna } from "../../db/schema/orang";
 import { tarifPada } from "../../lib/rumus/biaya";
 import { KUNCI_IZIN, type IzinPenuh, type Level } from "../auth/izin";
@@ -51,6 +52,24 @@ describe("pengaturan", () => {
     expect(jejak.apa).toBe("Diambilkan teman · Ubah jumlah maksimal: 6 → 8");
     expect((await tx.select().from(catatanAktivitas).where(eq(catatanAktivitas.klinikId, k))).filter((c) => c.jenis === "Pengaturan")).toHaveLength(1);
     await expect(lewat(tx, k, u, PERAWAT, "wakil", { maks: 21 })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
+  }));
+
+  it("wakil_obat_yang_boleh_bawaan_semua_bebas_obat_keras_ditolak_perubahan_tercatat", () => dalamTx(async (tx, k, u) => {
+    const [para, ambro, keras] = await tx.insert(obat).values([
+      { klinikId: k, nama: "Parasetamol 500 mg", golonganObat: "bebas", satuanJual: "tablet" },
+      { klinikId: k, nama: "Ambroksol 30 mg", golonganObat: "bebas_terbatas", satuanJual: "tablet" },
+      { klinikId: k, nama: "Amoksisilin 500 mg", golonganObat: "keras", satuanJual: "kapsul" },
+    ]).returning();
+    expect((await bacaNilai(tx, k)).wakil).toEqual({ maks: 6, obat: null });
+    expect(await lewat(tx, k, u, PERAWAT, "wakil", { maks: 6, obat: [para.id] })).toBe(false); // sama dengan bawaan
+    await expect(lewat(tx, k, u, PERAWAT, "wakil", { maks: 6, obat: [para.id, keras.id] })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
+    await expect(lewat(tx, k, u, PERAWAT, "wakil", { maks: 6, obat: [crypto.randomUUID()] })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
+    await expect(lewat(tx, k, u, KEUANGAN, "wakil", { maks: 6, obat: [ambro.id] })).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+    expect(await lewat(tx, k, u, PERAWAT, "wakil", { maks: 6, obat: [para.id, ambro.id] })).toBe(true);
+    expect((await bacaNilai(tx, k)).wakil).toEqual({ maks: 6, obat: [para.id, ambro.id] });
+    expect((await bacaJejak(tx, k)).wakil.apa).toBe("Diambilkan teman · Ubah obat yang boleh: — → Ambroksol 30 mg");
+    expect(await lewat(tx, k, u, PERAWAT, "wakil", { maks: 8 })).toBe(true); // tanpa kunci obat, daftar dipertahankan
+    expect((await bacaNilai(tx, k)).wakil).toEqual({ maks: 8, obat: [para.id, ambro.id] });
   }));
 
   it("daftar_pilihan_duplikat_ditolak_dan_aturan_tidak_boleh_kosong", () => dalamTx(async (tx, k, u) => {

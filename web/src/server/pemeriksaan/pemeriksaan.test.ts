@@ -164,6 +164,7 @@ describe("bacaDraf", () => {
 
 import { kerjakanAksiPemeriksaan } from "./aksi";
 import { KUNCI_IZIN, type IzinPenuh } from "../auth/izin";
+import { simpanBagian } from "../pengaturan/simpan";
 import { pasien } from "../../db/schema/pasien";
 
 const IZIN_PENUH = Object.fromEntries(KUNCI_IZIN.map((k) => [k, "kerjakan"])) as IzinPenuh;
@@ -195,6 +196,24 @@ describe("darurat dan diwakilkan", () => {
     await expect(lewatAksi(tx, k, u, "selesai", badan({ obat: [{ obat_id: terbatas.id, jumlah: 1, aturan }] as never }))).rejects.toThrow("hanya obat bebas");
     await expect(lewatAksi(tx, k, u, "selesai", badan({ obat: [{ obat_id: bebas.o.id, jumlah: 7, aturan }] as never }))).rejects.toThrow("paling banyak 6");
     await lewatAksi(tx, k, u, "selesai", badan({ obat: [{ obat_id: bebas.o.id, jumlah: 6, aturan }] as never }));
+    expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).selesai).toHaveLength(1);
+  }));
+
+  it("diwakilkan_mengikuti_daftar_obat_yang_boleh_di_pengaturan", () => dalamTx(async (tx, k, u) => {
+    const bebas = await obatDenganBatch(tx, k, "bebas", "Parasetamol 500 mg");
+    await bebas.masuk("B", "2027-12-31", 50);
+    const terbatas = await obatDenganBatch(tx, k, "bebas", "Setirizin 10 mg");
+    await tx.update(obat).set({ golonganObat: "bebas_terbatas" }).where(eq(obat.id, terbatas.o.id));
+    await terbatas.masuk("T", "2027-12-31", 50);
+    await simpanBagian(tx as never, { klinikId: k, penggunaId: u, izin: IZIN_PENUH }, "wakil", { maks: 6, obat: [terbatas.o.id] }, SEKARANG);
+    const [sakit, teman] = [await orang(tx, k, u, "1"), await orang(tx, k, u, "2")];
+    const h = await lewatAksi(tx, k, u, "wakil", { pasien_id: sakit.id, pengambil_id: teman.id });
+    const badan = (obatId: string) => ({
+      antrean_id: h.antreanId, vital: {}, keluhan: "batuk", kode: ["J06.9"], tindakan: [], catatan: "", hasil: "cukup", hari_surat: 1, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false,
+      obat: [{ obat_id: obatId, jumlah: 2, aturan: "3×1 sesudah makan" }],
+    });
+    await expect(lewatAksi(tx, k, u, "selesai", badan(bebas.o.id))).rejects.toThrow("tidak termasuk obat yang boleh diambilkan teman");
+    await lewatAksi(tx, k, u, "selesai", badan(terbatas.o.id));
     expect((await bacaHalamanPemeriksaan(tx, k, SEKARANG)).selesai).toHaveLength(1);
   }));
 });

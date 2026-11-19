@@ -38,9 +38,9 @@ export function LembarSurat({ s }: { s: SuratData }) {
       )}
       <footer>
         <div className="sj-qr">{s.qr ? <div dangerouslySetInnerHTML={{ __html: s.qr }} /> : <div className="sj-qr-kosong">QR</div>}<span>Pindai untuk cek keaslian</span></div>
-        <div className="sj-ttd"><div>Jember, {tgl}</div><div>Perawat UKK,</div>
+        <div className="sj-ttd"><div>Jember, {tgl}{s.hijriah && <> / {s.hijriah}</>}</div><div>{s.jabatanTtd || "Perawat UKK"},</div>
           <div className="sj-kotak">✓ Ditandatangani secara elektronik<br /><span>{tgl}, {s.jam} WIB</span></div>
-          <u>{s.perawat}</u><div>Perawat Unit Kesehatan Kampus</div></div>
+          <u>{s.perawat}</u>{!s.jabatanTtd && <div>Perawat Unit Kesehatan Kampus</div>}</div>
       </footer>
       </div>
     </article>

@@ -18,6 +18,7 @@ import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { KATALOG_GALAT } from "../../../server/galat";
 import { bacaBiaya } from "../../../server/biaya/baca";
+import { bacaCapDokumen } from "../../../server/pengaturan/dokumen";
 import { bacaHalamanAnggaran } from "../../../server/uang/halaman";
 import "../../../styles/belanja.css";
 import "../../../styles/anggaran.css";
@@ -47,6 +48,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
   const lembar = bulanSelesai.includes(bulanBuka) ? bulanBuka : null;
   const pembagian = h.versi[0]?.pembagian ?? "pola";
   const akhirBulan = bulanPendek(h.bulanBerjalan);
+  const cap = lembar ? await bacaCapDokumen(db, sesi.klinikId, h.lpj[lembar]?.diserahkanPada ?? h.hari) : null;
 
   return (
     <>
@@ -95,7 +97,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
       </div>
       {lembar && (
         <LembarLpj d={{
-          bulan: lembar, tahun: h.tahun, klinikNama: h.klinikNama, perawatNama: h.perawatNama, keuanganNama: sesi.nama, hari: h.hari,
+          cap: cap!, bulan: lembar, tahun: h.tahun, klinikNama: h.klinikNama, perawatNama: h.perawatNama, keuanganNama: sesi.nama, hari: h.hari,
           rekap: rekapBulanKas(h.kas, h.tahun, lembar), jumlahNota: h.notaPerBulan[lembar - 1].jumlah, tanpaFoto: h.notaPerBulan[lembar - 1].tanpaFoto,
           anggaran, terpakaiSd: sum(h.belanjaPerBulan.slice(0, lembar)), diserahkan: h.lpj[lembar] ?? null, tutupHref: "/anggaran",
         }} />

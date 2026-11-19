@@ -11,7 +11,7 @@
 .lp-angka b{font-size:22px;font-variant-numeric:tabular-nums}
 .lp-naik{color:var(--warning)}.lp-turun{color:var(--success)}.lp-tetap{color:var(--ink-muted)}
 .geser{overflow-x:auto}
-.lp-kertas{position:relative;aspect-ratio:1414/2000;background:#fff url(/kop-stdi.png) center/100% 100% no-repeat;container-type:inline-size;font-family:"Open Sans",system-ui,sans-serif;color:#14233A;border:1px solid var(--line);border-radius:6px;width:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact;overflow:hidden}
+.lp-kertas{position:relative;aspect-ratio:1414/2000;background:#fff url(/api/v1/pengaturan/kop) center/100% 100% no-repeat;container-type:inline-size;font-family:"Open Sans",system-ui,sans-serif;color:#14233A;border:1px solid var(--line);border-radius:6px;width:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact;overflow:hidden}
 .lp-unit{position:absolute;right:6%;top:4.8%;text-align:right;font-weight:800;color:#0B2A8A;font-size:2.5cqw;line-height:1.35}
 .lp-unit span{display:block;font-weight:600;font-size:2cqw;color:#B8913F}
 .lp-isi{position:absolute;left:9%;right:9%;top:13%;font-size:1.7cqw;line-height:1.5}

@@ -3,6 +3,7 @@ import { db } from "../../../db";
 import { BatangMendatar, KolomBulan, KolomKelompok } from "../../../components/laporan/Grafik";
 import { PeriodeLaporan } from "../../../components/laporan/PeriodeLaporan";
 import { Pratinjau, TabelKertas } from "../../../components/laporan/Pratinjau";
+import { bacaCapDokumen } from "../../../server/pengaturan/dokumen";
 import { UnduhGrafik } from "../../../components/laporan/UnduhGrafik";
 import { UnduhCsv } from "../../../components/laporan/UnduhCsv";
 import { Hero } from "../../../components/shell/Hero";
@@ -67,12 +68,13 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   const pertanyaan = satu("q").trim();
 
   const awalBulan = `${hari.slice(0, AKHIR_BULAN)}-01`;
-  const [rIni, rBanding, perBulan, perBulanLalu, obatIni, obatBanding, stok, biaya, anggaran] = await Promise.all([
+  const [rIni, rBanding, perBulan, perBulanLalu, obatIni, obatBanding, stok, biaya, anggaran, cap] = await Promise.all([
     rekapRentang(db, sesi.klinikId, periode.dari, periode.sampai), rekapRentang(db, sesi.klinikId, banding.dari, banding.sampai),
     kunjunganPerBulan(db, sesi.klinikId, tahun), kunjunganPerBulan(db, sesi.klinikId, tahun - 1),
     obatKeluar(db, sesi.klinikId, periode.dari, periode.sampai), obatKeluar(db, sesi.klinikId, banding.dari, banding.sampai),
     keadaanStok(db, sesi.klinikId, sekarang), bacaBiaya(db, sesi, sekarang, { dari: awalBulan, sampai: hari }),
     keuangan ? bacaHalamanAnggaran(db, sesi.klinikId, sesi.klinikNama, sekarang) : null,
+    bacaCapDokumen(db, sesi.klinikId, hari),
   ]);
 
   const href = (o: Record<string, string>) => `/laporan?${new URLSearchParams(Object.entries({ jenis, p: String(periode.indeks), b: pilihBanding ? String(pilihBanding.indeks) : "", tab, tampil: satu("tampil"), q: pertanyaan, ...o }).filter(([, v]) => v)).toString()}`;
@@ -120,7 +122,7 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
 
   const pratinjau = (jenisKertas: "kunjungan" | "obat" | "tanya") => (
     <Pratinjau nomor={nomor(jenisKertas)} judul={jenisKertas === "kunjungan" ? "LAPORAN KUNJUNGAN DAN PENYAKIT" : jenisKertas === "obat" ? "LAPORAN PEMAKAIAN OBAT DAN STOK" : `LAPORAN ${(hasilTanya?.judul ?? "").toUpperCase()}`} periode={periode.nama}
-      tanggal={hari} jam={jam} penerimaAwal="Atasan UKK dan Yayasan" mengetahui={keuangan ? sesi.nama : "Keuangan kampus"} perawat={lihatKlinis ? sesi.nama : "Perawat UKK"}>
+      tanggal={hari} jam={jam} penerimaAwal="Atasan UKK dan Yayasan" mengetahui={keuangan ? sesi.nama : "Keuangan kampus"} perawat={lihatKlinis ? sesi.nama : "Perawat UKK"} cap={cap}>
       {jenisKertas === "kunjungan" && <><TabelKertas kepala={["", periode.nama, banding.nama]} baris={[["Jumlah kunjungan", rIni.n, rBanding.n], ["Surat keterangan istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Kunjungan diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]]} />
         <b>Sepuluh penyakit terbanyak</b><TabelKertas kepala={["Kode ICD-10", "Penyakit", "Kasus", "%"]} baris={templat.penyakit.baris} /></>}
       {jenisKertas === "obat" && <><p>Obat terpakai {rp(nilaiIni)} untuk {rIni.n} kunjungan ({banding.nama}: {rp(nilaiBanding)}).</p>

@@ -65,8 +65,14 @@ export type Saran = { obat: ObatKatalog; jumlah: number; catatan: string };
 export type ObatKenaAlergi = { nama: string; alergi: string; pengganti: Pengganti[] };
 
 /** Obat yang boleh diberikan perawat: bukan obat keras; pada kunjungan diwakilkan hanya obat bebas (§8.2). */
-export type Syarat = { diwakilkan?: boolean; maksWakil?: number };
-const boleh = (o: ObatKatalog, s: Syarat = {}): boolean => (s.diwakilkan ? o.golongan === "bebas" : o.golongan !== "keras");
+export type Syarat = { diwakilkan?: boolean; maksWakil?: number; obatWakil?: readonly string[] | null };
+/**
+ * Obat yang boleh diambilkan teman. Obat keras tidak pernah (tidak ada pelimpahan dokter). Daftar null = belum pernah diatur:
+ * semua obat bebas. Satu sumber untuk form Pemeriksaan, pengecekan server, dan daftar di Pengaturan.
+ */
+export const bolehDiwakilkan = (o: Pick<ObatKatalog, "id" | "golongan">, daftar: readonly string[] | null | undefined): boolean =>
+  o.golongan !== "keras" && (daftar ? daftar.includes(o.id) : o.golongan === "bebas");
+const boleh = (o: ObatKatalog, s: Syarat = {}): boolean => (s.diwakilkan ? bolehDiwakilkan(o, s.obatWakil) : o.golongan !== "keras");
 /** Paling banyak per obat pada kunjungan diwakilkan; nanti jadi pengaturan perawat (pemeriksaan.md §8.1). */
 export const BATAS_WAKIL = 6;
 export const batasJumlah = (jumlah: number, s: Syarat = {}): number => (s.diwakilkan ? Math.min(jumlah, s.maksWakil ?? BATAS_WAKIL) : jumlah);
