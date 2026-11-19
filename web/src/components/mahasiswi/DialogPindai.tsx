@@ -3,10 +3,10 @@ import { useState } from "react";
 import { KameraPindai } from "../shell/KameraPindai";
 import { useBukaLaci } from "../shell/LaciProfil";
 import { formatNim } from "../../lib/mahasiswi/identitas";
+import { AWALAN_KARTU } from "./kartuBerobat";
 import { kirim } from "./kirim";
 import { Isian, Modal } from "./Modal";
 
-const AWALAN_KARTU = "SEDIA:";
 export const PESAN_TIDAK_KETEMU = "Tidak ditemukan. Coba NIM, nomor kamar (mis. B-12), atau pindai KTM.";
 
 /**

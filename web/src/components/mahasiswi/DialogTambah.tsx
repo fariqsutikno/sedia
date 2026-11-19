@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Ikon } from "../shell/Ikon";
+import { KameraPindai } from "../shell/KameraPindai";
 import { useBukaLaci } from "../shell/LaciProfil";
 import { ASRAMA, DAFTAR_ALERGI, DAFTAR_HUBUNGAN, GOLONGAN_DARAH, HUBUNGAN, PRODI, formatHp, formatNim, pecahNim, rapikanNama, tanpaSapaan } from "../../lib/mahasiswi/identitas";
 import { validasiMahasiswi, type InputMahasiswi } from "../../lib/mahasiswi/validasi";
 import { keWire } from "../../lib/mahasiswi/wire";
+import { AWALAN_KARTU } from "./kartuBerobat";
 import { kirim } from "./kirim";
 import { Isian, Modal } from "./Modal";
 
@@ -34,6 +37,7 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
   const [kronis, setKronis] = useState<{ pilih: Jawab; teks: string }>({ pilih: "", teks: "" });
   const [wali, setWali] = useState({ hubungan: "Ibu", nama: "", hp: "", setuju: "" as Ya });
   const [disentuh, setDisentuh] = useState<Set<string>>(new Set());
+  const [kamera, setKamera] = useState(false);
   const [dicek, setDicek] = useState<{ nim: string; nomor: string; nama: string } | null>(null);
   const kembar = dicek?.nim === f.nim ? dicek : null; // hasil cek untuk NIM lain sudah usang
   const [galatServer, setGalatServer] = useState<Record<string, string>>({});
@@ -145,8 +149,9 @@ export function DialogTambah({ tutup, selesai }: { tutup: () => void; selesai: (
             <p className="small muted" style={{ margin: 0 }}>Biasanya lewat impor tiap semester. Ini untuk yang belum ada di data akademik.</p>
             <div className="row" style={{ alignItems: "flex-end" }}>
               <div style={{ flex: 1 }}>{teks("nim", "NIM", { ph: "2026.03.4001", ubah: ubahNim, bantu: "Format tahun masuk.kode prodi.nomor urut. Prodi dan angkatan terisi dari NIM." })}</div>
-              <button type="button" className="btn" onClick={() => document.getElementById("t-nim")?.focus()} title="Arahkan pemindai USB ke KTM; kodenya masuk ke kolom NIM">Pindai</button>
+              <button type="button" className="btn" aria-expanded={kamera} onClick={() => setKamera((k) => !k)} title="Pindai KTM dengan kamera, atau arahkan pemindai USB lalu kodenya masuk ke kolom NIM"><Ikon nama="scan" ukuran={18} /> {kamera ? "Tutup kamera" : "Pindai KTM"}</button>
             </div>
+            {kamera && <KameraPindai langsung saatTerbaca={(kode) => { ubahNim(kode.replace(new RegExp(`^${AWALAN_KARTU}`, "i"), "")); setKamera(false); document.getElementById("t-nama")?.focus(); }} />}
             {kembar && (
               <p className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700, margin: 0 }}>
                 NIM sudah dipakai {kembar.nama}. <button type="button" className="btn sm ghost" onClick={() => { tutup(); buka?.({ jenis: "orang", id: kembar.nomor, nama: kembar.nama }); }}>Buka profilnya</button>

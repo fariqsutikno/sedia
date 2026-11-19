@@ -9,9 +9,9 @@ const PESAN_TIDAK_ADA = "Kamera tidak ditemukan di perangkat ini. Pakai pemindai
  * Kotak kamera untuk memindai barcode atau QR pada KTM atau kartu berobat, di semua peramban (pembaca zxing dimuat saat dipakai).
  * Kamera baru menyala setelah tombol ditekan (izin diminta saat itu); gambar tidak direkam dan tidak dikirim ke mana pun.
  */
-export function KameraPindai({ saatTerbaca }: { saatTerbaca: (kode: string) => void }) {
+export function KameraPindai({ saatTerbaca, langsung = false }: { saatTerbaca: (kode: string) => void; langsung?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
-  const [nyala, setNyala] = useState(false);
+  const [nyala, setNyala] = useState(langsung);
   const [pesan, setPesan] = useState("");
   const terbaca = useRef(saatTerbaca);
   useEffect(() => { terbaca.current = saatTerbaca; });
@@ -22,6 +22,7 @@ export function KameraPindai({ saatTerbaca }: { saatTerbaca: (kode: string) => v
     let berhenti: (() => void) | undefined;
     (async () => {
       const { BrowserMultiFormatReader } = await import("@zxing/browser");
+      if (selesai) return; // dibersihkan sebelum pembaca siap (mis. efek diputar ulang): jangan menyalakan kamera
       const pembaca = new BrowserMultiFormatReader(undefined, { delayBetweenScanAttempts: JEDA_BACA_MS });
       const kendali = await pembaca.decodeFromConstraints({ video: { facingMode: "environment" } }, video.current!, (hasil, _galat, ctrl) => {
         if (!hasil || selesai) return;
