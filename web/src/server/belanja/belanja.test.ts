@@ -15,6 +15,8 @@ import { bersihkanIzin, izinEfektif } from "../auth/izin";
 import { bacaStokObat } from "../stok/baca";
 import { ringkasanAnggaran } from "../uang/ringkasan";
 import { kerjakanAksi, type SesiAksi } from "./aksi";
+import { menungguOrangLain } from "../beranda/baca";
+import { cariKeuangan } from "../beranda/cari";
 import { daftarBerkas, detailBerkas, penerimaPerTahap } from "./baca";
 import { saranBaru, saranBelanja } from "./saran";
 
@@ -177,6 +179,28 @@ describe("penerima giliran", () => {
     expect(p.diajukan).toMatchObject({ telepon: "0812-3456-7890" });
     expect(p.diajukan?.nama).toBeTruthy();
     expect(p.draf?.peran).toBeTruthy();
+  }));
+});
+
+describe("Beranda: menunggu orang lain", () => {
+  it("memuat berkas yang bukan giliran sesi ini, dengan tautan WhatsApp bila pemegang giliran punya nomor", () => dalamKlinik(async (c) => {
+    await c.tx.update(pengguna).set({ telepon: "0812-3456-7890" }).where(and(eq(pengguna.klinikId, c.k), eq(pengguna.username, "wisnu")));
+    const { id } = await c.jalankan(c.laila, "rutin", "baru");
+    await c.jalankan(c.laila, "saran", id);
+    await c.jalankan(c.laila, "ajukan", id);
+    const lailaMelihat = await menungguOrangLain(c.tx, c.laila);
+    expect(lailaMelihat.find((b) => b.id === id)).toMatchObject({ ket: "menunggu persetujuan keuangan" });
+    expect(lailaMelihat.find((b) => b.id === id)?.ingatkan).toMatch(/^https:\/\/wa\.me\/62812/);
+    expect((await menungguOrangLain(c.tx, c.wisnu)).some((b) => b.id === id)).toBe(false); // giliran Keuangan sendiri
+  }));
+});
+
+describe("Beranda Keuangan: kotak cari", () => {
+  it("menemukan pengajuan menurut judul dan tempat beli menurut nama", () => dalamKlinik(async (c) => {
+    const { id } = await c.jalankan(c.laila, "rutin", "baru");
+    const hasil = await cariKeuangan(c.tx, c.wisnu, "Belanja rutin");
+    expect(hasil.nota.some((n) => n.id === id)).toBe(true);
+    expect(await cariKeuangan(c.tx, c.wisnu, "zzzz-tidak-ada")).toEqual({ nota: [], pemasok: [] });
   }));
 });
 

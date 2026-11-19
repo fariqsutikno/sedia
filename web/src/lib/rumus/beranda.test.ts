@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hariCukupTeks, hijriah, jamPuncak, kalimatKeuangan, kalimatPerawat, persenNaik, persenSisa, sapaanWaktu, selisihHari, sisaRendah, tenggatTeks, tinggiBatang } from "./beranda";
+import { teksBiasa, hariCukupTeks, hijriah, jamPuncak, kalimatKeuangan, kalimatPerawat, persenNaik, persenSisa, sapaanWaktu, selisihHari, sisaRendah, tenggatTeks, tinggiBatang } from "./beranda";
 
 describe("beranda", () => {
   it("salam menurut jam", () => {
@@ -27,8 +27,9 @@ describe("beranda", () => {
     expect(persenNaik(5, 2)).toBeNull();
   });
   it("kalimat ✦ dari aturan, jujur bila data kurang", () => {
-    expect(kalimatPerawat({ dari: 8, sampai: 10 }, 30, ["Parasetamol", "Ambroksol"])).toBe("Jam 08–10 paling ramai. Batuk pilek naik 30% minggu ini, siapkan Parasetamol dan Ambroksol.");
-    expect(kalimatPerawat(null, 10, [])).toBe("Belum cukup data kunjungan untuk saran.");
+    expect(teksBiasa(kalimatPerawat({ dari: 8, sampai: 10 }, 30, ["Parasetamol", "Ambroksol"]))).toBe("Jam 08–10 paling ramai. Batuk pilek naik 30% minggu ini, siapkan Parasetamol dan Ambroksol.");
+    expect(teksBiasa(kalimatPerawat(null, 10, []))).toBe("Belum cukup data kunjungan untuk saran.");
+    expect(kalimatPerawat({ dari: 8, sampai: 10 }, 30, [{ jenis: "obat", id: "x", nama: "Ambroksol" }]).some((t) => typeof t !== "string" && t.id === "x")).toBe(true);
     expect(kalimatKeuangan(true, 2026, 3_139_183, (n) => `Rp ${n}`)).toContain("cukup sampai Desember");
     expect(kalimatKeuangan(true, 2026, -500, (n) => `Rp ${n}`)).toContain("kurang sekitar Rp 500");
     expect(kalimatKeuangan(false, 2026, 0, String)).toBe("Anggaran 2026 belum ditetapkan.");

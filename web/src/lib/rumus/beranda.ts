@@ -69,12 +69,22 @@ export function persenNaik(ini: number, lalu: number): number | null {
 }
 
 const duaDigit = (n: number) => String(n).padStart(2, "0");
+/** Nama obat atau penyakit di dalam kalimat yang bisa diketuk (membuka laci profil). */
+export type Rujuk = { jenis: "obat" | "penyakit"; id: string; nama: string };
+/** Kalimat berpotongan teks biasa dan rujukan nama. */
+export type Teks = (string | Rujuk)[];
+export const teksBiasa = (t: Teks): string => t.map((x) => (typeof x === "string" ? x : x.nama)).join("");
+
 /** Kalimat ✦ Perawat dari agregat (aturan, bukan model): jam puncak dan kenaikan batuk pilek beserta obat paketnya. */
-export function kalimatPerawat(puncak: { dari: number; sampai: number } | null, naikBatukPilek: number | null, obatPaket: readonly string[]): string {
-  const bagian: string[] = [];
-  if (puncak) bagian.push(`Jam ${duaDigit(puncak.dari)}–${duaDigit(puncak.sampai)} paling ramai.`);
-  if (naikBatukPilek !== null && naikBatukPilek >= NAIK_MINIMAL_PERSEN) bagian.push(`Batuk pilek naik ${naikBatukPilek}% minggu ini${obatPaket.length ? `, siapkan ${obatPaket.join(" dan ")}` : ""}.`);
-  return bagian.length ? bagian.join(" ") : "Belum cukup data kunjungan untuk saran.";
+export function kalimatPerawat(puncak: { dari: number; sampai: number } | null, naikBatukPilek: number | null, obatPaket: readonly (string | Rujuk)[]): Teks {
+  const hasil: Teks = [];
+  if (puncak) hasil.push(`Jam ${duaDigit(puncak.dari)}–${duaDigit(puncak.sampai)} paling ramai.`);
+  if (naikBatukPilek !== null && naikBatukPilek >= NAIK_MINIMAL_PERSEN) {
+    hasil.push(`${hasil.length ? " " : ""}Batuk pilek naik ${naikBatukPilek}% minggu ini${obatPaket.length ? ", siapkan " : ""}`);
+    obatPaket.forEach((o, i) => { if (i > 0) hasil.push(" dan "); hasil.push(o); });
+    hasil.push(".");
+  }
+  return hasil.length ? hasil : ["Belum cukup data kunjungan untuk saran."];
 }
 
 /** Kalimat ✦ Keuangan: cukup atau kurangnya anggaran sampai Desember menurut laju belanja (hasil perkirakanSisaTahun). */

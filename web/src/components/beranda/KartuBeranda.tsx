@@ -1,7 +1,13 @@
 import Link from "next/link";
-import { tinggiBatang } from "../../lib/rumus/beranda";
+import { tinggiBatang, type Teks } from "../../lib/rumus/beranda";
+import { NamaProfil } from "../shell/LaciProfil";
 import type { Beranda } from "../../server/beranda/baca";
 import { IkonBeranda } from "./ikonBeranda";
+
+/** Kalimat dengan nama obat yang bisa diketuk (laci profil). */
+function IsiTeks({ t }: { t: Teks | string }) {
+  return <>{(typeof t === "string" ? [t] : t).map((x, i) => (typeof x === "string" ? <span key={i}>{x}</span> : <NamaProfil key={i} jenis={x.jenis} id={x.id}>{x.nama}</NamaProfil>))}</>;
+}
 
 const CEPAT_KLINIS = [["Pindai KTM", "ktm", "/pemeriksaan"], ["Panggil berikutnya", "panggil", "/pemeriksaan"], ["Kunjungan darurat", "darurat", "/pemeriksaan"],
   ["Cek obat & pengganti", "obat", "/katalog?tab=obat"], ["Susun usulan belanja", "kotak", "/belanja"], ["Buka laporan", "grafik", "/laporan"]] as const;
@@ -16,7 +22,7 @@ export function KerjakanSekarang({ tugas, menonjol }: { tugas: Beranda["tugas"];
       {tugas.map((t, i) => (
         <div key={t.id} className={`br-tugas${menonjol && i === 0 ? " br-utama" : ""}`}>
           <span className={`br-ikon${t.peringatan ? " warn" : ""}`}><IkonBeranda nama={t.ikon} /></span>
-          <div className="br-tugas-isi"><b>{t.judul}</b><div className="small muted">{t.ket}</div></div>
+          <div className="br-tugas-isi"><b>{t.judul}</b><div className="small muted"><IsiTeks t={t.ket} /></div></div>
           <Link className={`btn${menonjol && i === 0 ? "" : " sm"}`} href={t.href}>{t.tombol}</Link>
         </div>
       ))}
@@ -57,14 +63,14 @@ export function HariIni({ angka, perJam, jamKini }: { angka: Beranda["angka"]; p
 
 export function KartuAiBeranda({ ai }: { ai: Beranda["ai"] }) {
   return (
-    <section className="card ai st8" aria-label="SEDIA ✦"><b className="small">SEDIA ✦</b><p>{ai.kalimat}</p><div><Link className="btn sm" href={ai.href}>Lihat selengkapnya ›</Link></div></section>
+    <section className="card ai st8" aria-label="SEDIA ✦"><b className="small">SEDIA ✦</b><p><IsiTeks t={ai.kalimat} /></p><div><Link className="btn sm" href={ai.href}>Lihat selengkapnya ›</Link></div></section>
   );
 }
 
 export function Menunggu({ daftar }: { daftar: Beranda["menunggu"] }) {
   return (
     <section className="card st8" aria-label="Menunggu orang lain"><h2>Menunggu orang lain</h2>
-      {daftar.length ? daftar.map((m) => <div key={m.id} className="br-li"><span className="br-ikon ok"><IkonBeranda nama="jam" /></span><div className="br-tugas-isi"><b>{m.judul}</b><div className="small muted">{m.ket}</div></div></div>)
+      {daftar.length ? daftar.map((m) => <div key={m.id} className="br-li"><span className="br-ikon ok"><IkonBeranda nama="jam" /></span><div className="br-tugas-isi"><b>{m.judul}</b><div className="small muted">{m.ket}</div></div>{m.ingatkan && <a className="btn sm" href={m.ingatkan} target="_blank" rel="noopener noreferrer">Ingatkan</a>}</div>)
         : <p className="muted">Tidak ada yang sedang ditunggu.</p>}
     </section>
   );

@@ -53,3 +53,6 @@
   .br-cepat a{min-height:92px;font-size:13px}
   .br-tugas{flex-wrap:wrap}.br-tugas-isi{flex-basis:calc(100% - 56px)}.br-tugas .btn{width:100%}
 }
+.br-grid .card.st{grid-template-columns:minmax(0,1fr)}
+.br-tugas-isi b{overflow-wrap:anywhere}
+.br-utama{flex-wrap:wrap}.br-utama .br-tugas-isi{flex:1 1 150px}.br-utama .btn{flex:none}

@@ -9,13 +9,16 @@ import { rp, rpJt } from "../../lib/format";
 import { jatahPerBulan, perkirakanSisaTahun } from "../../lib/rumus/anggaran";
 import {
   BATAS_ED_HARI, hariCukupTeks, hijriah, jamPuncak, kalimatKeuangan, kalimatPerawat, persenNaik, persenSisa, sapaanWaktu, selisihHari, sisaRendah, tenggatTeks,
+  type Teks,
 } from "../../lib/rumus/beranda";
 import { hariIni, hariKeEd } from "../../lib/rumus/stok";
 import { bulanPendek, bulanPenuh } from "../../lib/tanggal";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { levelCukup } from "../auth/izin";
 import type { SesiAktif } from "../auth/sesi";
-import { daftarBerkas } from "../belanja/baca";
+import { daftarBerkas, penerimaPerTahap } from "../belanja/baca";
+import { punyaGiliran } from "../belanja/giliran";
+import { linkWhatsApp } from "../../lib/mahasiswi/identitas";
 import { bacaMenunggu, type BarisAntre } from "../pemeriksaan/halaman";
 import { bacaStokObat, hampirHabis } from "../stok/baca";
 import { bacaHalamanAnggaran } from "../uang/halaman";
@@ -33,18 +36,28 @@ const MENIT_MS = 60_000;
 const jamFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: ZONA_KLINIK });
 const jamKlinik = (d: Date): number => Number(jamFormat.format(d));
 
-export type Tugas = { id: string; ikon: string; peringatan: boolean; judul: string; ket: string; tombol: string; href: string };
+export type Tugas = { id: string; ikon: string; peringatan: boolean; judul: string; ket: Teks | string; tombol: string; href: string };
 export type KotakAngka = { label: string; ikon: string; angka: string; persen?: number; rendah?: boolean };
 export type Beranda = {
   tampilan: "klinis" | "keuangan";
   sapa: string; tanggal: string; peran: string; statusUkk: "buka" | "istirahat" | "tutup";
-  tugas: Tugas[]; angka: KotakAngka[]; ai: { kalimat: string; href: string };
-  menunggu: { id: string; judul: string; ket: string }[]; akanDatang: { id: string; tanggal: string; bulan: string; judul: string }[];
+  tugas: Tugas[]; angka: KotakAngka[]; ai: { kalimat: Teks | string; href: string };
+  menunggu: { id: string; judul: string; ket: string; ingatkan: string | null }[]; akanDatang: { id: string; tanggal: string; bulan: string; judul: string }[];
   antrean: BarisAntre[]; perJam: { jam: number; n: number }[];
 };
 
 const namaPendekObat = (nama: string) => nama.split(" ")[0];
-const tahapTeks: Record<string, string> = { diajukan: "menunggu persetujuan keuangan", disetujui: "disetujui, menunggu dibelanjakan", dibelanjakan: "dibelanjakan, menunggu barang diterima" };
+const tahapTeks: Record<string, string> = { draf: "masih disusun perawat", talangan: "menunggu uang diganti", diajukan: "menunggu persetujuan keuangan", disetujui: "disetujui, menunggu dibelanjakan", dibelanjakan: "dibelanjakan, menunggu barang diterima" };
+
+/** Berkas belanja yang sedang di tangan orang lain (bukan giliran sesi ini), dengan tautan WhatsApp ke pemegang gilirannya bila nomornya ada. */
+export async function menungguOrangLain(conn: Conn, s: Pick<SesiAktif, "klinikId" | "izin">) {
+  const [{ baris }, penerima] = await Promise.all([daftarBerkas(conn, s.klinikId, s.izin, { status: "jalan", halaman: 1 }), penerimaPerTahap(conn, s.klinikId)]);
+  return baris.filter((b) => b.tahap !== "selesai" && !punyaGiliran(s.izin, b.tahap)).slice(0, MENUNGGU_MAKS).map((b) => {
+    const dituju = penerima[b.tahap];
+    const ingatkan = dituju?.telepon ? `${linkWhatsApp(dituju.telepon)}?text=${encodeURIComponent(`Halo ${dituju.nama ?? dituju.peran}, ${b.judul} di SEDIA menunggu Anda.`)}` : null;
+    return { id: b.id, judul: b.judul, ket: tahapTeks[b.tahap], ingatkan };
+  });
+}
 
 async function akanDatang(conn: Conn, klinikId: string, hari: string) {
   const rows = await conn.select().from(kalenderKejadian).where(and(eq(kalenderKejadian.klinikId, klinikId), gte(kalenderKejadian.mulai, hari))).orderBy(asc(kalenderKejadian.mulai)).limit(AKAN_DATANG_MAKS);
@@ -92,11 +105,11 @@ async function bagianKlinis(conn: Conn, s: SesiAktif, sekarang: Date, hari: stri
     const gawat = hampir[0];
     tugas.push({
       id: "stok", ikon: "obat", peringatan: true, judul: hampir.length > 1 ? `${hampir.length} obat hampir habis` : `${gawat.nama} hampir habis`,
-      ket: `${hampir.length > 1 ? "Paling gawat: " : ""}${gawat.nama}, sisa ${gawat.stok} ${gawat.satuan} · ${hariCukupTeks(gawat.hariCukup)}`, tombol: "Tinjau usulan", href: "/belanja",
+      ket: [hampir.length > 1 ? "Paling gawat: " : "", { jenis: "obat", id: gawat.obatId, nama: gawat.nama }, `, sisa ${gawat.stok} ${gawat.satuan} · ${hariCukupTeks(gawat.hariCukup)}`], tombol: "Tinjau usulan", href: "/belanja",
     });
   }
   const dekat = stok.flatMap((o) => o.batches.map((b) => ({ o, b, hari: hariKeEd(b.ed, sekarang) }))).filter((x) => x.hari >= 0 && x.hari <= BATAS_ED_HARI).sort((a, b) => a.hari - b.hari)[0];
-  if (dekat) tugas.push({ id: "pakai-dulu", ikon: "kalender", peringatan: true, judul: `Pakai dulu ${dekat.o.nama}`, ket: `Kedaluwarsa ${dekat.hari} hari lagi · ${dekat.b.jumlah} ${dekat.o.satuan}`, tombol: "Lihat stok", href: "/stok" });
+  if (dekat) tugas.push({ id: "pakai-dulu", ikon: "kalender", peringatan: true, judul: `Pakai dulu ${dekat.o.nama}`, ket: [`Kedaluwarsa ${dekat.hari} hari lagi · ${dekat.b.jumlah} ${dekat.o.satuan}`], tombol: "Lihat stok", href: "/stok" });
 
   const acuan = await bacaAcuanPenyakit(conn, s.klinikId, sekarang);
   const perJam = new Map<number, number>();
@@ -107,9 +120,7 @@ async function bagianKlinis(conn: Conn, s: SesiAktif, sekarang: Date, hari: stri
   const batuk = riwayat.filter((r) => r.kode?.[0] === KODE_BATUK_PILEK);
   const naik = persenNaik(batuk.filter((r) => r.mulai.getTime() >= pekanIni).length, batuk.filter((r) => r.mulai.getTime() < pekanIni).length);
   const durasi = selesai.filter((r) => r.selesai).map((r) => (r.selesai!.getTime() - r.mulai.getTime()) / MENIT_MS);
-  const menunggu2 = (await daftarBerkas(conn, s.klinikId, s.izin, { status: "jalan", halaman: 1 })).baris
-    .filter((b) => b.tahap === "diajukan" || b.tahap === "disetujui" || b.tahap === "dibelanjakan").slice(0, MENUNGGU_MAKS)
-    .map((b) => ({ id: b.id, judul: `${b.judul}`, ket: tahapTeks[b.tahap] }));
+  const menunggu2 = await menungguOrangLain(conn, s);
 
   return {
     tugas, antrean: menunggu, menunggu: menunggu2,
@@ -120,7 +131,7 @@ async function bagianKlinis(conn: Conn, s: SesiAktif, sekarang: Date, hari: stri
       { label: "Rata-rata periksa", ikon: "jam", angka: durasi.length ? `${Math.round(durasi.reduce((a, b) => a + b, 0) / durasi.length)} mnt` : "—" },
       { label: "Surat istirahat", ikon: "surat", angka: String(selesai.filter((r) => r.hasil === "istirahat").length) },
     ],
-    ai: { kalimat: kalimatPerawat(jamPuncak(perJam), naik, (acuan.paket[KODE_BATUK_PILEK] ?? []).map((p) => namaPendekObat(p.nama))), href: "/perkiraan" },
+    ai: { kalimat: kalimatPerawat(jamPuncak(perJam), naik, (acuan.paket[KODE_BATUK_PILEK] ?? []).map((p) => { const o = stok.find((x) => x.nama === p.nama); return o ? { jenis: "obat" as const, id: o.obatId, nama: namaPendekObat(p.nama) } : namaPendekObat(p.nama); })), href: "/perkiraan" },
   };
 }
 
@@ -162,6 +173,6 @@ async function bagianKeuangan(conn: Conn, s: SesiAktif, sekarang: Date) {
     tugas, antrean: [] as BarisAntre[], perJam: [] as { jam: number; n: number }[],
     angka: [kotak(`Sisa anggaran ${bulanPendek(h.bulanBerjalan)}`, "uang", sisaBulan, jatah), kotak("Dana belanja", "dompet", saldo, totalCair), kotak(`Sisa anggaran ${h.tahun}`, "kalender", sisa, anggaran)],
     ai: { kalimat: kalimatKeuangan(adaAnggaran, h.tahun, p.akhir, rpJt), href: "/anggaran" },
-    menunggu: usulan.baris.filter((b) => b.tahap === "dibelanjakan").slice(0, MENUNGGU_MAKS).map((b) => ({ id: b.id, judul: b.judul, ket: tahapTeks.dibelanjakan })),
+    menunggu: await menungguOrangLain(conn, s),
   };
 }

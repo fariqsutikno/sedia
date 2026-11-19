@@ -69,7 +69,10 @@ test("Keuangan: tampilan uang tanpa data klinis", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Hari ini" })).toContainText("Dana belanja");
   await expect(page.getByRole("link", { name: "Catat nota" }).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "SEDIA ✦" })).toContainText("anggaran");
-  await expect(page.getByRole("searchbox", { name: "Cari" })).toHaveAttribute("placeholder", "Cari obat…");
+  await expect(page.getByRole("searchbox", { name: "Cari" })).toHaveAttribute("placeholder", "Cari nota, obat, atau pemasok…");
+  // Pencarian Keuangan menjangkau pengajuan/nota dan tempat beli, bukan hanya obat.
+  await page.getByRole("searchbox", { name: "Cari" }).fill("Apotek");
+  await expect(page.getByRole("option").filter({ hasText: "Pemasok" }).first()).toBeVisible();
   // Perawat memanggil API status UKK: Keuangan ditolak.
   const csrf = (await page.context().cookies()).find((c) => c.name.endsWith("sedia_csrf"))!.value;
   const r = await page.request.post("/api/v1/beranda/status", { headers: { "X-CSRF-Token": csrf, Origin: "http://localhost:3100" } });

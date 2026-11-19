@@ -22,17 +22,18 @@ export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: st
   const router = useRouter();
   const buka = useBukaLaci();
   const [q, setQ] = useState("");
-  const [orang, setOrang] = useState<{ untuk: string; daftar: HasilCari[]; obat: ObatCari[] } | null>(null);
+  const [orang, setOrang] = useState<{ untuk: string; daftar: HasilCari[]; obat: ObatCari[]; nota: { id: string; judul: string; ket: string }[]; pemasok: { id: string; nama: string; jenis: string }[] } | null>(null);
   const kata = q.trim();
 
   useEffect(() => {
     if (kata.length < CARI_MINIMAL) return;
     const t = setTimeout(async () => {
-      const [o, s] = await Promise.all([
+      const [o, s, k] = await Promise.all([
         klinis ? fetch(`/api/v1/pemeriksaan/cari?q=${encodeURIComponent(kata)}`).then((r) => r.json()).catch(() => null) : null,
         fetch(`/api/v1/stok?q=${encodeURIComponent(kata)}`).then((r) => r.json()).catch(() => null),
+        klinis ? null : fetch(`/api/v1/beranda/cari?q=${encodeURIComponent(kata)}`).then((r) => r.json()).catch(() => null),
       ]);
-      setOrang({ untuk: kata, daftar: o?.hasil ?? [], obat: (s?.["data"] ?? []).slice(0, MAKS_OBAT) });
+      setOrang({ untuk: kata, daftar: o?.hasil ?? [], obat: (s?.["data"] ?? []).slice(0, MAKS_OBAT), nota: k?.nota ?? [], pemasok: k?.pemasok ?? [] });
     }, JEDA_MS);
     return () => clearTimeout(t);
   }, [kata, klinis]);
@@ -53,13 +54,21 @@ export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: st
         <div className="cari">
           <Ikon nama="magnifying-glass" className="ico" />
           <input type="search" aria-label="Cari" autoComplete="off" value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder={klinis ? "Cari pasien (nama, NIM, kamar) atau obat…" : "Cari obat…"} />
+            placeholder={klinis ? "Cari pasien (nama, NIM, kamar) atau obat…" : "Cari nota, obat, atau pemasok…"} />
           {hasil && (
             <div className="br-hasil" role="listbox">
-              <div className="small muted">{hasil.daftar.length + hasil.obat.length ? "Hasil teratas" : "Tidak ada yang cocok"}</div>
+              <div className="small muted">{hasil.daftar.length + hasil.obat.length + hasil.nota.length + hasil.pemasok.length ? "Hasil teratas" : "Tidak ada yang cocok"}</div>
               {hasil.daftar.slice(0, MAKS_HASIL - hasil.obat.length).map((h) => (
                 <button key={h.pasienId} type="button" role="option" aria-selected={false} onClick={() => { setQ(""); buka?.({ jenis: "orang", id: h.nomorIdentitas, nama: h.nama }); }}>
                   <span><b>{h.nama}</b> <span className="small muted">{h.nomorIdentitas} · {h.kamar ?? "—"}</span></span><span className="tag t-biru">Profil</span></button>
+              ))}
+              {hasil.nota.map((n) => (
+                <Link key={n.id} href={`/belanja?buka=${n.id}`} role="option" aria-selected={false} onClick={() => setQ("")}>
+                  <span><b>{n.judul}</b> <span className="small muted">{n.ket}</span></span><span className="tag t-biru">Nota</span></Link>
+              ))}
+              {hasil.pemasok.map((p) => (
+                <Link key={p.id} href={`/katalog?tab=pemasok&pilih=${p.id}`} role="option" aria-selected={false} onClick={() => setQ("")}>
+                  <span><b>{p.nama}</b></span><span className="tag t-kuning">Pemasok</span></Link>
               ))}
               {hasil.obat.map((o) => (
                 <Link key={o.obat_id} href={`/stok?q=${encodeURIComponent(o.nama)}`} role="option" aria-selected={false} onClick={() => setQ("")}>

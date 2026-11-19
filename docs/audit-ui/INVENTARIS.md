@@ -22,16 +22,16 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [ ] Halaman error, memuat (skeleton), tidak ditemukan · APP `error.tsx`, `loading.tsx`, `not-found.tsx`
 
 ## 1. Beranda · PROTO beranda.html · APP `components/beranda/*`
-- [ ] Hero: salam, tanggal Masehi/Hijriah, status "UKK buka ▾" (menu status), kotak cari (pasien dan obat), Pindai KTM, Darurat (Keuangan: Catat nota)
-- [ ] Hasil cari beranda (dropdown pasien dan obat)
-- [ ] Kartu Antrean: nomor besar, "Berikutnya", Panggil, deret "Sesudahnya" (kuning bila >15 mnt), keadaan kosong · PROTO `antreBesar`
-- [ ] Kartu SEDIA ✦ (saran jam ramai, Lihat selengkapnya)
-- [ ] Kerjakan sekarang (daftar tugas, tombol per tugas, hitungan) · PROTO `hasil`
-- [ ] Tugas cepat (ubin ikon) 
-- [ ] Hari ini (4 angka + grafik kunjungan per jam) · PROTO `grafikJam`
-- [ ] Menunggu orang lain (+ Ingatkan lewat WhatsApp) dan Akan datang (kalender)
-- [ ] Beranda Keuangan: kartu anggaran, dana belanja, kerjakan sekarang versi uang
-- [ ] HP
+- [x] Hero: salam, tanggal Masehi/Hijriah, status "UKK buka ▾" (menu status), kotak cari (pasien dan obat), Pindai KTM, Darurat (Keuangan: Catat nota)
+- [x] Hasil cari beranda (dropdown pasien dan obat)
+- [x] Kartu Antrean: nomor besar, "Berikutnya", Panggil, deret "Sesudahnya" (kuning bila >15 mnt), keadaan kosong · PROTO `antreBesar`
+- [x] Kartu SEDIA ✦ (saran jam ramai, Lihat selengkapnya)
+- [x] Kerjakan sekarang (daftar tugas, tombol per tugas, hitungan) · PROTO `hasil`
+- [x] Tugas cepat (ubin ikon) 
+- [x] Hari ini (4 angka + grafik kunjungan per jam) · PROTO `grafikJam`
+- [x] Menunggu orang lain (+ Ingatkan lewat WhatsApp) dan Akan datang (kalender)
+- [x] Beranda Keuangan: kartu anggaran, dana belanja, kerjakan sekarang versi uang
+- [x] HP
 
 ## 2. Pemeriksaan · PROTO pemeriksaan.html · APP `components/pemeriksaan/*`
 - [x] Hero (judul, ringkasan, cari, Pindai KTM, Darurat; ikon scan dan plus)
