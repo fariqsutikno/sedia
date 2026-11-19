@@ -17,3 +17,10 @@ export const NAMA_STATUS_OPNAME: Record<StatusOpname, string> = { menunggu: "Men
 
 export const MAKS_CATATAN = 200;
 export const MAKS_ALASAN_TOLAK = 300;
+
+/** Pengajuan di luar opname (stok.md §3.8): lapor rusak / ED dan koreksi jumlah satu batch. Alasan, status, dan batas catatan memakai acuan opname di atas. */
+export const JENIS_PENGAJUAN = ["rusak", "koreksi"] as const;
+export type JenisPengajuan = (typeof JENIS_PENGAJUAN)[number];
+export const NAMA_JENIS_PENGAJUAN: Record<JenisPengajuan, string> = { rusak: "Lapor rusak / ED", koreksi: "Koreksi jumlah" };
+/** Batas atas isian jumlah; jauh di atas stok klinik mana pun dan jauh di bawah batas kolom numeric(12,2). */
+export const MAKS_JUMLAH_PENGAJUAN = 1_000_000;

@@ -10,7 +10,7 @@ const CHIP: [Tampil, string][] = [["tindak", "Perlu ditindak"], ["habis", "Hampi
 const KOSONG_PANEL = "Pilih obat untuk melihat batch dan kedaluwarsa.";
 
 /** Stok tab: head with search, filter chips, medicine list and the batch panel. Filtering is client-side over the whole list (a clinic has tens of medicines). */
-export function DaftarStok({ rows, kalimat, aksi, bar, bolehRupiah }: { rows: BarisStok[]; kalimat: string; aksi: React.ReactNode; bar: React.ReactNode; bolehRupiah: boolean }) {
+export function DaftarStok({ rows, kalimat, aksi, bar, bolehRupiah, bisaKerjakan }: { rows: BarisStok[]; kalimat: string; aksi: React.ReactNode; bar: React.ReactNode; bolehRupiah: boolean; bisaKerjakan: boolean }) {
   const [tampil, setTampil] = useState<Tampil>("tindak");
   const [cari, setCari] = useState("");
   const [pilihId, setPilihId] = useState<string | null>(null);
@@ -79,7 +79,7 @@ export function DaftarStok({ rows, kalimat, aksi, bar, bolehRupiah }: { rows: Ba
         </div>
         {pilih && <div className="tirai buka" onClick={() => setPilihId(null)} />}
         <aside className={`stok-panel${pilih ? " buka" : ""}`} aria-label="Batch obat">
-          <div className={`card${pilih ? "" : " kosong"}`}>{pilih ? <PanelBatch key={pilih.obatId} obat={pilih} tutup={() => setPilihId(null)} /> : KOSONG_PANEL}</div>
+          <div className={`card${pilih ? "" : " kosong"}`}>{pilih ? <PanelBatch key={pilih.obatId} obat={pilih} bisaKerjakan={bisaKerjakan} tutup={() => setPilihId(null)} /> : KOSONG_PANEL}</div>
         </aside>
       </div>
     </>

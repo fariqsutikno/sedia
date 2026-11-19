@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adaSelisih, bulanSama, cekCocok, edTeks, judulOpname, nilaiSelisih, rpBertanda } from "./opname";
+import { adaSelisih, bulanSama, cekCocok, edTeks, judulOpname, nilaiPengajuan, nilaiSelisih, rpBertanda, selisihPengajuan } from "./opname";
 
 describe("opname", () => {
   it("judul mengikuti bulan tanggal", () => {
@@ -29,5 +29,17 @@ describe("opname", () => {
     expect(rpBertanda(-200)).toBe("−Rp 200");
     expect(rpBertanda(1800)).toBe("Rp 1.800");
     expect(edTeks("2027-06-01")).toBe("Jun 2027");
+  });
+});
+
+describe("pengajuan stok", () => {
+  it("rusak_keluar_sebanyak_jumlah_dan_koreksi_selisih_dari_catatan", () => {
+    expect(selisihPengajuan({ jenis: "rusak", menurutCatatan: 100, jumlah: 8 })).toBe(-8);
+    expect(selisihPengajuan({ jenis: "koreksi", menurutCatatan: 100, jumlah: 90 })).toBe(-10);
+    expect(selisihPengajuan({ jenis: "koreksi", menurutCatatan: 100, jumlah: 104 })).toBe(4);
+  });
+  it("nilai_selalu_positif", () => {
+    expect(nilaiPengajuan({ jenis: "rusak", menurutCatatan: 100, jumlah: 8, harga: 200 })).toBe(1_600);
+    expect(nilaiPengajuan({ jenis: "koreksi", menurutCatatan: 100, jumlah: 104, harga: 200 })).toBe(800);
   });
 });

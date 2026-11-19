@@ -139,6 +139,9 @@ Legend: 🔒 = PIN step-up; **[tag]** = phase; ⚡ = must work offline on the cl
 | GET `/stok?tab=semua|hampir_habis|pakai_dulu|ed90&q=&sort=&dir=` | Table with derived columns (§7.3) | stok:lihat |
 | GET `/obat/{id}/kartu-stok?dari=&sampai=&batch_id=&lokasi=` | Stock card rows with running balance + document links | stok:lihat |
 | POST `/lapor-rusak` | `{batch_id, jumlah, sebab, penyetuju_id, foto}` | stok:kerjakan |
+| POST `/stok/ajukan` | `{jenis: rusak\|koreksi, batch_id, jumlah, alasan, catatan?}` → menunggu; stok belum berubah | stok:kerjakan |
+| POST `/stok/putuskan` 🔒 | `{pengajuan_id, putusan: setujui\|tolak, alasan?}`; setuju = mutasi `pemusnahan`/`penyesuaian` + batch berubah dalam satu transaksi; 403 `SETUJUI_SENDIRI` bila pengaju | selisih_stok:setujui |
+| POST `/stok/karantina` · `/stok/kembalikan` | `{batch_id, alasan, catatan?}` · `{batch_id}`; status batch `KARANTINA`, keluar dari stok tersedia | stok:kerjakan |
 | POST `/lapor-rusak/{id}/setujui` 🔒 | By `penyetuju_id` only (≠ pelapor) | selisih_stok:setujui |
 | GET `/opname?status=` · GET `/opname/{id}` | Sessions; **`jumlah_sistem` absent until locked** | opname:lihat |
 | PUT `/opname/{id}/hitung` ⚡ | `[{obat_id, batch_id?, jumlah_fisik}]` | opname:kerjakan |

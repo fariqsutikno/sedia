@@ -68,3 +68,21 @@
   .op-tutup{display:inline-flex}
   .op-riwayat>.tirai{display:block;z-index:59}
 }
+/* Dialog dan kartu Lapor rusak / ED, Koreksi jumlah (stok.md §3.8) */
+.ps-dialog{display:grid;gap:14px}
+.ps-label{font-size:12px;line-height:18px;font-weight:600;color:var(--ink-muted)}
+.ps-jumlah{display:flex;align-items:center;gap:8px}
+.ps-jumlah input{max-width:160px;font-size:18px;font-weight:700}
+.ps-jumlah input[aria-invalid="true"]{border-color:var(--danger)}
+.ps-pil{display:flex;gap:6px;flex-wrap:wrap}
+.ps-pil button{border:1px solid var(--line-2);background:#fff;border-radius:999px;min-height:44px;padding:0 14px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.ps-pil button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.ps-aksi{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.ps-alasan-nonaktif{flex:1 1 100%;text-align:right}
+.ps-bagian{margin-bottom:16px}
+.ps-bagian h2{margin:0}
+.ps-bagian details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--primary-ink)}
+.ps-kartu{border-radius:14px;padding:10px 12px;display:grid;gap:6px;margin-bottom:8px}
+.ps-kartu.kurang{background:var(--danger-tint)}.ps-kartu.lebih{background:var(--primary-tint)}
+.ps-batch-aksi{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ps-sukses{background:var(--success-tint);color:var(--success);font-weight:600}

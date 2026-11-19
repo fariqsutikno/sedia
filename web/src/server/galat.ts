@@ -15,6 +15,7 @@ export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = 
   BATCH_TIDAK_BISA_DIPAKAI: { status: 422, pesan: "Batch ini tidak bisa dipakai karena {status}." },
   OPNAME_SUDAH_ADA: { status: 409, pesan: "Opname bulan ini sudah dikerjakan. Pakai \"Opname tambahan\" bila perlu mengulang." },
   OPNAME_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
+  PENGAJUAN_STOK_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
   STOK_BERUBAH: { status: 409, pesan: "Stok {obat} berubah sejak dihitung. Muat ulang halaman lalu hitung lagi." },
   SUDAH_DITANDAI: { status: 422, pesan: "Sudah ditandai sebelumnya." },
   NOMOR_IDENTITAS_SUDAH_ADA: { status: 422, pesan: "Nomor identitas ini sudah terdaftar." },

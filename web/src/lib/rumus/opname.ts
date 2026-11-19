@@ -38,3 +38,11 @@ export const rpBertanda = (n: number): string => (n < 0 ? `−${rp(-n)}` : rp(n)
 const AKHIR_TAHUN = 4;
 /** "Jun 2027" dari ED YYYY-MM-DD. */
 export const edTeks = (ed: string): string => `${bulanPendek(Number(ed.slice(MULAI_BULAN, AKHIR_BULAN)))} ${ed.slice(0, AKHIR_TAHUN)}`;
+
+/** Perubahan stok bertanda bila pengajuan disetujui: rusak = keluar sebanyak jumlah; koreksi = jumlah di lemari − catatan. */
+export const selisihPengajuan = (p: { jenis: "rusak" | "koreksi"; menurutCatatan: number; jumlah: number }): number =>
+  p.jenis === "rusak" ? -p.jumlah : selisihBaris({ menurutCatatan: p.menurutCatatan, diLemari: p.jumlah });
+
+/** Nilai rupiah yang terbuang (rusak) atau yang selisih (koreksi), selalu positif. */
+export const nilaiPengajuan = (p: { jenis: "rusak" | "koreksi"; menurutCatatan: number; jumlah: number; harga: number }): number =>
+  Math.round(Math.abs(selisihPengajuan(p)) * p.harga);

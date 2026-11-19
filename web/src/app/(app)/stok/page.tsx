@@ -3,6 +3,8 @@ import { db } from "../../../db";
 import { Hero } from "../../../components/shell/Hero";
 import { FormOpname } from "../../../components/stok/FormOpname";
 import { RiwayatOpname } from "../../../components/stok/RiwayatOpname";
+import { AksiStok } from "../../../components/stok/DialogStok";
+import { PengajuanStok } from "../../../components/stok/PengajuanStok";
 import { DaftarStok } from "../../../components/stok/DaftarStok";
 import type { BarisStok } from "../../../components/stok/kalimat";
 import { hariIni } from "../../../lib/rumus/stok";
@@ -12,6 +14,7 @@ import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { KATALOG_GALAT } from "../../../server/galat";
 import { daftarStok } from "../../../server/stok/daftar";
+import { bacaPengajuan, pengajuanUntukPembaca } from "../../../server/stok/pengajuan";
 import { bacaRiwayatOpname, daftarBatchOpname, opnameBulanIni, opnameTerakhir, untukPembaca } from "../../../server/stok/opname";
 import "../../../styles/opname.css";
 import "../../../styles/stok.css";
@@ -32,14 +35,18 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
   const sekarang = new Date();
   const hari = hariIni(sekarang);
   const bisaHitung = levelCukup(sesi.izin.opname, "kerjakan");
+  const bisaKerjakan = levelCukup(sesi.izin.stok, "kerjakan");
   const bisaSetujui = levelCukup(sesi.izin.selisih_stok, "setujui");
   const diminta = BAGIAN.find((b) => b === satu("bagian")) ?? "stok";
   const bagian = diminta === "opname" && !bisaHitung ? "stok" : diminta;
   const rupiah = bolehLihatRupiah(sesi);
 
-  const [riwayat, terakhir, semua] = await Promise.all([bacaRiwayatOpname(db, sesi.klinikId), opnameTerakhir(db, sesi.klinikId), daftarStok(sesi.klinikId, { tab: "semua" }, sekarang)]);
+  const [riwayat, terakhir, semua, pengajuan, batchPilihan] = await Promise.all([
+    bacaRiwayatOpname(db, sesi.klinikId), opnameTerakhir(db, sesi.klinikId), daftarStok(sesi.klinikId, { tab: "semua" }, sekarang), bacaPengajuan(db, sesi.klinikId),
+    bisaKerjakan ? daftarBatchOpname(db, sesi.klinikId, "semua") : Promise.resolve([]),
+  ]);
   const bulanIni = opnameBulanIni(riwayat, hari);
-  const menunggu = riwayat.filter((o) => o.status === "menunggu").length;
+  const menunggu = riwayat.filter((o) => o.status === "menunggu").length + pengajuan.filter((p) => p.status === "menunggu").length;
   const perluTindak = semua.filter((s) => s.status !== "Cukup").length;
   const jumlahBatch = semua.reduce((n, s) => n + s.batches.length, 0);
   const namaBulan = bulanPenuh(Number(hari.slice(SATU_BULAN_AWAL, SATU_BULAN_AKHIR)));
@@ -50,7 +57,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
   const aksi = (
     <>
       {bisaHitung && <Link className="hbtn" href="/stok?bagian=opname">Mulai opname</Link>}
-      {/* "Lapor rusak / ED" dan "Koreksi jumlah" tampil setelah alurnya ada (Rencana 7, Q38): tombol tanpa alur disembunyikan. */}
+      {bisaKerjakan && <AksiStok mode="rusak" kepala label="Lapor rusak / ED" pilihan={batchPilihan.map(({ batchId, obatId, obat, noBatch, ed, satuan, jumlah }) => ({ batchId, obatId, obat, noBatch, ed, satuan, jumlah }))} />}
     </>
   );
   const bar = (
@@ -62,7 +69,7 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
 
   if (bagian === "riwayat") {
     const tampil = riwayat.map((o) => untukPembaca(o, rupiah));
-    return <>{kepala}{bar}<RiwayatOpname riwayat={tampil} awalId={satu("id") || undefined} bisaSetujui={bisaSetujui} penggunaId={sesi.penggunaId} /></>;
+    return <>{kepala}{bar}<PengajuanStok daftar={pengajuan.map((p) => pengajuanUntukPembaca(p, rupiah))} bisaSetujui={bisaSetujui} penggunaId={sesi.penggunaId} /><RiwayatOpname riwayat={tampil} awalId={satu("id") || undefined} bisaSetujui={bisaSetujui} penggunaId={sesi.penggunaId} /></>;
   }
 
   if (bagian === "opname") {
@@ -89,5 +96,5 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
     const { batches, titikPesan, isiSampai, ...sisa } = r; void titikPesan; void isiSampai;
     return { ...redaksiRupiah(sesi, sisa, ["nilaiBerisiko"]), batches: batches.map((b) => ({ ed: b.ed, jumlah: b.jumlah })) };
   });
-  return <DaftarStok rows={rows} kalimat={kalimat} aksi={aksi} bar={bar} bolehRupiah={rupiah} />;
+  return <DaftarStok rows={rows} kalimat={kalimat} aksi={aksi} bar={bar} bolehRupiah={rupiah} bisaKerjakan={bisaKerjakan} />;
 }

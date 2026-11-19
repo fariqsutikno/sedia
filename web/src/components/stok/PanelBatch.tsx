@@ -6,6 +6,7 @@ import { hariKeEd } from "../../lib/rumus/stok";
 import { tglPendek } from "../../lib/tanggal";
 import { NamaProfil } from "../shell/LaciProfil";
 import type { KartuWire } from "../../server/stok/wire"; // type only
+import { AksiStok, type BatchPilihan } from "./DialogStok";
 import { ED_DEKAT_HARI, edSisa, edTeks, type BarisStok } from "./kalimat";
 
 const GALAT = "Terjadi masalah di sistem. Coba lagi sebentar lagi.";
@@ -18,9 +19,10 @@ const AKTIF = ["SIAP_PAKAI", "PERLU_DIPAKAI_DULU"];
 /** Batch and 7-day movement for one medicine, read from the kartu-stok API (the per-row "Kartu stok" button is gone). */
 const KELAS_GOLONGAN = { bebas: "t-ok", bebas_terbatas: "t-biru", keras: "t-merah" } as const;
 
-export function PanelBatch({ obat, tutup }: { obat: BarisStok; tutup: () => void }) {
+export function PanelBatch({ obat, tutup, bisaKerjakan }: { obat: BarisStok; tutup: () => void; bisaKerjakan: boolean }) {
   const [kartu, setKartu] = useState<KartuWire | null>(null);
   const [galat, setGalat] = useState(false);
+  const [versi, setVersi] = useState(0); // naik setelah dialog berhasil: muat ulang batch
 
   useEffect(() => {
     const ac = new AbortController();
@@ -28,11 +30,13 @@ export function PanelBatch({ obat, tutup }: { obat: BarisStok; tutup: () => void
       .then(async (r) => (r.ok ? setKartu(await r.json()) : setGalat(true)))
       .catch(() => { if (!ac.signal.aborted) setGalat(true); });
     return () => ac.abort();
-  }, [obat.obatId]);
+  }, [obat.obatId, versi]);
 
   const sekarang = new Date();
+  const pilihanBatch = (b: KartuWire["batches"][number]): BatchPilihan => ({ batchId: b.id, obatId: obat.obatId, obat: obat.nama, noBatch: b.no_batch, ed: b.ed, satuan: obat.satuan, jumlah: Number(b.sisa) });
   const batch = (kartu?.batches ?? []).filter((b) => Number(b.sisa) > 0 || b.status === "KARANTINA");
   const pertama = batch.find((b) => AKTIF.includes(b.status));
+  const bisaDipilih = batch.filter((b) => b.status !== "KARANTINA" && Number(b.sisa) > 0).map(pilihanBatch);
   const maks = Math.max(...batch.map((b) => Number(b.sisa)), 1);
   const batasRiwayat = sekarang.getTime() - RIWAYAT_HARI * MS_HARI;
   const gerak = (kartu?.baris ?? []).filter((r) => Date.parse(r.tanggal) >= batasRiwayat).reverse().slice(0, RIWAYAT_MAKS);
@@ -55,6 +59,12 @@ export function PanelBatch({ obat, tutup }: { obat: BarisStok; tutup: () => void
         <div><span className="kecil mut">Cukup</span><b>{Number.isFinite(obat.hariCukup) ? `±${Math.floor(obat.hariCukup)}` : "—"}</b><span className="kecil mut">hari</span></div>
         <div><span className="kecil mut">Terpakai</span><b>{angka(obat.harian)}</b><span className="kecil mut">{obat.satuan}/hari</span></div>
       </div>
+      {bisaKerjakan && bisaDipilih.length > 0 && (
+        <div className="ps-batch-aksi">
+          <AksiStok mode="koreksi" label="Koreksi jumlah" pilihan={bisaDipilih} sesudah={() => setVersi((v) => v + 1)} />
+          <AksiStok mode="rusak" label="Lapor rusak / ED" pilihan={bisaDipilih} sesudah={() => setVersi((v) => v + 1)} />
+        </div>
+      )}
       {obat.status === "Hampir habis" && <div className="ai"><div className="lbl">SEDIA ✦</div>Masuk usulan belanja berikutnya. Jangan tunggu belanja rutin.</div>}
       {galat && <p className="small" role="alert" style={{ color: "var(--danger)" }}>{GALAT}</p>}
       {!kartu && !galat && <p className="small mut">Memuat batch…</p>}
@@ -76,6 +86,13 @@ export function PanelBatch({ obat, tutup }: { obat: BarisStok; tutup: () => void
                     <span className={lewat || dekat ? "tebal" : "mut"} style={lewat ? { color: "var(--danger)" } : dekat ? { color: "var(--warning)" } : undefined}>ED {edTeks(b.ed)} · {edSisa(b.ed, sekarang)}</span>
                   </div>
                   <div className="bar"><i style={{ width: `${(Number(b.sisa) / maks) * PERSEN}%` }} /></div>
+                  {bisaKerjakan && (lewat || b.status === "KARANTINA") && (
+                    <div className="ps-batch-aksi">
+                      {b.status === "KARANTINA"
+                        ? <AksiStok mode="kembali" label="Kembalikan ke stok" pilihan={[pilihanBatch(b)]} sesudah={() => setVersi((v) => v + 1)} />
+                        : <AksiStok mode="karantina" label="Pindah ke karantina" pilihan={[pilihanBatch(b)]} sesudah={() => setVersi((v) => v + 1)} />}
+                    </div>
+                  )}
                 </div>
               );
             })}
