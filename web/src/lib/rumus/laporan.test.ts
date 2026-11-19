@@ -1,21 +1,35 @@
 import { describe, expect, it } from "vitest";
+import { tahunAnggaranMemuat } from "./periode";
 import { bedaTeks, bentukPeriode, daftarPeriode, keCsv, nomorLaporan, pembandingOtomatis, petakanPertanyaan, rekapKunjungan, saringKelompokKecil, selisih } from "./laporan";
 
 describe("periode", () => {
+  const T2026 = tahunAnggaranMemuat("2026-11-19");
+  const T2025 = tahunAnggaranMemuat("2025-11-19");
+  const JULI = [{ berlakuMulai: "2000-07-01", bulanMulai: 7 }];
   it("bulan, triwulan, tahun; bulan sesudah berjalan dibuang", () => {
-    expect(bentukPeriode("bulan", 2026, 11, 11, 2026)).toMatchObject({ nama: "November 2026 (berjalan)", dari: "2026-11-01", sampai: "2026-11-30" });
-    const q4 = bentukPeriode("triwulan", 2026, 4, 11, 2026);
-    expect([q4.bulan, q4.nama]).toEqual([[10, 11], "Triwulan IV (Okt–Nov), berjalan"]);
-    expect(bentukPeriode("tahun", 2026, 1, 11, 2026).nama).toBe("2026 (Jan–Nov)");
-    expect(daftarPeriode("bulan", 2026, 3).map((p) => p.indeks)).toEqual([1, 2, 3]);
-    expect(daftarPeriode("triwulan", 2026, 11)).toHaveLength(4);
+    expect(bentukPeriode("bulan", T2026, 11, 11, true)).toMatchObject({ nama: "November 2026 (berjalan)", dari: "2026-11-01", sampai: "2026-11-30" });
+    const q4 = bentukPeriode("triwulan", T2026, 4, 11, true);
+    expect([q4.posisi, q4.nama]).toEqual([[10, 11], "Triwulan IV (Okt–Nov), berjalan"]);
+    expect(bentukPeriode("tahun", T2026, 1, 11, true).nama).toBe("2026 (Jan–Nov)");
+    expect(daftarPeriode("bulan", T2026, 3).map((p) => p.indeks)).toEqual([1, 2, 3]);
+    expect(daftarPeriode("triwulan", T2026, 11)).toHaveLength(4);
   });
   it("pembanding otomatis: sebelumnya, melewati Januari, tahun lalu", () => {
-    expect(pembandingOtomatis(bentukPeriode("bulan", 2026, 10, 11, 2026), 11).nama).toBe("September 2026");
-    expect(pembandingOtomatis(bentukPeriode("bulan", 2026, 1, 11, 2026), 11).nama).toBe("Desember 2025");
-    expect(pembandingOtomatis(bentukPeriode("triwulan", 2026, 1, 11, 2026), 11).nama).toBe("Triwulan IV (Okt–Des)");
-    const t = pembandingOtomatis(bentukPeriode("tahun", 2026, 1, 11, 2026), 11);
+    expect(pembandingOtomatis(bentukPeriode("bulan", T2026, 10, 11, true), T2025).nama).toBe("September 2026");
+    expect(pembandingOtomatis(bentukPeriode("bulan", T2026, 1, 11, true), T2025).nama).toBe("Desember 2025");
+    expect(pembandingOtomatis(bentukPeriode("triwulan", T2026, 1, 11, true), T2025).nama).toBe("Triwulan IV (Okt–Des)");
+    const t = pembandingOtomatis(bentukPeriode("tahun", T2026, 1, 11, true), T2025);
     expect([t.nama, t.sampai]).toEqual(["2025 (Jan–Nov)", "2025-11-30"]);
+  });
+  it("tahun anggaran Juli: periode memakai bulan kalender aslinya, lintas tahun dan kabisat", () => {
+    const ta = tahunAnggaranMemuat("2028-02-10", JULI); // Jul 2027 – Jun 2028, bulan berjalan ke-8
+    const sebelum = tahunAnggaranMemuat("2027-06-30", JULI);
+    expect(bentukPeriode("bulan", ta, 8, 8, true)).toMatchObject({ nama: "Februari 2028 (berjalan)", dari: "2028-02-01", sampai: "2028-02-29" });
+    expect(bentukPeriode("triwulan", ta, 3, 8, true)).toMatchObject({ nama: "Triwulan III (Jan–Feb), berjalan", dari: "2028-01-01", sampai: "2028-02-29", posisi: [7, 8] });
+    expect(bentukPeriode("tahun", ta, 1, 8, true)).toMatchObject({ nama: "2027/2028 (Jul–Feb)", dari: "2027-07-01", sampai: "2028-02-29" });
+    expect(pembandingOtomatis(bentukPeriode("tahun", ta, 1, 8, true), sebelum)).toMatchObject({ nama: "2026/2027 (Jul–Feb)", dari: "2026-07-01", sampai: "2027-02-28" });
+    expect(pembandingOtomatis(bentukPeriode("bulan", ta, 1, 8, true), sebelum).nama).toBe("Juni 2027");
+    expect(daftarPeriode("triwulan", ta, 8).map((p) => p.nama)).toEqual(["Triwulan I (Jul–Sep)", "Triwulan II (Okt–Des)", "Triwulan III (Jan–Feb), berjalan"]);
   });
 });
 

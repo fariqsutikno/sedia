@@ -16,7 +16,7 @@ export function KartuAnggaran({ h, totalCair, danaDiTangan, belumDiganti }: { h:
     <>
       <section className="card" aria-label="Anggaran dan pencairan">
         <div className="between"><h2>Anggaran &amp; pencairan</h2>
-          <div className="row"><AturAnggaran tahun={h.tahun} versi={h.versi} /><CatatPencairan kecil hari={h.hari} sudahAda={h.danaMasuk.length} /></div></div>
+          <div className="row"><AturAnggaran nama={h.periode.nama} versi={h.versi} /><CatatPencairan kecil hari={h.hari} sudahAda={h.danaMasuk.length} /></div></div>
         <Alur langkah={[
           { judul: "Ditetapkan", ket: adaAnggaran ? `${rpJt(anggaran)} · ${berlaku.nomor === 0 ? tglLengkap(berlaku.tanggal) : `Revisi ${berlaku.nomor} · ${tglLengkap(berlaku.tanggal)}`}` : "belum", status: adaAnggaran ? "sudah" : "kini" },
           { judul: "Dibagi per bulan", ket: berlaku?.pembagian === "rata" ? "rata" : "ikut pola", status: adaAnggaran ? "sudah" : "belum" },

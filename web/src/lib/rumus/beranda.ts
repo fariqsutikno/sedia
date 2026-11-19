@@ -87,9 +87,9 @@ export function kalimatPerawat(puncak: { dari: number; sampai: number } | null, 
   return hasil.length ? hasil : ["Belum cukup data kunjungan untuk saran."];
 }
 
-/** Kalimat ✦ Keuangan: cukup atau kurangnya anggaran sampai Desember menurut laju belanja (hasil perkirakanSisaTahun). */
-export function kalimatKeuangan(adaAnggaran: boolean, tahun: number, akhir: number, rupiahJt: (n: number) => string): string {
+/** Kalimat ✦ Keuangan: cukup atau kurangnya anggaran sampai akhir tahun anggaran (`bulanAkhir`, mis. "Desember") menurut laju belanja (hasil perkirakanSisaTahun). */
+export function kalimatKeuangan(adaAnggaran: boolean, tahun: string, akhir: number, bulanAkhir: string, rupiahJt: (n: number) => string): string {
   if (!adaAnggaran) return `Anggaran ${tahun} belum ditetapkan.`;
-  return akhir >= 0 ? `Dengan laju belanja sekarang, anggaran ${tahun} cukup sampai Desember, sisa sekitar ${rupiahJt(akhir)}.`
-    : `Dengan laju belanja sekarang, anggaran ${tahun} kurang sekitar ${rupiahJt(-akhir)} sebelum Desember.`;
+  return akhir >= 0 ? `Dengan laju belanja sekarang, anggaran ${tahun} cukup sampai ${bulanAkhir}, sisa sekitar ${rupiahJt(akhir)}.`
+    : `Dengan laju belanja sekarang, anggaran ${tahun} kurang sekitar ${rupiahJt(-akhir)} sebelum ${bulanAkhir}.`;
 }

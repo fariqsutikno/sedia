@@ -1,44 +1,49 @@
 // Hitungan Laporan (docs/prd-ukk/halaman/laporan.md §8). Tanpa akses data. Bulan 1-12.
-import { bulanPenuh, bulanPendek } from "../tanggal";
+import { bulanPenuh, bulanPendek, tambahHari } from "../tanggal";
+import { awalBulan, awalBulanBerikut, type BulanKalender, type TahunAnggaran } from "./periode";
 
-const BULAN_PER_TAHUN = 12;
 const BULAN_PER_TRIWULAN = 3;
 const PERSEN = 100;
 const NOMOR_DOKUMEN = { kunjungan: "01", obat: "02", tanya: "03" } as const;
 export type JenisPeriode = "bulan" | "triwulan" | "tahun";
 export const JENIS_PERIODE: readonly JenisPeriode[] = ["bulan", "triwulan", "tahun"];
-export type Periode = { jenis: JenisPeriode; tahun: number; indeks: number; nama: string; bulan: number[]; dari: string; sampai: string };
+/** `posisi` = urutan bulan-bulannya di tahun anggaran `ta` (mulai 1); `akhir` = bulan kalender terakhirnya. */
+export type Periode = { jenis: JenisPeriode; ta: TahunAnggaran; indeks: number; nama: string; posisi: number[]; akhir: BulanKalender; dari: string; sampai: string };
 
 const DUA = (n: number) => String(n).padStart(2, "0");
-const hariAkhirBulan = (tahun: number, bulan: number) => new Date(Date.UTC(tahun, bulan, 0)).getUTCDate();
 const ROMAWI = ["I", "II", "III", "IV"];
+const jumlahTriwulan = (jumlahBulan: number) => Math.ceil(jumlahBulan / BULAN_PER_TRIWULAN);
 
-/** Periode `indeks` (bulan 1-12, triwulan 1-4, tahun: abaikan) di tahun itu; bulan sesudah `batas` (bulan berjalan, bila tahun berjalan) tidak ikut. */
-export function bentukPeriode(jenis: JenisPeriode, tahun: number, indeks: number, batas: number, tahunIni: number): Periode {
-  const maks = tahun === tahunIni ? batas : BULAN_PER_TAHUN;
-  const kandidat = jenis === "bulan" ? [indeks] : jenis === "triwulan" ? Array.from({ length: BULAN_PER_TRIWULAN }, (_, i) => (indeks - 1) * BULAN_PER_TRIWULAN + 1 + i) : Array.from({ length: BULAN_PER_TAHUN }, (_, i) => i + 1);
-  const bulan = kandidat.filter((b) => b <= maks);
-  const awal = bulan[0] ?? 1;
-  const akhir = bulan.at(-1) ?? 1;
-  const berjalan = tahun === tahunIni && akhir === batas;
-  const nama = jenis === "bulan" ? `${bulanPenuh(indeks)} ${tahun}${berjalan ? " (berjalan)" : ""}`
-    : jenis === "triwulan" ? `Triwulan ${ROMAWI[indeks - 1]} (${bulanPendek(awal)}–${bulanPendek(akhir)})${berjalan ? ", berjalan" : ""}`
-    : `${tahun} (${bulanPendek(1)}–${bulanPendek(akhir)})`;
-  return { jenis, tahun, indeks, nama, bulan, dari: `${tahun}-${DUA(awal)}-01`, sampai: `${tahun}-${DUA(akhir)}-${DUA(hariAkhirBulan(tahun, akhir))}` };
+/**
+ * Periode `indeks` (bulan: urutan bulan, triwulan 1-4, tahun: abaikan) di tahun anggaran `ta`; bulan di urutan sesudah `batas` tidak ikut
+ * (`berjalan`: `ta` adalah tahun anggaran berjalan dan `batas` bulan berjalannya, untuk label).
+ */
+export function bentukPeriode(jenis: JenisPeriode, ta: TahunAnggaran, indeks: number, batas: number, berjalan: boolean): Periode {
+  const kandidat = jenis === "bulan" ? [indeks] : jenis === "triwulan" ? Array.from({ length: BULAN_PER_TRIWULAN }, (_, i) => (indeks - 1) * BULAN_PER_TRIWULAN + 1 + i) : ta.bulan.map((_, i) => i + 1);
+  const posisi = kandidat.filter((p) => p <= batas && p <= ta.bulan.length);
+  const awal = posisi[0] ?? 1;
+  const akhirUrut = posisi.at(-1) ?? 1;
+  const [bulanAwal, akhir] = [ta.bulan[awal - 1], ta.bulan[akhirUrut - 1]];
+  const sedangBerjalan = berjalan && akhirUrut === batas;
+  const nama = jenis === "bulan" ? `${bulanPenuh(bulanAwal.bulan)} ${bulanAwal.tahun}${sedangBerjalan ? " (berjalan)" : ""}`
+    : jenis === "triwulan" ? `Triwulan ${ROMAWI[indeks - 1]} (${bulanPendek(bulanAwal.bulan)}–${bulanPendek(akhir.bulan)})${sedangBerjalan ? ", berjalan" : ""}`
+    : `${ta.nama} (${bulanPendek(ta.bulan[0].bulan)}–${bulanPendek(akhir.bulan)})`;
+  return { jenis, ta, indeks, nama, posisi, akhir, dari: awalBulan(bulanAwal.tahun, bulanAwal.bulan), sampai: tambahHari(awalBulanBerikut(akhir.tahun, akhir.bulan), -1) };
 }
 
-/** Pilihan periode sebuah jenis untuk tahun berjalan (bulan: sampai bulan berjalan; triwulan: yang sudah dimulai). */
-export function daftarPeriode(jenis: JenisPeriode, tahun: number, batas: number): Periode[] {
-  const jumlah = jenis === "bulan" ? batas : jenis === "triwulan" ? Math.ceil(batas / BULAN_PER_TRIWULAN) : 1;
-  return Array.from({ length: jumlah }, (_, i) => bentukPeriode(jenis, tahun, i + 1, batas, tahun));
+/** Pilihan periode sebuah jenis untuk tahun anggaran berjalan (bulan: sampai bulan berjalan `urut`; triwulan: yang sudah dimulai). */
+export function daftarPeriode(jenis: JenisPeriode, ta: TahunAnggaran, urut: number): Periode[] {
+  const jumlah = jenis === "bulan" ? urut : jenis === "triwulan" ? jumlahTriwulan(urut) : 1;
+  return Array.from({ length: jumlah }, (_, i) => bentukPeriode(jenis, ta, i + 1, urut, true));
 }
 
-/** Pembanding: tahun → bulan yang sama tahun lalu; bulan/triwulan → periode sebelumnya (melewati Januari ke tahun lalu). */
-export function pembandingOtomatis(p: Periode, batas: number): Periode {
-  if (p.jenis === "tahun") return { ...bentukPeriode("tahun", p.tahun - 1, 1, batas, p.tahun), nama: `${p.tahun - 1} (${bulanPendek(1)}–${bulanPendek(p.bulan.at(-1) ?? 1)})`, bulan: p.bulan, dari: `${p.tahun - 1}-01-01`, sampai: `${p.tahun - 1}-${DUA(p.bulan.at(-1) ?? 1)}-${DUA(hariAkhirBulan(p.tahun - 1, p.bulan.at(-1) ?? 1))}` };
-  const sebelum = p.indeks - 1;
-  if (sebelum >= 1) return bentukPeriode(p.jenis, p.tahun, sebelum, BULAN_PER_TAHUN, p.tahun);
-  return bentukPeriode(p.jenis, p.tahun - 1, p.jenis === "bulan" ? BULAN_PER_TAHUN : BULAN_PER_TAHUN / BULAN_PER_TRIWULAN, BULAN_PER_TAHUN, p.tahun);
+/** Pembanding: tahun → bulan yang sama di tahun anggaran sebelumnya (`sebelum`); bulan/triwulan → periode sebelumnya (melewati awal tahun anggaran ke `sebelum`). */
+export function pembandingOtomatis(p: Periode, sebelum: TahunAnggaran): Periode {
+  const penuh = (ta: TahunAnggaran) => ta.bulan.length;
+  if (p.jenis === "tahun") return bentukPeriode("tahun", sebelum, 1, p.posisi.at(-1) ?? 1, false);
+  const awalSebelum = p.indeks - 1;
+  if (awalSebelum >= 1) return bentukPeriode(p.jenis, p.ta, awalSebelum, penuh(p.ta), false);
+  return bentukPeriode(p.jenis, sebelum, p.jenis === "bulan" ? penuh(sebelum) : jumlahTriwulan(penuh(sebelum)), penuh(sebelum), false);
 }
 
 /** Kalimat perbandingan (§8.1): "naik 13% dari", "turun 5% dari", "sama dengan"; null bila pembanding 0 (tak bisa dibandingkan). */

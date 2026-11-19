@@ -30,17 +30,17 @@ function Kolom({ nilai, maks, kelas, judul, angka }: { nilai: number; maks: numb
   );
 }
 
-/** Kolom kunjungan per bulan (tahun ini); bulan terpilih dan pembanding diwarnai, tahun lalu di tooltip. */
-export function KolomBulan({ ini, lalu, dipilih, banding, tahun, tampilAngka }: { ini: number[]; lalu: number[]; dipilih: number[]; banding: number[]; tahun: number; tampilAngka: boolean }) {
+/** Kolom kunjungan per bulan (tahun anggaran ini); `bulan` = nomor bulan kalender tiap kolom, `dipilih`/`banding` = urutan bulan (mulai 1). Bulan terpilih dan pembanding diwarnai, tahun lalu di tooltip. */
+export function KolomBulan({ ini, lalu, bulan, dipilih, banding, nama, namaLalu, tampilAngka }: { ini: number[]; lalu: number[]; bulan: number[]; dipilih: number[]; banding: number[]; nama: string; namaLalu: string; tampilAngka: boolean }) {
   const maks = Math.max(1, ...ini, ...lalu);
   return (
-    <div className="lp-kol" role="img" aria-label={`Kunjungan per bulan ${tahun}`}>
+    <div className="lp-kol" role="img" aria-label={`Kunjungan per bulan ${nama}`}>
       {ini.map((n, i) => {
         const sorot = dipilih.includes(i + 1) ? "dipilih" : banding.includes(i + 1) ? "banding" : "lain";
         return (
           <div key={i} className="lp-kol-sel">
-            <Kolom nilai={n} maks={maks} kelas={sorot} judul={`${bulanPendek(i + 1)} · ${n} kunjungan\n${tahun - 1}: ${lalu[i]}`} angka={tampilAngka && sorot !== "lain"} />
-            <span className="lp-kol-bulan">{bulanPendek(i + 1)}</span>
+            <Kolom nilai={n} maks={maks} kelas={sorot} judul={`${bulanPendek(bulan[i])} · ${n} kunjungan\n${namaLalu}: ${lalu[i] ?? 0}`} angka={tampilAngka && sorot !== "lain"} />
+            <span className="lp-kol-bulan">{bulanPendek(bulan[i])}</span>
           </div>
         );
       })}

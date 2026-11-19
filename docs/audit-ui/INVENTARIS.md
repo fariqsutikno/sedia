@@ -186,7 +186,7 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] Setup awal (wizard langkah, Lewati dulu, Kembali)
 - [x] Impor Excel/CSV (pilih file, tarik, unduh templat, pemetaan, pratinjau, bentrok, terapkan)
 - [x] Ekspor & cadangan (Buat cadangan, Unduh)
-- Selisih sengaja: Batas belanja memakai Simpan + PIN (server mewajibkan PIN); Periode anggaran tersimpan dan berversi tetapi Anggaran/Biaya/LPJ masih memakai tahun kalender (refactor terpisah, `lib/rumus/periode.ts` siap sebagai sumber tunggal); sandi sementara tidak dipaksa diganti saat masuk pertama (auth belum punya mekanismenya); "Hak khusus" per pengguna belum ada; tabel hak 7 baris (hak turunan dari izin yang sama); ekspor hanya CSV/ZIP; "Tarik dari Sisita" tidak ada integrasi; pratinjau surat sebelum Selesai belum memakai penanda tangan/Hijriah dari pengaturan; kop unggahan tidak dipakai kartu berobat
+- Selisih sengaja: Batas belanja memakai Simpan + PIN (server mewajibkan PIN); Periode anggaran berlaku mulai tahun anggaran berikutnya (versi `periode` bertanggal berlaku awal tahun berikutnya; tahun peralihan bisa lebih pendek dari 12 bulan) dan dipakai Anggaran, Biaya, Laporan, LPJ, Beranda lewat `lib/rumus/periode.ts`; sandi sementara tidak dipaksa diganti saat masuk pertama (auth belum punya mekanismenya); "Hak khusus" per pengguna belum ada; tabel hak 7 baris (hak turunan dari izin yang sama); ekspor hanya CSV/ZIP; "Tarik dari Sisita" tidak ada integrasi; pratinjau surat sebelum Selesai belum memakai penanda tangan/Hijriah dari pengaturan; kop unggahan tidak dipakai kartu berobat
 - halaman-baru pengaturan-penomoran/templat/identitas bukan bagian dari 16 bagian dan belum dibangun
 
 ## 13. Layar TV · PROTO antrean-tv.html · APP `kios/LayarTv`

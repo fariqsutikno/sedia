@@ -30,9 +30,10 @@ describe("beranda", () => {
     expect(teksBiasa(kalimatPerawat({ dari: 8, sampai: 10 }, 30, ["Parasetamol", "Ambroksol"]))).toBe("Jam 08–10 paling ramai. Batuk pilek naik 30% minggu ini, siapkan Parasetamol dan Ambroksol.");
     expect(teksBiasa(kalimatPerawat(null, 10, []))).toBe("Belum cukup data kunjungan untuk saran.");
     expect(kalimatPerawat({ dari: 8, sampai: 10 }, 30, [{ jenis: "obat", id: "x", nama: "Ambroksol" }]).some((t) => typeof t !== "string" && t.id === "x")).toBe(true);
-    expect(kalimatKeuangan(true, 2026, 3_139_183, (n) => `Rp ${n}`)).toContain("cukup sampai Desember");
-    expect(kalimatKeuangan(true, 2026, -500, (n) => `Rp ${n}`)).toContain("kurang sekitar Rp 500");
-    expect(kalimatKeuangan(false, 2026, 0, String)).toBe("Anggaran 2026 belum ditetapkan.");
+    expect(kalimatKeuangan(true, "2026", 3_139_183, "Desember", (n) => `Rp ${n}`)).toContain("cukup sampai Desember");
+    expect(kalimatKeuangan(true, "2026/2027", 1, "Juni", (n) => `Rp ${n}`)).toBe("Dengan laju belanja sekarang, anggaran 2026/2027 cukup sampai Juni, sisa sekitar Rp 1.");
+    expect(kalimatKeuangan(true, "2026", -500, "Desember", (n) => `Rp ${n}`)).toContain("kurang sekitar Rp 500");
+    expect(kalimatKeuangan(false, "2026", 0, "Desember", String)).toBe("Anggaran 2026 belum ditetapkan.");
   });
   it("hijriah memakai kalender Umm al-Qura", () => {
     expect(hijriah(new Date("2026-11-09T03:00:00Z"), "Asia/Jakarta")).toMatch(/^\d+ \S+ 144\d H$/);

@@ -7,8 +7,9 @@ import { rp, rpJt } from "../../lib/format";
 import {
   biayaLayanan, kelompokUtama, nilaiJasa, MIN_KELOMPOK_KEUANGAN, MIN_SEL_KEUANGAN, perKelompokKunjungan, perKelompokObat, perPenanggung, perkiraanBiaya, ringkasBiaya, susunTemuan, tabelSilang, type BarisBiaya, type Temuan,
 } from "../../lib/rumus/biaya";
+import { awalBulan as awalBulanKalender, awalBulanBerikut, type TahunAnggaran } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
-import { tambahHari } from "../../lib/tanggal";
+import { bulanPenuh, tambahHari } from "../../lib/tanggal";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { levelCukup } from "../auth/izin";
 import type { SesiAktif } from "../auth/sesi";
@@ -23,7 +24,6 @@ const AWAL_BULAN_TEKS = 7; // "YYYY-MM".length
 const HARI_PEKAN = 7;
 const PANJANG_TAHUN = 4;
 const PERSEN = 100;
-const BULAN_SETAHUN = 12;
 const jamFormat = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ZONA_KLINIK });
 const tanggalLokal = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_KLINIK });
 
@@ -86,7 +86,8 @@ export type Biaya = {
   baris: BarisTampil[]; ringkas: ReturnType<typeof ringkasBiaya>; penanggung: ReturnType<typeof perPenanggung>;
   kelompok: ReturnType<typeof perKelompokObat>; silang: ReturnType<typeof tabelSilang>; sembunyi: (kelompok: string, p: Penanggung) => boolean;
   layananPer: (b: BarisBiaya) => number; jasaPer: (b: BarisBiaya) => number; rusak: number; sisa: number; adaAnggaran: boolean; bulan: number; tahun: number;
-  perkiraan: ReturnType<typeof perkiraanBiaya>; temuan: Temuan[]; kelompokKunjungan: ReturnType<typeof perKelompokKunjungan>;
+  /** Tahun anggaran yang memuat hari ini; bulan LPJ dan perkiraan mengikutinya. */
+  tahunAnggaran: TahunAnggaran; perkiraan: ReturnType<typeof perkiraanBiaya>; temuan: Temuan[]; kelompokKunjungan: ReturnType<typeof perKelompokKunjungan>;
   utang: { id: string; berkasId: string; notaId: string; nomor: string; ket: string; tempat: string; nilai: number; pembayar: string }[];
   /** Cek cocok persediaan bulan ini; null bila belum ada opname bulan lalu yang disetujui. */
   cek: ReturnType<typeof cekCocok> | null;
@@ -118,29 +119,33 @@ export async function bacaBiaya(conn: Conn, s: SesiAktif, sekarang: Date, period
   const totalObatBulan = kelompokBulan.reduce((n, x) => n + x.biaya, 0);
 
   const nilaiPersediaan = nilaiStok(stok);
-  const bulanLpj = bulanPilih !== undefined && bulanPilih >= 1 && bulanPilih <= BULAN_SETAHUN ? bulanPilih : Number(hari.slice(PANJANG_TAHUN + 1, AWAL_BULAN_TEKS));
-  const lpjBulanIni = bulanLpj === Number(hari.slice(PANJANG_TAHUN + 1, AWAL_BULAN_TEKS));
-  const awalLpj = `${hari.slice(0, PANJANG_TAHUN)}-${String(bulanLpj).padStart(2, "0")}-01`;
-  const akhirLpj = lpjBulanIni ? hari : tambahHari(`${bulanLpj === BULAN_SETAHUN ? Number(hari.slice(0, PANJANG_TAHUN)) + 1 : hari.slice(0, PANJANG_TAHUN)}-${String(bulanLpj === BULAN_SETAHUN ? 1 : bulanLpj + 1).padStart(2, "0")}-01`, -1);
+  const bulanIni = Number(hari.slice(PANJANG_TAHUN + 1, AWAL_BULAN_TEKS));
+  // Bulan LPJ yang bisa dipilih: bulan tahun anggaran ini sampai bulan berjalan (nomor bulan kalender); selain itu bulan berjalan.
+  const dipilih = h.periode.bulan.slice(0, h.urut).findIndex((x) => x.bulan === bulanPilih);
+  const urutPilih = dipilih >= 0 ? dipilih : h.urut - 1;
+  const { tahun: tahunLpj, bulan: bulanLpj } = h.periode.bulan[urutPilih];
+  const lpjBulanIni = urutPilih === h.urut - 1;
+  const awalLpj = awalBulanKalender(tahunLpj, bulanLpj);
+  const akhirLpj = lpjBulanIni ? hari : tambahHari(awalBulanBerikut(tahunLpj, bulanLpj), -1);
   const [barisLpj, rusakLpj] = lpjBulanIni ? [barisBulan, rusak] : await Promise.all([bacaBaris(conn, s.klinikId, awalLpj, akhirLpj, false), nilaiRusak(conn, s.klinikId, awalLpj, akhirLpj)]);
   const ringkasLpj = lpjBulanIni ? ringkasBulan : ringkasBiaya(barisLpj, tarif);
   const hariBerjalan = Number(hari.slice(AWAL_BULAN_TEKS + 1));
   const tahun = Number(hari.slice(0, PANJANG_TAHUN));
-  const bulan = Number(hari.slice(PANJANG_TAHUN + 1, AWAL_BULAN_TEKS));
+  const bulan = bulanIni;
   const biayaHarian = ringkasBulan.obat / Math.max(1, hariBerjalan - 1);
   const cukupHari = ringkasBulan.n > 0 && biayaHarian > 0 ? Math.round(nilaiPersediaan / biayaHarian) : null;
   const { anggaran, terpakai, adaAnggaran } = h.ringkas;
   const sisa = anggaran - terpakai;
   const perkiraan = perkiraanBiaya({
-    tahun, bulan, hari: hariBerjalan, kunjunganBulanIni: ringkasBulan.n,
+    sisaBulan: h.periode.bulan.slice(h.urut - 1), hari: hariBerjalan, kunjunganBulanIni: ringkasBulan.n,
     kunjungan7Hari: barisBulan.filter((b) => b.tanggal > tambahHari(hari, -HARI_PEKAN)).length, rata: ringkasBulan.rata,
   });
   const belumDiganti = h.talangan.filter((t) => !t.digantiCara);
   const terbesar = kelompokBulan[0];
   const cek = awalPersediaan === null ? null
-    : cekCocok({ awal: awalPersediaan, belanja: h.belanjaPerBulan[bulan - 1], biayaObat: ringkasBulan.obat, rusak, diLemari: nilaiPersediaan });
+    : cekCocok({ awal: awalPersediaan, belanja: h.belanjaPerBulan[h.urut - 1], biayaObat: ringkasBulan.obat, rusak, diLemari: nilaiPersediaan });
   const temuan = susunTemuan({
-    sisaAkhir: sisa - perkiraan.total[1], adaAnggaran: adaAnggaran && !lihatKlinis, utang: { total: belumDiganti.reduce((n, t) => n + t.nilai, 0), n: belumDiganti.length },
+    sisaAkhir: sisa - perkiraan.total[1], bulanAkhir: bulanPenuh(h.periode.bulan.at(-1)!.bulan), adaAnggaran: adaAnggaran && !lihatKlinis, utang: { total: belumDiganti.reduce((n, t) => n + t.nilai, 0), n: belumDiganti.length },
     rata: ringkasBulan.rata, rataLalu: ringkasLalu.n > 0 ? ringkasLalu.rata : null, cukupHari, nilaiPersediaan, rusak, selisihPersediaan: cek?.selisih,
     kelompokTerbesar: terbesar && totalObatBulan > 0 ? { kelompok: terbesar.kelompok, persen: Math.round((terbesar.biaya / totalObatBulan) * PERSEN) } : null, rp, rpJt,
   });
@@ -149,11 +154,11 @@ export async function bacaBiaya(conn: Conn, s: SesiAktif, sekarang: Date, period
     hari, periode: periodeMinta, lihatKlinis, lihatAnggaran: !lihatKlinis, baris: barisPeriode, ringkas, penanggung: perPenanggung(barisPeriode, tarif), kelompok, silang,
     // Keuangan: sel dengan kurang dari 5 kunjungan disembunyikan (privasi); Perawat melihat semua.
     sembunyi: (k, p) => { const n = silang.baris.find((x) => x.kelompok === k)?.sel[p].n ?? 0; return !lihatKlinis && n > 0 && n < MIN_SEL_KEUANGAN; },
-    layananPer: (r) => biayaLayanan(r, tarif), jasaPer: (r) => nilaiJasa(r, tarif), rusak, sisa, adaAnggaran, bulan, tahun, perkiraan, temuan, cek,
+    layananPer: (r) => biayaLayanan(r, tarif), jasaPer: (r) => nilaiJasa(r, tarif), rusak, sisa, adaAnggaran, bulan, tahun, tahunAnggaran: h.periode, perkiraan, temuan, cek,
     kelompokKunjungan: perKelompokKunjungan(barisBulan, (r) => biayaLayanan(r, tarif)).filter((x) => lihatKlinis || x.n >= MIN_KELOMPOK_KEUANGAN),
     utang: belumDiganti.map((t) => ({ id: t.id, berkasId: t.berkasId, notaId: t.notaId, nomor: t.nomorNota ?? t.berkasNo, ket: t.judul, tempat: t.tempatBeli, nilai: t.nilai, pembayar: t.pembayar })),
     // Nilai persediaan akhir hanya diketahui untuk bulan berjalan (stok sekarang); bulan lalu tidak punya potret nilai.
-    lpj: { bulan: bulanLpj, belanja: h.belanjaPerBulan[bulanLpj - 1], obat: ringkasLpj.obat, layanan: ringkasLpj.layanan, rusak: rusakLpj, persediaanAkhir: nilaiPersediaan, akhirDiketahui: lpjBulanIni, jasa: ringkasLpj.jasa, n: ringkasLpj.n },
+    lpj: { bulan: bulanLpj, belanja: h.belanjaPerBulan[urutPilih], obat: ringkasLpj.obat, layanan: ringkasLpj.layanan, rusak: rusakLpj, persediaanAkhir: nilaiPersediaan, akhirDiketahui: lpjBulanIni, jasa: ringkasLpj.jasa, n: ringkasLpj.n },
   };
 }
 

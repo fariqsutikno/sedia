@@ -183,6 +183,13 @@
       "when": 1795072465322,
       "tag": "0025_tindakan",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795122288772,
+      "tag": "0026_periode_anggaran",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Tx } from "../index";
 import { paket, pengguna } from "../schema/orang";
+import { tahunAnggaranMemuat } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
 import { catatDanaMasuk, tetapkanAnggaran } from "../../server/uang/anggaran";
 
@@ -18,8 +19,9 @@ export async function seedAnggaran(tx: Tx, klinikId: string, sekarang: Date): Pr
     .where(and(eq(pengguna.klinikId, klinikId), eq(paket.kunci, "keuangan")));
   if (!keuangan) return;
   const hari = hariIni(sekarang);
-  const tahun = Number(hari.slice(0, 4));
-  await tetapkanAnggaran(klinikId, { tahun, nilai: ANGGARAN_CONTOH_TAHUNAN, pembagian: "pola", tanggal: hari, olehId: keuangan.id }, tx);
+  const periode = tahunAnggaranMemuat(hari); // data awal selalu bulan mulai Januari
+  const tahun = periode.tahun;
+  await tetapkanAnggaran(klinikId, { periode, nilai: ANGGARAN_CONTOH_TAHUNAN, pembagian: "pola", tanggal: hari, olehId: keuangan.id }, tx);
   for (const c of PENCAIRAN_CONTOH) {
     const tanggal = `${tahun}-${c.bulanHari}`;
     if (tanggal <= hari) await catatDanaMasuk(klinikId, { tanggal, keterangan: c.keterangan, jumlah: c.jumlah, olehId: keuangan.id }, tx);

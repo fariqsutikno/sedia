@@ -6,7 +6,7 @@ import {
   CARA_ANTRE, cariBagian, KUNCI_TERSIMPAN, MAKS_TEKS_JALAN, TAMPIL_TV, nilaiTarif, npwpSah, type KunciTersimpan, type NilaiPengaturan, type Pemilik,
 } from "../../lib/pengaturan";
 import { rp } from "../../lib/format";
-import { bulanMulaiSah, NAMA_BULAN } from "../../lib/rumus/periode";
+import { awalBerlakuPeriode, bulanMulaiSah, NAMA_BULAN } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
 import { catatAktivitas } from "../audit/catat";
 import { levelCukup, type IzinPenuh } from "../auth/izin";
@@ -15,6 +15,7 @@ import { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
 import { GESER_HIJRIAH, type GeserHijriah } from "../../lib/rumus/hijriah";
 import { bacaNilai } from "./baca";
+import { bacaVersiPeriode } from "./periode";
 import { bacaObatWakil } from "./obatWakil";
 import { bacaWakil } from "./wakil";
 import { kunciKopMilikKlinik } from "./kop";
@@ -112,7 +113,7 @@ const BACA: Record<Exclude<KunciTersimpan, "wakil">, (m: Masukan, lama: NilaiPen
 
 /**
  * Simpan satu bagian: hanya pemiliknya (hak di data), isi divalidasi, nilai sama = tidak menulis apa pun.
- * Menulis nilai, satu versi baru (berlaku mulai hari ini), dan satu baris Catatan aktivitas, dalam satu transaksi.
+ * Menulis nilai, satu versi baru (berlaku mulai hari ini; periode anggaran: awal tahun anggaran berikutnya), dan satu baris Catatan aktivitas, dalam satu transaksi.
  */
 export async function simpanBagian(conn: typeof db, s: SesiPengaturan, kunci: string, badan: unknown, sekarang: Date): Promise<boolean> {
   if (!(KUNCI_TERSIMPAN as readonly string[]).includes(kunci)) throw new GalatSedia("TIDAK_DITEMUKAN");
@@ -130,7 +131,10 @@ export async function simpanBagian(conn: typeof db, s: SesiPengaturan, kunci: st
     const nomor = (ada?.nomor ?? 0) + 1;
     if (ada) await tx.update(pengaturan).set({ isi: baru, nomorVersi: nomor, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${pengaturan.version} + 1` }).where(and(eq(pengaturan.klinikId, s.klinikId), eq(pengaturan.kunci, kunci)));
     else await tx.insert(pengaturan).values({ klinikId: s.klinikId, kunci, isi: baru, nomorVersi: nomor, createdBy: s.penggunaId });
-    await tx.insert(pengaturanVersi).values({ klinikId: s.klinikId, kunci, nomor, berlakuMulai: hariIni(sekarang), isi: baru, apa, oleh: s.penggunaId, createdBy: s.penggunaId });
+    const hari = hariIni(sekarang);
+    // Bulan mulai baru berlaku di awal tahun anggaran berikutnya; bagian lain berlaku hari ini.
+    const berlakuMulai = kunci === "periode" ? awalBerlakuPeriode(hari, await bacaVersiPeriode(tx, s.klinikId)) : hari;
+    await tx.insert(pengaturanVersi).values({ klinikId: s.klinikId, kunci, nomor, berlakuMulai, isi: baru, apa, oleh: s.penggunaId, createdBy: s.penggunaId });
     if (kunci === "ukk") {
       const u = baru as NilaiPengaturan["ukk"];
       await tx.update(klinik).set({ nama: u.nama, alamat: u.alamat || null, npwp: u.npwp || null, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${klinik.version} + 1` }).where(eq(klinik.id, s.klinikId));

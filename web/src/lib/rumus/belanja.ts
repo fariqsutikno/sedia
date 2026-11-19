@@ -25,7 +25,7 @@ const PERSEN = 100;
 const SATU_DESIMAL = 10;
 const persen = (nilai: number, dari: number): number => (dari > 0 ? Math.round((nilai / dari) * PERSEN * SATU_DESIMAL) / SATU_DESIMAL : 0);
 
-/** Satu rumus untuk terpakai, komitmen, sisa (02-rumus.md §4); semua halaman memakai ini. */
+/** Satu rumus untuk terpakai, komitmen, sisa (02-rumus.md §4); semua halaman memakai ini. `bulanBerjalan` = urutan bulan berjalan di tahun anggaran (1 = bulan mulai). */
 export function ringkasUang(m: { anggaran: number; terpakai: number; komitmen: number; bulanBerjalan: number }) {
   const sisa = m.anggaran - m.terpakai - m.komitmen;
   const rata = m.bulanBerjalan > 0 ? m.terpakai / m.bulanBerjalan : 0;

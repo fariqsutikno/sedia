@@ -7,6 +7,7 @@ import { antrean, kunjungan } from "../../db/schema/pasien";
 import { bacaAcuanPenyakit } from "../katalog/penyakit";
 import { rp, rpJt } from "../../lib/format";
 import { jatahPerBulan, perkirakanSisaTahun } from "../../lib/rumus/anggaran";
+import { nomorBulan } from "../../lib/rumus/periode";
 import {
   BATAS_ED_HARI, hariCukupTeks, hijriah, jamPuncak, kalimatKeuangan, kalimatPerawat, persenNaik, persenSisa, sapaanWaktu, selisihHari, sisaRendah, tenggatTeks,
   type Teks,
@@ -156,23 +157,25 @@ async function bagianKeuangan(conn: Conn, s: SesiAktif, sekarang: Date) {
     const t = belumDiganti[0];
     tugas.push({ id: "talangan", ikon: "uang", peringatan: true, judul: `Ganti talangan ${t.pembayar}`, ket: `${rp(t.nilai)} · ${t.tempatBeli}${belumDiganti.length > 1 ? ` · +${belumDiganti.length - 1} lagi` : ""}`, tombol: "Ganti talangan", href: "/belanja" });
   }
-  const bulanLalu = h.bulanBerjalan - 1;
-  if (bulanLalu >= 1 && !h.lpj[bulanLalu] && h.notaPerBulan[bulanLalu - 1].jumlah > 0) {
-    tugas.push({ id: "lpj", ikon: "surat", peringatan: true, judul: `Pertanggungjawaban ${bulanPenuh(bulanLalu)}`, ket: `${h.notaPerBulan[bulanLalu - 1].jumlah} nota · ${rp(h.belanjaPerBulan[bulanLalu - 1])}`, tombol: "Susun rekap", href: "/anggaran" });
+  const urutLalu = h.urut - 1; // bulan sebelumnya di tahun anggaran yang sama; di bulan pertama belum ada
+  const bulanLalu = h.periode.bulan[urutLalu - 1]?.bulan;
+  if (bulanLalu !== undefined && !h.lpj[bulanLalu] && h.notaPerBulan[urutLalu - 1].jumlah > 0) {
+    tugas.push({ id: "lpj", ikon: "surat", peringatan: true, judul: `Pertanggungjawaban ${bulanPenuh(bulanLalu)}`, ket: `${h.notaPerBulan[urutLalu - 1].jumlah} nota · ${rp(h.belanjaPerBulan[urutLalu - 1])}`, tombol: "Susun rekap", href: "/anggaran" });
   }
-  const jatah = jatahPerBulan(anggaran, h.versi[0]?.pembagian ?? "pola")[h.bulanBerjalan - 1];
-  const sisaBulan = jatah - h.belanjaPerBulan[h.bulanBerjalan - 1];
+  const bulanKalender = nomorBulan(h.periode);
+  const jatah = jatahPerBulan(anggaran, h.versi[0]?.pembagian ?? "pola", bulanKalender)[h.urut - 1];
+  const sisaBulan = jatah - h.belanjaPerBulan[h.urut - 1];
   const totalCair = h.danaMasuk.reduce((n, d) => n + d.jumlah, 0);
   const saldo = h.kas.at(-1)?.saldo ?? 0;
   const kotak = (label: string, ikon: string, nilai: number, total: number): KotakAngka => {
     const persen = persenSisa(nilai, total);
     return { label, ikon, angka: rpJt(nilai), persen, rendah: sisaRendah(persen) };
   };
-  const p = perkirakanSisaTahun({ belanjaPerBulan: h.belanjaPerBulan, bulanBerjalan: h.bulanBerjalan, sisa });
+  const p = perkirakanSisaTahun({ belanjaPerBulan: h.belanjaPerBulan, bulan: bulanKalender, urut: h.urut, sisa });
   return {
     tugas, antrean: [] as BarisAntre[], perJam: [] as { jam: number; n: number }[],
-    angka: [kotak(`Sisa anggaran ${bulanPendek(h.bulanBerjalan)}`, "uang", sisaBulan, jatah), kotak("Dana belanja", "dompet", saldo, totalCair), kotak(`Sisa anggaran ${h.tahun}`, "kalender", sisa, anggaran)],
-    ai: { kalimat: kalimatKeuangan(adaAnggaran, h.tahun, p.akhir, rpJt), href: "/anggaran" },
+    angka: [kotak(`Sisa anggaran ${bulanPendek(h.bulanBerjalan)}`, "uang", sisaBulan, jatah), kotak("Dana belanja", "dompet", saldo, totalCair), kotak(`Sisa anggaran ${h.periode.nama}`, "kalender", sisa, anggaran)],
+    ai: { kalimat: kalimatKeuangan(adaAnggaran, h.periode.nama, p.akhir, bulanPenuh(h.periode.bulan.at(-1)!.bulan), rpJt), href: "/anggaran" },
     menunggu: await menungguOrangLain(conn, s),
   };
 }

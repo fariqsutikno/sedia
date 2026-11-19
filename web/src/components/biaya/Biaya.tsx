@@ -61,8 +61,8 @@ export function KartuPerkiraan({ b }: { b: Biaya }) {
   const [bawah, atas] = b.perkiraan.total;
   return (
     <section className="card" aria-label="Perkiraan biaya">
-      <div className="between"><h2>Perkiraan biaya <span className="tag t-ai">✦ SEDIA</span></h2><span className="small muted">sampai Desember</span></div>
-      <div className="note ai"><b className="small">SEDIA ✦</b><br />Perkiraan biaya pelayanan sampai Desember <b>{rentang(bawah, atas, rpJt)}</b>.
+      <div className="between"><h2>Perkiraan biaya <span className="tag t-ai">✦ SEDIA</span></h2><span className="small muted">sampai {bulanPenuh(b.tahunAnggaran.bulan.at(-1)!.bulan)}</span></div>
+      <div className="note ai"><b className="small">SEDIA ✦</b><br />Perkiraan biaya pelayanan sampai {bulanPenuh(b.tahunAnggaran.bulan.at(-1)!.bulan)} <b>{rentang(bawah, atas, rpJt)}</b>.
         {b.lihatAnggaran && b.adaAnggaran && <> Sisa anggaran {rpJt(b.sisa)}: {atas <= b.sisa ? <><b>cukup</b>, masih ada ±{rpJt(b.sisa - atas)} untuk stok awal tahun depan.</> : <><b>bisa kurang</b> bila kunjungan di batas atas.</>}</>}</div>
       <div className="tbl"><table><thead><tr><th>Bulan</th><th className="r">Kunjungan</th><th className="r">Biaya (rentang)</th></tr></thead>
         <tbody>
@@ -194,9 +194,11 @@ export function TabLpj({ b }: { b: Biaya }) {
   );
 }
 
-/** Bilah bulan (biaya.md §3.3) untuk tab Cek keuangan dan Persediaan & LPJ: daftar bulan tahun ini, berjalan di atas. */
-export function BilahBulan({ bulanBerjalan, bulanDipilih, tab }: { bulanBerjalan: number; bulanDipilih: number; tab: string }) {
-  const bulan = Array.from({ length: bulanBerjalan }, (_, i) => bulanBerjalan - i);
+/** Bilah bulan (biaya.md §3.3) untuk tab Cek keuangan dan Persediaan & LPJ: bulan tahun anggaran ini sampai bulan berjalan, berjalan di atas. */
+export function BilahBulan({ b, tab }: { b: Biaya; tab: string }) {
+  const { bulan: bulanBerjalan } = b;
+  const bulanDipilih = b.lpj.bulan;
+  const bulan = b.tahunAnggaran.bulan.slice(0, b.tahunAnggaran.bulan.findIndex((x) => x.bulan === bulanBerjalan) + 1).map((x) => x.bulan).reverse();
   const opsi = Object.fromEntries(bulan.map((m) => [m, `${bulanPenuh(m)}${m === bulanBerjalan ? " (berjalan)" : ""}`]));
   return (
     <section className="card sp bi-periode" aria-label="Bulan">

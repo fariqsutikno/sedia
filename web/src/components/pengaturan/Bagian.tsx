@@ -4,6 +4,7 @@ import { tglLengkap } from "../../lib/tanggal";
 import type { Jejak, VersiTampil } from "../../server/pengaturan/baca";
 import type { DataPengguna } from "../../server/pengaturan/pengguna";
 import type { LangkahSetup } from "../../server/pengaturan/setup";
+import type { TahunAnggaran } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
 import { FormBatas, FormPeriode } from "./FormUang";
 import { BagianEkspor } from "./BagianEkspor";
@@ -40,13 +41,13 @@ export function RiwayatVersi({ versi }: { versi: VersiTampil[] }) {
 
 type Isi = {
   nilai: import("../../lib/pengaturan").NilaiPengaturan; kalender: { id: string; nama: string; mulai: string; selesai: string }[]; batasTalangan: number | null;
-  obatWakil?: ObatWakil[]; boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string; setup?: LangkahSetup[]; eksporKesehatan: boolean; eksporRupiah: boolean;
+  obatWakil?: ObatWakil[]; periode?: { berjalan: TahunAnggaran; berikut: TahunAnggaran | null }; boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string; setup?: LangkahSetup[]; eksporKesehatan: boolean; eksporRupiah: boolean;
 };
 function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
   const { nilai, boleh } = i;
   switch (b.id) {
     case "batas": return <FormBatas key={i.batasTalangan ?? "bebas"} batas={i.batasTalangan} boleh={boleh} />;
-    case "periode": return <FormPeriode key={nilai.periode.bulanMulai} bulanMulai={nilai.periode.bulanMulai} hari={hariIni(new Date())} boleh={boleh} />;
+    case "periode": return <FormPeriode key={nilai.periode.bulanMulai} bulanMulai={nilai.periode.bulanMulai} berjalan={i.periode!.berjalan} berikut={i.periode!.berikut} boleh={boleh} />;
     case "wakil": return <DaftarObatWakil maks={nilai.wakil.maks} obat={i.obatWakil ?? []} terpilih={nilai.wakil.obat} boleh={boleh} />;
     case "rujukan": return <DaftarPilihan kunci="rujukan" daftar={nilai.rujukan} boleh={boleh} label="Tambah tujuan" />;
     case "aturan": return <DaftarPilihan kunci="aturan" daftar={nilai.aturan} boleh={boleh} label="Tambah aturan pakai" />;

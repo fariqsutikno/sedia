@@ -1,4 +1,4 @@
-import { bigint, check, foreignKey, date, integer, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, check, foreignKey, date, integer, pgEnum, pgTable, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { kolomJejak } from "../kolom";
 import { pengguna } from "./orang";
@@ -11,7 +11,9 @@ export const caraGanti = pgEnum("cara_ganti_talangan", ["transfer", "tunai"]);
 // Tambah-saja: versi baru tiap revisi, yang berlaku = nomor tertinggi (anggaran.md §7).
 export const anggaranVersi = pgTable("anggaran_versi", {
   ...kolomJejak(),
-  tahun: integer("tahun").notNull(),
+  tahun: integer("tahun").notNull(), // tahun kalender bulan pertama tahun anggaran
+  /** Hari pertama tahun anggaran; kosong pada baris sebelum migrasi 0026 = 1 Januari `tahun`. Dibaca lewat `awalTahunAnggaran`. */
+  mulai: date("mulai"),
   nomor: integer("nomor").notNull(), // 0 = penetapan awal
   nilai: bigint("nilai", { mode: "number" }).notNull(),
   pembagian: pembagianAnggaran("pembagian").notNull(),
@@ -19,12 +21,15 @@ export const anggaranVersi = pgTable("anggaran_versi", {
   oleh: uuid("oleh").notNull(),
   alasan: text("alasan").notNull(),
 }, (t) => [
-  unique("anggaran_versi_uniq").on(t.klinikId, t.tahun, t.nomor),
+  uniqueIndex("anggaran_versi_uniq").on(t.klinikId, sql`coalesce(${t.mulai}, make_date(${t.tahun}, 1, 1))`, t.nomor),
   foreignKey({ name: "anggaran_versi_oleh_fk", columns: [t.klinikId, t.oleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
   check("anggaran_versi_nilai_nonnegatif", sql`${t.nilai} >= 0`),
   check("anggaran_versi_nomor_nonnegatif", sql`${t.nomor} >= 0`),
   check("anggaran_versi_alasan_terisi", sql`${t.alasan} <> ''`),
 ]);
+
+/** Hari pertama tahun anggaran sebuah baris `anggaran_versi` (satu-satunya tempat aturan baris lama). */
+export const awalTahunAnggaran = sql<string>`coalesce(${anggaranVersi.mulai}, make_date(${anggaranVersi.tahun}, 1, 1))`;
 
 export const danaMasuk = pgTable("dana_masuk", {
   ...kolomJejak(),

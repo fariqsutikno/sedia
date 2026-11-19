@@ -3,12 +3,12 @@ import type { db, Tx } from "../../db";
 import { batch, mutasiStok, obat } from "../../db/schema/obat";
 import { antrean, kunjungan } from "../../db/schema/pasien";
 import { rekapKunjungan, type BarisKunjungan, type RekapKunjungan } from "../../lib/rumus/laporan";
+import { urutBulan, type TahunAnggaran } from "../../lib/rumus/periode";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { bacaStokObat, hampirHabis, nilaiStok } from "../stok/baca";
 import { opnameTerakhir } from "../stok/opname";
 
 type Conn = Tx | typeof db;
-const BULAN_PER_TAHUN = 12;
 const HARGA = sql`coalesce(${batch.hargaBeli}, ${obat.hargaBeliAcuan}, 0)`;
 // Zona dari konstanta (bukan masukan pengguna), ditulis literal supaya SELECT dan GROUP BY memakai ekspresi yang sama.
 const tanggalKunjungan = sql`(coalesce(${kunjungan.selesai}, ${kunjungan.mulai}) AT TIME ZONE ${sql.raw(`'${ZONA_KLINIK}'`)})::date`;
@@ -21,13 +21,14 @@ export async function rekapRentang(conn: Conn, klinikId: string, dari: string, s
   return rekapKunjungan(baris);
 }
 
-/** Jumlah kunjungan selesai per bulan (indeks 0 = Januari) di tahun itu. */
-export async function kunjunganPerBulan(conn: Conn, klinikId: string, tahun: number): Promise<number[]> {
+/** Jumlah kunjungan selesai per bulan tahun anggaran itu (indeks 0 = bulan mulai). */
+export async function kunjunganPerBulan(conn: Conn, klinikId: string, ta: TahunAnggaran): Promise<number[]> {
+  const tahun = sql<number>`extract(year from ${tanggalKunjungan})::int`;
   const bulan = sql<number>`extract(month from ${tanggalKunjungan})::int`;
-  const rows = await conn.select({ bulan, n: sql<number>`count(*)::int` }).from(kunjungan)
-    .where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.status, "selesai"), sql`extract(year from ${tanggalKunjungan}) = ${tahun}`)).groupBy(bulan);
-  const hasil = Array<number>(BULAN_PER_TAHUN).fill(0);
-  for (const r of rows) hasil[r.bulan - 1] = r.n;
+  const rows = await conn.select({ tahun, bulan, n: sql<number>`count(*)::int` }).from(kunjungan)
+    .where(and(eq(kunjungan.klinikId, klinikId), eq(kunjungan.status, "selesai"), sql`${tanggalKunjungan} >= ${ta.mulai}::date`, sql`${tanggalKunjungan} < ${ta.sampai}::date`)).groupBy(tahun, bulan);
+  const hasil = Array<number>(ta.bulan.length).fill(0);
+  for (const r of rows) hasil[urutBulan(ta, `${r.tahun}-${String(r.bulan).padStart(2, "0")}-01`) - 1] = r.n;
   return hasil;
 }
 

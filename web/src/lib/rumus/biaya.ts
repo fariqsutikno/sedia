@@ -1,6 +1,7 @@
 // Hitungan Biaya pelayanan (docs/prd-ukk/halaman/biaya.md §8 B1–B11). Tanpa akses data.
 import { KELOMPOK_TANPA, PENANGGUNG, type Penanggung, type TarifVersi } from "../acuanBiaya";
 import { tambahHari } from "../tanggal";
+import type { BulanKalender } from "./periode";
 
 const PERSEN = 100;
 /** Biaya per kunjungan berubah paling sedikit sekian dari bulan lalu baru jadi temuan (B10). */
@@ -12,7 +13,6 @@ export const MIN_SEL_KEUANGAN = 5;
 export const PER_HALAMAN = 10;
 const SEPEKAN_HARI = 7;
 const SELISIH_TOLERANSI = 1;
-const BULAN_PER_TAHUN = 12;
 
 export type ObatBiaya = { kelompok: string; jumlah: number; biaya: number };
 export type BarisBiaya = { id: string; tanggal: string; penanggung: Penanggung; obat: ObatBiaya[]; tindakan: string[] };
@@ -99,15 +99,16 @@ export const periodeBulanIni = (hari: string) => ({ dari: `${hari.slice(0, "YYYY
 export type BarisPerkiraan = { bulan: number; kunjungan: [number, number]; biaya: [number, number] };
 const hariDalamBulan = (tahun: number, bulan: number) => new Date(Date.UTC(tahun, bulan, 0)).getUTCDate();
 /**
- * Perkiraan biaya sampai Desember dari laju kunjungan harian (aturan, bukan model): batas bawah dan atas = laju terkecil dan terbesar
- * di antara rata-rata bulan ini dan rata-rata sepekan terakhir; biaya = kunjungan × biaya rata. Bulan berjalan hanya sisa harinya.
+ * Perkiraan biaya sampai akhir tahun anggaran dari laju kunjungan harian (aturan, bukan model): batas bawah dan atas = laju terkecil dan terbesar
+ * di antara rata-rata bulan ini dan rata-rata sepekan terakhir; biaya = kunjungan × biaya rata. `sisaBulan` = bulan berjalan sampai bulan terakhir
+ * tahun anggaran; bulan berjalan (yang pertama) hanya sisa harinya.
  */
-export function perkiraanBiaya(m: { tahun: number; bulan: number; hari: number; kunjunganBulanIni: number; kunjungan7Hari: number; rata: number }): { baris: BarisPerkiraan[]; total: [number, number] } {
+export function perkiraanBiaya(m: { sisaBulan: readonly BulanKalender[]; hari: number; kunjunganBulanIni: number; kunjungan7Hari: number; rata: number }): { baris: BarisPerkiraan[]; total: [number, number] } {
   const laju = [m.hari > 0 ? m.kunjunganBulanIni / m.hari : 0, Math.min(m.hari, SEPEKAN_HARI) > 0 ? m.kunjungan7Hari / Math.min(m.hari, SEPEKAN_HARI) : 0];
   const [bawah, atas] = [Math.min(...laju), Math.max(...laju)];
   const baris: BarisPerkiraan[] = [];
-  for (let bulan = m.bulan; bulan <= BULAN_PER_TAHUN; bulan++) {
-    const hariSisa = bulan === m.bulan ? hariDalamBulan(m.tahun, bulan) - m.hari : hariDalamBulan(m.tahun, bulan);
+  for (const [i, { tahun, bulan }] of m.sisaBulan.entries()) {
+    const hariSisa = i === 0 ? hariDalamBulan(tahun, bulan) - m.hari : hariDalamBulan(tahun, bulan);
     const kunjungan: [number, number] = [Math.round(bawah * hariSisa), Math.round(atas * hariSisa)];
     baris.push({ bulan, kunjungan, biaya: [Math.round(kunjungan[0] * m.rata), Math.round(kunjungan[1] * m.rata)] });
   }
@@ -121,14 +122,14 @@ const kecil = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** B10 temuan 1–7. `selisihPersediaan` null = belum ada opname bulan lalu untuk dicocokkan. `rp` dan `rpJt` memformat rupiah. */
 export function susunTemuan(m: {
-  sisaAkhir: number; adaAnggaran: boolean; utang: { total: number; n: number }; rata: number; rataLalu: number | null;
+  sisaAkhir: number; /** mis. "Desember" */ bulanAkhir: string; adaAnggaran: boolean; utang: { total: number; n: number }; rata: number; rataLalu: number | null;
   cukupHari: number | null; nilaiPersediaan: number; rusak: number; kelompokTerbesar: { kelompok: string; persen: number } | null;
   selisihPersediaan?: number | null; rp: (n: number) => string; rpJt: (n: number) => string;
 }): Temuan[] {
   const t: Temuan[] = [];
   if (m.adaAnggaran) {
     t.push(m.sisaAkhir >= 0
-      ? { tingkat: "baik", judul: "Anggaran cukup sampai Desember", ket: `Setelah perkiraan biaya terburuk, sisa ±${m.rpJt(m.sisaAkhir)}. Bisa untuk stok awal tahun depan.`, aksi: { label: "Buka Anggaran", href: "/anggaran", hanyaKeuangan: true } }
+      ? { tingkat: "baik", judul: `Anggaran cukup sampai ${m.bulanAkhir}`, ket: `Setelah perkiraan biaya terburuk, sisa ±${m.rpJt(m.sisaAkhir)}. Bisa untuk stok awal tahun depan.`, aksi: { label: "Buka Anggaran", href: "/anggaran", hanyaKeuangan: true } }
       : { tingkat: "tindak", judul: "Anggaran bisa kurang", ket: `Perkiraan terburuk melebihi sisa ${m.rpJt(-m.sisaAkhir)}. Tunda obat yang stoknya masih cukup.`, aksi: { label: "Buka Anggaran", href: "/anggaran", hanyaKeuangan: true } });
   }
   if (m.utang.n > 0) t.push({ tingkat: "tindak", judul: `Utang ke perawat ${m.rp(m.utang.total)}`, ket: `${m.utang.n} talangan perawat belum diganti.`, aksi: { label: "Ganti sekarang", href: "/biaya?tab=ringkasan#utang", hanyaKeuangan: true } });

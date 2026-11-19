@@ -1,3 +1,4 @@
+import { tahunAnggaranMemuat } from "../../lib/rumus/periode";
 import { isiPenyakitBawaan } from "../katalog/penyakit";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -51,7 +52,10 @@ describe("laporan dari kunjungan dan stok", () => {
     expect(r.penyakit).toEqual([{ kode: "J06.9", kasus: 1 }, { kode: "K30", kasus: 1 }]);
     expect((await rekapRentang(tx, k, "2026-10-01", "2026-10-31")).n).toBe(0);
     expect(await obatKeluar(tx, k, "2026-11-01", "2026-11-30")).toMatchObject([{ obatId: expect.any(String), nama: "Parasetamol 500 mg", satuan: "tablet", jumlah: 14, nilai: 2800 }]);
-    expect((await kunjunganPerBulan(tx, k, 2026))[10]).toBe(2);
-    expect((await kunjunganPerBulan(tx, k, 2025)).every((n) => n === 0)).toBe(true);
+    expect((await kunjunganPerBulan(tx, k, tahunAnggaranMemuat("2026-11-15")))[10]).toBe(2);
+    expect((await kunjunganPerBulan(tx, k, tahunAnggaranMemuat("2025-11-15"))).every((n) => n === 0)).toBe(true);
+    // Tahun anggaran Juli–Juni: November 2026 ada di urutan ke-5 tahun 2026/2027.
+    const juli = tahunAnggaranMemuat("2026-11-15", [{ berlakuMulai: "2000-07-01", bulanMulai: 7 }]);
+    expect(await kunjunganPerBulan(tx, k, juli)).toEqual([0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0]);
   }));
 });

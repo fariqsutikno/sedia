@@ -12,8 +12,9 @@ import { MIN_SEL_KEUANGAN } from "../../../lib/rumus/biaya";
 import {
   bedaTeks, daftarPeriode, JENIS_PERIODE, nomorLaporan, pembandingOtomatis, persenDari, petakanPertanyaan, saringKelompokKecil, selisih, TEMPLAT, type JenisPeriode, type KunciTemplat,
 } from "../../../lib/rumus/laporan";
+import { bulanDalam, bulanSelesai, nomorBulan, urutBulan } from "../../../lib/rumus/periode";
 import { hariIni } from "../../../lib/rumus/stok";
-import { bulanPenuh, bulanPendek, tglLengkap } from "../../../lib/tanggal";
+import { bulanPenuh, bulanPendek, tambahHari, tglLengkap } from "../../../lib/tanggal";
 import { rpBertanda } from "../../../lib/rumus/opname";
 import { ZONA_KLINIK } from "../../../lib/zona";
 import { levelCukup } from "../../../server/auth/izin";
@@ -21,6 +22,7 @@ import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaBiaya } from "../../../server/biaya/baca";
 import { namaPenyakit as namaPenyakitKlinik } from "../../../server/katalog/penyakit";
 import { keadaanStok, kunjunganPerBulan, obatKeluar, rekapRentang } from "../../../server/laporan/baca";
+import { bacaTahunAnggaran } from "../../../server/pengaturan/periode";
 import { bacaHalamanAnggaran } from "../../../server/uang/halaman";
 import "../../../styles/belanja.css";
 import "../../../styles/laporan.css";
@@ -33,9 +35,7 @@ const PENYAKIT_PENUH = 10;
 const OBAT_GRAFIK = 8;
 const OBAT_RINGKAS = 6;
 const NAMA_HAMPIR_HABIS = 4; // nama obat yang disebut di kartu Keadaan stok
-const BULAN_PER_TAHUN = 12;
 const BULAN_PER_TRIWULAN = 3;
-const PANJANG_TAHUN = 4;
 const AWAL_BULAN = 5;
 const AKHIR_BULAN = 7;
 const jamFormat = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ZONA_KLINIK });
@@ -50,18 +50,20 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   const satu = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ""; };
   const sekarang = new Date();
   const hari = hariIni(sekarang);
-  const tahun = Number(hari.slice(0, PANJANG_TAHUN));
   const bulanIni = Number(hari.slice(AWAL_BULAN, AKHIR_BULAN));
+  const ta = await bacaTahunAnggaran(db, sesi.klinikId, hari);
+  const taLalu = await bacaTahunAnggaran(db, sesi.klinikId, tambahHari(ta.mulai, -1));
+  const urut = urutBulan(ta, hari);
   const keuangan = levelCukup(sesi.izin.persetujuan_pesanan, "setujui");
   const lihatKlinis = levelCukup(sesi.izin.pasien, "lihat");
   const sembunyiKecil = lihatKlinis ? null : MIN_SEL_KEUANGAN;
 
   const jenis = (JENIS_PERIODE as readonly string[]).includes(satu("jenis")) ? (satu("jenis") as JenisPeriode) : "bulan";
-  const daftar = daftarPeriode(jenis, tahun, bulanIni);
-  const awalIndeks = jenis === "bulan" ? bulanIni : jenis === "triwulan" ? Math.ceil(bulanIni / BULAN_PER_TRIWULAN) : 1;
+  const daftar = daftarPeriode(jenis, ta, urut);
+  const awalIndeks = jenis === "bulan" ? urut : jenis === "triwulan" ? Math.ceil(urut / BULAN_PER_TRIWULAN) : 1;
   const periode = daftar.find((p) => p.indeks === Number(satu("p"))) ?? daftar.find((p) => p.indeks === awalIndeks) ?? daftar[0];
   const pilihBanding = jenis === "tahun" ? undefined : daftar.find((p) => p.indeks === Number(satu("b")) && p.indeks !== periode.indeks);
-  const banding = pilihBanding ?? pembandingOtomatis(periode, bulanIni);
+  const banding = pilihBanding ?? pembandingOtomatis(periode, taLalu);
   const tab = (TAB.some(([k]) => k === satu("tab")) && (satu("tab") !== "lpj" || keuangan) ? satu("tab") : "kunjungan") as (typeof TAB)[number][0];
   const tampilTabel = satu("tampil") === "tabel";
   const sepuluh = satu("sepuluh") === "1";
@@ -70,7 +72,7 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   const awalBulan = `${hari.slice(0, AKHIR_BULAN)}-01`;
   const [rIni, rBanding, perBulan, perBulanLalu, obatIni, obatBanding, stok, biaya, anggaran, cap] = await Promise.all([
     rekapRentang(db, sesi.klinikId, periode.dari, periode.sampai), rekapRentang(db, sesi.klinikId, banding.dari, banding.sampai),
-    kunjunganPerBulan(db, sesi.klinikId, tahun), kunjunganPerBulan(db, sesi.klinikId, tahun - 1),
+    kunjunganPerBulan(db, sesi.klinikId, ta), kunjunganPerBulan(db, sesi.klinikId, taLalu),
     obatKeluar(db, sesi.klinikId, periode.dari, periode.sampai), obatKeluar(db, sesi.klinikId, banding.dari, banding.sampai),
     keadaanStok(db, sesi.klinikId, sekarang), bacaBiaya(db, sesi, sekarang, { dari: awalBulan, sampai: hari }),
     keuangan ? bacaHalamanAnggaran(db, sesi.klinikId, sesi.klinikNama, sekarang) : null,
@@ -87,9 +89,9 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   const nilaiBanding = obatBanding.reduce((n, o) => n + o.nilai, 0);
   const bandingTeks = bedaTeks(rIni.n, rBanding.n);
   const jam = jamFormat.format(sekarang).replace(":", ".");
-  const bulanAkhir = periode.bulan.at(-1) ?? bulanIni;
-  const nomor = (j: "kunjungan" | "obat" | "tanya") => nomorLaporan(periode.tahun, bulanAkhir, j);
-  const tahunIniBulan = Array.from({ length: BULAN_PER_TAHUN }, (_, i) => i < bulanIni ? perBulan[i] : 0);
+  const nomor = (j: "kunjungan" | "obat" | "tanya") => nomorLaporan(periode.akhir.tahun, periode.akhir.bulan, j);
+  const tahunIniBulan = ta.bulan.map((_, i) => i < urut ? perBulan[i] : 0);
+  const rentangBerjalan = `${bulanPendek(ta.bulan[0].bulan)}–${bulanPendek(bulanIni)}`;
   const kotak = [["Kunjungan", rIni.n, rBanding.n], ["Surat istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]] as const;
   const namaTeratas = teratas ? namaPenyakit(teratas.kode) : null;
 
@@ -113,9 +115,9 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
       grafik: <KolomKelompok aria="Surat istirahat, rujukan, diwakilkan" kelompok={["Istirahat", "Dirujuk", "Diwakilkan"]} seri={[{ nama: "Periode ini", nilai: [rIni.istirahat, rIni.rujuk, rIni.diwakilkan] }, { nama: "Pembanding", nilai: [rBanding.istirahat, rBanding.rujuk, rBanding.diwakilkan] }]} />,
     },
     tren: {
-      kalimat: (() => { const a = tahunIniBulan.slice(0, bulanIni).reduce((s, n) => s + n, 0); const b = perBulanLalu.slice(0, bulanIni).reduce((s, n) => s + n, 0); const t = bedaTeks(a, b); return `Jan–${bulanPendek(bulanIni)} ${tahun}: ${a.toLocaleString("id-ID")} kunjungan${t ? `, ${t} ${tahun - 1}` : `. Belum ada data ${tahun - 1} untuk dibandingkan`}.`; })(),
-      kepala: ["Bulan", String(tahun), String(tahun - 1)], baris: Array.from({ length: bulanIni }, (_, i) => [bulanPendek(i + 1), tahunIniBulan[i], perBulanLalu[i]]),
-      grafik: <KolomKelompok aria="Kunjungan per bulan" kelompok={Array.from({ length: bulanIni }, (_, i) => bulanPendek(i + 1))} seri={[{ nama: String(tahun), nilai: tahunIniBulan.slice(0, bulanIni) }, { nama: String(tahun - 1), nilai: perBulanLalu.slice(0, bulanIni) }]} />,
+      kalimat: (() => { const a = tahunIniBulan.slice(0, urut).reduce((s, n) => s + n, 0); const b = perBulanLalu.slice(0, urut).reduce((s, n) => s + n, 0); const t = bedaTeks(a, b); return `${rentangBerjalan} ${ta.nama}: ${a.toLocaleString("id-ID")} kunjungan${t ? `, ${t} ${taLalu.nama}` : `. Belum ada data ${taLalu.nama} untuk dibandingkan`}.`; })(),
+      kepala: ["Bulan", ta.nama, taLalu.nama], baris: ta.bulan.slice(0, urut).map((b, i) => [bulanPendek(b.bulan), tahunIniBulan[i], perBulanLalu[i]]),
+      grafik: <KolomKelompok aria="Kunjungan per bulan" kelompok={ta.bulan.slice(0, urut).map((b) => bulanPendek(b.bulan))} seri={[{ nama: ta.nama, nilai: tahunIniBulan.slice(0, urut) }, { nama: taLalu.nama, nilai: perBulanLalu.slice(0, urut) }]} />,
     },
   };
   const hasilTanya = petakan && "kunci" in petakan ? { kunci: petakan.kunci, judul: TEMPLAT.find((t) => t.kunci === petakan.kunci)!.judul, ...templat[petakan.kunci] } : null;
@@ -157,9 +159,9 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
             <div className="note ai">{hasilTanya.kalimat}</div>
             <div className="between"><span className="seg" role="group" aria-label="Tampilkan sebagai"><Link href={href({ tampil: "grafik" })} className={!tampilTabel ? "on" : ""}>Grafik</Link><Link href={href({ tampil: "tabel" })} className={tampilTabel ? "on" : ""}>Tabel</Link></span>
               {tampilTabel ? <UnduhCsv nama={hasilTanya.kunci} kepala={hasilTanya.kepala} baris={hasilTanya.baris} />
-                : <UnduhGrafik nama={hasilTanya.kunci} bentuk={hasilTanya.kunci === "penyakit" || hasilTanya.kunci === "obat" ? "batang" : "kolom"} judul={hasilTanya.judul} sub={hasilTanya.kunci === "tren" ? `Jan–${bulanPendek(bulanIni)} ${tahun}` : periode.nama} kepala={hasilTanya.kepala} baris={hasilTanya.baris} />}</div>
+                : <UnduhGrafik nama={hasilTanya.kunci} bentuk={hasilTanya.kunci === "penyakit" || hasilTanya.kunci === "obat" ? "batang" : "kolom"} judul={hasilTanya.judul} sub={hasilTanya.kunci === "tren" ? `${rentangBerjalan} ${ta.nama}` : periode.nama} kepala={hasilTanya.kepala} baris={hasilTanya.baris} />}</div>
             {tampilTabel ? <Tabel kepala={hasilTanya.kepala} baris={hasilTanya.baris} /> : hasilTanya.grafik}
-            <p className="small muted">{hasilTanya.kunci === "tren" ? `Jan–${bulanPendek(bulanIni)} ${tahun}` : periode.nama} · dokumen berkop di samping.</p>
+            <p className="small muted">{hasilTanya.kunci === "tren" ? `${rentangBerjalan} ${ta.nama}` : periode.nama} · dokumen berkop di samping.</p>
           </section>
           {pratinjau("tanya")}
         </div>
@@ -172,8 +174,8 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
             <p className="lp-kesimpulan"><b>{rIni.n} kunjungan</b>{bandingTeks ? `, ${bandingTeks} ${banding.nama} (${rBanding.n})` : ` pada ${periode.nama}; belum ada data ${banding.nama} untuk dibandingkan`}.{namaTeratas && teratas ? <> Terbanyak <b>{namaTeratas}</b> ({persenDari(teratas.kasus, rIni.n)}%).</> : null}</p>
             <div className="lp-angka">{kotak.map(([label, a, b]) => { const s = selisih(a, b); return <div key={label}><span className="small muted">{label}</span><b>{a.toLocaleString("id-ID")}</b><span className={`small lp-${s.arah}`}>{s.teks}</span></div>; })}</div>
             <p className="small muted">Selisih dibanding {banding.nama}. Diwakilkan = obat diambilkan teman.</p>
-            <KolomBulan ini={tahunIniBulan} lalu={perBulanLalu} dipilih={periode.bulan} banding={banding.tahun === tahun ? banding.bulan : []} tahun={tahun} tampilAngka={periode.bulan.length <= BULAN_PER_TRIWULAN} />
-            <p className="small muted">Arahkan ke batang untuk angka {tahun - 1}.</p></section>
+            <KolomBulan ini={tahunIniBulan} lalu={perBulanLalu} bulan={nomorBulan(ta)} dipilih={periode.posisi} banding={banding.ta.mulai === ta.mulai ? banding.posisi : []} nama={ta.nama} namaLalu={taLalu.nama} tampilAngka={periode.posisi.length <= BULAN_PER_TRIWULAN} />
+            <p className="small muted">Arahkan ke batang untuk angka {taLalu.nama}.</p></section>
           <section className="card ai" aria-label="SEDIA ✦"><b className="small">SEDIA ✦</b><p>{namaTeratas ? `${namaTeratas} paling banyak. ` : ""}Rujukan {rIni.rujuk}.</p></section>
           <section className="card" aria-label="Penyakit terbanyak"><div className="between"><h2>Penyakit terbanyak</h2><span className="small muted">kode penyakit utama (ICD-10)</span></div>
             {penyakit.length ? <BatangMendatar aria="Penyakit terbanyak" baris={penyakit.slice(0, sepuluh ? PENYAKIT_PENUH : PENYAKIT_RINGKAS).map((p) => ({ nama: p.kode === "—" ? "Lainnya" : namaPenyakit(p.kode), kode: p.kode === "—" ? undefined : p.kode, rujuk: p.kode === "—" ? undefined : { jenis: "penyakit" as const, id: p.kode }, nilai: p.kasus, teks: `${p.kasus} · ${persenDari(p.kasus, rIni.n)}%` }))} /> : <p className="small muted">Belum ada kunjungan berkode pada periode ini.</p>}
@@ -205,8 +207,8 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
       {tab === "lpj" && anggaran && (
         <section className="card" aria-label="Pertanggungjawaban dana"><div className="between"><h2>Pertanggungjawaban dana</h2></div>
           <p className="small muted">LPJ bulanan untuk atasan UKK dan yayasan disusun di Anggaran & kas dari buku kas dan nota, supaya angkanya satu sumber.</p>
-          <div className="tbl"><table><tbody>{Array.from({ length: Math.max(0, anggaran.bulanBerjalan - 1) }, (_, i) => anggaran.bulanBerjalan - 1 - i).map((b) => (
-            <tr key={b}><td><b>{bulanPendek(b)} {anggaran.tahun}</b></td><td className="r">{anggaran.lpj[b] ? <span className="tag t-ok">Diserahkan</span> : <span className="tag t-kuning">Belum diserahkan</span>}</td></tr>))}</tbody></table></div>
+          <div className="tbl"><table><tbody>{bulanSelesai(anggaran.periode, anggaran.urut).map((b) => (
+            <tr key={b}><td><b>{bulanPendek(b)} {bulanDalam(anggaran.periode, b)!.tahun}</b></td><td className="r">{anggaran.lpj[b] ? <span className="tag t-ok">Diserahkan</span> : <span className="tag t-kuning">Belum diserahkan</span>}</td></tr>))}</tbody></table></div>
           <Link className="btn pri" href="/anggaran">Buka LPJ di Anggaran & kas ›</Link></section>
       )}
     </div>

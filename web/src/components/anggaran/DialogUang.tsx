@@ -10,7 +10,7 @@ import { tglLengkap } from "../../lib/tanggal";
 const kirimUang = (aksi: string, badan: object) => kirimKe(`/api/v1/anggaran/${aksi}`, badan);
 
 /** Atur anggaran (anggaran.md §5.2): versi baru, yang lama tetap tersimpan; revisi wajib beralasan; PIN. */
-export function AturAnggaran({ tahun, versi }: { tahun: number; versi: HalamanAnggaran["versi"] }) {
+export function AturAnggaran({ nama, versi }: { nama: string; versi: HalamanAnggaran["versi"] }) {
   const berlaku = versi[0];
   const [nilai, setNilai] = useState(String(berlaku?.nilai ?? ""));
   const [pembagian, setPembagian] = useState<"pola" | "rata">(berlaku?.pembagian ?? "pola");
@@ -18,7 +18,7 @@ export function AturAnggaran({ tahun, versi }: { tahun: number; versi: HalamanAn
   const angka = Number.parseInt(nilai, 10) || 0;
   return (
     <TombolDialog kecil label="Atur anggaran" dialog={(tutup) => (
-      <DialogAksi judul={`Anggaran obat ${tahun}`} perluPin onTutup={tutup} akibat="Ditetapkan keuangan kampus di awal tahun. Pencairan dari pusat dicatat terpisah."
+      <DialogAksi judul={`Anggaran obat ${nama}`} perluPin onTutup={tutup} akibat="Ditetapkan keuangan kampus di awal tahun. Pencairan dari pusat dicatat terpisah."
         tombol={[{ label: "Simpan", nonaktif: angka <= 0, sukses: "Anggaran disimpan.", kirim: (pin) => kirimUang("atur", { nilai: angka, pembagian, alasan, pin }) }]}>
         {versi.length > 0 && (
           <details className="small"><summary>Riwayat anggaran ({versi.length})</summary>

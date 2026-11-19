@@ -5,9 +5,11 @@ import { afterAll, describe, expect, it } from "vitest";
 import { DATABASE_URL_TEST } from "../../db/env";
 import type { Tx } from "../../db";
 import { pengguna } from "../../db/schema/orang";
+import { anggaranVersi } from "../../db/schema/uang";
 import { pemasok } from "../../db/schema/pengadaan";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { GalatSedia } from "../galat";
+import { tahunAnggaranMemuat } from "../../lib/rumus/periode";
 import { anggaranBerlaku, catatDanaMasuk, catatTalangan, daftarDanaMasuk, gantiTalangan, tandaiLpjDiserahkan, tetapkanAnggaran } from "./anggaran";
 
 const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
@@ -25,29 +27,47 @@ async function dalamTx(fn: (tx: Tx, k: string, u: string, pemasokId: string) => 
     throw new Rollback();
   }).catch((e) => { if (!(e instanceof Rollback)) throw e; });
 }
+const T2026 = tahunAnggaranMemuat("2026-01-05");
 const tolak = /append-only/;
 const galatDb = (m: RegExp) => ({ cause: { message: expect.stringMatching(m) } });
 
 describe("anggaran", () => {
   it("anggaranBerlaku_mengambil_versi_terbaru", () => dalamTx(async (tx, k, u) => {
-    expect(await anggaranBerlaku(k, 2026, tx)).toBeNull();
-    const awal = await tetapkanAnggaran(k, { tahun: 2026, nilai: 15_000_000, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
+    expect(await anggaranBerlaku(k, T2026.mulai, tx)).toBeNull();
+    const awal = await tetapkanAnggaran(k, { periode: T2026, nilai: 15_000_000, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
     expect(awal).toMatchObject({ nomor: 0, alasan: "Penetapan awal" });
-    await tetapkanAnggaran(k, { tahun: 2026, nilai: 16_000_000, pembagian: "rata", tanggal: "2026-06-01", olehId: u, alasan: "Tambahan pusat" }, tx);
-    expect(await anggaranBerlaku(k, 2026, tx)).toMatchObject({ nomor: 1, nilai: 16_000_000, pembagian: "rata" });
-    expect(await anggaranBerlaku(k, 2027, tx)).toBeNull();
+    await tetapkanAnggaran(k, { periode: T2026, nilai: 16_000_000, pembagian: "rata", tanggal: "2026-06-01", olehId: u, alasan: "Tambahan pusat" }, tx);
+    expect(await anggaranBerlaku(k, T2026.mulai, tx)).toMatchObject({ nomor: 1, nilai: 16_000_000, pembagian: "rata" });
+    expect(await anggaranBerlaku(k, "2027-01-01", tx)).toBeNull();
+  }));
+
+  it("baris_lama_tanpa_mulai_dibaca_sebagai_1_januari_tahunnya", () => dalamTx(async (tx, k, u) => {
+    await tx.insert(anggaranVersi).values({ klinikId: k, tahun: 2025, nomor: 0, nilai: 9, pembagian: "pola", tanggal: "2025-01-05", oleh: u, alasan: "Penetapan awal" });
+    expect(await anggaranBerlaku(k, "2025-01-01", tx)).toMatchObject({ nilai: 9, mulai: null });
+    expect(await anggaranBerlaku(k, "2025-07-01", tx)).toBeNull();
+  }));
+
+  it("tahun_peralihan_dan_tahun_sesudahnya_boleh_sama_tahun_mulai_tapi_punya_anggaran_sendiri", () => dalamTx(async (tx, k, u) => {
+    const versi = [{ berlakuMulai: "2027-01-01", bulanMulai: 7 }];
+    const peralihan = tahunAnggaranMemuat("2027-03-01", versi); // Jan–Jun 2027
+    const juli = tahunAnggaranMemuat("2027-08-01", versi); // Jul 2027 – Jun 2028
+    expect([peralihan.tahun, juli.tahun]).toEqual([2027, 2027]);
+    await tetapkanAnggaran(k, { periode: peralihan, nilai: 6_000_000, pembagian: "rata", tanggal: "2027-01-05", olehId: u }, tx);
+    await tetapkanAnggaran(k, { periode: juli, nilai: 12_000_000, pembagian: "pola", tanggal: "2027-07-05", olehId: u }, tx);
+    expect(await anggaranBerlaku(k, "2027-01-01", tx)).toMatchObject({ nilai: 6_000_000, nomor: 0 });
+    expect(await anggaranBerlaku(k, "2027-07-01", tx)).toMatchObject({ nilai: 12_000_000, nomor: 0 });
   }));
 
   it("revisi_tanpa_alasan_ditolak", () => dalamTx(async (tx, k, u) => {
-    await tetapkanAnggaran(k, { tahun: 2026, nilai: 1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
-    await expect(tetapkanAnggaran(k, { tahun: 2026, nilai: 2, pembagian: "pola", tanggal: "2026-02-01", olehId: u }, tx)).rejects.toBeInstanceOf(GalatSedia);
+    await tetapkanAnggaran(k, { periode: T2026, nilai: 1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
+    await expect(tetapkanAnggaran(k, { periode: T2026, nilai: 2, pembagian: "pola", tanggal: "2026-02-01", olehId: u }, tx)).rejects.toBeInstanceOf(GalatSedia);
   }));
 
   it("klinik_lain_tidak_melihat", () => dalamTx(async (tx, k, u) => {
-    await tetapkanAnggaran(k, { tahun: 2026, nilai: 1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
+    await tetapkanAnggaran(k, { periode: T2026, nilai: 1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
     await catatDanaMasuk(k, { tanggal: "2026-01-12", keterangan: "Pencairan pertama", jumlah: 5000, olehId: u }, tx);
     const lain = crypto.randomUUID();
-    expect(await anggaranBerlaku(lain, 2026, tx)).toBeNull();
+    expect(await anggaranBerlaku(lain, T2026.mulai, tx)).toBeNull();
     expect(await daftarDanaMasuk(lain, tx)).toEqual([]);
     expect(await daftarDanaMasuk(k, tx)).toHaveLength(1);
   }));
@@ -64,7 +84,7 @@ describe("anggaran", () => {
     await expect(tx.execute(sql`delete from dana_masuk where klinik_id = ${k}`)).rejects.toMatchObject(galatDb(tolak));
   }));
   it("anggaran_versi_delete_ditolak", () => dalamTx(async (tx, k, u) => {
-    await tetapkanAnggaran(k, { tahun: 2026, nilai: 1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
+    await tetapkanAnggaran(k, { periode: T2026, nilai: 1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx);
     await expect(tx.execute(sql`delete from anggaran_versi where klinik_id = ${k}`)).rejects.toMatchObject(galatDb(tolak));
   }));
 });
@@ -125,7 +145,7 @@ describe("kunci klinik komposit dan trigger", () => {
     await expect(tx.execute(sql`update lpj_bulanan set diserahkan_kepada = 'Q' where id = ${l.id}`)).rejects.toMatchObject(galatDb(/sudah diserahkan/));
   }));
   it("anggaran_nilai_negatif_ditolak", () => dalamTx(async (tx, k, u) => {
-    await expect(tetapkanAnggaran(k, { tahun: 2026, nilai: -1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx)).rejects.toMatchObject(galatDb(/nonnegatif/));
+    await expect(tetapkanAnggaran(k, { periode: T2026, nilai: -1, pembagian: "pola", tanggal: "2026-01-05", olehId: u }, tx)).rejects.toMatchObject(galatDb(/nonnegatif/));
   }));
 });
 

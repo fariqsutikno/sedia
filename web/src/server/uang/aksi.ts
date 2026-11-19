@@ -1,9 +1,11 @@
 import type { db, Tx } from "../../db";
+import { bulanDalam, bulanSelesai, urutBulan } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
 import { levelCukup, type IzinPenuh } from "../auth/izin";
 import { wajibPin } from "../auth/pin";
 import { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
+import { bacaTahunAnggaran } from "../pengaturan/periode";
 import { anggaranBerlaku, catatDanaMasuk, tandaiLpjDiserahkan, tetapkanAnggaran } from "./anggaran";
 
 export type SesiUang = { klinikId: string; penggunaId: string; izin: IzinPenuh };
@@ -14,8 +16,6 @@ type NamaAksi = (typeof NAMA_AKSI)[number];
 /** Menetapkan atau merevisi anggaran mengubah batas semua belanja: dialog + PIN (04-fitur-tambahan.md §2). */
 const PERLU_PIN: readonly NamaAksi[] = ["atur"];
 const BENTUK_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
-const BULAN_PER_TAHUN = 12;
-const PANJANG_TAHUN = 4;
 const tolak = (pesan: string) => new GalatSedia("UANG_TIDAK_SAH", { pesan });
 const tanggalSah = (t: string): boolean => BENTUK_TANGGAL.test(t) && !Number.isNaN(Date.parse(t));
 
@@ -25,10 +25,11 @@ async function aturAnggaran(tx: Tx, p: Pelaku, m: Masukan, sekarang: Date): Prom
   const alasan = m.teks("alasan", { kosong: true }).trim();
   if (nilai <= 0) throw tolak("Isi total lebih dari 0.");
   const hari = hariIni(sekarang);
-  const lama = await anggaranBerlaku(p.klinikId, Number(hari.slice(0, PANJANG_TAHUN)), tx);
+  const periode = await bacaTahunAnggaran(tx, p.klinikId, hari);
+  const lama = await anggaranBerlaku(p.klinikId, periode.mulai, tx);
   if (lama && lama.nilai === nilai && lama.pembagian === pembagian) return; // tidak ada yang berubah: bukan revisi
   if (lama && !alasan) throw tolak("Tulis alasan revisi dulu.");
-  await tetapkanAnggaran(p.klinikId, { tahun: Number(hari.slice(0, PANJANG_TAHUN)), nilai, pembagian, tanggal: hari, olehId: p.penggunaId, alasan }, tx);
+  await tetapkanAnggaran(p.klinikId, { periode, nilai, pembagian, tanggal: hari, olehId: p.penggunaId, alasan }, tx);
 }
 
 async function catatPencairan(tx: Tx, p: Pelaku, m: Masukan): Promise<void> {
@@ -44,10 +45,12 @@ async function serahkanLpj(tx: Tx, p: Pelaku, m: Masukan, sekarang: Date): Promi
   const bulan = m.bulat("bulan");
   const tanggal = m.teks("tanggal", { kosong: true });
   const kepada = m.teks("kepada", { kosong: true }).trim();
-  const [tahun, bulanIni] = hariIni(sekarang).split("-").map(Number);
-  if (bulan < 1 || bulan > BULAN_PER_TAHUN || bulan >= bulanIni) throw tolak("LPJ hanya untuk bulan yang sudah selesai.");
+  const hari = hariIni(sekarang);
+  const periode = await bacaTahunAnggaran(tx, p.klinikId, hari);
+  const bulanLpj = bulanDalam(periode, bulan);
+  if (!bulanLpj || !bulanSelesai(periode, urutBulan(periode, hari)).includes(bulan)) throw tolak("LPJ hanya untuk bulan yang sudah selesai.");
   if (!tanggalSah(tanggal) || !kepada) throw tolak("Isi tanggal dan penerima.");
-  await tandaiLpjDiserahkan(p.klinikId, { tahun, bulan, tanggal, kepada, olehId: p.penggunaId }, tx);
+  await tandaiLpjDiserahkan(p.klinikId, { tahun: bulanLpj.tahun, bulan, tanggal, kepada, olehId: p.penggunaId }, tx);
 }
 
 /**

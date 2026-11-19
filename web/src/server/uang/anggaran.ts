@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
-import { anggaranVersi, danaMasuk, lpjBulanan, talangan } from "../../db/schema/uang";
+import { anggaranVersi, awalTahunAnggaran, danaMasuk, lpjBulanan, talangan } from "../../db/schema/uang";
+import type { TahunAnggaran } from "../../lib/rumus/periode";
 import { catatAktivitas } from "../audit/catat";
 import { GalatSedia } from "../galat";
 
@@ -13,31 +14,31 @@ export type LpjBulanan = typeof lpjBulanan.$inferSelect;
 const NOMOR_PENETAPAN_AWAL = 0;
 const ALASAN_PENETAPAN_AWAL = "Penetapan awal";
 
-/** Versi dengan nomor tertinggi di tahun itu; null bila anggaran belum ditetapkan. */
-export async function anggaranBerlaku(klinikId: string, tahun: number, conn: Conn = db): Promise<AnggaranVersi | null> {
+/** Versi dengan nomor tertinggi di tahun anggaran yang dimulai `mulai` (YYYY-MM-DD); null bila anggaran belum ditetapkan. */
+export async function anggaranBerlaku(klinikId: string, mulai: string, conn: Conn = db): Promise<AnggaranVersi | null> {
   const [v] = await conn.select().from(anggaranVersi)
-    .where(and(eq(anggaranVersi.klinikId, klinikId), eq(anggaranVersi.tahun, tahun)))
+    .where(and(eq(anggaranVersi.klinikId, klinikId), sql`${awalTahunAnggaran} = ${mulai}::date`))
     .orderBy(desc(anggaranVersi.nomor)).limit(1);
   return v ?? null;
 }
 
 /** Menambah versi baru (penetapan awal bila belum ada); versi lama tidak pernah ditimpa. */
 export async function tetapkanAnggaran(klinikId: string, a: {
-  tahun: number; nilai: number; pembagian: "pola" | "rata"; tanggal: string; olehId: string; alasan?: string;
+  periode: Pick<TahunAnggaran, "mulai" | "tahun" | "nama">; nilai: number; pembagian: "pola" | "rata"; tanggal: string; olehId: string; alasan?: string;
 }, tx: Tx): Promise<AnggaranVersi> {
-  // Dua penetapan serentak di klinik+tahun yang sama berebut nomor; kunci ini membuatnya berurutan.
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${klinikId}), ${a.tahun})`);
-  const lama = await anggaranBerlaku(klinikId, a.tahun, tx);
+  // Dua penetapan serentak di klinik+tahun anggaran yang sama berebut nomor; kunci ini membuatnya berurutan.
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${klinikId}), hashtext(${a.periode.mulai}))`);
+  const lama = await anggaranBerlaku(klinikId, a.periode.mulai, tx);
   const nomor = lama ? lama.nomor + 1 : NOMOR_PENETAPAN_AWAL;
   const alasan = a.alasan?.trim() || (nomor === NOMOR_PENETAPAN_AWAL ? ALASAN_PENETAPAN_AWAL : "");
   if (!alasan) throw new GalatSedia("DATA_TIDAK_SAH");
   const [baru] = await tx.insert(anggaranVersi).values({
-    klinikId, tahun: a.tahun, nomor, nilai: a.nilai, pembagian: a.pembagian, tanggal: a.tanggal,
+    klinikId, tahun: a.periode.tahun, mulai: a.periode.mulai, nomor, nilai: a.nilai, pembagian: a.pembagian, tanggal: a.tanggal,
     oleh: a.olehId, alasan, createdBy: a.olehId,
   }).returning();
   await catatAktivitas(tx, {
     klinikId, penggunaId: a.olehId, jenis: "Anggaran", objekJenis: "anggaran_versi", objekId: baru.id,
-    apa: `Anggaran ${a.tahun} versi ${nomor}: Rp ${a.nilai}`, alasan,
+    apa: `Anggaran ${a.periode.nama} versi ${nomor}: Rp ${a.nilai}`, alasan,
     sebelum: lama && { nilai: lama.nilai, pembagian: lama.pembagian }, sesudah: { nilai: a.nilai, pembagian: a.pembagian },
   });
   return baru;

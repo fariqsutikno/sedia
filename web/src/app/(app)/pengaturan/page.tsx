@@ -8,6 +8,8 @@ import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaBatasTalangan } from "../../../server/belanja/nota";
 import { bacaJejak, bacaNilai, bacaVersi } from "../../../server/pengaturan/baca";
+import { bacaPeriodeBerjalan } from "../../../server/pengaturan/periode";
+import { hariIni } from "../../../lib/rumus/stok";
 import { bacaSetup } from "../../../server/pengaturan/setup";
 import { bacaObatWakil } from "../../../server/pengaturan/obatWakil";
 import { bolehLihatRupiah } from "../../../server/redaksi";
@@ -33,11 +35,12 @@ export default async function Pengaturan({ searchParams }: { searchParams: Promi
   const kata = satu("q");
   const hasil = BAGIAN.filter((b) => cocokBagian(b, kata));
   const dipilih = hasil.find((b) => b.id === satu("bagian")) ?? hasil[0];
-  const [nilai, versi, jejak, kalender, batas, semuaPengguna, setup, obatWakil] = await Promise.all([
+  const [nilai, versi, jejak, kalender, batas, semuaPengguna, setup, obatWakil, periode] = await Promise.all([
     bacaNilai(db, sesi.klinikId), bacaVersi(db, sesi.klinikId), bacaJejak(db, sesi.klinikId), daftarKalender(db, sesi.klinikId), bacaBatasTalangan(db, sesi.klinikId),
     bacaPengguna(db, sesi.klinikId),
     dipilih?.id === "setup" ? bacaSetup(db, sesi.klinikId, new Date()) : undefined,
     dipilih?.id === "wakil" ? bacaObatWakil(db, sesi.klinikId) : undefined,
+    dipilih?.id === "periode" ? bacaPeriodeBerjalan(db, sesi.klinikId, hariIni(new Date())) : undefined,
   ]);
   const grup = [...new Set(hasil.map((b) => b.grup))];
   const href = (id: string) => `/pengaturan?bagian=${id}${kata ? `&q=${encodeURIComponent(kata)}` : ""}`;
@@ -59,7 +62,7 @@ export default async function Pengaturan({ searchParams }: { searchParams: Promi
           <Link className="pg-kembali btn sm" href="/pengaturan">‹ Semua pengaturan</Link>
           {dipilih ? (
             <KartuBagian b={dipilih} kata={kata} namaPemilik={pemegang(semuaPengguna, dipilih.pemilik)}
-              i={{ nilai, kalender: kalender.map((k) => ({ id: k.id, nama: k.nama, mulai: k.mulai, selesai: k.selesai })), batasTalangan: batas, obatWakil, boleh: bolehMengubah(sesi.izin, dipilih.pemilik), bolehImpor: levelCukup(sesi.izin.pasien, "kerjakan"), pengguna: dipilih.id === "pengguna" ? semuaPengguna : undefined, penggunaId: sesi.penggunaId, setup, eksporKesehatan: levelCukup(sesi.izin.pasien, "kerjakan"), eksporRupiah: bolehLihatRupiah(sesi) }}
+              i={{ nilai, kalender: kalender.map((k) => ({ id: k.id, nama: k.nama, mulai: k.mulai, selesai: k.selesai })), batasTalangan: batas, obatWakil, periode, boleh: bolehMengubah(sesi.izin, dipilih.pemilik), bolehImpor: levelCukup(sesi.izin.pasien, "kerjakan"), pengguna: dipilih.id === "pengguna" ? semuaPengguna : undefined, penggunaId: sesi.penggunaId, setup, eksporKesehatan: levelCukup(sesi.izin.pasien, "kerjakan"), eksporRupiah: bolehLihatRupiah(sesi) }}
               versi={versi[dipilih.id as KunciTersimpan]} jejak={jejak[dipilih.id]} />
           ) : <section className="card"><p className="muted">Tidak ada pengaturan berisi “{kata}”.</p></section>}
         </div>

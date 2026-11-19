@@ -9,6 +9,7 @@ import { hariIni } from "../../../lib/rumus/stok";
 import { bulanPenuh, tglLengkap } from "../../../lib/tanggal";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaBiaya } from "../../../server/biaya/baca";
+import { bacaTahunAnggaran } from "../../../server/pengaturan/periode";
 import "../../../styles/belanja.css";
 import "../../../styles/biaya.css";
 
@@ -21,7 +22,7 @@ export default async function BiayaHalaman({ searchParams }: { searchParams: Pro
   const satu = (k: string) => { const v = sp[k]; return (Array.isArray(v) ? v[0] : v) ?? ""; };
   const sekarang = new Date();
   const hari = hariIni(sekarang);
-  const awal = `${hari.slice(0, "YYYY".length)}-01-01`;
+  const awal = (await bacaTahunAnggaran(db, sesi.klinikId, hari)).mulai;
   const pilihan = satu("p");
   const periode = pilihan === "hari" ? periodeHariIni(hari) : pilihan === "7" ? periode7Hari(hari, awal) : pilihan === "bulan" ? periodeBulanIni(hari) : aturPeriode(satu("dari") || undefined, satu("sampai") || undefined, awal, hari);
   const tab = TAB.some(([k]) => k === satu("tab")) ? satu("tab") : "ringkasan";
@@ -45,7 +46,7 @@ export default async function BiayaHalaman({ searchParams }: { searchParams: Pro
             <Link key={k} href={`/biaya?tab=${tab}&p=${k}`} className={aktif(p) ? "on" : ""} aria-current={aktif(p)}>{label}</Link>))}</span>
         </section>
       )}
-      {(tab === "cek" || tab === "lpj") && <BilahBulan bulanBerjalan={b.bulan} bulanDipilih={b.lpj.bulan} tab={tab} />}
+      {(tab === "cek" || tab === "lpj") && <BilahBulan b={b} tab={tab} />}
       {tab === "ringkasan" && (
         <div className="bi-grid"><div className="bi-kolom"><KartuBiaya b={b} periodeTeks={periodeTeks} /><TabelSilang b={b} periodeTeks={periodeTeks} /></div>
           <div className="bi-kolom"><KartuPerkiraan b={b} /><KartuUtang b={b} /></div></div>

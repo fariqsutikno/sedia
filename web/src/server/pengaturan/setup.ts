@@ -7,19 +7,19 @@ import { pemasok } from "../../db/schema/pengadaan";
 import { hariIni } from "../../lib/rumus/stok";
 import { catatAktivitas } from "../audit/catat";
 import { anggaranBerlaku } from "../uang/anggaran";
+import { bacaTahunAnggaran } from "./periode";
 import { bacaNilai } from "./baca";
 import { daftarKalender } from "./kalender";
 
 type Conn = Tx | typeof db;
 export type LangkahSetup = { no: number; judul: string; siap: boolean; ket: string; href: string; tombol: string };
-const AWAL_TAHUN = 4;
 const PENGGUNA_MINIMAL = 2;
 
 const jumlah = async (q: Promise<{ n: number }[]>) => (await q)[0].n;
 
 /** Tujuh langkah menyiapkan SEDIA. Status dihitung dari data yang ada (bukan disimpan), jadi tidak bisa menyimpang dari keadaan sebenarnya. */
 export async function bacaSetup(conn: Conn, klinikId: string, sekarang: Date): Promise<LangkahSetup[]> {
-  const tahun = Number(hariIni(sekarang).slice(0, AWAL_TAHUN));
+  const periode = await bacaTahunAnggaran(conn, klinikId, hariIni(sekarang));
   const [nilai, orang, mahasiswi, batchAda, obatAda, pemasokAda, anggaran, kalender] = await Promise.all([
     bacaNilai(conn, klinikId),
     jumlah(conn.select({ n: count() }).from(pengguna).where(and(eq(pengguna.klinikId, klinikId), eq(pengguna.aktif, true)))),
@@ -27,7 +27,7 @@ export async function bacaSetup(conn: Conn, klinikId: string, sekarang: Date): P
     jumlah(conn.select({ n: count() }).from(batch).where(and(eq(batch.klinikId, klinikId), ne(batch.status, "HABIS")))),
     jumlah(conn.select({ n: count() }).from(obat).where(and(eq(obat.klinikId, klinikId), eq(obat.aktif, true)))),
     jumlah(conn.select({ n: count() }).from(pemasok).where(and(eq(pemasok.klinikId, klinikId), eq(pemasok.aktif, true)))),
-    anggaranBerlaku(klinikId, tahun, conn),
+    anggaranBerlaku(klinikId, periode.mulai, conn),
     daftarKalender(conn, klinikId),
   ]);
   const { nama, alamat, npwp } = nilai.ukk;
@@ -37,7 +37,7 @@ export async function bacaSetup(conn: Conn, klinikId: string, sekarang: Date): P
     { no: 3, judul: "Data pasien (mahasiswi & pegawai)", siap: mahasiswi > 0, ket: `${mahasiswi} orang di buku induk.`, href: "/mahasiswi", tombol: "Buka Pasien (impor)" },
     { no: 4, judul: "Stok awal per batch", siap: batchAda > 0, ket: `${batchAda} batch bersisa atau berstatus aktif.`, href: "/stok", tombol: "Buka Stok" },
     { no: 5, judul: "Katalog & pemasok", siap: obatAda > 0 && pemasokAda > 0, ket: `${obatAda} obat aktif, ${pemasokAda} tempat beli.`, href: "/katalog", tombol: "Buka Katalog" },
-    { no: 6, judul: "Anggaran tahun berjalan", siap: anggaran !== null, ket: anggaran ? `Anggaran ${tahun} sudah ditetapkan.` : `Anggaran ${tahun} belum ditetapkan.`, href: "/anggaran", tombol: "Buka Anggaran" },
+    { no: 6, judul: "Anggaran tahun berjalan", siap: anggaran !== null, ket: anggaran ? `Anggaran ${periode.nama} sudah ditetapkan.` : `Anggaran ${periode.nama} belum ditetapkan.`, href: "/anggaran", tombol: "Buka Anggaran" },
     { no: 7, judul: "Kalender akademik", siap: kalender.length > 0, ket: `${kalender.length} kegiatan.`, href: "/pengaturan?bagian=kalender", tombol: "Atur Kalender akademik" },
   ];
 }

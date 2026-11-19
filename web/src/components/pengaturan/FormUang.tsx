@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { rp } from "../../lib/format";
-import { NAMA_BULAN, periodeBerjalan } from "../../lib/rumus/periode";
+import { NAMA_BULAN, type TahunAnggaran } from "../../lib/rumus/periode";
+import { tglLengkap } from "../../lib/tanggal";
 import { DialogAksi, TombolDialog } from "../belanja/DialogAksi";
 import { kirimAksi } from "../belanja/kirim";
 import { Toast } from "../belanja/Toast";
@@ -44,8 +45,11 @@ export function FormBatas({ batas, boleh }: { batas: number | null; boleh: boole
   );
 }
 
-/** Bulan pertama tahun anggaran. Tersimpan begitu dipilih; "Periode berjalan" menampilkan pratinjau dari pilihan. */
-export function FormPeriode({ bulanMulai, hari, boleh }: { bulanMulai: number; hari: string; boleh: boolean }) {
+/**
+ * Bulan pertama tahun anggaran. Tersimpan begitu dipilih, tetapi berlaku mulai tahun anggaran berikutnya:
+ * "Periode berjalan" tidak berubah sebelum itu dan baris "Mulai …" menunjukkan awal yang baru.
+ */
+export function FormPeriode({ bulanMulai, berjalan, berikut, boleh }: { bulanMulai: number; berjalan: TahunAnggaran; berikut: TahunAnggaran | null; boleh: boolean }) {
   const simpan = usePenyimpan();
   const [pilih, setPilih] = useState(bulanMulai);
   async function ubah(bulan: number) {
@@ -58,9 +62,10 @@ export function FormPeriode({ bulanMulai, hari, boleh }: { bulanMulai: number; h
         <div className="field"><label htmlFor="pg-mulai-bulan">Mulai bulan</label>
           <select id="pg-mulai-bulan" value={pilih} disabled={!boleh} onChange={(e) => ubah(Number(e.target.value))}>
             {NAMA_BULAN.map((nama, i) => <option key={nama} value={i + 1}>{nama}</option>)}</select></div>
-        <div className="field"><span className="pg-label">Periode berjalan</span><div className="pg-kunci pg-periode">{periodeBerjalan(hari, pilih).teks}</div></div>
+        <div className="field"><span className="pg-label">Periode berjalan · {berjalan.nama}</span><div className="pg-kunci pg-periode">{berjalan.teks}</div>
+          {berikut && <span className="small muted">Mulai {tglLengkap(berjalan.sampai)}: {berikut.teks} ({berikut.nama})</span>}</div>
       </div>
-      <p className="small muted">Mengubah periode tidak memindah nota lama; berlaku mulai tahun anggaran berikutnya.</p><Toast />
+      <p className="small muted">Mengubah periode tidak memindah nota lama; berlaku mulai tahun anggaran berikutnya. Tahun anggaran dinamai tahun mulainya, atau dua tahun bila melewati pergantian tahun (mis. 2026/2027).</p><Toast />
     </div>
   );
 }
