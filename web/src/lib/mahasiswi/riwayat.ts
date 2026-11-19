@@ -11,3 +11,9 @@ export function labelHasil(hasil: HasilKunjungan | null, hariSurat: number | nul
 export const jenisHasil = (hasil: HasilKunjungan | null): JenisHasil => (hasil === "istirahat" ? "surat" : hasil === "rujuk" ? "rujuk" : "kembali");
 
 export const BATAS_HARI_TANGGAL = { "30": 30, "90": 90, "365": 365 } as const;
+
+/** Batas teks koreksi (kolom catatan, bukan data stok). */
+export const MAKS_TEKS_OBAT = 300;
+export const MAKS_TEKS_HASIL = 120;
+/** "Paracetamol 10, Antasida 6": satu rumus untuk daftar riwayat dan untuk nilai "sebelumnya" koreksi. */
+export const teksObat = (obat: readonly { nama: string; jumlah: number }[]): string => obat.map((o) => `${o.nama} ${o.jumlah}`).join(", ");

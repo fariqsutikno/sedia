@@ -126,6 +126,40 @@ export const suratKunjungan = pgTable("surat_kunjungan", {
   unique("surat_kode_cek_uniq").on(t.kodeCek),
 ]);
 
+export const aksiSurat = pgEnum("aksi_surat", ["batal", "revisi"]);
+
+/**
+ * Jejak surat: pembatalan dan revisi. `surat_kunjungan` tidak pernah berubah (append-only); status dan nomor revisi dibaca dari baris ini.
+ * Revisi = terbit ulang bernomor sama dengan akhiran -R{n}; QR (kode_cek) surat lama tetap sah dicek.
+ */
+export const jejakSurat = pgTable("jejak_surat", {
+  ...kolomJejak(),
+  suratId: uuid("surat_id").notNull().references(() => suratKunjungan.id),
+  aksi: aksiSurat("aksi").notNull(),
+  /** Nomor revisi sesudah aksi ini; pembatalan tidak menaikkannya. */
+  revisi: integer("revisi").notNull(),
+  alasan: text("alasan").notNull(),
+}, (t) => [
+  unique("jejak_surat_uniq").on(t.suratId, t.aksi, t.revisi),
+  index("jejak_surat_idx").on(t.klinikId, t.suratId),
+  check("jejak_surat_alasan_isi", sql`length(trim(${t.alasan})) > 0`),
+]);
+
+/** Isi klinis kunjungan yang bisa dikoreksi. Obat dan hasil berupa teks catatan: stok dan biaya tidak ikut berubah. */
+export type IsiKoreksi = { kodePenyakit: string[]; obat: string; hasil: string };
+
+/** Versi koreksi kunjungan (append-only). Baris `kunjungan` dan `kunjungan_obat` tidak disentuh; isi terkini = `sesudah` koreksi terbaru. */
+export const koreksiKunjungan = pgTable("koreksi_kunjungan", {
+  ...kolomJejak(),
+  kunjunganId: uuid("kunjungan_id").notNull().references(() => kunjungan.id),
+  sebelum: jsonb("sebelum").$type<IsiKoreksi>().notNull(),
+  sesudah: jsonb("sesudah").$type<IsiKoreksi>().notNull(),
+  alasan: text("alasan").notNull(),
+}, (t) => [
+  index("koreksi_kunjungan_idx").on(t.klinikId, t.kunjunganId, t.createdAt),
+  check("koreksi_kunjungan_alasan_isi", sql`length(trim(${t.alasan})) > 0`),
+]);
+
 export const kunjunganObat = pgTable("kunjungan_obat", {
   ...kolomJejak(),
   kunjunganId: uuid("kunjungan_id").notNull().references(() => kunjungan.id),

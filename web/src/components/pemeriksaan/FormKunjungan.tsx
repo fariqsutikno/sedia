@@ -85,7 +85,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
       orang: { nama: orang.nama, nomorIdentitas: orang.nomorIdentitas, jenis: orang.jenis, unit: orang.unit, angkatan: orang.angkatan, kamar: [orang.asrama, orang.kamar].filter(Boolean).join(" ") || null,
         tempatTglLahir: [orang.tempatLahir, orang.tanggalLahir].filter(Boolean).join(", "), alamat: orang.alamat ?? "", alergi: orang.alergi },
       keluhan: draf.keluhan, vital: ringkasVital(draf.vital),
-      penanganan: [draf.obat.map((b) => `${katalog.find((o) => o.id === b.obatId)?.nama ?? ""} ${b.jumlah}`).join(", "), draf.tindakan.join(", ")].filter(Boolean).join("; "), perawat: namaPerawat, qr: null,
+      penanganan: [draf.obat.map((b) => `${katalog.find((o) => o.id === b.obatId)?.nama ?? ""} ${b.jumlah}`).join(", "), draf.tindakan.join(", ")].filter(Boolean).join("; "), perawat: namaPerawat, qr: null, status: "berlaku", revisi: 0, jejak: [],
     });
   };
   const ringkas = [draf.kode.length ? draf.kode.map((k) => NAMA_KODE[k]).join(", ") : "penyakit belum dipilih", draf.obat.length ? `${draf.obat.length} obat` : "", draf.tindakan.length ? `${draf.tindakan.length} tindakan` : ""].filter(Boolean).join(" · ");

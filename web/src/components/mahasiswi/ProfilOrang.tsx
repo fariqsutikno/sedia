@@ -72,7 +72,7 @@ export function ProfilOrang({ nomor, kembali, bukaDi }: { nomor: string; kembali
       {k && mhs && <BlokKesehatan key={`kes-${generasi}`} {...umum} />}
       {mhs && <BlokWali key={`wali-${generasi}`} {...umum} />}
       {!k && mhs && <div className="ket">Kesehatan dan riwayat berobat hanya untuk perawat.</div>}
-      {k && <RiwayatBerobat riwayat={k.riwayat} />}
+      {k && <RiwayatBerobat nomor={p.nomor} riwayat={k.riwayat} daftarPenyakit={k.daftar_penyakit} diubah={(pesan) => { tampil(pesan); setMuatKe((n) => n + 1); }} />}
 
       {p.versi.length > 0 && (
         <details className="blok">

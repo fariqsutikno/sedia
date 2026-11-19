@@ -137,3 +137,72 @@ test("Wisnu (Keuangan): tidak punya menu Pasien dan API profil hanya identitas d
   expect(JSON.parse(badan)).toMatchObject({ nama: "Aisyah Rahmawati", alamat: null, hp: null, wali: [] });
   for (const kunci of ["klinis", "alergi", "kondisi_kronis", "golongan_darah", "riwayat", "Parasetamol"]) expect(badan).not.toContain(kunci);
 });
+
+test("Laila: surat dari riwayat dibatalkan dengan alasan dan cek publik menunjukkan dibatalkan; koreksi kunjungan menyimpan versi", async ({ page }) => {
+  await masukSebagai(page, "laila", "/pemeriksaan");
+  // Kunjungan istirahat dibuat lewat Pemeriksaan supaya suratnya bernomor dan berkode cek.
+  await page.getByRole("searchbox", { name: "Cari", exact: true }).fill("1111");
+  await page.getByRole("option").first().click();
+  const kunjungan = page.getByRole("region", { name: "Kunjungan" });
+  await kunjungan.getByRole("button", { name: "+ batuk" }).click();
+  await kunjungan.getByRole("button", { name: /Batuk pilek/ }).click();
+  await kunjungan.getByRole("radio", { name: /Istirahat di asrama/ }).click();
+  await kunjungan.getByRole("button", { name: "Selesai", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Selesai 1" })).toBeVisible();
+
+  await page.goto("/mahasiswi");
+  await page.getByLabel("Cari nama, NIM, atau kamar").fill("Maryam Kamila");
+  await page.getByRole("button", { name: "Maryam Kamila" }).first().click();
+  const laci = page.getByRole("dialog", { name: "Profil" });
+  await laci.locator(".rwb").first().click();
+
+  // Surat: kertas, nomor, QR, label Berlaku; batal wajib alasan; Esc menutup dialog saja.
+  const respons = page.waitForResponse(/\/pemeriksaan\/surat\//);
+  await laci.getByRole("button", { name: "Lihat surat istirahat" }).click();
+  const surat = page.getByRole("dialog", { name: "Surat istirahat" });
+  await expect(surat.getByText("Berlaku", { exact: true })).toBeVisible();
+  await expect(surat.locator("svg")).toBeVisible();
+  const kode = (await respons.then((r) => r.json())).surat.kode as string;
+  await surat.getByRole("button", { name: "Batalkan surat" }).click();
+  const batal = surat.getByRole("button", { name: "Batalkan surat" });
+  await expect(batal).toBeDisabled();
+  await expect(surat.getByText("Tombol aktif setelah alasan diisi.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(surat).toHaveCount(0);
+  await expect(laci).toBeVisible();
+  await laci.getByRole("button", { name: "Lihat surat istirahat" }).click();
+  await surat.getByRole("button", { name: "Batalkan surat" }).click();
+  await surat.getByLabel(/^Alasan membatalkan/).fill("salah orang");
+  await batal.click();
+  await expect(page.locator(".toast")).toContainText("Surat dibatalkan.");
+  await expect(surat.getByText("DIBATALKAN", { exact: true })).toBeVisible();
+  await expect(surat.getByRole("button", { name: "Cetak ulang" })).toHaveCount(0);
+  await expect(surat.getByRole("button", { name: "Terbitkan revisi" })).toHaveCount(0);
+  await surat.getByText(/Riwayat surat \(1\)/).click();
+  await expect(surat.getByText("Alasan: salah orang")).toBeVisible();
+  await surat.getByRole("button", { name: "Tutup" }).click();
+  await expect(laci.getByText("Surat dibatalkan").first()).toBeVisible();
+
+  const anonim = await page.context().browser()!.newContext({ baseURL: "http://localhost:3100" });
+  const cek = await anonim.newPage();
+  await cek.goto(`/cek/${kode}`);
+  await expect(cek.getByText(/^DIBATALKAN · SK-UKK\/\d{4}\/\d{2}\/\d{4} · a\.n\. /)).toBeVisible();
+  await anonim.close();
+
+  // Koreksi: tombol aktif setelah alasan dan perubahan; riwayat lama tampil dicoret.
+  await laci.getByRole("button", { name: "Koreksi kunjungan" }).click();
+  const koreksi = page.getByRole("dialog", { name: /^Koreksi kunjungan/ });
+  const simpan = koreksi.getByRole("button", { name: "Simpan koreksi" });
+  await expect(simpan).toBeDisabled();
+  const lain = await koreksi.getByLabel("Penyakit").evaluate((el: HTMLSelectElement) => [...el.options].find((o) => o.value !== el.value)!.value);
+  await koreksi.getByLabel("Penyakit").selectOption(lain);
+  await expect(simpan).toBeDisabled(); // alasan belum diisi
+  await koreksi.getByLabel("Alasan koreksi (wajib)").fill("salah pilih kode penyakit");
+  await expect(simpan).toBeEnabled();
+  await simpan.click();
+  await expect(page.locator(".toast")).toHaveText("Koreksi tersimpan. Isi lama tetap tercatat.");
+  await expect(koreksi).toHaveCount(0);
+  await expect(laci.locator(".koreksi")).toContainText("Dikoreksi");
+  await expect(laci.locator(".koreksi")).toContainText("salah pilih kode penyakit");
+  await expect(laci.locator(".koreksi s")).toContainText("Batuk pilek");
+});

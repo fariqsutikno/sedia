@@ -12,7 +12,7 @@ export const LABEL_JENIS: Record<KunciJenis, { label: string; warna: "abu" | "ku
 /** Jenis tulis (string yang dipakai penulis catatan) → kunci jenis di halaman. Satu sumber; jenis baru ditambahkan di sini. */
 const PETA: Record<string, KunciJenis> = {
   Katalog: "katalog", "Data pasien": "mahasiswi",
-  Kunjungan: "kunjungan", Pembatalan: "kunjungan", "Penyerahan obat": "kunjungan", "Keluar ruang periksa": "kunjungan", Koreksi: "kunjungan",
+  Surat: "surat", Kunjungan: "kunjungan", Pembatalan: "kunjungan", "Penyerahan obat": "kunjungan", "Keluar ruang periksa": "kunjungan", Koreksi: "kunjungan",
   Belanja: "belanja", Penerimaan: "belanja", Harga: "belanja", "Nomor dokumen": "belanja", Talangan: "talangan",
   "Stok opname": "opname", Karantina: "opname", Retur: "opname", Pemusnahan: "opname", "Status batch": "opname",
   Pengaturan: "pengaturan", Anggaran: "pengaturan", "Dana masuk": "pengaturan", LPJ: "pengaturan", Tarif: "pengaturan", "Status UKK": "pengaturan", "Hak akses": "pengaturan",

@@ -56,7 +56,7 @@ test("Perawat: cari, periksa, isi kunjungan, jeda, selesai", async ({ page }) =>
 
   // Surat terbit dengan nomor dan QR; halaman cek keaslian terbuka tanpa masuk.
   const respons = page.waitForResponse(/\/pemeriksaan\/surat\//);
-  await page.getByRole("button", { name: "Cetak ulang surat" }).click();
+  await page.locator(".pm-baris").filter({ hasText: "Khadijah Fadilah" }).getByRole("button", { name: "Cetak ulang surat" }).click(); // tes lain (mahasiswi.spec) juga menyelesaikan kunjungan bersurat
   const surat = page.getByRole("dialog", { name: "Surat" });
   await expect(surat.locator("svg")).toBeVisible();
   await expect(surat.getByRole("button", { name: "Cetak" })).toBeEnabled();

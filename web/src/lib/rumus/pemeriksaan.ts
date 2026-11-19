@@ -121,6 +121,13 @@ const DIGIT_URUT_SURAT = 4;
 /** `SK-UKK/2026/11/0043`; periode "2026-11". */
 export const formatNomorSurat = (jenis: JenisSurat, periode: string, urut: number): string =>
   `${AWALAN_SURAT[jenis]}/${periode.replace("-", "/")}/${String(urut).padStart(DIGIT_URUT_SURAT, "0")}`;
+export type AksiSurat = "batal" | "revisi";
+export type StatusSurat = { status: "berlaku" | "batal"; revisi: number };
+/** Status surat dari jejaknya (urutan bebas): batal bila pernah dibatalkan; revisi = nomor revisi tertinggi. */
+export const statusSurat = (jejak: readonly { aksi: AksiSurat; revisi: number }[]): StatusSurat =>
+  ({ status: jejak.some((j) => j.aksi === "batal") ? "batal" : "berlaku", revisi: Math.max(0, ...jejak.map((j) => j.revisi)) });
+/** Revisi memakai nomor yang sama dengan akhiran -R{n}. */
+export const nomorDenganRevisi = (nomor: string, revisi: number): string => (revisi > 0 ? `${nomor}-R${revisi}` : nomor);
 const VITAL_LABEL: [keyof Vital, string][] = [["suhu", "Suhu"], ["tensi", "Tensi"], ["nadi", "Nadi"], ["napas", "Napas"], ["spo2", "SpO₂"], ["gds", "Gula darah"], ["bb", "Berat"], ["nyeri", "Nyeri"]];
 /** "Suhu 38 · Tensi 120/80" dari isian yang terisi; kosong bila tidak diukur. */
 export const ringkasVital = (v: Vital): string => VITAL_LABEL.filter(([k]) => v[k]).map(([k, l]) => `${l} ${v[k]}`).join(" · ");
