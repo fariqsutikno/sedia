@@ -50,7 +50,7 @@ describe("laporan dari kunjungan dan stok", () => {
     expect(r).toMatchObject({ n: 2, istirahat: 1, hariIstirahat: 2, rujuk: 0, diwakilkan: 1 });
     expect(r.penyakit).toEqual([{ kode: "J06.9", kasus: 1 }, { kode: "K30", kasus: 1 }]);
     expect((await rekapRentang(tx, k, "2026-10-01", "2026-10-31")).n).toBe(0);
-    expect(await obatKeluar(tx, k, "2026-11-01", "2026-11-30")).toEqual([{ nama: "Parasetamol 500 mg", satuan: "tablet", jumlah: 14, nilai: 2800 }]);
+    expect(await obatKeluar(tx, k, "2026-11-01", "2026-11-30")).toMatchObject([{ obatId: expect.any(String), nama: "Parasetamol 500 mg", satuan: "tablet", jumlah: 14, nilai: 2800 }]);
     expect((await kunjunganPerBulan(tx, k, 2026))[10]).toBe(2);
     expect((await kunjunganPerBulan(tx, k, 2025)).every((n) => n === 0)).toBe(true);
   }));

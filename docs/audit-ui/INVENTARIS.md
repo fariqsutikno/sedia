@@ -128,14 +128,14 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] Persediaan & LPJ: Tambahan di LPJ, Buka LPJ di Anggaran
 
 ## 8. Laporan · PROTO laporan.html · APP `components/laporan/*`
-- [~] Hero: seg Bulan/Triwulan/Tahun, pilih periode, banding
-- [ ] Tanya SEDIA ✦: kotak tanya, Buat laporan, chip contoh, hasil (grafik/tabel), Unduh PNG, Unduh tabel, ✕ Tutup · `tanya`, `hasilTanya`
-- [ ] Tab Kunjungan & penyakit: kartu ringkasan (4 angka), kolom per bulan, kartu penyakit terbanyak (tabel, selisih)
-- [ ] Tab Obat & stok: pemakaian obat (tabel), keadaan stok
-- [ ] Tab Pertanggungjawaban: biaya pelayanan, dana
-- [ ] Kartu SEDIA
-- [ ] Pratinjau cetak: pilih tab kertas (3 jenis), Kepada, PDF, Cetak, kertas kop STDI
-- [ ] HP: pratinjau pindah ke bawah
+- [x] Hero: seg Bulan/Triwulan/Tahun, pilih periode, banding
+- [x] Tanya SEDIA ✦: kotak tanya, Buat laporan, chip contoh, hasil (grafik/tabel), Unduh PNG, Unduh tabel, ✕ Tutup · `tanya`, `hasilTanya`
+- [x] Tab Kunjungan & penyakit: kartu ringkasan (4 angka), kolom per bulan, kartu penyakit terbanyak (tabel, selisih)
+- [x] Tab Obat & stok: pemakaian obat (tabel), keadaan stok
+- [x] Tab Pertanggungjawaban: biaya pelayanan, dana
+- [x] Kartu SEDIA
+- [x] Pratinjau cetak: pilih tab kertas (3 jenis), Kepada, PDF, Cetak, kertas kop STDI
+- [x] HP: pratinjau pindah ke bawah
 
 ## 9. Perkiraan · PROTO perkiraan.html · APP `components/perkiraan/*`
 - [~] Hero + seg penyakit (Batuk pilek, Lambung, Diare, Kulit, Nyeri & demam)

@@ -1,16 +1,17 @@
 import { bulanPendek } from "../../lib/tanggal";
+import { NamaProfil } from "../shell/LaciProfil";
 
 const TINGGI_BATANG_PX = 140;
 const PERSEN = 100;
 
 /** Batang mendatar terurut (penyakit, obat). Lebar batang = nilai / nilai terbesar; baris pertama harus terbesar. Kode (ICD) tampil sebagai pil abu. */
-export function BatangMendatar({ baris, aria }: { baris: { nama: string; kode?: string; nilai: number; teks: string }[]; aria: string }) {
+export function BatangMendatar({ baris, aria }: { baris: { nama: string; kode?: string; rujuk?: { jenis: "obat" | "penyakit"; id: string }; nilai: number; teks: string }[]; aria: string }) {
   const maks = Math.max(1, ...baris.map((b) => b.nilai));
   return (
     <div className="lp-hb-daftar" role="img" aria-label={aria}>
       {baris.map((b) => (
         <div key={b.nama + (b.kode ?? "")} className="lp-hb" title={`${b.nama}: ${b.teks}`}>
-          <span className="lp-hb-nama">{b.nama}{b.kode && <span className="tag t-abu">{b.kode}</span>}</span>
+          <span className="lp-hb-nama">{b.rujuk ? <NamaProfil jenis={b.rujuk.jenis} id={b.rujuk.id}>{b.nama}</NamaProfil> : b.nama}{b.kode && <span className="tag t-abu">{b.kode}</span>}</span>
           <div className="lp-hb-bar" style={{ width: `${(b.nilai / maks) * PERSEN}%` }} />
           <span className="lp-hb-nilai">{b.teks}</span>
         </div>

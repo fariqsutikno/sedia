@@ -31,15 +31,15 @@ export async function kunjunganPerBulan(conn: Conn, klinikId: string, tahun: num
   return hasil;
 }
 
-export type ObatKeluar = { nama: string; satuan: string; jumlah: number; nilai: number };
+export type ObatKeluar = { obatId: string; nama: string; satuan: string; jumlah: number; nilai: number };
 /** Pemakaian obat: jumlah keluar × harga beli batch yang diambil, terbesar nilainya dulu. */
 export async function obatKeluar(conn: Conn, klinikId: string, dari: string, sampai: string): Promise<ObatKeluar[]> {
   const tanggal = sql`(${mutasiStok.waktu} AT TIME ZONE ${ZONA_KLINIK})::date`;
-  const rows = await conn.select({ nama: obat.nama, satuan: obat.satuanJual, jumlah: sql<string>`sum(-${mutasiStok.jumlah})`, nilai: sql<string>`sum(-${mutasiStok.jumlah} * ${HARGA})` })
+  const rows = await conn.select({ obatId: obat.id, nama: obat.nama, satuan: obat.satuanJual, jumlah: sql<string>`sum(-${mutasiStok.jumlah})`, nilai: sql<string>`sum(-${mutasiStok.jumlah} * ${HARGA})` })
     .from(mutasiStok).innerJoin(batch, eq(batch.id, mutasiStok.batchId)).innerJoin(obat, eq(obat.id, batch.obatId))
     .where(and(eq(mutasiStok.klinikId, klinikId), sql`${mutasiStok.jenis} in ('keluar_resep', 'keluar_ruang')`, sql`${tanggal} >= ${dari}::date`, sql`${tanggal} <= ${sampai}::date`))
     .groupBy(obat.id).orderBy(sql`sum(-${mutasiStok.jumlah} * ${HARGA}) desc`);
-  return rows.map((r) => ({ nama: r.nama, satuan: r.satuan, jumlah: Number(r.jumlah), nilai: Number(r.nilai) }));
+  return rows.map((r) => ({ obatId: r.obatId, nama: r.nama, satuan: r.satuan, jumlah: Number(r.jumlah), nilai: Number(r.nilai) }));
 }
 
 export type KeadaanStok = { nilai: number; hampirHabis: string[]; lewatEd: { batch: number; nilai: number }; opname: { tanggal: string; selisih: number; nilai: number } | null };
