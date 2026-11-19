@@ -90,19 +90,19 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [ ] Opname: penyesuaian tampil di Biaya/Laporan
 
 ## 5. Belanja · PROTO belanja.html · APP `components/belanja/*`
-- [~] Hero: judul, alur 4 langkah, + Pengajuan rutin, + Beli mendesak, "Batas talangan: …" (Keuangan), kartu anggaran (bar, Sudah dibelanjakan, Disetujui belum dibeli, Sisa bisa dipakai)
-- [ ] Kiri: Pengajuan belanja (cari, seg Berjalan/Giliran saya/Selesai/Semua, jenis, tahun, daftar, pager, tag status, "Talangan belum diganti")
-- [ ] Kanan keadaan: belum ada pilihan / daftar kosong
+- [x] Hero: judul, alur 4 langkah, + Pengajuan rutin, + Beli mendesak, "Batas talangan: …" (Keuangan), kartu anggaran (bar, Sudah dibelanjakan, Disetujui belum dibeli, Sisa bisa dipakai)
+- [x] Kiri: Pengajuan belanja (cari, seg Berjalan/Giliran saya/Selesai/Semua, jenis, tahun, daftar, pager, tag status, "Talangan belum diganti")
+- [x] Kanan keadaan: belum ada pilihan / daftar kosong
 - [x] Pengajuan berstatus Draf (tanggal belanja gabungan bisa dipilih 0/saran/+7/+14, tag terlambat/aman/kosong ±N hari mengikuti; konfirmasi Ajukan sengaja dipertahankan) (perawat): alur 4 langkah, catatan giliran, banner tenggat, kartu Saran SEDIA ("Ajukan hari ini" dan "Belanja gabungan": Buat pengajuan mendesak, Beli sendiri dulu, pilih tanggal, Jadwalkan, "Kenapa tanggal ini?", "Dari mana angka-angka ini?"), daftar obat (stepper, jumlah, harga, hapus, "Kenapa jumlah ini?"), + Reset ke saran SEDIA, Tambah obat, Ajukan ke keuangan · APP `Draf`, `KartuSaran`
-- [~] Giliran Keuangan (diajukan) (dibandingkan sekilas; strip "Menunggu Ns. Laila" + Ingatkan lewat WhatsApp kini ada bila satu pemegang paket punya telepon): keputusan per baris (setuju/tunda), Setujui semua, Tunda semua, Kembalikan ke perawat, Ulang dari awal, alasan · APP `Putusan`
-- [~] Giliran Perawat: Pesan / minta didatangkan, Tidak tersedia · `statusBelanja`
-- [ ] Giliran Keuangan: Catat nota (foto → isi otomatis) · `isiBelanja`
-- [ ] Giliran Perawat: Terima & masukkan stok (jumlah diterima, ED bb/tt, Lihat foto nota) · APP `Terima`
-- [ ] Talangan: Ganti talangan, nota
-- [ ] Selesai: Nota, Koreksi nota, Lihat di LPJ
-- [ ] Riwayat pengajuan (lipat)
-- [ ] Dialog: Koreksi nota · Kembalikan ke perawat · Catat nota (dua langkah, OCR) · Pesan · Tambah obat · Reset ke saran · Batas talangan · Beli mendesak (2 langkah, alasan) · LPJ · APP `DialogAksi`, `BeliMendesak`, `AksiUang`
-- [ ] HP
+- [x] Giliran Keuangan (diajukan) (dibandingkan sekilas; strip "Menunggu Ns. Laila" + Ingatkan lewat WhatsApp kini ada bila satu pemegang paket punya telepon): keputusan per baris (setuju/tunda), Setujui semua, Tunda semua, Kembalikan ke perawat, Ulang dari awal, alasan · APP `Putusan`
+- [x] Giliran Perawat: Pesan / minta didatangkan, Tidak tersedia · `statusBelanja`
+- [x] Giliran Keuangan: Catat nota (foto → isi otomatis) · `isiBelanja`
+- [x] Giliran Perawat: Terima & masukkan stok (jumlah diterima, ED bb/tt, Lihat foto nota) · APP `Terima`
+- [x] Talangan: Ganti talangan, nota
+- [x] Selesai: Nota, Koreksi nota, Lihat di LPJ
+- [x] Riwayat pengajuan (lipat)
+- [x] Dialog: Koreksi nota · Kembalikan ke perawat · Catat nota (dua langkah, OCR) · Pesan · Tambah obat · Reset ke saran · Batas talangan · Beli mendesak (2 langkah, alasan) · LPJ · APP `DialogAksi`, `BeliMendesak`, `AksiUang`
+- [x] HP
 
 ## 6. Anggaran (Keuangan) · PROTO anggaran.html · APP `components/anggaran/*`
 - [ ] Hero: judul, + Catat pencairan, LPJ belum diserahkan, 4 angka + status "Cukup/Kurang"

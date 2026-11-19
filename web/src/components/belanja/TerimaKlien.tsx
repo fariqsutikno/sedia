@@ -1,4 +1,5 @@
 "use client";
+import { formatNpwp } from "../../lib/pengaturan";
 import { useState } from "react";
 import { PANJANG_ED, topengEd } from "../../lib/aturanBelanja";
 import { rp } from "../../lib/format";
@@ -24,7 +25,7 @@ function KartuNota({ n, berkasId }: { n: NotaTerimaLengkap; berkasId: string }) 
       <div className="bl-toko-kepala">
         <div>
           <h3>{n.tempatBeli} · {n.no}</h3>
-          <div className="small muted">{n.npwpPemasok ? `NPWP ${n.npwpPemasok}` : "NPWP pemasok belum diisi (Katalog › Pemasok)"}</div>
+          <div className="small muted">{n.npwpPemasok ? `NPWP ${formatNpwp(n.npwpPemasok)}` : "NPWP pemasok belum diisi (Katalog › Pemasok)"}</div>
         </div>
         <div className="row"><span className="small muted">{rp(n.nilai)}</span><LihatFotoNota notaId={n.id} no={n.no} ada={n.adaFoto} /></div>
       </div>
@@ -56,7 +57,7 @@ export function TerimaKlien({ berkasId, nota, pembeli }: { berkasId: string; not
   return (
     <div className="stack">
       <p className="small muted">Yang membeli tidak menerima sendiri. Cocokkan jumlah, isi tanggal kedaluwarsa (bulan/tahun).</p>
-      <p className="small muted bl-pembeli">Pembeli: {pembeli.nama} · {pembeli.npwp ? `NPWP ${pembeli.npwp}` : "NPWP lembaga belum diisi (Pengaturan › Data UKK)"}</p>
+      <p className="small muted bl-pembeli">Pembeli: {pembeli.nama} · {pembeli.npwp ? `NPWP ${formatNpwp(pembeli.npwp)}` : "NPWP lembaga belum diisi (Pengaturan › Data UKK)"}</p>
       {nota.map((n) => <KartuNota key={n.id} n={n} berkasId={berkasId} />)}
     </div>
   );

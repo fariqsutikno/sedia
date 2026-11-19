@@ -1,4 +1,5 @@
 "use client";
+import { formatNpwp } from "../../lib/pengaturan";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { angkaHp, formatHp, GOLONGAN_OBAT, JENIS_PEMASOK, NAMA_GOLONGAN, NAMA_JENIS, SATUAN_UMUM } from "../../lib/katalog";
@@ -53,14 +54,14 @@ export function FormObat({ awal, baru }: { awal: Awal; baru?: boolean }) {
   );
 }
 
-type AwalPemasok = { id?: string; nama: string; jenis: string; telepon: string; alamat: string; minOrder: string; lamaKirim: string };
+type AwalPemasok = { id?: string; nama: string; jenis: string; telepon: string; alamat: string; minOrder: string; lamaKirim: string; npwp: string };
 export function FormPemasok({ awal, baru }: { awal: AwalPemasok; baru?: boolean }) {
   const simpan = useSimpan("pemasok", "pemasok");
-  const [f, setF] = useState({ ...awal, telepon: formatHp(awal.telepon) });
+  const [f, setF] = useState({ ...awal, telepon: formatHp(awal.telepon), npwp: formatNpwp(awal.npwp) });
   const ubah = (k: keyof AwalPemasok, v: string) => setF({ ...f, [k]: v });
   const angka = (v: string) => (v.trim() === "" ? undefined : Number(v));
   return (
-    <form className="kt-form" onSubmit={(e) => { e.preventDefault(); void simpan(baru ? "tambah" : "ubah", { id: f.id, nama: f.nama, jenis: f.jenis, telepon: angkaHp(f.telepon), alamat: f.alamat, min_order: angka(f.minOrder), lama_kirim: angka(f.lamaKirim) }, !!baru); }}>
+    <form className="kt-form" onSubmit={(e) => { e.preventDefault(); void simpan(baru ? "tambah" : "ubah", { id: f.id, nama: f.nama, jenis: f.jenis, telepon: angkaHp(f.telepon), alamat: f.alamat, min_order: angka(f.minOrder), lama_kirim: angka(f.lamaKirim), npwp: f.npwp.replace(/\D/g, "") }, !!baru); }}>
       <div className="field"><label htmlFor="kt-pnama">Nama</label><input id="kt-pnama" value={f.nama} onChange={(e) => ubah("nama", e.target.value)} placeholder="mis. Apotek Sejahtera" required /></div>
       <div className="field"><label htmlFor="kt-jenis">Jenis</label>
         <select id="kt-jenis" value={f.jenis} onChange={(e) => ubah("jenis", e.target.value)}>{JENIS_PEMASOK.map((j) => <option key={j} value={j}>{NAMA_JENIS[j]}</option>)}</select>
@@ -69,6 +70,8 @@ export function FormPemasok({ awal, baru }: { awal: AwalPemasok; baru?: boolean 
       <div className="field"><label htmlFor="kt-alamat">Alamat</label><input id="kt-alamat" value={f.alamat} onChange={(e) => ubah("alamat", e.target.value)} placeholder="Jalan, nomor, kecamatan" /></div>
       <div className="kt-dua"><div className="field"><label htmlFor="kt-min">Minimal belanja (Rp)</label><input id="kt-min" type="number" min={0} step={10000} value={f.minOrder} onChange={(e) => ubah("minOrder", e.target.value)} /></div>
         <div className="field"><label htmlFor="kt-kirim">Lama kirim (hari)</label><input id="kt-kirim" type="number" min={0} value={f.lamaKirim} onChange={(e) => ubah("lamaKirim", e.target.value)} /></div></div>
+      <div className="field"><label htmlFor="kt-npwp">NPWP tempat beli (opsional)</label><input id="kt-npwp" inputMode="numeric" value={f.npwp} onChange={(e) => ubah("npwp", formatNpwp(e.target.value))} placeholder="15 atau 16 angka" />
+        <p className="small muted">Tercetak di kartu nota saat barang diterima. Boleh dikosongkan.</p></div>
       <button className="btn pri sm">{baru ? "Tambah tempat beli" : "Simpan"}</button><Toast />
     </form>
   );

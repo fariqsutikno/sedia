@@ -83,7 +83,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
           <aside className="kt-panel" aria-label="Profil">
             <Link className="btn sm" href={href({ pilih: "", tambah: "" })}>✕ Tutup</Link>
             {panel === "tambah" && <section className="card"><h2>{tab === "obat" ? "Obat baru" : tab === "penyakit" ? "Penyakit baru" : "Tempat beli baru"}</h2>
-              {tab === "penyakit" ? <FormPenyakit baru obat={obatPaket} awal={{ kode: "", nama: "", medis: "", pemicu: "", paket: [] }} /> : tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "" }} />}</section>}
+              {tab === "penyakit" ? <FormPenyakit baru obat={obatPaket} awal={{ kode: "", nama: "", medis: "", pemicu: "", paket: [] }} /> : tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "", npwp: "" }} />}</section>}
             {panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih && <ProfilPenyakitView k={adaPilih} boleh={boleh} obat={obatPaket} riwayat={riwayatPenyakit} />}
             {pObat && <ProfilObatView p={pObat} boleh={boleh} />}
             {pPemasok && <ProfilPemasokView p={pPemasok} boleh={boleh} />}

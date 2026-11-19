@@ -33,7 +33,7 @@ export function BeliMendesak({ pilihan, mendesakIds, tempat, batas, onTutup }: B
   const dasar = (x: Isi) => ({ obat_id: x.obatId });
 
   return (
-    <DialogAksi judul="Beli mendesak" perluPin={total >= AMBANG_PIN_RUPIAH} onTutup={onTutup}
+    <DialogAksi lebar judul="Beli mendesak" perluPin={total >= AMBANG_PIN_RUPIAH} onTutup={onTutup}
       akibat="Beli sendiri dulu: uang Anda diganti keuangan, barang langsung masuk stok. Atau minta keuangan membeli."
       tombol={[
         {

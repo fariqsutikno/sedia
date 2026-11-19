@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import type { db, Tx } from "../../db";
 import { obat } from "../../db/schema/obat";
 import { pemasok } from "../../db/schema/pengadaan";
+import { npwpSah } from "../../lib/pengaturan";
 import { angkaHp, bersihTeks, GOLONGAN_OBAT, hpSah, JENIS_PEMASOK, NAMA_GOLONGAN, NAMA_JENIS } from "../../lib/katalog";
 import { catatAktivitas } from "../audit/catat";
 import { levelCukup, type IzinPenuh } from "../auth/izin";
@@ -79,12 +80,14 @@ async function kerjakanPemasok(tx: Tx, s: SesiKatalog, aksi: string, m: Masukan)
     const minOrder = m.bulatOpsional("min_order") ?? null;
     const lama = m.bulatOpsional("lama_kirim") ?? null;
     if ((minOrder ?? 0) > MAKS_BULAT || (lama ?? 0) > MAKS_LAMA_KIRIM_HARI) throw new GalatSedia("DATA_TIDAK_SAH");
-    return { nama: bersihTeks(m.teks("nama")), jenis: m.pilihan("jenis", JENIS_PEMASOK), hp: hp || null, alamat: teksOpsional(m, "alamat"), minOrder, lama };
+    const npwp = (m.teksOpsional("npwp") ?? "").replace(/\D/g, "") || null;
+    if (npwp && !npwpSah(npwp)) throw tolak("NPWP harus 15 atau 16 angka.");
+    return { nama: bersihTeks(m.teks("nama")), jenis: m.pilihan("jenis", JENIS_PEMASOK), hp: hp || null, alamat: teksOpsional(m, "alamat"), minOrder, lama, npwp };
   };
   if (aksi === "tambah") {
     const i = isian();
     if (i.nama.length > MAKS_NAMA) throw new GalatSedia("DATA_TIDAK_SAH");
-    const [baru] = await tx.insert(pemasok).values({ klinikId: s.klinikId, nama: i.nama, jenis: i.jenis, teleponWa: i.hp, alamat: i.alamat, minOrder: i.minOrder, lamaKirimHari: i.lama, createdBy: s.penggunaId }).returning({ id: pemasok.id });
+    const [baru] = await tx.insert(pemasok).values({ klinikId: s.klinikId, nama: i.nama, jenis: i.jenis, teleponWa: i.hp, alamat: i.alamat, minOrder: i.minOrder, lamaKirimHari: i.lama, npwp: i.npwp, createdBy: s.penggunaId }).returning({ id: pemasok.id });
     await catat(baru.id, `Tempat beli ${i.nama} ditambahkan`);
     return baru;
   }
@@ -103,10 +106,10 @@ async function kerjakanPemasok(tx: Tx, s: SesiKatalog, aksi: string, m: Masukan)
   if (i.nama.length > MAKS_NAMA) throw new GalatSedia("DATA_TIDAK_SAH");
   const ubah = [
     ...beda("Nama", lama.nama, i.nama), ...beda("Jenis", lama.jenis, i.jenis, (v) => NAMA_JENIS[v as keyof typeof NAMA_JENIS]), ...beda("No. HP", lama.teleponWa, i.hp),
-    ...beda("Alamat", lama.alamat, i.alamat), ...beda("Minimal belanja", lama.minOrder, i.minOrder), ...beda("Lama kirim", lama.lamaKirimHari, i.lama),
+    ...beda("Alamat", lama.alamat, i.alamat), ...beda("Minimal belanja", lama.minOrder, i.minOrder), ...beda("Lama kirim", lama.lamaKirimHari, i.lama), ...beda("NPWP", lama.npwp, i.npwp),
   ];
   if (!ubah.length) return { id };
-  await tx.update(pemasok).set({ nama: i.nama, jenis: i.jenis, teleponWa: i.hp, alamat: i.alamat, minOrder: i.minOrder, lamaKirimHari: i.lama, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${pemasok.version} + 1` }).where(eq(pemasok.id, id));
+  await tx.update(pemasok).set({ nama: i.nama, jenis: i.jenis, teleponWa: i.hp, alamat: i.alamat, minOrder: i.minOrder, lamaKirimHari: i.lama, npwp: i.npwp, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${pemasok.version} + 1` }).where(eq(pemasok.id, id));
   await catat(id, `${lama.nama}: ${catatan(ubah)}`);
   return { id };
 }

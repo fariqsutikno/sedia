@@ -1,3 +1,4 @@
+import { formatNpwp } from "../../lib/pengaturan";
 import Link from "next/link";
 import { rp } from "../../lib/format";
 import { edBulanTahun, formatHp, NAMA_GOLONGAN, NAMA_JENIS, tautanWa, type GolonganObat, type JenisPemasok } from "../../lib/katalog";
@@ -56,9 +57,9 @@ export function ProfilPemasokView({ p, boleh }: { p: ProfilPemasok; boleh: boole
         {hp ? <div className="row"><a className="btn sm" href={`tel:${hp}`}>{formatHp(hp)}</a><a className="btn sm" href={tautanWa(hp)} target="_blank" rel="noopener noreferrer">WhatsApp</a></div> : <p className="small muted">No. HP belum diisi.</p>}
         {s.alamat && <p>{s.alamat}</p>}</section>
       <section><h3>Cara beli</h3>
-        <div className="tbl"><table><tbody>{s.minOrder ? <tr><td>Minimal belanja</td><td>{rp(s.minOrder)}</td></tr> : null}{s.lamaKirimHari !== null && <tr><td>Barang sampai di UKK</td><td>±{s.lamaKirimHari} hari sesudah keuangan menyetujui belanja (dipakai SEDIA menghitung kapan harus memesan)</td></tr>}
+        <div className="tbl"><table><tbody>{s.minOrder ? <tr><td>Minimal belanja</td><td>{rp(s.minOrder)}</td></tr> : null}{s.npwp ? <tr><td>NPWP</td><td>{formatNpwp(s.npwp)}</td></tr> : null}{s.lamaKirimHari !== null && <tr><td>Barang sampai di UKK</td><td>±{s.lamaKirimHari} hari sesudah keuangan menyetujui belanja (dipakai SEDIA menghitung kapan harus memesan)</td></tr>}
           {s.terminHari ? <tr><td>Tempo</td><td>{s.terminHari} hari</td></tr> : null}{s.hariKirim ? <tr><td>Hari kirim</td><td>{s.hariKirim}</td></tr> : null}</tbody></table></div>
-        {boleh && <details><summary>Ubah data tempat beli</summary><FormPemasok awal={{ id: s.id, nama: s.nama, jenis: s.jenis, telepon: hp, alamat: s.alamat ?? "", minOrder: s.minOrder?.toString() ?? "", lamaKirim: s.lamaKirimHari?.toString() ?? "" }} /></details>}</section>
+        {boleh && <details><summary>Ubah data tempat beli</summary><FormPemasok awal={{ id: s.id, nama: s.nama, jenis: s.jenis, telepon: hp, alamat: s.alamat ?? "", minOrder: s.minOrder?.toString() ?? "", lamaKirim: s.lamaKirimHari?.toString() ?? "", npwp: s.npwp ?? "" }} /></details>}</section>
       <section><h3>Harga per obat</h3>
         {p.obat.length ? <div className="tbl"><table><tbody>{p.obat.map((h) => <tr key={h.obatId} className={h.termurah ? "kt-murah" : ""}><td><Link href={`/katalog?tab=obat&pilih=${h.obatId}`}>{h.nama}</Link></td><td className="r">{h.harga ? rp(h.harga) : "—"}{h.termurah && <span className="small"> · termurah</span>}</td></tr>)}</tbody></table></div> : <p className="small muted">Belum ada harga dari tempat ini.</p>}</section>
       <section><h3>Riwayat belanja</h3>

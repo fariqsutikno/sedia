@@ -126,3 +126,6 @@
 .bl-ghead h3{margin:0;font-size:14px;line-height:22px;font-weight:800}
 .bl-ghead-aksi{margin-left:auto}
 .bl-legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--ink-muted)}
+.bl-opt-ket{display:block}
+.bl-dialog.bl-lebar{width:min(600px,100%)}
+.bl-dialog-aksi{flex-wrap:wrap}

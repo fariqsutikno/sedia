@@ -62,6 +62,15 @@ describe("katalog", () => {
     await expect(lewat(tx, crypto.randomUUID(), u, PERAWAT, "pemasok", "ubah", { ...dasar, id, telepon: "" })).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN" });
   }));
 
+  it("pemasok_npwp_opsional_15_atau_16_angka_disimpan_sebagai_angka", () => dalamTx(async (tx, k, u) => {
+    const dasar = { nama: "Apotek Uji", jenis: "apotek_rekanan", telepon: "081234567890" };
+    await expect(lewat(tx, k, u, PERAWAT, "pemasok", "tambah", { ...dasar, npwp: "12345" })).rejects.toThrow("NPWP harus 15 atau 16 angka.");
+    const { id } = await lewat(tx, k, u, PERAWAT, "pemasok", "tambah", { ...dasar, npwp: "01.357.924.6-801.000" });
+    expect((await tx.select().from(pemasok).where(eq(pemasok.id, id)))[0].npwp).toBe("013579246801000");
+    await lewat(tx, k, u, PERAWAT, "pemasok", "ubah", { ...dasar, id, npwp: "" });
+    expect((await tx.select().from(pemasok).where(eq(pemasok.id, id)))[0].npwp).toBeNull();
+  }));
+
   it("penyakit_tambah_ubah_paket_validasi_arsip_dan_acuan_pemeriksaan", () => dalamTx(async (tx, k, u) => {
     const { id: pct } = await lewat(tx, k, u, PERAWAT, "obat", "tambah", OBAT);
     const { id: keras } = await lewat(tx, k, u, PERAWAT, "obat", "tambah", { ...OBAT, nama: "Amoksisilin 500 mg", golongan: "keras" });

@@ -55,7 +55,7 @@ export function BatasTalangan({ batas, ringkas }: { batas: number | null; ringka
         tombol={[{ label: "Simpan", sukses: "Batas disimpan.", kirim: (pin) => kirimAksi("baru", "batas", { batas: pilih, pin }) }]}>
         <div className="stack" role="radiogroup" aria-label="Batas talangan">
           {PILIHAN_BATAS.map((p) => (
-            <label key={p.label}><input type="radio" name="batas" checked={pilih === p.nilai} onChange={() => setPilih(p.nilai)} /> <b>{p.label}</b>{p.ket && <span className="small muted"> · {p.ket}</span>}</label>
+            <label key={p.label} className={`opt${pilih === p.nilai ? " on" : ""}`}><input type="radio" name="batas" checked={pilih === p.nilai} onChange={() => setPilih(p.nilai)} /><span><b>{p.label}</b>{p.ket && <span className="small muted bl-opt-ket">{p.ket}</span>}</span></label>
           ))}
         </div>
       </DialogAksi>
