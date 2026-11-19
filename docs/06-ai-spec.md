@@ -306,3 +306,10 @@ Used only in Mode data contoh. It is calibrated from the aggregates of one real 
 - AC-AI-6: Tanya laporan meets the eval thresholds in §14.8.5; no patient name or NIK appears in any LLM request (asserted by a request-capture test).
 - AC-AI-7: AI-8 output passes the number check; on a forced LLM failure, the template paragraph appears and the page does not error.
 - AC-AI-8: Nightly jobs for 3 years × 6 groups × 300 medicines finish in < 30 minutes on the clinic server (4 cores, 8 GB).
+
+### 14.13 Baca foto nota (✦ Foto nota → isi otomatis) — dibangun
+- Satu-satunya batas ke layanan luar: `web/src/server/layananLuar/bacaNota.ts` (SDK Anthropic, model pada konstanta `MODEL_BACA_NOTA`, keluaran JSON terstruktur lewat `output_config.format`). Kunci dari env `ANTHROPIC_API_KEY` (dibaca di `web/src/server/konfigurasi.ts`). Tanpa kunci atau offline: tombol nonaktif dengan alasan "Butuh internet dan kunci layanan baca foto belum diisi. Isi nota manual." dan alur manual tetap penuh.
+- Yang dikirim hanya foto nota dan nama obat pengajuan; tidak ada data pasien atau pengguna (dijaga oleh tes yang menangkap isi permintaan).
+- Nama obat di nota dicocokkan ke katalog dengan kemiripan tiga huruf + dosis (`web/src/lib/cocokNama.ts`); yang tidak cocok dilaporkan, tidak ditebak. Hasil hanya usulan: kotak hijau, manusia memeriksa sebelum menyimpan. Keluaran mentah disimpan di `nota.hasil_baca`, fotonya di `nota.foto_kunci`.
+- Format yang dibaca model: JPEG, PNG, WebP (HEIC tidak, karena API model tidak menerimanya; kamera HP lewat `capture` menghasilkan JPEG).
+- Belum ada eval set nota nyata (audit-prototipe-vs-kode.md §10 butir 1).

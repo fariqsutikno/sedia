@@ -3,11 +3,14 @@ import { useState } from "react";
 import { rp } from "../../lib/format";
 import { DialogAksi, TombolDialog } from "./DialogAksi";
 import { kirimAksi } from "./kirim";
+import { LihatFotoNota } from "./LihatFotoNota";
 
 /** Keuangan mengganti uang perawat untuk satu nota talangan (PIN). */
 export function GantiTalangan({ berkasId, notaId, nilai, pembayar }: { berkasId: string; notaId: string; nilai: number; pembayar: string }) {
   const [cara, setCara] = useState<"transfer" | "tunai">("transfer");
   return (
+    <>
+    <LihatFotoNota notaId={notaId} />
     <TombolDialog label={`Ganti ${rp(nilai)}`} kelas="pri" dialog={(tutup) => (
       <DialogAksi judul="Ganti uang talangan" perluPin onTutup={tutup} akibat={`Mengganti ${rp(nilai)} kepada ${pembayar}. Tidak bisa dibatalkan.`}
         tombol={[{ label: `Ganti ${rp(nilai)}`, sukses: `Talangan diganti. ${pembayar} diberi tahu.`, kirim: (pin) => kirimAksi(berkasId, "ganti", { nota_id: notaId, cara, pin }) }]}>
@@ -16,6 +19,7 @@ export function GantiTalangan({ berkasId, notaId, nilai, pembayar }: { berkasId:
         </div>
       </DialogAksi>
     )} />
+    </>
   );
 }
 

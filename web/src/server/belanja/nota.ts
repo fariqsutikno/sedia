@@ -11,6 +11,7 @@ import { hariIni } from "../../lib/rumus/stok";
 import { GalatSedia } from "../galat";
 import { catatTalangan, gantiTalangan } from "../uang/anggaran";
 import { catatAktivitas } from "../audit/catat";
+import { bacaFotoNota, bacaHasilBaca } from "./fotoNota";
 import { SAAT_INI, barisBerkas, catatBerkas, jejakUbah, kunciBerkas, type Baris, type Berkas, type Pelaku } from "./dasar";
 import { buatBerkas } from "./berkas";
 import { nomorBerikut } from "./nomor";
@@ -57,13 +58,14 @@ type IsiNota = { barisId: string; jumlah: number; harga: number };
 /** Nota + harga terakhir baru (riwayat dan katalog pemasok) + talangan bila sumbernya uang perawat. Dipakai Catat nota dan Beli mendesak. */
 async function simpanNota(tx: Tx, p: Pelaku, berkas: Berkas, m: {
   tempatBeli: string; pemasokId?: string; sumber: "dana_belanja" | "talangan"; dibayarOlehId: string;
-  isi: { obatId: string; jumlah: number; harga: number }[]; sekarang: Date; diterimaLangsung: boolean;
+  isi: { obatId: string; jumlah: number; harga: number }[]; sekarang: Date; diterimaLangsung: boolean; fotoKunci?: string; hasilBaca?: unknown;
 }): Promise<Nota> {
   const hari = hariIni(m.sekarang);
   const total = m.isi.reduce((s, i) => s + i.jumlah * i.harga, 0);
   const [baru] = await tx.insert(nota).values({
     klinikId: p.klinikId, no: await nomorBerikut(tx, p.klinikId, "nota", hari), berkasId: berkas.id, pemasokId: m.pemasokId, tempatBeli: m.tempatBeli,
     tanggal: hari, nilai: total, sumber: m.sumber, dicatatOleh: p.penggunaId, createdBy: p.penggunaId, createdAt: SAAT_INI,
+    fotoKunci: m.fotoKunci, hasilBaca: m.hasilBaca,
     ...(m.diterimaLangsung && { diterimaOleh: p.penggunaId, diterimaPada: m.sekarang }),
   }).returning();
   for (const i of m.isi) {
@@ -90,13 +92,14 @@ async function pastikanPemasok(tx: Tx, klinikId: string, pemasokId: string | und
 
 /** Keuangan mencatat nota dari satu tempat beli untuk sebagian atau semua baris yang belum dibeli. */
 export async function catatNota(tx: Tx, p: Pelaku, berkasId: string, m: {
-  tempatBeli: string; pemasokId?: string; sumber: "dana_belanja" | "talangan"; baris: IsiNota[]; sekarang: Date;
+  tempatBeli: string; pemasokId?: string; sumber: "dana_belanja" | "talangan"; baris: IsiNota[]; sekarang: Date; fotoKunci?: string;
 }): Promise<Nota> {
   const tempat = m.tempatBeli.trim();
   if (!tempat) throw tolak("Pilih tempat beli.");
   if (!m.baris.length || !m.baris.every((i) => bulat(i.jumlah) && bulat(i.harga)) || new Set(m.baris.map((i) => i.barisId)).size !== m.baris.length) {
     throw tolak("Centang obat yang ada di nota.");
   }
+  if (m.fotoKunci && !(await bacaFotoNota(p.klinikId, m.fotoKunci))) throw tolak("Foto nota tidak ditemukan. Unggah ulang fotonya.");
   const berkas = await kunciBerkas(tx, p.klinikId, berkasId, ["disetujui"]);
   await pastikanPemasok(tx, p.klinikId, m.pemasokId);
   const baris = (await barisBerkas(tx, berkas.id)).filter((b) => !b.dihapus && b.putusan !== "tunda" && (b.status === "belum" || b.status === "dipesan"));
@@ -106,13 +109,14 @@ export async function catatNota(tx: Tx, p: Pelaku, berkasId: string, m: {
   if (m.sumber === "talangan" && !dibayarOlehId) throw tolak("Pembayar talangan tidak diketahui.");
   const baru = await simpanNota(tx, p, berkas, {
     tempatBeli: tempat, pemasokId: m.pemasokId, sumber: m.sumber, dibayarOlehId: dibayarOlehId!, sekarang: m.sekarang, diterimaLangsung: false,
+    fotoKunci: m.fotoKunci, hasilBaca: m.fotoKunci ? (await bacaHasilBaca(m.fotoKunci)) ?? undefined : undefined,
     isi: dipilih.map(({ i, b }) => ({ obatId: b!.obatId, jumlah: i.jumlah, harga: i.harga })),
   });
   for (const { i } of dipilih) {
     await tx.update(barisBelanja).set({ status: "dibeli", notaId: baru.id, qtyBeli: i.jumlah, hargaBeli: i.harga, ...jejakUbah(barisBelanja, p.penggunaId) }).where(eq(barisBelanja.id, i.barisId));
   }
   const maju = await majuBilaTuntas(tx, p, berkas);
-  await catatBerkas(tx, berkas, p.penggunaId, `Mencatat nota ${baru.no} ${tempat} · ${rp(baru.nilai)} · ${m.sumber === "talangan" ? "talangan" : "dana belanja"}${maju ? " · semua sudah dibeli" : ""}`,
+  await catatBerkas(tx, berkas, p.penggunaId, `Mencatat nota ${baru.no} ${tempat} · ${rp(baru.nilai)} · ${m.sumber === "talangan" ? "talangan" : "dana belanja"}${m.fotoKunci ? " · dengan foto" : ""}${maju ? " · semua sudah dibeli" : ""}`,
     { jenis: m.sumber === "talangan" ? "Talangan" : "Belanja" });
   return baru;
 }

@@ -74,7 +74,7 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
   tidak_tersedia: aksi({ hak: KEUANGAN_KERJA, baca: (m) => ({ barisId: m.uuid("baris_id") }),
     jalankan: async (tx, p, id, i) => { await nota.tidakTersedia(tx, p, id, i.barisId); return berkasIni(id); } }),
   nota: aksi({ hak: KEUANGAN_KERJA,
-    baca: (m) => ({ tempatBeli: m.teks("tempat_beli", { kosong: true }), pemasokId: m.uuidOpsional("pemasok_id"), sumber: m.pilihan("sumber", ["dana_belanja", "talangan"] as const), baris: m.daftar("baris", barisNota) }),
+    baca: (m) => ({ tempatBeli: m.teks("tempat_beli", { kosong: true }), pemasokId: m.uuidOpsional("pemasok_id"), sumber: m.pilihan("sumber", ["dana_belanja", "talangan"] as const), fotoKunci: m.teksOpsional("foto_kunci"), baris: m.daftar("baris", barisNota) }),
     nilai: (i) => jumlahNilai(i.baris),
     jalankan: async (tx, p, id, i, sekarang) => { await nota.catatNota(tx, p, id, { ...i, sekarang }); return berkasIni(id); } }),
   ganti: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ notaId: m.uuid("nota_id"), cara: m.pilihan("cara", ["transfer", "tunai"] as const) }),

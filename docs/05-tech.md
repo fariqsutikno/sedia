@@ -18,7 +18,7 @@
 | Web app | Next.js (App Router) + TypeScript; server actions/route handlers; CSS variables from §9.6 (Tailwind allowed if mapped to tokens) | One codebase for UI + API, easy for AI agents |
 | Database | PostgreSQL 16 + Drizzle ORM (or Prisma) with migrations | Relational integrity, row-level security for multi-clinic |
 | Worker | Python 3.12 service (FastAPI + APScheduler): nightly forecast, backtest, Temuan rules, outbox sender | statsmodels / LightGBM ecosystem |
-| Files | S3-compatible storage (MinIO on the clinic server, cloud bucket in the cloud) | Invoice photos, signatures, PDFs |
+| Files | S3-compatible storage (MinIO on the clinic server, cloud bucket in the cloud) | Invoice photos, signatures, PDFs. **Dibangun (foto nota):** driver sistem berkas di folder `SEDIA_DATA_DIR` (bawaan `./data`, di-.gitignore), satu modul `web/src/server/penyimpanan/berkas.ts` (`simpanBerkas`/`bacaBerkas`); pindah ke S3/MinIO = mengganti isi dua fungsi itu. Foto dibaca lewat rute berhak akses, bukan URL publik. |
 | PDF / Excel | Server-side HTML→PDF (Playwright) / exceljs | Letterhead SP, invoices, reports |
 | Auth | Session cookies; argon2id for passwords and PIN; per-clinic encryption keys | |
 | LLM | Claude API, only for Tanya laporan intent mapping and the "Kenapa bulan ini berbeda" paragraph composed from structured reasons | Grounded, low-risk use |

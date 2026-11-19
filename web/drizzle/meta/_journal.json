@@ -169,6 +169,13 @@
       "when": 1795050138500,
       "tag": "0023_surat_koreksi_kunjungan",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795054034002,
+      "tag": "0024_npwp_pemasok",
+      "breakpoints": true
     }
   ]
 }

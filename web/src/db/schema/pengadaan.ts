@@ -11,6 +11,8 @@ export const pemasok = pgTable("pemasok", {
   nomorIzin: text("nomor_izin"),
   izinBerlakuSampai: date("izin_berlaku_sampai"),
   apotekerPj: text("apoteker_pj"),
+  /** Hanya angka, 15 atau 16 digit; tampil di kartu nota saat terima barang (Katalog › Pemasok mengisinya). */
+  npwp: text("npwp"),
   alamat: text("alamat"),
   kontakSales: text("kontak_sales"),
   teleponWa: text("telepon_wa"),

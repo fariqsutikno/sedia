@@ -1,8 +1,8 @@
 // Panggilan tulis ke /api/v1/belanja: Origin dikirim browser, token CSRF dibaca dari kuki dan diulang di header (http.ts `bungkus`).
 export type HasilAksi = { ok: true; berkasId: string; tahap: string | null; sudahAda: boolean } | { ok: false; pesan: string };
 
-const tokenCsrf = () => document.cookie.split("; ").find((c) => /^(__Host-)?sedia_csrf=/.test(c))?.split("=")[1] ?? "";
-const PESAN_GAGAL = "Terjadi masalah di sistem. Coba lagi sebentar lagi.";
+export const tokenCsrf = () => document.cookie.split("; ").find((c) => /^(__Host-)?sedia_csrf=/.test(c))?.split("=")[1] ?? "";
+export const PESAN_GAGAL = "Terjadi masalah di sistem. Coba lagi sebentar lagi.";
 
 /** POST JSON ke API sendiri; galat server dikembalikan sebagai pesan untuk dialog. Aksi non-berkas (Anggaran) tidak mengembalikan berkas_id. */
 export async function kirimKe(url: string, badan: object): Promise<HasilAksi> {

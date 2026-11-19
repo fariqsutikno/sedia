@@ -3,7 +3,7 @@ import { useId } from "react";
 
 export type Tempat = { id: string; nama: string };
 export type PilihanTempat = { pemasokId?: string; nama: string };
-const LAIN = "lain";
+export const LAIN = "lain";
 
 /** Tempat beli: salah satu pemasok terdaftar, atau "Tempat lain…" dengan nama diketik (tidak masuk katalog pemasok). */
 export function PilihTempat({ tempat, nilai, lain, onUbah, label = "Beli di mana?" }: {

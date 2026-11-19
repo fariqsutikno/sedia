@@ -1,0 +1,56 @@
+/* Dialog Belanja yang bisa digulir (judul dan tombol tetap terlihat), Catat nota, foto nota, kartu Terima. */
+.modal.bl-dialog{overflow:hidden;max-height:min(92vh,92dvh);display:flex;flex-direction:column;gap:12px}
+.bl-lebar{width:min(660px,100%)}
+.bl-dialog-isi{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0;flex:1 1 auto;padding:2px 2px 4px}
+.bl-dialog-isi>*{flex-shrink:0}
+.bl-dialog-bawah{display:grid;gap:6px;flex:none;border-top:1px solid var(--line-2);padding-top:10px}
+.bl-alasan{margin:0;text-align:right}
+.bl-dialog-aksi .btn{min-height:44px}
+
+.bl-nota-mulai{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bl-nota-mulai .seg{flex:1 1 280px}
+.bl-langkah{font-size:13px;line-height:20px;font-weight:700;color:var(--ink)}
+.bl-nota-tbl{border:1px solid var(--line-2);border-radius:12px}
+.bl-nota-tbl table{width:100%;border-collapse:collapse}
+.bl-nota-tbl th,.bl-nota-tbl td{padding:6px 8px;text-align:left;vertical-align:middle}
+.bl-nota-tbl th.r,.bl-nota-tbl td.r{text-align:right}
+.bl-nota-tbl table{table-layout:fixed}
+.bl-nota-tbl th:first-child{width:48px}
+.bl-nota-tbl th:nth-child(3){width:96px}
+.bl-nota-tbl th:nth-child(4){width:120px}
+.bl-nota-tbl input[type=number]{width:100%;min-width:0;min-height:44px;text-align:right;padding-inline:8px}
+.bl-nota-tbl td.r b{white-space:nowrap}
+@media (max-width:520px){
+  .bl-nota-tbl th,.bl-nota-tbl td{padding:6px 3px}
+  .bl-nota-tbl th:first-child{width:44px}
+  .bl-nota-tbl th:nth-child(3){width:68px}
+  .bl-nota-tbl th:nth-child(4){width:92px}
+  .bl-nota-tbl{font-size:13px}
+  .bl-nota-tbl input[type=number]{padding-inline:4px;font-size:13px}
+  .bl-dialog-aksi .btn{flex:1 1 0}
+}
+.bl-nota-tbl tr.bl-baris-mati td{color:var(--ink-muted)}
+.bl-cek{display:grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer}
+.bl-cek input{width:20px;height:20px}
+.bl-nota-tbl input.bl-ocr{background:var(--success-tint);border-color:var(--success)}
+
+.bl-foto-mulai{display:grid;gap:8px;justify-items:start;border:2px dashed var(--success);border-radius:14px;background:var(--success-tint);padding:14px}
+.bl-foto-mulai .btn{min-height:44px}
+.bl-foto-lampir{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px dashed var(--line-2);border-radius:12px;padding:8px 10px}
+.bl-foto-lampir .btn{min-height:44px;flex:1 1 140px;text-align:center}
+.bl-foto-mini{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line-2)}
+.bl-sibuk{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--accent)}
+.bl-sibuk::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:bl-putar .8s linear infinite}
+@keyframes bl-putar{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bl-sibuk::before{animation:none}}
+
+.bl-foto-kotak{display:grid;place-items:start center;overflow:auto;background:var(--surface-1,#f3f6fb);border-radius:12px;max-height:68vh}
+.bl-foto-kotak img{max-width:100%;max-height:64vh;object-fit:contain;cursor:zoom-in}
+.bl-foto-kotak img.zoom{max-width:none;max-height:none;width:200%;cursor:zoom-out}
+.bl-pembeli{margin:0}
+.bl-toko-kepala{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.bl-toko-kepala h3{margin:0}
+.bl-terima-tbl input{min-height:44px}
+.bl-terima-tbl input[type=number]{width:84px;text-align:right}
+.bl-terima-tbl input[type=text]{max-width:90px}
+.bl-kanan-baris{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}

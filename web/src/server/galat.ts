@@ -35,6 +35,7 @@ export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = 
   PEMERIKSAAN_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
   PENGATURAN_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
   KATALOG_TIDAK_SAH: { status: 422, pesan: "{pesan}" },
+  BACA_FOTO_GAGAL: { status: 502, pesan: "{pesan}" },
   JUMLAH_TIDAK_SAH: { status: 422, pesan: "Jumlah tidak sesuai dengan jenis transaksi." },
 };
 
