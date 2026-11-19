@@ -66,27 +66,27 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] Panel Saring: seg Mahasiswi/Pegawai (+ jumlah), Asrama, Angkatan, Prodi, Status (Aktif/Alumni/Nonaktif/Semua), "Tampilkan yang" (4 chip), Hapus saringan
 - [x] Tabel (HP: nama + NIM kanan, kamar bawah): kolom Nama (tag alergi/belum lengkap/kronis), NIM, Kamar, Prodi · angkatan; baris diklik membuka profil; pager; kosong; hitungan
 - [ ] Panel hasil "N ditemukan" dan "Baru dibuka"
-- [x] Laci profil Mahasiswi (kepala + Tutup, blok rata, pensil ikon, kartu wali, garis waktu riwayat dengan penyakit+obat, Status). Belum: Koreksi kunjungan, Lihat surat. Form ubah tetap berkelompok (permintaan pemilik): kepala (avatar, nama, tag), blok Data (lihat/ubah, alasan), blok Kesehatan (alergi tambah/hapus, kronis, golongan darah), blok Kontak wali (tambah, jadikan utama, hapus, izin dikabari, Telepon/WhatsApp), Riwayat berobat (baris, buka rincian, Lihat surat, Koreksi kunjungan, filter), blok Status (Aktif/Alumni/Nonaktif), Mulai kunjungan, Cetak kartu berobat · APP `ProfilOrang`, `BlokIsi`, `BlokProfil`, `RiwayatBerobat`
+- [x] Laci profil Mahasiswi (kepala + Tutup, blok rata, pensil ikon, kartu wali, garis waktu riwayat dengan penyakit+obat, Status). Form ubah tetap berkelompok (permintaan pemilik): kepala (avatar, nama, tag), blok Data (lihat/ubah, alasan), blok Kesehatan (alergi tambah/hapus, kronis, golongan darah), blok Kontak wali (tambah, jadikan utama, hapus, izin dikabari, Telepon/WhatsApp), Riwayat berobat (baris, buka rincian, Lihat surat, Koreksi kunjungan, filter), blok Status (Aktif/Alumni/Nonaktif), Mulai kunjungan, Cetak kartu berobat · APP `ProfilOrang`, `BlokIsi`, `BlokProfil`, `RiwayatBerobat`
 - [x] Laci profil Pegawai dan Tamu dan Tamu (versi ringkas)
 - [~] Dialog Tambah pasien (aplikasi: 4 langkah; prototipe `mahasiswa-tambah` memuat satu halaman + validasi hidup + NIM kembar + isi contoh) · APP `DialogTambah`
 - [x] Dialog Ubah status (alasan wajib) · APP `DialogStatus`
 - [x] Dialog Kartu berobat (kartu KTP, QR asli). Unduh PDF tidak ada (tanpa alur backend) (Unduh PDF, Cetak kartu) · APP `KartuBerobat`
 - [x] Dialog Pindai KTM (kamera BarcodeDetector; peramban tanpa dukungan jatuh ke USB/ketik). Tombol contoh prototipe tidak dibuat · APP `DialogPindai`
 - [x] Dialog Impor (langkah di kepala, kotak file, Tutup) data akademik: langkah file → pemetaan kolom → pratinjau → terapkan; bentrok (Pakai data file / Pertahankan SEDIA); hasil · APP `DialogImpor`
-- [ ] Dialog Surat (revisi, Batalkan surat, Terbitkan revisi, Cetak ulang) · APP belum ada pembatalan/revisi surat
-- [ ] Dialog Koreksi kunjungan (penyakit, obat, hasil, alasan) · APP belum ada
-- [ ] Dialog Surat rujukan / istirahat (kertas) 
+- [x] Dialog Surat (revisi, Batalkan surat, Terbitkan revisi, Cetak ulang) · APP belum ada pembatalan/revisi surat
+- [x] Dialog Koreksi kunjungan (penyakit, obat, hasil, alasan) · APP belum ada
+- [x] Dialog Surat rujukan / istirahat (kertas) 
 - [x] HP: tabel jadi kartu, panel saring jadi laci
 
 ## 4. Stok · PROTO stok.html · APP `components/stok/*`
-- [x] Hero (Lapor rusak/ED menyusul: fitur baru), Mulai opname, Lapor rusak / ED (aplikasi menyembunyikan karena belum ada alurnya)
+- [x] Hero (Lapor rusak/ED aktif), Mulai opname, Lapor rusak / ED (aplikasi menyembunyikan karena belum ada alurnya)
 - [~] Seg: Stok · Opname (bulan) · Riwayat opname (+ penanda)
 - [x] Tab Stok: chip "Tampilkan" (Perlu ditindak, Hampir habis, Pakai dulu, Lewat ED, Semua obat), baris obat (nama, golongan · rak, jumlah, status + keterangan, panah), kosong, hasil cari (obat dan batch)
-- [x] Panel batch kanan (tombol Koreksi jumlah/Lapor rusak menyusul: fitur baru): judul obat, daftar batch (ED, sisa, status), kelompok "yang kedaluwarsa duluan diambil dulu", Keluar-masuk 7 hari, aksi Pindah ke karantina, Koreksi jumlah, Lapor rusak/ED · APP `PanelBatch` (HP: jadi laci)
+- [x] Panel batch kanan (Koreksi jumlah, Lapor rusak/ED, Karantina aktif): judul obat, daftar batch (ED, sisa, status), kelompok "yang kedaluwarsa duluan diambil dulu", Keluar-masuk 7 hari, aksi Pindah ke karantina, Koreksi jumlah, Lapor rusak/ED · APP `PanelBatch` (HP: jadi laci)
 - [x] Tab Opname keadaan belum mulai / sudah dikerjakan ("Lihat hasil", "Opname tambahan")
 - [x] Opname sedang dihitung: filter Belum dihitung/Selisih/Semua, baris (jumlah ±, ✓ Cocok, alasan selisih), mode satu per satu (Sebelumnya/✓ Cocok, lanjut/Berikutnya), kolom catatan, ringkasan, Ajukan selisih ke keuangan / Simpan hasil · APP `FormOpname`
 - [x] Tab Riwayat opname: daftar kiri + rincian kanan ("Yang beda", alur status, Setujui selisih, baris batch), keadaan kosong · APP `RiwayatOpname`
-- [ ] Dialog Lapor rusak/ED dan Koreksi jumlah (obat, batch, jumlah, alasan, Ajukan) · APP belum ada
+- [x] Dialog Lapor rusak/ED dan Koreksi jumlah (pengajuan disetujui Keuangan) (obat, batch, jumlah, alasan, Ajukan) · APP belum ada
 - [ ] Opname: penyesuaian tampil di Biaya/Laporan
 
 ## 5. Belanja · PROTO belanja.html · APP `components/belanja/*`
