@@ -3,8 +3,9 @@ import { hariKeEd, hariIni } from "../../lib/rumus/stok";
 import { ZONA_KLINIK } from "../../lib/zona";
 import { rp } from "../../lib/format";
 import { tglPendek } from "../../lib/tanggal";
+import { linkWhatsApp } from "../../lib/mahasiswi/identitas";
 import { levelCukup, type IzinPenuh } from "../../server/auth/izin";
-import type { DetailBerkas, TagBayar } from "../../server/belanja/baca";
+import type { DetailBerkas, Penerima, TagBayar } from "../../server/belanja/baca";
 import { punyaGiliran } from "../../server/belanja/giliran";
 import { NamaProfil } from "../shell/LaciProfil";
 import { GantiTalangan, KoreksiNota } from "./AksiUang";
@@ -12,13 +13,13 @@ import { Belanja, type BarisBelanja } from "./Belanja";
 import { Draf, type BarisDraf, type ObatPilihan } from "./Draf";
 import { KartuSaran, type SaranTampil } from "./KartuSaran";
 import type { BeliMendesakProps } from "./BeliMendesak";
-import { GILIRAN_ANDA, JENIS_LABEL, LANGKAH_AKTIF, LANGKAH_JEJAK, MENUNGGU, PUTUSAN_LABEL, STATUS_BELI_LABEL, STATUS_BELI_WARNA, TAG_BAYAR_KELAS, type Tahap } from "./label";
+import { GILIRAN_ANDA, GILIRAN_DRAF_KOSONG, JENIS_LABEL, LANGKAH_AKTIF, LANGKAH_JEJAK, MENUNGGU, PUTUSAN_LABEL, STATUS_BELI_LABEL, STATUS_BELI_WARNA, TAG_BAYAR_KELAS, type Tahap } from "./label";
 import { Putusan, type BarisPutusan } from "./Putusan";
 import { Terima, type NotaTerima } from "./Terima";
 import type { Tempat } from "./PilihTempat";
 
 export type KonteksBerkas = {
-  izin: IzinPenuh; sekarang: Date; peran: Partial<Record<Tahap, string>>; sisaAnggaran: number | null;
+  izin: IzinPenuh; sekarang: Date; peran: Partial<Record<Tahap, string>>; penerima: Partial<Record<Tahap, Penerima>>; sisaAnggaran: number | null;
   pilihan: ObatPilihan[]; saran: SaranTampil[]; tempat: Tempat[]; belanjaMendesak: BeliMendesakProps;
 };
 
@@ -99,9 +100,16 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
   const nilaiTampil = d.nota.length ? d.nilai.nota : tahap === "draf" || tahap === "diajukan" ? d.nilai.usulan : d.nilai.disetujui;
   const bolehKoreksi = levelCukup(k.izin.persetujuan_pesanan, "setujui") && berkas.jenis !== "talangan" && (tahap === "dibelanjakan" || tahap === "selesai");
   const bolehGanti = levelCukup(k.izin.persetujuan_pesanan, "setujui");
+  const dituju = tahap === "selesai" ? undefined : k.penerima[tahap];
+  const ingatkan = dituju?.telepon ? `${linkWhatsApp(dituju.telepon)}?text=${encodeURIComponent(`Halo ${dituju.nama}, ${berkas.no} (${berkas.judul}) di SEDIA menunggu Anda.`)}` : null;
   const strip = tahap === "selesai" ? null : giliran
-    ? <div className="bl-giliran anda">Giliran Anda: {GILIRAN_ANDA[tahap]}</div>
-    : <div className="bl-giliran lain">{MENUNGGU(tahap, k.peran[tahap] ?? "orang lain", pengaju)}</div>;
+    ? <div className="bl-giliran anda">Giliran Anda: {tahap === "draf" && !d.baris.length ? GILIRAN_DRAF_KOSONG : GILIRAN_ANDA[tahap]}</div>
+    : (
+      <div className="bl-giliran lain">
+        <span>{MENUNGGU(tahap, k.peran[tahap] ?? "orang lain", pengaju)}</span>
+        {ingatkan && <a className="btn sm" href={ingatkan} target="_blank" rel="noopener noreferrer">Ingatkan lewat WhatsApp</a>}
+      </div>
+    );
   const belumAdaBaris = !d.baris.length;
 
   const barisDraf: BarisDraf[] = d.baris.map((b) => ({ id: b.id, obatId: b.obatId, nama: b.nama, satuan: b.satuan, qty: b.qty, qtyAwal: b.qtyAwal, asal: b.asal, alasan: b.alasan, rinci: b.rinci, harga: b.harga }));
@@ -132,7 +140,7 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
       {tahap === "draf" && (giliran
         ? <>
           <Tenggat d={d} sekarang={k.sekarang} />
-          {belumAdaBaris && berkas.jenis !== "talangan" && <KartuSaran berkasId={berkas.id} jenis={berkas.jenis === "mendesak" ? "mendesak" : "rutin"} saran={k.saran} belanjaMendesak={k.belanjaMendesak} />}
+          {belumAdaBaris && berkas.jenis !== "talangan" && <KartuSaran berkasId={berkas.id} jenis={berkas.jenis === "mendesak" ? "mendesak" : "rutin"} saran={k.saran} hari={tanggalDari(k.sekarang)} belanjaMendesak={k.belanjaMendesak} />}
           <Draf berkasId={berkas.id} baris={barisDraf} dihapus={d.dihapusSedia} pilihan={k.pilihan.filter((o) => !d.baris.some((b) => b.obatId === o.obatId))}
             sisaAnggaran={k.sisaAnggaran} ada={!belumAdaBaris} bisaReset={d.baris.some((b) => b.asal === "sedia" && b.qty !== b.qtyAwal)} />
         </>

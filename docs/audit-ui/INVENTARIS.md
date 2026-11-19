@@ -93,9 +93,9 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [~] Hero: judul, alur 4 langkah, + Pengajuan rutin, + Beli mendesak, "Batas talangan: …" (Keuangan), kartu anggaran (bar, Sudah dibelanjakan, Disetujui belum dibeli, Sisa bisa dipakai)
 - [ ] Kiri: Pengajuan belanja (cari, seg Berjalan/Giliran saya/Selesai/Semua, jenis, tahun, daftar, pager, tag status, "Talangan belum diganti")
 - [ ] Kanan keadaan: belum ada pilihan / daftar kosong
-- [ ] Pengajuan berstatus Draf (perawat): alur 4 langkah, catatan giliran, banner tenggat, kartu Saran SEDIA ("Ajukan hari ini" dan "Belanja gabungan": Buat pengajuan mendesak, Beli sendiri dulu, pilih tanggal, Jadwalkan, "Kenapa tanggal ini?", "Dari mana angka-angka ini?"), daftar obat (stepper, jumlah, harga, hapus, "Kenapa jumlah ini?"), + Reset ke saran SEDIA, Tambah obat, Ajukan ke keuangan · APP `Draf`, `KartuSaran`
-- [ ] Giliran Keuangan (diajukan): keputusan per baris (setuju/tunda), Setujui semua, Tunda semua, Kembalikan ke perawat, Ulang dari awal, alasan · APP `Putusan`
-- [ ] Giliran Perawat: Pesan / minta didatangkan, Tidak tersedia · `statusBelanja`
+- [x] Pengajuan berstatus Draf (tanggal belanja gabungan bisa dipilih 0/saran/+7/+14, tag terlambat/aman/kosong ±N hari mengikuti; konfirmasi Ajukan sengaja dipertahankan) (perawat): alur 4 langkah, catatan giliran, banner tenggat, kartu Saran SEDIA ("Ajukan hari ini" dan "Belanja gabungan": Buat pengajuan mendesak, Beli sendiri dulu, pilih tanggal, Jadwalkan, "Kenapa tanggal ini?", "Dari mana angka-angka ini?"), daftar obat (stepper, jumlah, harga, hapus, "Kenapa jumlah ini?"), + Reset ke saran SEDIA, Tambah obat, Ajukan ke keuangan · APP `Draf`, `KartuSaran`
+- [~] Giliran Keuangan (diajukan) (dibandingkan sekilas; strip "Menunggu Ns. Laila" + Ingatkan lewat WhatsApp kini ada bila satu pemegang paket punya telepon): keputusan per baris (setuju/tunda), Setujui semua, Tunda semua, Kembalikan ke perawat, Ulang dari awal, alasan · APP `Putusan`
+- [~] Giliran Perawat: Pesan / minta didatangkan, Tidak tersedia · `statusBelanja`
 - [ ] Giliran Keuangan: Catat nota (foto → isi otomatis) · `isiBelanja`
 - [ ] Giliran Perawat: Terima & masukkan stok (jumlah diterima, ED bb/tt, Lihat foto nota) · APP `Terima`
 - [ ] Talangan: Ganti talangan, nota

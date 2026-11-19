@@ -12,7 +12,8 @@ import { hariIni } from "../../../lib/rumus/stok";
 import { tambahHari } from "../../../lib/tanggal";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
-import { daftarBerkas, daftarTempatBeli, detailBerkas, jumlahMenunggu, peranPerTahap, STATUS_DAFTAR, tahunBerkasTersedia, type StatusDaftar } from "../../../server/belanja/baca";
+import type { Tahap } from "../../../server/belanja/dasar";
+import { daftarBerkas, daftarTempatBeli, detailBerkas, jumlahMenunggu, penerimaPerTahap, STATUS_DAFTAR, tahunBerkasTersedia, type StatusDaftar } from "../../../server/belanja/baca";
 import { bolehLihatBelanja } from "../../../server/belanja/giliran";
 import { bacaBatasTalangan } from "../../../server/belanja/nota";
 import { saranBelanja } from "../../../server/belanja/saran";
@@ -45,30 +46,31 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   const sekarang = new Date();
   const perawat = levelCukup(izin.pesanan, "kerjakan");
   const keuangan = levelCukup(izin.persetujuan_pesanan, "setujui");
-  const [anggaran, daftar, menunggu, peran, tahunTersedia, tempat, batas, saranSemua] = await Promise.all([
+  const [anggaran, daftar, menunggu, penerima, tahunTersedia, tempat, batas, saranSemua] = await Promise.all([
     ringkasanAnggaran(db, klinikId, sekarang),
     daftarBerkas(db, klinikId, izin, { status, jenis, tahun, cari: q, talanganBelumDiganti: talangan, halaman }),
     jumlahMenunggu(db, klinikId, izin),
-    peranPerTahap(db, klinikId),
+    penerimaPerTahap(db, klinikId),
     tahunBerkasTersedia(db, klinikId, sekarang),
     daftarTempatBeli(db, klinikId),
     bacaBatasTalangan(db, klinikId),
     perawat ? saranBelanja(db, klinikId, sekarang) : Promise.resolve([]),
   ]);
+  const peran = Object.fromEntries(Object.entries(penerima).map(([t, p]) => [t, p.nama ?? p.peran])) as Partial<Record<Tahap, string>>;
   const tampilId = buka ?? daftar.baris[0]?.id;
   const detail = tampilId ? await detailBerkas(db, klinikId, tampilId) : null;
 
   const hari = hariIni(sekarang);
   const saran: SaranTampil[] = saranSemua.filter((s) => !s.sudahAda).map((s) => ({
     obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, jumlah: s.jumlah, kelompok: s.kelompok, harga: s.harga,
-    hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, rinci: s.rinci,
+    hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, lamaTunggu: s.lamaTunggu, rinci: s.rinci,
     batasTanggal: s.batasAjukanHari === null ? null : tambahHari(hari, s.batasAjukanHari), batasHari: s.batasAjukanHari,
   }));
   const pilihan: ObatPilihan[] = saranSemua.map((s) => ({
     obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, harga: s.harga, saran: s.kelompok === "tahan" ? 0 : s.jumlah,
   }));
   const belanjaMendesak = { pilihan, mendesakIds: saran.filter((s) => s.kelompok === "mendesak").map((s) => s.obatId), tempat, batas };
-  const konteks: KonteksBerkas = { izin, sekarang, peran, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, pilihan, saran, tempat, belanjaMendesak };
+  const konteks: KonteksBerkas = { izin, sekarang, peran, penerima, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, pilihan, saran, tempat, belanjaMendesak };
 
   return (
     <>

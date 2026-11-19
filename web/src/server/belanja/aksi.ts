@@ -40,10 +40,10 @@ const barisNota = (m: Masukan) => ({ barisId: m.uuid("baris_id"), jumlah: m.bula
 const DEFINISI: Record<NamaAksi, Definisi> = {
   rutin: aksi({ hak: PERAWAT, baca: () => null, jalankan: async (tx, p, _id, _i, sekarang) => { const r = await berkas.buatRutin(tx, p, sekarang); return { id: r.berkas.id, sudahAda: r.sudahAda }; } }),
   mendesak: aksi({ hak: PERAWAT, baca: () => null, jalankan: async (tx, p, _id, _i, sekarang) => ({ id: (await berkas.susunDariSaran(tx, p, null, "mendesak", sekarang)).id }) }),
-  saran: aksi({ hak: PERAWAT, baca: () => null, jalankan: async (tx, p, id, _i, sekarang) => {
+  saran: aksi({ hak: PERAWAT, baca: (m) => ({ hari: m.bulatOpsional("hari") }), jalankan: async (tx, p, id, i, sekarang) => {
     const [b] = await tx.select({ jenis: berkasBelanja.jenis }).from(berkasBelanja).where(eq(berkasBelanja.id, id));
     if (!b || b.jenis === "talangan") throw new GalatSedia("TIDAK_DITEMUKAN");
-    return { id: (await berkas.susunDariSaran(tx, p, id, b.jenis, sekarang)).id };
+    return { id: (await berkas.susunDariSaran(tx, p, id, b.jenis, sekarang, i.hari)).id };
   } }),
   tambah: aksi({ hak: PERAWAT, baca: (m) => ({ obatId: m.uuid("obat_id"), qty: m.bulat("qty"), alasan: m.teksOpsional("alasan") }),
     jalankan: async (tx, p, id, i) => { await berkas.tambahBaris(tx, p, id, i); return berkasIni(id); } }),

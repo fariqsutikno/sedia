@@ -13,6 +13,7 @@ import { hargaTerakhirPerObat } from "./harga";
 import { nomorBerikut } from "./nomor";
 import { saranBaru, saranBelanja, type KelompokSaran } from "./saran";
 
+const TENGGAT_MAKS_HARI = 14; // pilihan tanggal belanja gabungan: hari ini, saran, +7, +14
 const TENGGAT_BAWAAN_HARI = 7; // belanja gabungan tanpa batas ajukan yang terbaca
 
 const tolak = (pesan: string) => new GalatSedia("BELANJA_TIDAK_SAH", { pesan });
@@ -41,12 +42,13 @@ export async function buatRutin(tx: Tx, p: Pelaku, sekarang: Date): Promise<{ be
 }
 
 /** Berkas draf berisi saran SEDIA ✦ untuk satu kelompok: rutin ("Jadwalkan belanja gabungan") atau mendesak. */
-export async function susunDariSaran(tx: Tx, p: Pelaku, berkasId: string | null, kelompok: Extract<KelompokSaran, "rutin" | "mendesak">, sekarang: Date): Promise<Berkas> {
+export async function susunDariSaran(tx: Tx, p: Pelaku, berkasId: string | null, kelompok: Extract<KelompokSaran, "rutin" | "mendesak">, sekarang: Date, pilihanHari?: number): Promise<Berkas> {
   const saran = saranBaru(await saranBelanja(tx, p.klinikId, sekarang)).filter((s) => s.kelompok === kelompok);
   if (!saran.length) throw tolak(kelompok === "mendesak" ? "Tidak ada obat mendesak." : "Tidak ada obat yang perlu dibelanjakan.");
   const hari = hariIni(sekarang);
   const lewat = Math.min(TENGGAT_BAWAAN_HARI, ...saran.flatMap((s) => (s.batasAjukanHari === null ? [] : [s.batasAjukanHari])));
-  const tenggat = kelompok === "mendesak" ? hari : tambahHari(hari, lewat);
+  if (pilihanHari !== undefined && (!Number.isInteger(pilihanHari) || pilihanHari < 0 || pilihanHari > TENGGAT_MAKS_HARI)) throw tolak("Tanggal pengajuan di luar pilihan.");
+  const tenggat = kelompok === "mendesak" ? hari : tambahHari(hari, pilihanHari ?? lewat);
   const berkas = berkasId
     ? await kunciBerkas(tx, p.klinikId, berkasId, ["draf"])
     : await buatBerkas(tx, p, { jenis: kelompok === "mendesak" ? "mendesak" : "rutin", tahap: "draf", sekarang, judul: `Belanja mendesak · ${saran.length} obat` });

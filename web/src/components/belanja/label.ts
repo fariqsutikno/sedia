@@ -23,6 +23,7 @@ export const GILIRAN_ANDA: Record<Exclude<Tahap, "selesai">, string> = {
   dibelanjakan: "cocokkan barang dengan nota, lalu terima.",
   talangan: "periksa nota, lalu ganti uang perawat.",
 };
+export const GILIRAN_DRAF_KOSONG = "minta usulan dari SEDIA atau tambah obat sendiri.";
 export const MENUNGGU = (tahap: Exclude<Tahap, "selesai">, peran: string, pengaju: string): string => ({
   draf: `${peran} masih menyusun usulan.`,
   diajukan: `Menunggu ${peran} menyetujui.`,

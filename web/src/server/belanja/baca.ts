@@ -135,13 +135,24 @@ export async function detailBerkas(conn: Conn, klinikId: string, id: string): Pr
   };
 }
 
-/** Nama peran yang punya giliran di tiap tahap ("Menunggu Keuangan"), dari data paket. */
-export async function peranPerTahap(conn: Conn, klinikId: string): Promise<Partial<Record<Tahap, string>>> {
-  const paketRows = await conn.select({ nama: paket.nama, izin: paket.izin }).from(paket).where(eq(paket.klinikId, klinikId)).orderBy(paket.createdAt);
-  const hasil: Partial<Record<Tahap, string>> = {};
+export type Penerima = { peran: string; nama: string | null; telepon: string | null };
+
+/**
+ * Peran (paket) yang punya giliran di tiap tahap ("Menunggu Keuangan"), dari data paket. Bila hanya satu orang aktif yang memegang
+ * paket itu, namanya ikut ("Menunggu Ns. Laila") beserta teleponnya untuk pengingat WhatsApp; bila beberapa, cukup nama peran.
+ */
+export async function penerimaPerTahap(conn: Conn, klinikId: string): Promise<Partial<Record<Tahap, Penerima>>> {
+  const [paketRows, orang] = await Promise.all([
+    conn.select({ id: paket.id, nama: paket.nama, izin: paket.izin }).from(paket).where(eq(paket.klinikId, klinikId)).orderBy(paket.createdAt),
+    conn.select({ paketId: pengguna.paketId, nama: sql<string>`coalesce(${pengguna.namaPendek}, ${pengguna.nama})`, telepon: pengguna.telepon })
+      .from(pengguna).where(and(eq(pengguna.klinikId, klinikId), eq(pengguna.aktif, true))),
+  ]);
+  const hasil: Partial<Record<Tahap, Penerima>> = {};
   for (const t of Object.keys(HAK_TAHAP) as Tahap[]) {
     const p = paketRows.find((r) => punyaGiliran(izinEfektif([bersihkanIzin(r.izin)], {}), t));
-    if (p) hasil[t] = p.nama;
+    if (!p) continue;
+    const pemegang = orang.filter((o) => o.paketId === p.id);
+    hasil[t] = { peran: p.nama, nama: pemegang.length === 1 ? pemegang[0].nama : null, telepon: pemegang.length === 1 ? pemegang[0].telepon : null };
   }
   return hasil;
 }

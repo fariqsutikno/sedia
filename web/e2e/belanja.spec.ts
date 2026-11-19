@@ -16,6 +16,18 @@ async function selesaikanDialog(page: Page, nama: string | RegExp, tombol: strin
   await expect(dialog).toHaveCount(0);
 }
 
+test("belanja gabungan: tanggal ajuan bisa dipilih dan tombol Jadwalkan mengikutinya", async ({ page }) => {
+  await masukSebagai(page, "laila", "/belanja");
+  await page.getByRole("button", { name: "+ Pengajuan rutin" }).first().click();
+  await expect(page).toHaveURL(/buka=/);
+  const pilihan = page.getByRole("button", { name: /7 hari lagi/ });
+  await expect(pilihan).toBeVisible();
+  await pilihan.click();
+  await expect(pilihan).toHaveAttribute("aria-pressed", "true");
+  const tombol = page.getByRole("button", { name: /Jadwalkan belanja gabungan/ });
+  await expect(tombol).toContainText((await pilihan.locator("b").innerText()).trim());
+});
+
 test("belanja mendesak: Laila ajukan, Wisnu setujui dan catat nota, Laila terima ke stok", async ({ page, browser }) => {
   // Perawat: pengajuan mendesak dari saran SEDIA, lalu ajukan.
   await masukSebagai(page, "laila", "/belanja");

@@ -15,7 +15,7 @@ import { bersihkanIzin, izinEfektif } from "../auth/izin";
 import { bacaStokObat } from "../stok/baca";
 import { ringkasanAnggaran } from "../uang/ringkasan";
 import { kerjakanAksi, type SesiAksi } from "./aksi";
-import { daftarBerkas, detailBerkas } from "./baca";
+import { daftarBerkas, detailBerkas, penerimaPerTahap } from "./baca";
 import { saranBaru, saranBelanja } from "./saran";
 
 const client = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
@@ -170,6 +170,16 @@ describe("alur belanja rutin: usulan → setuju (PIN) → nota → terima → st
   }));
 });
 
+describe("penerima giliran", () => {
+  it("menyebut orangnya bila satu pemegang paket, dan teleponnya untuk pengingat", () => dalamKlinik(async (c) => {
+    await c.tx.update(pengguna).set({ telepon: "0812-3456-7890" }).where(and(eq(pengguna.klinikId, c.k), eq(pengguna.username, "wisnu")));
+    const p = await penerimaPerTahap(c.tx, c.k);
+    expect(p.diajukan).toMatchObject({ telepon: "0812-3456-7890" });
+    expect(p.diajukan?.nama).toBeTruthy();
+    expect(p.draf?.peran).toBeTruthy();
+  }));
+});
+
 describe("pemisahan tugas dan PIN", () => {
   it("pengaju tidak boleh menyetujui usulannya sendiri bila ada >= 2 pengguna aktif", () => dalamKlinik(async (c) => {
     const { id } = await ajukanDuaObat(c);
@@ -269,6 +279,14 @@ describe("draf: saran SEDIA ✦, ubah, hapus, reset", () => {
     expect(amx.kelompok).toBe("mendesak");
     expect(amx.jumlah).toBe(jumlahSaran({ isiSampai: s.isiSampai, titikPesan: s.titikPesan, stokTersedia: s.stok, d: s.harian }));
     expect(saran.filter((x) => x.kelompok === "mendesak").every((x) => stok.find((y) => y.obatId === x.obatId)!.status === "Hampir habis")).toBe(true);
+  }));
+
+  it("tanggal belanja gabungan boleh dipilih 0 sampai 14 hari, di luar itu ditolak", () => dalamKlinik(async (c) => {
+    const { id } = await c.jalankan(c.laila, "rutin", "baru");
+    await expect(c.jalankan(c.laila, "saran", id, { hari: 15 })).rejects.toBeTruthy();
+    await c.jalankan(c.laila, "saran", id, { hari: 14 });
+    const [b] = await c.tx.select({ tenggat: berkasBelanja.tenggat }).from(berkasBelanja).where(eq(berkasBelanja.id, id));
+    expect(b.tenggat).toBe("2026-11-16"); // SEKARANG 2 Nov + 14 hari
   }));
 
   it("jadwalkan dari saran, ubah, hapus, reset (obat tambahan perawat tetap)", () => dalamKlinik(async (c) => {
