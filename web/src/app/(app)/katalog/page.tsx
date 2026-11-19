@@ -1,3 +1,5 @@
+import { trenTeks } from "../../../lib/rumus/tren";
+import { trenPerKode } from "../../../server/katalog/tren";
 import Link from "next/link";
 import { db } from "../../../db";
 import { FormObat, FormPemasok, FormPenyakit } from "../../../components/katalog/FormKatalog";
@@ -34,6 +36,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
   const href = (o: Record<string, string>) => `/katalog?${new URLSearchParams(Object.entries({ tab, q, semua: satu("semua"), arsip: satu("arsip"), ...o }).filter(([, v]) => v)).toString()}`;
 
   const [penyakit, obat, pemasok] = await Promise.all([daftarPenyakit(db, sesi.klinikId, sekarang), daftarObatKatalog(db, sesi.klinikId, sekarang), daftarPemasokKatalog(db, sesi.klinikId)]);
+  const tren = await trenPerKode(db, sesi.klinikId, penyakit.map((p) => p.kode));
   const aktifObat = obat.filter((o) => o.aktif);
   const aktifPemasok = pemasok.filter((p) => p.aktif);
   const jumlah: Record<Tab, number> = { penyakit: penyakit.filter((p) => p.aktif).length, obat: aktifObat.length, pemasok: aktifPemasok.length };
@@ -69,7 +72,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
               const id = "kode" in x ? x.kode : x.id;
               return (
                 <Link key={id} href={href({ pilih: id, tambah: "" })} className={`kt-kartu${pilih === id ? " on" : ""}`}>
-                  {"kode" in x ? <><div className="between"><b>{x.nama}</b><span className="tag t-abu">{x.kode}</span></div><div className="small muted">{x.medis} · ±{x.perBulan}/bulan</div><div className="chips">{x.paketTeks.slice(0, PAKET_KARTU).map((p) => <span key={p} className="tag t-biru">{p}</span>)}</div></>
+                  {"kode" in x ? <><div className="between"><b>{x.nama}</b><span className="tag t-abu">{x.kode}</span></div><div className="small muted">{x.medis} · ±{x.perBulan}/bulan</div><div className="chips">{tren[x.kode] !== undefined && <span className={`tag ${trenTeks(tren[x.kode]).ai ? "t-ai" : "t-abu"}`}>{trenTeks(tren[x.kode]).teks}</span>}{x.paketTeks.slice(0, PAKET_KARTU).map((p) => <span key={p} className="tag t-biru">{p}</span>)}</div></>
                     : "isi" in x ? <><div className="between"><b>{x.nama}</b><span className={`tag ${x.golongan === "keras" ? "t-merah" : x.golongan === "bebas" ? "t-ok" : "t-biru"}`}>{x.golongan === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[x.golongan]}</span></div><div className="small muted">{x.isi || "—"}</div><div className="between small"><span>Stok <b>{x.stok}</b> {x.satuan}</span><span>{x.harga ? rp(x.harga) : "—"}</span></div></>
                     : <><div className="between"><b>{x.nama}</b><span className={`tag ${x.jenis === "pbf" ? "t-kuning" : "t-biru"}`}>{NAMA_JENIS[x.jenis as JenisPemasok]}</span></div><div className="small muted">{x.alamat ?? "—"}</div><div className="small">{x.lamaKirim === null ? "—" : x.lamaKirim === 0 ? "hari itu" : `±${x.lamaKirim} hari`} · {x.nObat} obat langganan</div></>}
                 </Link>
@@ -84,7 +87,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
             <Link className="btn sm" href={href({ pilih: "", tambah: "" })}>✕ Tutup</Link>
             {panel === "tambah" && <section className="card"><h2>{tab === "obat" ? "Obat baru" : tab === "penyakit" ? "Penyakit baru" : "Tempat beli baru"}</h2>
               {tab === "penyakit" ? <FormPenyakit baru obat={obatPaket} awal={{ kode: "", nama: "", medis: "", pemicu: "", paket: [] }} /> : tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "", npwp: "" }} />}</section>}
-            {panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih && <ProfilPenyakitView k={adaPilih} boleh={boleh} obat={obatPaket} riwayat={riwayatPenyakit} />}
+            {panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih && <ProfilPenyakitView k={adaPilih} tren={tren[adaPilih.kode]} boleh={boleh} obat={obatPaket} riwayat={riwayatPenyakit} />}
             {pObat && <ProfilObatView p={pObat} boleh={boleh} />}
             {pPemasok && <ProfilPemasokView p={pPemasok} boleh={boleh} />}
             {panel === "profil" && tab !== "penyakit" && !pObat && !pPemasok && <section className="card"><p className="muted">Data tidak ditemukan.</p></section>}

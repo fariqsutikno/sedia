@@ -1,3 +1,4 @@
+import { trenTeks } from "../../lib/rumus/tren";
 import { formatNpwp } from "../../lib/pengaturan";
 import Link from "next/link";
 import { rp } from "../../lib/format";
@@ -71,7 +72,7 @@ export function ProfilPemasokView({ p, boleh }: { p: ProfilPemasok; boleh: boole
   );
 }
 
-export function ProfilPenyakitView({ k, boleh, obat, riwayat }: { k: KartuPenyakit; boleh: boolean; obat: ObatPaket[]; riwayat: Perubahan[] }) {
+export function ProfilPenyakitView({ k, boleh, obat, riwayat, tren }: { k: KartuPenyakit; boleh: boolean; obat: ObatPaket[]; riwayat: Perubahan[]; tren?: number }) {
   const kata = k.pemicu.split(" ").filter(Boolean);
   return (
     <section className="card" aria-label={`Profil ${k.nama}`}>
@@ -81,7 +82,7 @@ export function ProfilPenyakitView({ k, boleh, obat, riwayat }: { k: KartuPenyak
         {kata.length ? <div className="chips">{kata.map((x) => <span key={x} className="tag t-abu">{x}</span>)}</div> : <p className="small muted">Belum ada.</p>}</section>
       <section><h3>Paket saran obat</h3><p className="small muted">Muncul sebagai saran SEDIA ✦ di Pemeriksaan. Diatur di sini saja.</p>
         {k.paket.length ? k.paket.map((x) => <div key={x.obatId} className="between"><Link href={`/katalog?tab=obat&pilih=${x.obatId}`}>{x.nama}</Link><span>{x.jumlah} {x.satuan}{x.golongan === "keras" ? " 🔒 tidak disarankan" : ""}</span></div>) : <p className="note">Belum ada paket. Perawat memilih obat sendiri.</p>}</section>
-      <section><h3>Kunjungan</h3><div className="chips"><span className="tag t-biru">±{k.perBulan} kunjungan/bulan</span></div></section>
+      <section><h3>Kunjungan</h3><div className="chips"><span className="tag t-biru">±{k.perBulan} kunjungan/bulan</span>{tren !== undefined && <span className={`tag ${trenTeks(tren).ai ? "t-ai" : "t-abu"}`}>{trenTeks(tren).teks}</span>}</div></section>
       {boleh && k.aktif && <details><summary>Ubah penyakit</summary><FormPenyakit obat={obat} awal={{ id: k.id, kode: k.kode, nama: k.nama, medis: k.medis, pemicu: k.pemicu, paket: k.paket.map((x) => ({ obatId: x.obatId, jumlah: x.jumlah })) }} /></details>}
       <Riwayat daftar={riwayat} />
       {boleh && <TombolArsip jenis="penyakit" id={k.id} aktif={k.aktif} />}
