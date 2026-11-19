@@ -19,6 +19,8 @@ import "../../../styles/stok.css";
 const BAGIAN = ["stok", "opname", "riwayat"] as const;
 const SATU_BULAN_AWAL = 5;
 const SATU_BULAN_AKHIR = 7;
+const TAHUN_AKHIR = 4;
+const BULAN_SETAHUN = 12;
 
 export default async function Stok({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sesi = await wajibHalaman("stok");
@@ -41,6 +43,8 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
   const perluTindak = semua.filter((s) => s.status !== "Cukup").length;
   const jumlahBatch = semua.reduce((n, s) => n + s.batches.length, 0);
   const namaBulan = bulanPenuh(Number(hari.slice(SATU_BULAN_AWAL, SATU_BULAN_AKHIR)));
+  const bulanAngka = Number(hari.slice(SATU_BULAN_AWAL, SATU_BULAN_AKHIR));
+  const bulanDepan = `${bulanPenuh((bulanAngka % BULAN_SETAHUN) + 1)} ${Number(hari.slice(0, TAHUN_AKHIR)) + (bulanAngka === BULAN_SETAHUN ? 1 : 0)}`;
   const tab: [typeof BAGIAN[number], string, number][] = [["stok", "Stok", perluTindak], ...(bisaHitung ? [["opname", bulanIni ? "Opname ✓" : `Opname ${namaBulan}`, 0] as [typeof BAGIAN[number], string, number]] : []), ["riwayat", "Riwayat opname", menunggu]];
   const kalimat = `${semua.length} obat · ${jumlahBatch} batch${terakhir ? ` · opname terakhir ${tglLengkap(terakhir.tanggal)}` : ""}`;
   const aksi = (
@@ -68,8 +72,9 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
       return (
         <>{kepala}{bar}
           <section className="card op-selesai" aria-label="Opname sudah dikerjakan">
-            <span className="tag t-ok">Selesai</span><h2>{bulanIni.judul} sudah dikerjakan</h2>
+            <div className="row"><span className="tag t-ok">Selesai</span><h2>{bulanIni.judul} sudah dikerjakan</h2></div>
             <p>Dihitung {tglLengkap(bulanIni.tanggal)} {bulanIni.jam} · {n === 0 ? "semua cocok" : bulanIni.status === "menunggu" ? `${n} selisih menunggu persetujuan Keuangan` : `${n} selisih sudah ${bulanIni.status === "ditolak" ? "ditolak" : "disetujui"}`}.</p>
+            <div className="op-berikut"><b>Opname berikutnya: {bulanDepan}</b><div className="small muted">Opname dikerjakan sebulan sekali.</div></div>
             <div className="row"><Link className="btn pri" href={`/stok?bagian=riwayat&id=${bulanIni.id}`}>Lihat hasil</Link><Link className="btn" href="/stok?bagian=opname&tambahan=1">Opname tambahan</Link></div>
             <p className="small muted">Opname tambahan dipakai kalau curiga ada selisih sebelum jadwal, misalnya setelah lemari bocor.</p>
           </section></>

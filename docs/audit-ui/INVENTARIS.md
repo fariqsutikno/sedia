@@ -79,13 +79,13 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] HP: tabel jadi kartu, panel saring jadi laci
 
 ## 4. Stok · PROTO stok.html · APP `components/stok/*`
-- [~] Hero: judul, ringkasan, cari obat/batch, Mulai opname, Lapor rusak / ED (aplikasi menyembunyikan karena belum ada alurnya)
+- [x] Hero (Lapor rusak/ED menyusul: fitur baru), Mulai opname, Lapor rusak / ED (aplikasi menyembunyikan karena belum ada alurnya)
 - [~] Seg: Stok · Opname (bulan) · Riwayat opname (+ penanda)
-- [ ] Tab Stok: chip "Tampilkan" (Perlu ditindak, Hampir habis, Pakai dulu, Lewat ED, Semua obat), baris obat (nama, golongan · rak, jumlah, status + keterangan, panah), kosong, hasil cari (obat dan batch)
-- [ ] Panel batch kanan: judul obat, daftar batch (ED, sisa, status), kelompok "yang kedaluwarsa duluan diambil dulu", Keluar-masuk 7 hari, aksi Pindah ke karantina, Koreksi jumlah, Lapor rusak/ED · APP `PanelBatch` (HP: jadi laci)
-- [ ] Tab Opname keadaan belum mulai / sudah dikerjakan ("Lihat hasil", "Opname tambahan")
-- [ ] Opname sedang dihitung: filter Belum dihitung/Selisih/Semua, baris (jumlah ±, ✓ Cocok, alasan selisih), mode satu per satu (Sebelumnya/✓ Cocok, lanjut/Berikutnya), kolom catatan, ringkasan, Ajukan selisih ke keuangan / Simpan hasil · APP `FormOpname`
-- [ ] Tab Riwayat opname: daftar kiri + rincian kanan ("Yang beda", alur status, Setujui selisih, baris batch), keadaan kosong · APP `RiwayatOpname`
+- [x] Tab Stok: chip "Tampilkan" (Perlu ditindak, Hampir habis, Pakai dulu, Lewat ED, Semua obat), baris obat (nama, golongan · rak, jumlah, status + keterangan, panah), kosong, hasil cari (obat dan batch)
+- [x] Panel batch kanan (tombol Koreksi jumlah/Lapor rusak menyusul: fitur baru): judul obat, daftar batch (ED, sisa, status), kelompok "yang kedaluwarsa duluan diambil dulu", Keluar-masuk 7 hari, aksi Pindah ke karantina, Koreksi jumlah, Lapor rusak/ED · APP `PanelBatch` (HP: jadi laci)
+- [x] Tab Opname keadaan belum mulai / sudah dikerjakan ("Lihat hasil", "Opname tambahan")
+- [x] Opname sedang dihitung: filter Belum dihitung/Selisih/Semua, baris (jumlah ±, ✓ Cocok, alasan selisih), mode satu per satu (Sebelumnya/✓ Cocok, lanjut/Berikutnya), kolom catatan, ringkasan, Ajukan selisih ke keuangan / Simpan hasil · APP `FormOpname`
+- [x] Tab Riwayat opname: daftar kiri + rincian kanan ("Yang beda", alur status, Setujui selisih, baris batch), keadaan kosong · APP `RiwayatOpname`
 - [ ] Dialog Lapor rusak/ED dan Koreksi jumlah (obat, batch, jumlah, alasan, Ajukan) · APP belum ada
 - [ ] Opname: penyesuaian tampil di Biaya/Laporan
 
