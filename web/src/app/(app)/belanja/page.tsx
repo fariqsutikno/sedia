@@ -54,14 +54,14 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
     tahunBerkasTersedia(db, klinikId, sekarang),
     daftarTempatBeli(db, klinikId),
     bacaBatasTalangan(db, klinikId),
-    perawat ? saranBelanja(db, klinikId, sekarang) : Promise.resolve([]),
+    saranBelanja(db, klinikId, sekarang),
   ]);
   const peran = Object.fromEntries(Object.entries(penerima).map(([t, p]) => [t, p.nama ?? p.peran])) as Partial<Record<Tahap, string>>;
   const tampilId = buka ?? daftar.baris[0]?.id;
   const detail = tampilId ? await detailBerkas(db, klinikId, tampilId) : null;
 
   const hari = hariIni(sekarang);
-  const saran: SaranTampil[] = saranSemua.filter((s) => !s.sudahAda).map((s) => ({
+  const saran: SaranTampil[] = (perawat ? saranSemua : []).filter((s) => !s.sudahAda).map((s) => ({
     obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, jumlah: s.jumlah, kelompok: s.kelompok, harga: s.harga,
     hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, lamaTunggu: s.lamaTunggu, rinci: s.rinci,
     batasTanggal: s.batasAjukanHari === null ? null : tambahHari(hari, s.batasAjukanHari), batasHari: s.batasAjukanHari,
@@ -70,7 +70,8 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
     obatId: s.obatId, nama: s.nama, satuan: s.satuan, stok: s.stok, hariCukup: Number.isFinite(s.hariCukup) ? s.hariCukup : null, harga: s.harga, saran: s.kelompok === "tahan" ? 0 : s.jumlah,
   }));
   const belanjaMendesak = { pilihan, mendesakIds: saran.filter((s) => s.kelompok === "mendesak").map((s) => s.obatId), tempat, batas };
-  const konteks: KonteksBerkas = { izin, sekarang, peran, penerima, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, pilihan, saran, tempat, belanjaMendesak };
+  const kelompok = Object.fromEntries(saranSemua.map((s) => [s.obatId, s.kelompok]));
+  const konteks: KonteksBerkas = { izin, sekarang, peran, penerima, kelompok, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, pilihan, saran, tempat, belanjaMendesak };
 
   return (
     <>

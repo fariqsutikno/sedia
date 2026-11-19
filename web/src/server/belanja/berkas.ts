@@ -1,3 +1,4 @@
+import { tglPendek } from "../../lib/tanggal";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Tx } from "../../db";
 import { barisBelanja, berkasBelanja } from "../../db/schema/belanja";
@@ -59,7 +60,7 @@ export async function susunDariSaran(tx: Tx, p: Pelaku, berkasId: string | null,
   await tx.update(berkasBelanja).set({ tenggat, ...jejakUbah(berkasBelanja, p.penggunaId) }).where(eq(berkasBelanja.id, berkas.id));
   await catatBerkas(tx, berkas, null, kelompok === "mendesak"
     ? "Menyusun pengajuan mendesak: stok habis sebelum barang sempat datang"
-    : `Menyusun belanja gabungan dari stok, pemakaian, dan waktu tunggu; diajukan paling lambat ${tenggat}`);
+    : `Menyusun belanja gabungan dari stok, pemakaian, dan waktu tunggu; diajukan paling lambat ${tglPendek(tenggat)}`);
   return { ...berkas, tenggat };
 }
 

@@ -14,16 +14,18 @@ import { Draf, type BarisDraf, type ObatPilihan } from "./Draf";
 import { KartuSaran, type SaranTampil } from "./KartuSaran";
 import type { BeliMendesakProps } from "./BeliMendesak";
 import { GILIRAN_ANDA, GILIRAN_DRAF_KOSONG, JENIS_LABEL, LANGKAH_AKTIF, LANGKAH_JEJAK, MENUNGGU, PUTUSAN_LABEL, STATUS_BELI_LABEL, STATUS_BELI_WARNA, TAG_BAYAR_KELAS, type Tahap } from "./label";
+import { Legenda, PerKelompok, type KelompokObat } from "./KelompokBaris";
 import { Putusan, type BarisPutusan } from "./Putusan";
 import { Terima, type NotaTerima } from "./Terima";
 import type { Tempat } from "./PilihTempat";
 
 export type KonteksBerkas = {
-  izin: IzinPenuh; sekarang: Date; peran: Partial<Record<Tahap, string>>; penerima: Partial<Record<Tahap, Penerima>>; sisaAnggaran: number | null;
+  izin: IzinPenuh; sekarang: Date; peran: Partial<Record<Tahap, string>>; kelompok: KelompokObat; penerima: Partial<Record<Tahap, Penerima>>; sisaAnggaran: number | null;
   pilihan: ObatPilihan[]; saran: SaranTampil[]; tempat: Tempat[]; belanjaMendesak: BeliMendesakProps;
 };
 
 const tanggalDari = (d: Date) => hariIni(d);
+const BULAN_AWAL = 5, BULAN_AKHIR = 7; // posisi bulan dalam "2026-11-19"
 
 function Jejak({ d }: { d: DetailBerkas }) {
   const langkah = LANGKAH_JEJAK[d.berkas.jenis];
@@ -39,22 +41,44 @@ function Jejak({ d }: { d: DetailBerkas }) {
   );
 }
 
-function DaftarBaca({ d }: { d: DetailBerkas }) {
+function BarisBaca({ d, b }: { d: DetailBerkas; b: DetailBerkas["baris"][number] }) {
+  const susun = d.berkas.tahap === "draf" || d.berkas.tahap === "diajukan";
   return (
-    <div className="bl-daftar">
-      {d.baris.map((b) => (
-        <div key={b.id} className={`bl-obr bl-baca ${b.putusan === "tunda" && d.berkas.tahap !== "draf" && d.berkas.tahap !== "diajukan" ? "bl-tunda" : ""}`}>
-          <div className="bl-obr-nama"><b>{b.asal === "sedia" && "✦ "}<NamaProfil jenis="obat" id={b.obatId}>{b.nama}</NamaProfil></b>
-            <div className="small muted">{b.alasan}{b.putusan !== "setuju" && b.alasanPutusan ? ` · alasan: ${b.alasanPutusan}` : ""}</div></div>
-          <div className="bl-uang">{b.qty !== b.qtyDisetujui && d.berkas.tahap !== "draf" && d.berkas.tahap !== "diajukan" ? <><s>{b.qty}</s> → {b.qtyDisetujui}</> : b.qty} {b.satuan}</div>
-          {d.berkas.tahap !== "draf" && d.berkas.tahap !== "diajukan" && d.berkas.jenis !== "talangan" && (
-            <span className={`tag ${STATUS_BELI_WARNA[b.status]}`}>{b.putusan === "tunda" ? PUTUSAN_LABEL.tunda : STATUS_BELI_LABEL[b.status]}</span>
-          )}
-          <div className="bl-uang"><b className={b.putusan === "tunda" ? "bl-coret" : ""}>{rp((d.berkas.tahap === "draf" || d.berkas.tahap === "diajukan" || b.putusan === "tunda" ? b.qty : b.qtyDisetujui) * b.harga)}</b></div>
-        </div>
-      ))}
+    <div key={b.id} className={`bl-obr bl-baca ${b.putusan === "tunda" && !susun ? "bl-tunda" : ""}`}>
+      <div className="bl-obr-nama"><b>{b.asal === "sedia" && "✦ "}<NamaProfil jenis="obat" id={b.obatId}>{b.nama}</NamaProfil></b>
+        <div className="small muted">{b.alasan}{b.putusan !== "setuju" && b.alasanPutusan ? ` · alasan: ${b.alasanPutusan}` : ""}</div></div>
+      <div className="bl-uang">{b.qty !== b.qtyDisetujui && !susun ? <><s>{b.qty}</s> → {b.qtyDisetujui}</> : b.qty} {b.satuan}</div>
+      {!susun && d.berkas.jenis !== "talangan" && (
+        <span className={`tag ${STATUS_BELI_WARNA[b.status]}`}>{b.putusan === "tunda" ? PUTUSAN_LABEL.tunda : STATUS_BELI_LABEL[b.status]}</span>
+      )}
+      <div className="bl-uang"><b className={b.putusan === "tunda" ? "bl-coret" : ""}>{rp((susun || b.putusan === "tunda" ? b.qty : b.qtyDisetujui) * b.harga)}</b></div>
     </div>
   );
+}
+
+const KEPUTUSAN_GRUP = { setuju: ["Disetujui", "t-ok"], kurang: ["Dikurangi", "t-kuning"], tunda: ["Ditunda", "t-abu"] } as const;
+
+/** Mode baca: sebelum disetujui dikelompokkan menurut sisa hari stok; sesudah selesai menurut putusan keuangan. */
+function DaftarBaca({ d, kelompok }: { d: DetailBerkas; kelompok: KelompokObat }) {
+  const tahap = d.berkas.tahap;
+  const adaSedia = d.baris.some((b) => b.asal === "sedia");
+  if (tahap === "draf" || tahap === "diajukan") {
+    return <>{adaSedia && <Legenda />}<PerKelompok baris={d.baris} kelompok={kelompok} tampil={(b) => <BarisBaca key={b.id} d={d} b={b} />} /></>;
+  }
+  if (tahap === "selesai" && d.berkas.jenis !== "talangan") {
+    return (
+      <>{(Object.keys(KEPUTUSAN_GRUP) as (keyof typeof KEPUTUSAN_GRUP)[]).map((p) => {
+        const isi = d.baris.filter((b) => b.putusan === p);
+        return isi.length ? (
+          <div key={p} className="bl-kelompok">
+            <div className="bl-ghead"><h3><span className={`tag ${KEPUTUSAN_GRUP[p][1]}`}>{KEPUTUSAN_GRUP[p][0]}</span> · {isi.length}</h3></div>
+            <div className="bl-daftar">{isi.map((b) => <BarisBaca key={b.id} d={d} b={b} />)}</div>
+          </div>
+        ) : null;
+      })}</>
+    );
+  }
+  return <div className="bl-daftar">{d.baris.map((b) => <BarisBaca key={b.id} d={d} b={b} />)}</div>;
 }
 
 function NotaBaca({ d, bolehKoreksi, bolehGanti }: { d: DetailBerkas; bolehKoreksi: boolean; bolehGanti: boolean }) {
@@ -141,17 +165,17 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
         ? <>
           <Tenggat d={d} sekarang={k.sekarang} />
           {belumAdaBaris && berkas.jenis !== "talangan" && <KartuSaran berkasId={berkas.id} jenis={berkas.jenis === "mendesak" ? "mendesak" : "rutin"} saran={k.saran} hari={tanggalDari(k.sekarang)} belanjaMendesak={k.belanjaMendesak} />}
-          <Draf berkasId={berkas.id} baris={barisDraf} dihapus={d.dihapusSedia} pilihan={k.pilihan.filter((o) => !d.baris.some((b) => b.obatId === o.obatId))}
+          <Draf berkasId={berkas.id} baris={barisDraf} dihapus={d.dihapusSedia} kelompok={k.kelompok} pilihan={k.pilihan.filter((o) => !d.baris.some((b) => b.obatId === o.obatId))}
             sisaAnggaran={k.sisaAnggaran} ada={!belumAdaBaris} bisaReset={d.baris.some((b) => b.asal === "sedia" && b.qty !== b.qtyAwal)} />
         </>
-        : belumAdaBaris ? <p className="muted">Belum ada obat.</p> : <DaftarBaca d={d} />)}
-      {tahap === "diajukan" && (giliran ? <Putusan berkasId={berkas.id} baris={barisPutusan} sisaAnggaran={k.sisaAnggaran} pengaju={pengaju} /> : <DaftarBaca d={d} />)}
+        : belumAdaBaris ? <p className="muted">Belum ada obat.</p> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
+      {tahap === "diajukan" && (giliran ? <Putusan berkasId={berkas.id} baris={barisPutusan} sisaAnggaran={k.sisaAnggaran} pengaju={pengaju} kelompok={k.kelompok} /> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
       {tahap === "disetujui" && <Belanja berkasId={berkas.id} baris={barisBelanja} tempat={k.tempat} namaPembayar={pengaju} bisaKerja={giliran} />}
       {tahap === "dibelanjakan" && (
         <>
           {giliran && notaTerima.length > 0 && <Terima berkasId={berkas.id} nota={notaTerima} />}
           <NotaBaca d={{ ...d, nota: giliran ? d.nota.filter((n) => n.diterimaPada) : d.nota }} bolehKoreksi={bolehKoreksi} bolehGanti={false} />
-          {!giliran && <DaftarBaca d={d} />}
+          {!giliran && <DaftarBaca d={d} kelompok={k.kelompok} />}
         </>
       )}
       {tahap === "selesai" && (
@@ -163,10 +187,13 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
           </div>
           <h3>Nota</h3>
           <NotaBaca d={d} bolehKoreksi={bolehKoreksi} bolehGanti={bolehGanti} />
-          <DaftarBaca d={d} />
+          <DaftarBaca d={d} kelompok={k.kelompok} />
+          {berkas.jenis !== "talangan" && levelCukup(k.izin.persetujuan_pesanan, "setujui") && (
+            <div><Link className="btn" href={`/anggaran?lpj=${Number(tanggalDari(berkas.createdAt).slice(BULAN_AWAL, BULAN_AKHIR))}`}>Lihat di laporan pertanggungjawaban</Link></div>
+          )}
         </div>
       )}
-      {tahap === "talangan" && <><DaftarBaca d={d} /><NotaBaca d={d} bolehKoreksi={false} bolehGanti={giliran} /><p className="small muted">{d.baris[0]?.alasan ?? "Mendesak"} · barang sudah masuk stok</p></>}
+      {tahap === "talangan" && <><DaftarBaca d={d} kelompok={k.kelompok} /><NotaBaca d={d} bolehKoreksi={false} bolehGanti={giliran} /><p className="small muted">{d.baris[0]?.alasan ?? "Mendesak"} · barang sudah masuk stok</p></>}
 
       <details className="bl-riwayat" open={tahap === "selesai"}>
         <summary>Riwayat pengajuan · {d.riwayat.length}</summary>

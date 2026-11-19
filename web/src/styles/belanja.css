@@ -121,3 +121,8 @@
 .bl-kanan-kartu>.bl-kembali:not(:last-child)+*{margin-top:0}
 
 .bl-giliran.lain{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bl-kelompok{display:grid;gap:8px}
+.bl-ghead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px}
+.bl-ghead h3{margin:0;font-size:14px;line-height:22px;font-weight:800}
+.bl-ghead-aksi{margin-left:auto}
+.bl-legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--ink-muted)}

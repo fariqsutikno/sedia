@@ -5,6 +5,7 @@ import { jumlahDisetujui, kurangiBawaan, type Putusan as JenisPutusan } from "..
 import { NamaProfil } from "../shell/LaciProfil";
 import { DialogAksi, TombolDialog } from "./DialogAksi";
 import { kirimAksi } from "./kirim";
+import { Legenda, PerKelompok, type KelompokObat } from "./KelompokBaris";
 import { PUTUSAN_LABEL } from "./label";
 
 export type BarisPutusan = {
@@ -19,13 +20,14 @@ const ALASAN_KEMBALI = ["Melebihi sisa anggaran", "Tunggu pencairan dari pusat",
 const JENIS: JenisPutusan[] = ["setuju", "kurang", "tunda"];
 
 /** Tahap Diajukan, Keuangan: putusan per baris (setujui, kurangi, tunda), lalu setujui dengan PIN atau kembalikan. */
-export function Putusan({ berkasId, baris, sisaAnggaran, pengaju }: { berkasId: string; baris: BarisPutusan[]; sisaAnggaran: number | null; pengaju: string }) {
+export function Putusan({ berkasId, baris, sisaAnggaran, pengaju, kelompok }: { berkasId: string; baris: BarisPutusan[]; sisaAnggaran: number | null; pengaju: string; kelompok: KelompokObat }) {
   const awal = (): Record<string, Keputusan> => Object.fromEntries(baris.map((b) => [b.id, { putusan: "setuju" as const, qty: b.qty, alasan: "" }]));
   const [k, setK] = useState(awal);
   const [alasanKembali, setAlasanKembali] = useState("");
   const atur = (id: string, u: Partial<Keputusan>) => setK((s) => ({ ...s, [id]: { ...s[id], ...u } }));
   const pilih = (b: BarisPutusan, p: JenisPutusan) => atur(b.id, { putusan: p, qty: p === "kurang" ? kurangiBawaan(b.qty) : b.qty, alasan: "" });
 
+  const setKelompok = (isi: BarisPutusan[], p: JenisPutusan) => setK((s) => ({ ...s, ...Object.fromEntries(isi.map((b) => [b.id, { putusan: p, qty: b.qty, alasan: "" }])) }));
   const usulan = baris.reduce((s, b) => s + b.qty * b.harga, 0);
   const setuju = baris.reduce((s, b) => s + (k[b.id].putusan === "tunda" ? 0 : jumlahDisetujui(k[b.id].putusan, b.qty, k[b.id].qty) * b.harga), 0);
   const hitung = (p: JenisPutusan) => baris.filter((b) => k[b.id].putusan === p).length;
@@ -42,12 +44,14 @@ export function Putusan({ berkasId, baris, sisaAnggaran, pengaju }: { berkasId: 
         <div className="card"><div className="small muted">Sisa anggaran sesudahnya</div><b className={lebih ? "bl-merah" : ""}>{sisaAnggaran === null ? "—" : rp(sisaAnggaran - setuju)}</b></div>
       </div>
       <div className="row"><span className="tag t-ok">Disetujui {hitung("setuju")}</span><span className="tag t-kuning">Dikurangi {hitung("kurang")}</span><span className="tag t-abu">Ditunda {hitung("tunda")}</span>
-        <span className="bl-spasi" />
-        <button type="button" className="btn sm" onClick={() => setK(Object.fromEntries(baris.map((b) => [b.id, { putusan: "setuju" as const, qty: b.qty, alasan: "" }])))}>Setujui semua</button>
-        <button type="button" className="btn sm" onClick={() => setK(Object.fromEntries(baris.map((b) => [b.id, { putusan: "tunda" as const, qty: b.qty, alasan: "" }])))}>Tunda semua</button>
       </div>
-      <div className="bl-daftar">
-        {baris.map((b) => {
+      {baris.some((b) => b.asal === "sedia") && <Legenda />}
+      <PerKelompok baris={baris} kelompok={kelompok}
+        aksi={(_k, isi) => (<>
+          <button type="button" className="btn sm" onClick={() => setKelompok(isi, "setuju")}>Setujui semua</button>
+          <button type="button" className="btn sm" onClick={() => setKelompok(isi, "tunda")}>Tunda semua</button>
+        </>)}
+        tampil={(b) => {
           const p = k[b.id];
           return (
             <div key={b.id} className={`bl-obr bl-putusan ${p.putusan === "tunda" ? "bl-tunda" : ""}`}>
@@ -71,8 +75,7 @@ export function Putusan({ berkasId, baris, sisaAnggaran, pengaju }: { berkasId: 
               )}
             </div>
           );
-        })}
-      </div>
+        }} />
       <div className="bl-aksi">
         <div className="row">
           <TombolDialog label="Kembalikan ke perawat" kelas="bl-bahaya" dialog={(tutup) => (

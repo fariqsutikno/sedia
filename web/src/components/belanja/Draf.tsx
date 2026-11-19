@@ -1,4 +1,5 @@
 "use client";
+import { Legenda, PerKelompok, type KelompokObat } from "./KelompokBaris";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { rp, angka } from "../../lib/format";
@@ -97,8 +98,8 @@ function DialogTambah({ o, berkasId, onTutup }: { o: ObatPilihan; berkasId: stri
 }
 
 /** Tahap Draf, Perawat: daftar usulan yang bisa diubah, tambah obat, reset ke saran, ajukan. */
-export function Draf({ berkasId, baris, dihapus, pilihan, sisaAnggaran, ada, bisaReset }: {
-  berkasId: string; baris: BarisDraf[]; dihapus: string[]; pilihan: ObatPilihan[]; sisaAnggaran: number | null; ada: boolean; bisaReset: boolean;
+export function Draf({ berkasId, baris, dihapus, pilihan, sisaAnggaran, ada, bisaReset, kelompok }: {
+  kelompok: KelompokObat; berkasId: string; baris: BarisDraf[]; dihapus: string[]; pilihan: ObatPilihan[]; sisaAnggaran: number | null; ada: boolean; bisaReset: boolean;
 }) {
   const nilai = baris.reduce((s, b) => s + b.qty * b.harga, 0);
   const sedia = baris.filter((b) => b.asal === "sedia" && b.qty > 0);
@@ -109,7 +110,8 @@ export function Draf({ berkasId, baris, dihapus, pilihan, sisaAnggaran, ada, bis
           <div className="small">{sedia.length} obat, {rp(sedia.reduce((s, b) => s + b.qty * b.harga, 0))}. Buka &quot;Kenapa?&quot; untuk hitungannya. Perubahan Anda terlihat oleh keuangan.</div></div>
       )}
       {!ada && <p className="muted">Belum ada obat. Minta usulan dari SEDIA di atas atau tambah obat sendiri.</p>}
-      <div className="bl-daftar">{baris.map((b) => <BarisUsulan key={`${b.id}-${b.qty}`} b={b} berkasId={berkasId} />)}</div>
+      {sedia.length > 0 && <Legenda />}
+      <PerKelompok baris={baris} kelompok={kelompok} tampil={(b) => <BarisUsulan key={`${b.id}-${b.qty}`} b={b} berkasId={berkasId} />} />
       {dihapus.length > 0 && <p className="small muted">Dihapus: {dihapus.join(", ")}</p>}
       <TambahObat pilihan={pilihan} berkasId={berkasId} />
       <div className="bl-aksi">
