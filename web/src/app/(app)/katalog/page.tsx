@@ -2,7 +2,8 @@ import { trenTeks } from "../../../lib/rumus/tren";
 import { trenPerKode } from "../../../server/katalog/tren";
 import Link from "next/link";
 import { db } from "../../../db";
-import { FormObat, FormPemasok, FormPenyakit } from "../../../components/katalog/FormKatalog";
+import { FormObat, FormPemasok } from "../../../components/katalog/FormKatalog";
+import { FormPenyakit } from "../../../components/katalog/FormPenyakit";
 import { ProfilObatView, ProfilPemasokView, ProfilPenyakitView } from "../../../components/katalog/Profil";
 import { Hero } from "../../../components/shell/Hero";
 import { Ikon } from "../../../components/shell/Ikon";
@@ -86,7 +87,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
           <aside className="kt-panel" aria-label="Profil">
             <Link className="btn sm" href={href({ pilih: "", tambah: "" })}>✕ Tutup</Link>
             {panel === "tambah" && <section className="card"><h2>{tab === "obat" ? "Obat baru" : tab === "penyakit" ? "Penyakit baru" : "Tempat beli baru"}</h2>
-              {tab === "penyakit" ? <FormPenyakit baru obat={obatPaket} awal={{ kode: "", nama: "", medis: "", pemicu: "", paket: [] }} /> : tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "", npwp: "" }} />}</section>}
+              {tab === "penyakit" ? <FormPenyakit baru obat={obatPaket} kodeAda={penyakit.map((p) => p.kode)} awal={{ kode: "", nama: "", medis: "", pemicu: "", paket: [] }} /> : tab === "obat" ? <FormObat baru awal={{ nama: "", zat: "", kekuatan: "", bentuk: "", satuan: "tablet", golongan: "bebas" }} /> : <FormPemasok baru awal={{ nama: "", jenis: "apotek_rekanan", telepon: "", alamat: "", minOrder: "", lamaKirim: "", npwp: "" }} />}</section>}
             {panel === "profil" && tab === "penyakit" && typeof adaPilih === "object" && adaPilih && <ProfilPenyakitView k={adaPilih} tren={tren[adaPilih.kode]} boleh={boleh} obat={obatPaket} riwayat={riwayatPenyakit} />}
             {pObat && <ProfilObatView p={pObat} boleh={boleh} />}
             {pPemasok && <ProfilPemasokView p={pPemasok} boleh={boleh} />}

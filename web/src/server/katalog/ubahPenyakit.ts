@@ -2,13 +2,13 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Tx } from "../../db";
 import { obat } from "../../db/schema/obat";
 import { penyakit, penyakitPaket } from "../../db/schema/penyakit";
+import { BENTUK_KODE as FORMAT_KODE } from "../../lib/icd";
 import { bersihTeks } from "../../lib/katalog";
 import { catatAktivitas } from "../audit/catat";
 import { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
 import type { SesiKatalog } from "./ubah";
 
-const FORMAT_KODE = /^[A-Z]\d{2}(\.\d{1,2})?$/;
 const MAKS_NAMA = 120;
 const MAKS_PEMICU = 300;
 const MAKS_PAKET = 12;

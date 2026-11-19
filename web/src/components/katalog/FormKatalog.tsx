@@ -18,7 +18,7 @@ async function kirim(jenis: string, aksi: string, badan: object): Promise<string
     return isi.id as string;
   } catch { toast(PESAN_GAGAL); return null; }
 }
-function useSimpan(jenis: "obat" | "pemasok" | "penyakit", tab: string) {
+export function useSimpan(jenis: "obat" | "pemasok" | "penyakit", tab: string) {
   const router = useRouter();
   /** `keProfil`: pindah ke profil item baru; penyakit dibuka menurut kodenya, yang lain menurut id. */
   return async (aksi: string, badan: object, keProfil: boolean | string = false) => {
@@ -86,33 +86,3 @@ export function TombolArsip({ jenis, id, aktif }: { jenis: "obat" | "pemasok" | 
 }
 
 export type ObatPaket = { id: string; nama: string; satuan: string };
-type AwalPenyakit = { id?: string; kode: string; nama: string; medis: string; pemicu: string; paket: { obatId: string; jumlah: number }[] };
-const JUMLAH_BAWAAN_PAKET = 6;
-/** Nama, kata keluhan pemicu, dan paket saran obat. Obat keras tidak ada di pilihan (aturan tetap). Kode tidak bisa diubah sesudah dibuat. */
-export function FormPenyakit({ awal, baru, obat }: { awal: AwalPenyakit; baru?: boolean; obat: ObatPaket[] }) {
-  const simpan = useSimpan("penyakit", "penyakit");
-  const [f, setF] = useState(awal);
-  const nama = (id: string) => obat.find((o) => o.id === id);
-  const ubahJumlah = (id: string, n: number) => setF({ ...f, paket: f.paket.map((p) => (p.obatId === id ? { ...p, jumlah: Math.max(1, Math.floor(n) || 1) } : p)) });
-  const sisa = obat.filter((o) => !f.paket.some((p) => p.obatId === o.id));
-  return (
-    <form className="kt-form" onSubmit={(e) => { e.preventDefault(); void simpan(baru ? "tambah" : "ubah", { id: f.id, kode: f.kode, nama: f.nama, medis: f.medis, pemicu: f.pemicu, paket: f.paket.map((p) => ({ obat_id: p.obatId, jumlah: p.jumlah })) }, baru ? f.kode.trim().toUpperCase() : false); }}>
-      {baru && <div className="field"><label htmlFor="kt-kode">Kode ICD-10</label><input id="kt-kode" value={f.kode} onChange={(e) => setF({ ...f, kode: e.target.value.toUpperCase() })} placeholder="mis. J06.9" required pattern="[A-Za-z]\d{2}(\.\d{1,2})?" autoComplete="off" />
-        <p className="small muted">Satu huruf, dua angka, boleh titik dan 1–2 angka. Ragu? Pakai R69 Belum pasti. Kode tidak bisa diubah sesudah dibuat.</p></div>}
-      <div className="kt-dua"><div className="field"><label htmlFor="kt-pnm">Nama di UKK</label><input id="kt-pnm" value={f.nama} onChange={(e) => setF({ ...f, nama: e.target.value })} placeholder="mis. Batuk pilek" required /></div>
-        <div className="field"><label htmlFor="kt-pmd">Nama medis</label><input id="kt-pmd" value={f.medis} onChange={(e) => setF({ ...f, medis: e.target.value })} placeholder="mis. ISPA" required /></div></div>
-      <div className="field"><label htmlFor="kt-pmc">✦ Kata keluhan pemicu</label><input id="kt-pmc" value={f.pemicu} onChange={(e) => setF({ ...f, pemicu: e.target.value })} placeholder="mis. batuk pilek meler" />
-        <p className="small muted">Kata yang biasa diucapkan pasien, dipisah spasi. Kalau keluhan memuat kata ini, penyakit ini disarankan paling depan di Pemeriksaan. Hindari kata umum seperti “sakit”.</p></div>
-      <div className="field"><b>Paket saran obat</b><p className="small muted">Muncul sebagai saran SEDIA ✦ di Pemeriksaan. Diatur di sini saja.</p>
-        {f.paket.length ? f.paket.map((p) => (
-          <div key={p.obatId} className="between kt-paket"><span>{nama(p.obatId)?.nama ?? "Obat"}</span>
-            <span className="row"><input type="number" min={1} value={p.jumlah} aria-label={`Jumlah ${nama(p.obatId)?.nama ?? ""}`} onChange={(e) => ubahJumlah(p.obatId, Number(e.target.value))} /><span className="small muted">{nama(p.obatId)?.satuan}</span>
-              <button type="button" className="btn sm" aria-label={`Hapus ${nama(p.obatId)?.nama ?? "obat"}`} onClick={() => setF({ ...f, paket: f.paket.filter((x) => x.obatId !== p.obatId) })}>Hapus</button></span></div>
-        )) : <p className="small muted">Belum ada paket. Perawat memilih obat sendiri.</p>}
-        <select aria-label="Tambah obat ke paket" value="" onChange={(e) => { if (e.target.value) setF({ ...f, paket: [...f.paket, { obatId: e.target.value, jumlah: JUMLAH_BAWAAN_PAKET }] }); }}>
-          <option value="">+ Tambah obat…</option>{sisa.map((o) => <option key={o.id} value={o.id}>{o.nama}</option>)}</select>
-        <p className="small muted">Obat keras tidak bisa masuk paket saran.</p></div>
-      <button className="btn pri sm">{baru ? "Tambah penyakit" : "Simpan"}</button><Toast />
-    </form>
-  );
-}

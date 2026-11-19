@@ -58,6 +58,27 @@ test("Keuangan: membaca saja, tanpa tombol tambah, ubah, arsip; API menolak", as
   expect(r.status()).toBe(403);
 });
 
+test("Penyakit baru: ketik keluhan sehari-hari, pilih saran ICD, kolom terisi, lalu simpan", async ({ page }) => {
+  await masukSebagai(page, "laila", "/katalog?tab=penyakit");
+  await page.getByRole("link", { name: "+ Tambah penyakit" }).click();
+  await expect(page.getByLabel("Kode ICD-10")).toBeFocused();
+  await page.getByRole("button", { name: "Tambah penyakit", exact: true }).click();
+  await expect(page.getByText("Kode ICD-10 contohnya J06.9.")).toBeVisible();
+  await page.getByLabel("Kode ICD-10").fill("xyz");
+  await page.getByLabel("Kode ICD-10").fill("gatal");
+  await page.getByRole("group", { name: "Saran dari daftar bantu" }).getByRole("button", { name: /L29\.9/ }).click();
+  await expect(page.getByLabel("Kode ICD-10")).toHaveValue("L29.9");
+  await expect(page.getByLabel("Nama di UKK")).toHaveValue("Gatal");
+  await expect(page.getByLabel("Nama medis")).toHaveValue("Pruritus");
+  await expect(page.getByLabel("Kata keluhan pemicu")).toHaveValue("gatal");
+  await page.getByLabel("Nama di UKK").fill("Gatal uji");
+  await page.getByRole("button", { name: "Tambah penyakit", exact: true }).click();
+  await expect(page).toHaveURL(/pilih=L29\.9/);
+  await expect(page.getByRole("heading", { name: "Gatal uji" })).toBeVisible();
+  await page.getByRole("button", { name: "Arsipkan" }).click();
+  await expect(page.getByText("Diarsipkan").first()).toBeVisible();
+});
+
 test("Penyakit: Perawat menambah, mengubah kata pemicu dan paket, mengarsipkan; Keuangan hanya membaca", async ({ page }) => {
   await masukSebagai(page, "laila", "/katalog?tab=penyakit");
   await expect(page.getByText("Batuk pilek").first()).toBeVisible();

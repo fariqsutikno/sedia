@@ -17,3 +17,20 @@
 .kt-tab{flex:0 1 auto}
 .kt-halaman .hero-row .cari{flex-basis:100%}
 .kt-halaman .card>.btn.sm{margin-top:10px;margin-right:8px}
+/* Form Penyakit: bagian ber-judul, saran ICD, panduan (target sentuh ≥44px) */
+.kt-form-penyakit .btn,.kt-form-penyakit input,.kt-form-penyakit select{min-height:44px}
+.kt-bagian{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
+.kt-bagian:first-child{border-top:0;padding-top:0}
+.kt-bagian h3{margin:0;font-size:15px}
+.kt-label{font-weight:600;font-size:13px}.kt-kode-tetap{font-size:18px}
+.kt-galat{margin:0;color:var(--danger);font-size:13px;font-weight:600}.kt-galat:empty{display:none}
+.kt-saran{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-md);background:#fff;overflow:hidden}
+.kt-saran>p{margin:0;padding:10px 12px}
+.kt-saran-butir{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.kt-saran-butir:first-child{border-top:0}.kt-saran-butir:hover,.kt-saran-butir:focus-visible{background:var(--primary-tint)}
+.kt-saran-butir b{min-width:52px}.kt-saran-butir .tag{margin-left:auto}
+.kt-panduan{margin-top:6px}.kt-panduan summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.kt-panduan ol{margin:6px 0;padding-left:18px}
+.kt-prompt{white-space:pre-wrap;margin:6px 0;padding:8px;background:var(--primary-tint);border-radius:var(--radius-md);font:inherit;font-size:13px;user-select:all}
+.kt-kata-saran{flex-wrap:wrap;gap:6px;margin-top:4px}.kt-kata-saran .tag{border:0;cursor:pointer;min-height:44px}
+.kt-simpan{padding-top:12px;border-top:1px solid var(--line)}

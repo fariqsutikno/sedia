@@ -7,7 +7,8 @@ import { hariCukupTeks } from "../../lib/rumus/beranda";
 import { tglLengkap } from "../../lib/tanggal";
 import type { KartuPenyakit, Perubahan, ProfilObat, ProfilPemasok } from "../../server/katalog/baca";
 import { KontakPemasok, TagGolongan } from "./BagianProfil";
-import { FormObat, FormPemasok, FormPenyakit, TombolArsip, type ObatPaket } from "./FormKatalog";
+import { FormObat, FormPemasok, TombolArsip, type ObatPaket } from "./FormKatalog";
+import { FormPenyakit } from "./FormPenyakit";
 
 const WAKTU = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
