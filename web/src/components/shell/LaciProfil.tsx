@@ -3,6 +3,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { cariHalaman } from "../../lib/halaman";
 import { tumpukBaru, type IsiLaci, type JenisProfil } from "../../lib/tumpukLaci";
+import { LaciKatalog } from "../katalog/LaciKatalog";
 import { ProfilOrang } from "../mahasiswi/ProfilOrang";
 
 type BukaLaci = (isi: IsiLaci, dariLaci: boolean) => void;
@@ -55,8 +56,7 @@ export function LaciProfil({ halamanBoleh, children }: { halamanBoleh: readonly 
                 {atas.jenis === "orang"
                   // key: laci baru untuk orang lain memuat ulang profil, bukan memakai keadaan orang sebelumnya
                   ? <ProfilOrang key={atas.id} nomor={atas.id} kembali={tumpuk.length > 1 ? () => setTumpuk((t) => t.slice(0, 1)) : undefined} bukaDi={tombolBuka ?? undefined} />
-                  // ponytail: judul saja; isi profil obat, penyakit, pemasok menyusul bersama halaman Katalog
-                  : <h3>{atas.nama}</h3>}
+                  : <LaciKatalog key={`${atas.jenis}:${atas.id}`} jenis={atas.jenis} id={atas.id} />}
               </DalamLaci>
             </div>
           </aside>

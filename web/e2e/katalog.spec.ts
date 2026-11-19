@@ -92,3 +92,41 @@ test("Penyakit: Perawat menambah, mengubah kata pemicu dan paket, mengarsipkan; 
   await expect(page.getByText("Ubah penyakit")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "+ Tambah penyakit" })).toHaveCount(0);
 });
+
+test("Laci profil: nama obat di Stok membuka isi asli, tingkat dua ke pemasok, Kembali, Buka di Katalog, Esc menutup", async ({ page }) => {
+  await masukSebagai(page, "laila", "/stok");
+  await page.locator(".orow").first().click();
+  await page.getByRole("complementary", { name: "Batch obat" }).locator(".nama-profil").click();
+  const laci = page.getByRole("dialog", { name: "Profil" });
+  await expect(laci).toContainText("Stok sekarang");
+  await expect(laci.getByRole("heading", { name: "Tempat beli" })).toBeVisible();
+  await expect(laci.getByText("Memuat…")).toHaveCount(0);
+
+  await laci.locator("table .nama-profil").first().click(); // pemasok: tingkat dua
+  await expect(laci.getByRole("heading", { name: "Harga per obat" })).toBeVisible();
+  await expect(laci.getByRole("heading", { name: "Kontak & alamat" })).toBeVisible();
+  await laci.getByRole("button", { name: "‹ Kembali" }).click();
+  await expect(laci.getByRole("heading", { name: "Tempat beli" })).toBeVisible();
+
+  await laci.getByRole("button", { name: "Buka di Katalog" }).click();
+  await expect(page).toHaveURL(/\/katalog\?tab=obat&pilih=/);
+  await expect(page.getByRole("dialog", { name: "Profil" })).toHaveCount(0);
+
+  await page.goto("/stok");
+  await page.locator(".orow").first().click();
+  await page.getByRole("complementary", { name: "Batch obat" }).locator(".nama-profil").click();
+  await expect(page.getByRole("dialog", { name: "Profil" })).toContainText("Stok sekarang");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Profil" })).toHaveCount(0);
+});
+
+test("Laci profil: galat jaringan tampil berbahasa awam dengan Coba lagi", async ({ page }) => {
+  await masukSebagai(page, "laila", "/stok");
+  await page.route("**/api/v1/katalog/profil/**", (r) => r.abort());
+  await page.locator(".orow").first().click();
+  await page.getByRole("complementary", { name: "Batch obat" }).locator(".nama-profil").click();
+  await expect(page.getByRole("dialog", { name: "Profil" })).toContainText("Terjadi masalah di sistem");
+  await page.unroute("**/api/v1/katalog/profil/**");
+  await page.getByRole("button", { name: "Coba lagi" }).click();
+  await expect(page.getByRole("dialog", { name: "Profil" })).toContainText("Stok sekarang");
+});

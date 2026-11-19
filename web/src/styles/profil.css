@@ -70,3 +70,19 @@ input[type=radio],input[type=checkbox]{accent-color:var(--primary);margin:0}
 .dlg-aksi{justify-content:flex-end}
 @media (max-width:480px){.dlg-aksi .btn,.rwd-aksi .btn{flex:1 1 100%}}
 .dlg-isi{display:grid;gap:12px}
+
+/* Laci profil Katalog (obat, penyakit, pemasok): hanya baca; target sentuh minimal 44px */
+.laci-h button{min-height:44px}
+.laci-h button.x{min-width:44px}
+.laci-b{overscroll-behavior:contain}
+.lk{display:grid;gap:16px}
+.lk h3.lk-judul{font-size:18px;line-height:26px;font-weight:800;margin:0}
+.lk h4{margin:0 0 6px;font-size:15px;line-height:22px;font-weight:800}
+.lk .tbl td{padding:4px 6px}
+.lk .nama-profil{min-height:44px;display:inline-flex;align-items:center;text-align:left}
+.lk .between{align-items:center;gap:8px}
+.lk .btn{min-height:44px}
+.lk td{vertical-align:middle}
+/* Laci di atas panel dan sheet halaman (Stok dan Opname memakai z-index 60 di HP); tetap di bawah toast (70) */
+.laci{z-index:65}
+.tirai:has(+ .laci){z-index:64}

@@ -1,14 +1,14 @@
 import { formatNpwp } from "../../lib/pengaturan";
 import Link from "next/link";
 import { rp } from "../../lib/format";
-import { edBulanTahun, formatHp, NAMA_GOLONGAN, NAMA_JENIS, tautanWa, type GolonganObat, type JenisPemasok } from "../../lib/katalog";
+import { edBulanTahun, NAMA_GOLONGAN, NAMA_JENIS, type JenisPemasok } from "../../lib/katalog";
 import { hariCukupTeks } from "../../lib/rumus/beranda";
 import { tglLengkap } from "../../lib/tanggal";
 import type { KartuPenyakit, Perubahan, ProfilObat, ProfilPemasok } from "../../server/katalog/baca";
+import { KontakPemasok, TagGolongan } from "./BagianProfil";
 import { FormObat, FormPemasok, FormPenyakit, TombolArsip, type ObatPaket } from "./FormKatalog";
 
 const WAKTU = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-const TAG_GOLONGAN: Record<GolonganObat, string> = { bebas: "t-ok", bebas_terbatas: "t-biru", keras: "t-merah" };
 
 function Riwayat({ daftar }: { daftar: Perubahan[] }) {
   return (
@@ -25,7 +25,7 @@ export function ProfilObatView({ p, boleh }: { p: ProfilObat; boleh: boolean }) 
   return (
     <section className="card" aria-label={`Profil ${o.nama}`}>
       <h2>{o.nama}</h2>
-      <div className="chips"><span className={`tag ${TAG_GOLONGAN[o.golonganObat]}`}>{o.golonganObat === "keras" ? "🔒 " : ""}{NAMA_GOLONGAN[o.golonganObat]}</span>{p.isi && <span className="tag t-abu">{p.isi}</span>}{!o.aktif && <span className="tag t-kuning">Diarsipkan</span>}</div>
+      <div className="chips"><TagGolongan golongan={o.golonganObat} />{p.isi && <span className="tag t-abu">{p.isi}</span>}{!o.aktif && <span className="tag t-kuning">Diarsipkan</span>}</div>
       {o.golonganObat === "keras" && <p className="note">🔒 Terkunci: belum ada pelimpahan dokter, jadi tidak bisa diberikan di Pemeriksaan dan tidak masuk saran.</p>}
       <section><h3>Data obat</h3>
         <div className="tbl"><table><tbody><tr><td>Isi zat</td><td>{p.isi || "—"}</td></tr><tr><td>Satuan</td><td>{o.satuanJual}</td></tr><tr><td>Golongan</td><td>{NAMA_GOLONGAN[o.golonganObat]}</td></tr></tbody></table></div>
@@ -54,7 +54,7 @@ export function ProfilPemasokView({ p, boleh }: { p: ProfilPemasok; boleh: boole
       <h2>{s.nama}</h2>
       <div className="chips"><span className={`tag ${s.jenis === "pbf" ? "t-kuning" : "t-biru"}`}>{NAMA_JENIS[s.jenis as JenisPemasok]}</span>{s.lamaKirimHari !== null && <span className="tag t-abu">kirim {s.lamaKirimHari === 0 ? "hari itu" : `±${s.lamaKirimHari} hari`}</span>}{!s.aktif && <span className="tag t-kuning">Diarsipkan</span>}</div>
       <section><h3>Kontak & alamat</h3>
-        {hp ? <div className="row"><a className="btn sm" href={`tel:${hp}`}>{formatHp(hp)}</a><a className="btn sm" href={tautanWa(hp)} target="_blank" rel="noopener noreferrer">WhatsApp</a></div> : <p className="small muted">No. HP belum diisi.</p>}
+        <KontakPemasok telepon={hp || null} />
         {s.alamat && <p>{s.alamat}</p>}</section>
       <section><h3>Cara beli</h3>
         <div className="tbl"><table><tbody>{s.minOrder ? <tr><td>Minimal belanja</td><td>{rp(s.minOrder)}</td></tr> : null}{s.npwp ? <tr><td>NPWP</td><td>{formatNpwp(s.npwp)}</td></tr> : null}{s.lamaKirimHari !== null && <tr><td>Barang sampai di UKK</td><td>±{s.lamaKirimHari} hari sesudah keuangan menyetujui belanja (dipakai SEDIA menghitung kapan harus memesan)</td></tr>}
