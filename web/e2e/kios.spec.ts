@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
 import { masukSebagai } from "./bantu";
+import { buatVideoQr } from "./qrY4m";
 
 test.beforeAll(() => { execSync("pnpm seed", { stdio: "pipe" }); });
 
@@ -61,4 +62,32 @@ test("Kios: ambil nomor, nomor lama tidak dobel, darurat di depan; Layar TV hany
     await page.getByRole("dialog", { name: "Batalkan kunjungan" }).getByRole("button", { name: "Salah pilih orang" }).click();
   }
   await expect(page.getByRole("heading", { name: "Antrean kosong" })).toBeVisible();
+});
+
+// Browser sendiri karena argumen kamera palsu (stream berisi QR kartu berobat) hanya bisa lewat launchOptions.
+test("Kios: Pindai KTM membaca kode lewat kamera sungguhan lalu meminta konfirmasi nama", async ({ baseURL }) => {
+  const peramban = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-video-capture=${buatVideoQr("SEDIA:2024.13.1111")}`] });
+  try {
+    const page = await (await peramban.newContext({ baseURL, permissions: ["camera"] })).newPage();
+    await masukSebagai(page, "laila", "/kios");
+    await page.getByRole("button", { name: "Pindai KTM" }).click();
+    await expect(page.getByRole("heading", { name: "Memindai…" })).toBeVisible();
+    await expect(page.getByText("Benar ini Anda?")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".ks-nama")).toHaveText("Maryam Kamila");
+  } finally { await peramban.close(); }
+});
+
+test("Kios: pencarian NIM dibatasi lajunya (anti-enumerasi)", async ({ page }) => {
+  await masukSebagai(page, "laila", "/kios");
+  const status = await page.evaluate(async () => {
+    const csrf = document.cookie.split("; ").find((c) => c.startsWith("sedia_csrf="))?.split("=")[1] ?? "";
+    const hasil: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      const r = await fetch("/api/v1/kios/cari", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf }, body: JSON.stringify({ nim: `1999.99.${String(i).padStart(4, "0")}` }) });
+      hasil.push(r.status);
+    }
+    return hasil;
+  });
+  expect(status).toContain(429);
+  expect(status[0]).toBe(200);
 });

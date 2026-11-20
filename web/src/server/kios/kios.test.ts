@@ -89,4 +89,35 @@ describe("kios dan layar", () => {
     await simpan({ cara: "masuk", judul_tv: "", tampil: "nomor", teks_jalan: "" });
     await expect(ambilDiKios(tx, p, { pasienId: m.id, keperluan: "Kontrol" }, SEKARANG)).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
   }));
+
+  it("cari_mengembalikan_hanya_pasienId_nama_kamar_nomor", () => dalamTx(async (tx, k, u) => {
+    await orang(tx, k, u, "55", { alamat: "Jl. Rahasia 1", hp: "0812000111", golonganDarah: "AB", alergi: ["Penisilin"], wali: { nama: "Ibu Rahasia" } });
+    const hasil = await cariUntukKios(tx, k, "55", SEKARANG);
+    expect(Object.keys(hasil!).sort()).toEqual(["kamar", "nama", "nomor", "pasienId"]);
+    expect(JSON.stringify(hasil)).not.toMatch(/Rahasia|0812000111|Penisilin|AB/);
+  }));
+
+  it("ambil_menolak_tamu_klinik_lain_dan_alumni_juga_pengambilnya", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const ok = await orang(tx, k, u, "1");
+    const tamu = await orang(tx, k, u, "2", { jenis: "tamu" });
+    const alumni = await orang(tx, k, u, "3", { status: "alumni" });
+    const lain = crypto.randomUUID();
+    const [pLain] = await tx.insert(pengguna).values({ klinikId: lain, nama: "Ns. Lain", username: "lain", passwordHash: "x" }).returning();
+    const asing = await orang(tx, lain, pLain.id, "4");
+    for (const id of [tamu.id, alumni.id, asing.id]) await expect(ambilDiKios(tx, p, { pasienId: id, keperluan: "Berobat" }, SEKARANG)).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN" });
+    for (const id of [tamu.id, alumni.id, asing.id]) await expect(ambilDiKios(tx, p, { pasienId: ok.id, keperluan: "Berobat", pengambilId: id }, SEKARANG)).rejects.toMatchObject({ kode: "TIDAK_DITEMUKAN" });
+  }));
+
+  it("layar_membawa_hijriah_dari_pengaturan_dan_tidak_pernah_nama_lengkap", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const izin = { ...Object.fromEntries(KUNCI_IZIN.map((x) => [x, "none"])), pemeriksaan: "kerjakan", persetujuan_pesanan: "setujui" } as IzinPenuh;
+    const m = await orang(tx, k, u, "8");
+    await ambilDiKios(tx, p, { pasienId: m.id, keperluan: "Berobat" }, SEKARANG);
+    expect((await bacaLayar(tx, k, SEKARANG)).hijriah).toEqual({ tampil: false, geser: 0 });
+    await simpanBagian(tx as never, { ...p, izin }, "kalender", { tampil: true, geser: -1 }, SEKARANG);
+    const layar = await bacaLayar(tx, k, SEKARANG);
+    expect(layar.hijriah).toEqual({ tampil: true, geser: -1 });
+    expect(JSON.stringify(layar)).not.toContain("Mhs 8"); // tampil "nomor" bawaan
+  }));
 });

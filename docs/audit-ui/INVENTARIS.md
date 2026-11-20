@@ -116,8 +116,8 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] Biaya pelayanan · bulan (ringkas, Rincian)
 - [x] Dialog Atur anggaran (total, cara bagi Ikut pola/Rata, alasan revisi) · Catat pencairan · Ganti talangan (cara mengganti) · Batas persetujuan · APP `DialogUang`
 - [x] HP
-- Selisih sengaja: dialog uang memakai PIN (aturan backend); kotak SEDIA punya baris "Hasil AI SEDIA. Bisa keliru…"; "Lihat nota" diganti label "Belum ada foto" bila talangan tanpa foto; batas pimpinan = nama pimpinan diisi Keuangan saat menyetujui (SEDIA tidak punya peran pimpinan); judul tab "Biaya obat per kelompok obat"; grafik HP menjaga teks 11 px
-- Belum terlihat di layar (tak ada datanya di dev): dialog Setujui dengan kolom pimpinan (hanya tes DB), keadaan "anggaran belum ditetapkan", Laju "Sisa tidak cukup" (logika diuji di anggaran.test.ts)
+- Selisih sengaja: dialog uang memakai PIN (aturan backend); kotak SEDIA punya baris "Hasil AI SEDIA. Bisa keliru…"; "Lihat nota" diganti label "Belum ada foto" bila talangan tanpa foto; batas pimpinan = berkas di atas batas masuk tahap "Menunggu pimpinan" dan disetujui pengguna berperan Pimpinan di SEDIA (PIN); judul tab "Biaya obat per kelompok obat"; grafik HP menjaga teks 11 px
+- Belum terlihat di layar (tak ada datanya di dev): dialog "Teruskan ke pimpinan" dan tahap Menunggu pimpinan (potret dan e2e `pimpinan.spec.ts`), keadaan "anggaran belum ditetapkan", Laju "Sisa tidak cukup" (logika diuji di anggaran.test.ts)
 
 
 ## 7. Biaya pelayanan · PROTO biaya.html · APP `components/biaya/*`
@@ -193,13 +193,13 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - halaman-baru pengaturan-penomoran/templat/identitas bukan bagian dari 16 bagian dan belum dibangun
 
 ## 13. Layar TV · PROTO antrean-tv.html · APP `kios/LayarTv`
-- [ ] Nomor dipanggil besar + "silakan ke Ruang Periksa", daftar Berikutnya, kartu angka (menunggu, menit tunggu), teks berjalan, jam dan tanggal Hijriah, keadaan kosong, panggilan ulang, bunyi dentang, suara, skala layar
+- [x] Nomor dipanggil besar + "silakan ke Ruang Periksa", daftar Berikutnya, kartu angka (menunggu, menit tunggu), teks berjalan, jam dan tanggal Hijriah (hanya bila diaktifkan di Pengaturan), keadaan kosong ("Belum ada panggilan", "Tidak ada"), panggilan ulang, bunyi dentang, suara (tombol Suara = izin autoplay), skala layar. Subjudul kampus dihapus (tak ada datanya). Rencana: `modul/layar-depan.md`
 
 ## 14. Kios · PROTO kios.html · APP `kios/Kios`
-- [ ] Beranda kios (Ambil nomor, Pindai KTM, "KTM tertinggal? Ketik NIM")
-- [ ] Ketik NIM (papan angka, ⌫, OK, pilih prodi)
-- [ ] Memindai…, konfirmasi "Ya, benar / Bukan saya", Keperluan, nomor antrean keluar, "Perawat sudah dipanggil", "Mengambilkan obat untuk teman", Selesai, Batal
-- [ ] Keadaan galat (NIM tidak ditemukan, sudah antre)
+- [x] Beranda kios (Ambil nomor, Pindai KTM, "KTM tertinggal? Ketik NIM")
+- [x] Ketik NIM (papan angka, ⌫, OK, pilih prodi)
+- [x] Memindai… (kamera sungguhan lewat zxing; belum diuji dengan KTM fisik), konfirmasi "Ya, benar / Bukan saya", Keperluan, nomor antrean keluar, "Perawat sudah dipanggil", "Mengambilkan obat untuk teman", Selesai, Batal
+- [x] Keadaan galat (NIM tidak ditemukan, sudah antre, terlalu sering, tak tersambung, sesi habis); kembali otomatis 30 dtk bila ditinggalkan
 
 ## 15. Halaman baru di prototipe (`halaman-baru/`), belum ada di aplikasi
 Perlu keputusan pemilik per halaman (masuk lingkup atau tidak) sebelum dikerjakan.

@@ -5,7 +5,6 @@ html,body{height:100%;margin:0;background:#0B1F3F;overflow:hidden}
 .tv-kanvas{width:1920px;height:1080px;transform-origin:0 0;background:#EDF4FF;color:#14233A;padding:40px 48px;display:grid;grid-template-rows:auto 1fr auto;gap:32px;font-family:Manrope,system-ui,sans-serif;font-size:16px;line-height:normal}
 .tv-atas{display:flex;justify-content:space-between;align-items:center}
 .tv-unit{font-size:34px;font-weight:800}
-.tv-unit small{display:block;font-size:22px;font-weight:600;color:#516178}
 .tv-jam{text-align:right;display:flex;flex-direction:column;align-items:flex-end;font-size:24px;font-weight:600;color:#516178}
 .tv-jam b{font-size:64px;line-height:64px;font-weight:800;color:#14233A;font-variant-numeric:tabular-nums}
 .tv-isi{display:grid;grid-template-columns:1.35fr 1fr;gap:32px;min-height:0}
@@ -24,7 +23,7 @@ html,body{height:100%;margin:0;background:#0B1F3F;overflow:hidden}
 .tv-baris small{font-size:26px;font-weight:700;opacity:.8}
 .tv-pertama{background:linear-gradient(135deg,#2FA8F5,#1F6FEB);color:#fff}
 .tv-merah{background:#FCE8E6;color:#B3261E}
-.tv-kosong{margin:0;padding:48px 0;text-align:center;font-size:36px;font-weight:700;color:#516178}
+.tv-kosong b{font-size:36px}
 .tv-angka{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-content:center}
 .tv-angka b{display:block;font-size:72px;line-height:80px;font-weight:800;color:#14233A}
 .tv-angka span{font-size:26px;font-weight:600;color:#516178}
@@ -33,3 +32,5 @@ html,body{height:100%;margin:0;background:#0B1F3F;overflow:hidden}
 .tv-info{flex:1;animation:tv-masuk .4s ease}
 @keyframes tv-masuk{from{opacity:0}to{opacity:1}}
 .tv-bawah small{flex:none;font-size:20px;color:#516178;font-weight:600}
+.tv-suara{position:fixed;right:10px;bottom:10px;z-index:9;font:600 12px/16px Manrope,system-ui,sans-serif;background:rgba(255,255,255,.92);color:#14233A;border:1px dashed #BFD3F2;border-radius:999px;padding:4px 10px;cursor:pointer;opacity:.35;transition:opacity .2s}
+.tv-suara:hover,.tv-suara:focus-visible,.tv-suara[aria-pressed="true"]{opacity:1}

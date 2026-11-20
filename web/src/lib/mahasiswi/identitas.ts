@@ -43,6 +43,10 @@ export function formatNim(v: string): string {
   return [s.slice(0, NIM_TAHUN), s.slice(NIM_TAHUN, NIM_TAHUN_DAN_KODE), s.slice(NIM_TAHUN_DAN_KODE)].filter(Boolean).join(".");
 }
 
+const AWALAN_KODE_KARTU = /^SEDIA:/i;
+/** Isi barcode KTM (NIM) atau QR kartu berobat ("SEDIA:NIM") jadi NIM terformat; dipakai kamera dan pemindai kios. */
+export const nimDariKode = (kode: string): string => formatNim(kode.trim().replace(AWALAN_KODE_KARTU, ""));
+
 export type NimTerpecah = { angkatan: number; prodi: Prodi; urut: string };
 export function pecahNim(nim: string): NimTerpecah | null {
   const m = POLA_NIM.exec(nim);

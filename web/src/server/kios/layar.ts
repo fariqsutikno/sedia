@@ -7,6 +7,7 @@ import { inisialNama } from "../../lib/pengaturan";
 import { bacaNilai } from "../pengaturan/baca";
 import { formatNomor } from "../../lib/rumus/pemeriksaan";
 import { hariIni } from "../../lib/rumus/stok";
+import type { GeserHijriah } from "../../lib/rumus/hijriah";
 import { SERI_DARURAT } from "../pemeriksaan/antrean";
 
 type Conn = Tx | typeof db;
@@ -14,7 +15,7 @@ const BERIKUTNYA_MAKS = 5;
 
 /** Isi Layar TV: nomor, judul, teks berjalan; inisial dua huruf hanya bila diatur. Tidak pernah nama, NIM, kamar, keperluan, atau keluhan (konsep §8). */
 export type Layar = {
-  unit: string; cara: "masuk" | "nomor"; teksJalan: string;
+  unit: string; cara: "masuk" | "nomor"; teksJalan: string; hijriah: { tampil: boolean; geser: GeserHijriah };
   dipanggil: { nomor: string; darurat: boolean; kali: number; inisial?: string } | null; berikutnya: { nomor: string; darurat: boolean; inisial?: string }[]; menunggu: number;
 };
 export async function bacaLayar(conn: Conn, klinikId: string, sekarang: Date): Promise<Layar> {
@@ -30,7 +31,7 @@ export async function bacaLayar(conn: Conn, klinikId: string, sekarang: Date): P
   const sedang = rows.find((r) => r.status === "dipanggil");
   const tunggu = rows.filter((r) => r.status === "menunggu");
   return {
-    unit: antre.judulTv || (k?.nama ?? ""), cara: antre.cara, teksJalan: antre.teksJalan, menunggu: tunggu.length,
+    unit: antre.judulTv || (k?.nama ?? ""), cara: antre.cara, teksJalan: antre.teksJalan, hijriah: { tampil: nilai.kalender.tampil, geser: nilai.kalender.geser }, menunggu: tunggu.length,
     dipanggil: sedang ? { nomor: formatNomor(sedang.seri, sedang.urut), darurat: sedang.seri === SERI_DARURAT, kali: sedang.kali, ...inisial(sedang.nama) } : null,
     berikutnya: tunggu.slice(0, BERIKUTNYA_MAKS).map((r) => ({ nomor: formatNomor(r.seri, r.urut), darurat: r.seri === SERI_DARURAT, ...inisial(r.nama) })),
   };

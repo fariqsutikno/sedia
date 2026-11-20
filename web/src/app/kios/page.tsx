@@ -10,6 +10,7 @@ import "../../styles/kios.css";
 export default async function Layar() {
   const sesi = await wajibHalaman("kios");
   if (!levelCukup(sesi.izin.pemeriksaan, "kerjakan")) return <main className="ks-kanvas"><p>Akun ini belum boleh mengoperasikan kios.</p></main>;
-  if ((await bacaNilai(db, sesi.klinikId)).antre.cara === "masuk") return <main className="ks-kanvas"><p>Antrean memakai cara “Langsung masuk”: silakan masuk, perawat akan memindai KTM Anda.</p></main>;
-  return <Kios unit={sesi.klinikNama} menunggu={await jumlahMenunggu(db, sesi.klinikId, new Date())} />;
+  const { antre } = await bacaNilai(db, sesi.klinikId);
+  if (antre.cara === "masuk") return <main className="ks-kanvas"><p>Antrean memakai cara “Langsung masuk”: silakan masuk, perawat akan memindai KTM Anda.</p></main>;
+  return <Kios unit={antre.judulTv || sesi.klinikNama} menunggu={await jumlahMenunggu(db, sesi.klinikId, new Date())} />;
 }
