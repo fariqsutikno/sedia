@@ -80,7 +80,7 @@ test("Kios: Pindai KTM membaca kode lewat kamera sungguhan lalu meminta konfirma
 test("Kios: pencarian NIM dibatasi lajunya (anti-enumerasi)", async ({ page }) => {
   await masukSebagai(page, "laila", "/kios");
   const status = await page.evaluate(async () => {
-    const csrf = document.cookie.split("; ").find((c) => c.startsWith("sedia_csrf="))?.split("=")[1] ?? "";
+    const csrf = document.cookie.split("; ").find((c) => /^(__Host-)?sedia_csrf=/.test(c))?.split("=")[1] ?? "";
     const hasil: number[] = [];
     for (let i = 0; i < 40; i++) {
       const r = await fetch("/api/v1/kios/cari", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf }, body: JSON.stringify({ nim: `1999.99.${String(i).padStart(4, "0")}` }) });
