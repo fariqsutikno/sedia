@@ -12,7 +12,7 @@ import { ZONA_KLINIK } from "../../../lib/zona";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaAktivitas, type BarisAktivitas } from "../../../server/aktivitas/baca";
-import { bacaPerluDicek } from "../../../server/aktivitas/pola";
+import { bacaPerluDicek, bolehMelihatPerluDicek } from "../../../server/aktivitas/pola";
 import "../../../styles/belanja.css";
 import "../../../styles/aktivitas.css";
 
@@ -40,7 +40,7 @@ export default async function Aktivitas({ searchParams }: { searchParams: Promis
   const s = { q: satu("q").trim(), orang: satu("orang"), jenis, dari: satu("dari"), sampai: satu("sampai") };
   const lihatKlinis = levelCukup(sesi.izin.pasien, "lihat");
   // Pola uang dan stok diperiksa Keuangan (hak yang sama dengan menyetujui selisih stok).
-  const cek = levelCukup(sesi.izin.selisih_stok, "setujui") ? await bacaPerluDicek(db, sesi.klinikId, new Date()) : null;
+  const cek = bolehMelihatPerluDicek(sesi.izin) ? await bacaPerluDicek(db, sesi.klinikId, new Date(), sesi.izin) : null;
   const tabCek = !!cek && satu("tab") === "cek";
   const tabBar = (
     <div className="seg ak-tabs" role="tablist"><Link href="/aktivitas" role="tab" aria-selected={!tabCek} className={tabCek ? "" : "on"}>Semua catatan</Link>

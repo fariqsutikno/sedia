@@ -76,7 +76,7 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · perawat mengusulkan → keuangan menyetujui (pimpinan bila nilainya di atas batas) & membeli → perawat menerima`}
+      <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · usul → setujui (pimpinan bila di atas batas) → belanja → terima`}
         aksiAtas={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>}>
         <KepalaUang a={anggaran} ambang={batasUang.ambangSisa} />
       </Hero>

@@ -16,6 +16,7 @@ import { perkirakanSisaTahun, rekapBulanKas, sisaMenipis } from "../../../lib/ru
 import { bulanDalam, bulanSelesai as bulanLpjSelesai, nomorBulan, rentangPendek } from "../../../lib/rumus/periode";
 import { bulanPendek, bulanPenuh } from "../../../lib/tanggal";
 import { levelCukup } from "../../../server/auth/izin";
+import { adaPemegangPimpinan } from "../../../server/belanja/batas";
 import { bolehLihatAnggaran } from "../../../server/belanja/giliran";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { KATALOG_GALAT } from "../../../server/galat";
@@ -101,7 +102,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
           <KartuBiaya bulan={h.bulanBerjalan} lpj={biaya.lpj} persediaan={biaya.lpj.persediaanAkhir} />
           <KartuTalangan talangan={h.talangan} bolehGanti={kelola} />
           {kelola && <LpjDaftar periode={h.periode} selesai={bulanSelesai} lpj={h.lpj} semua={satu("lpjSemua") === "1"} />}
-          <KartuAnggaran h={h} totalCair={totalCair} danaDiTangan={danaDiTangan} belumDiganti={belumDiganti} bolehUbah={kelola} />
+          <KartuAnggaran h={h} totalCair={totalCair} danaDiTangan={danaDiTangan} belumDiganti={belumDiganti} bolehUbah={kelola} sebagaiPimpinan={levelCukup(sesi.izin.persetujuan_pimpinan, "setujui")} adaPimpinan={await adaPemegangPimpinan(db, sesi.klinikId)} />
         </div>
       </div>
       {lembar && (

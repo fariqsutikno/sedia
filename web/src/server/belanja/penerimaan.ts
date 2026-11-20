@@ -6,6 +6,7 @@ import { bacaEd, perluPemisahanTugas, yymmDari } from "../../lib/aturanBelanja";
 import { hariIni } from "../../lib/rumus/stok";
 import { GalatSedia } from "../galat";
 import { catatMutasi } from "../stok/mutasi";
+import { teruskanBilaKelebihan } from "./kelebihan";
 import { barisBerkas, catatBerkas, jejakUbah, kunciBerkas, penggunaAktif, type Pelaku } from "./dasar";
 
 const HURUF = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -56,8 +57,18 @@ export async function terimaNota(tx: Tx, p: Pelaku, berkasId: string, notaId: st
   await tx.update(nota).set({ diterimaOleh: p.penggunaId, diterimaPada: sekarang, diterimaSendiri: sendiri, ...jejakUbah(nota, p.penggunaId) }).where(eq(nota.id, n.id));
   await catatBerkas(tx, berkas, p.penggunaId, `Menerima barang ${n.no}; stok bertambah${sendiri ? " · diterima sendiri" : ""}`, { sesudah: { diterima_sendiri: sendiri } });
 
-  const semuaNota = await tx.select({ pada: nota.diterimaPada, sumber: nota.sumber }).from(nota).where(eq(nota.berkasId, berkas.id));
-  if (semuaNota.every((x) => x.sumber === "koreksi" || x.pada)) {
-    await tx.update(berkasBelanja).set({ tahap: "selesai", ...jejakUbah(berkasBelanja, p.penggunaId) }).where(eq(berkasBelanja.id, berkas.id));
-  }
+  await tutupBilaTuntas(tx, p, berkas.id);
+}
+
+/**
+ * Berkas Dibelanjakan yang semua nota-nya sudah diterima ditutup (Selesai), kecuali kelebihan nilainya belum disetujui pimpinan (gerbang mengalihkannya).
+ * Dipanggil sesudah menerima barang, sesudah pimpinan memutuskan, dan sesudah koreksi, supaya berkas tidak tertahan di Dibelanjakan.
+ */
+export async function tutupBilaTuntas(tx: Tx, p: Pelaku, berkasId: string): Promise<void> {
+  const [b] = await tx.select().from(berkasBelanja).where(and(eq(berkasBelanja.id, berkasId), eq(berkasBelanja.klinikId, p.klinikId)));
+  if (!b || b.tahap !== "dibelanjakan") return;
+  const semuaNota = await tx.select({ pada: nota.diterimaPada, sumber: nota.sumber }).from(nota).where(eq(nota.berkasId, b.id));
+  if (!semuaNota.length || !semuaNota.every((x) => x.sumber === "koreksi" || x.pada)) return;
+  if (await teruskanBilaKelebihan(tx, p, b.id)) return;
+  await tx.update(berkasBelanja).set({ tahap: "selesai", ...jejakUbah(berkasBelanja, p.penggunaId) }).where(eq(berkasBelanja.id, b.id));
 }

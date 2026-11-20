@@ -27,7 +27,7 @@ const aksi = <T>(d: {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Aksi yang membuat berkas atau mengubah pengaturan: tidak menunjuk berkas yang ada (id "baru"). */
-const BARU: readonly NamaAksi[] = ["rutin", "mendesak", "minta_mendesak", "talangan", "batas"];
+const BARU: readonly NamaAksi[] = ["rutin", "mendesak", "minta_mendesak", "talangan", "batas", "batas_pimpinan"];
 const PERAWAT: [KunciIzin, Level] = ["pesanan", "kerjakan"];
 const KEUANGAN_KERJA: [KunciIzin, Level] = ["persetujuan_pesanan", "kerjakan"];
 const KEUANGAN_SETUJU: [KunciIzin, Level] = ["persetujuan_pesanan", "setujui"];
@@ -91,6 +91,8 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
     jalankan: async (tx, p, id, i, sekarang) => { await nota.gantiUangTalangan(tx, p, id, i.notaId, i.cara, sekarang); return berkasIni(id); } }),
   koreksi: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ notaId: m.uuid("nota_id"), nilai: m.bulat("nilai"), alasan: m.teks("alasan") }),
     jalankan: async (tx, p, id, i, sekarang) => { await nota.koreksiNota(tx, p, id, i.notaId, i.nilai, i.alasan, sekarang); return berkasIni(id); } }),
+  batas_pimpinan: aksi({ hak: PIMPINAN, baca: (m) => ({ pimpinan: batasOpsional(m, "batas_pimpinan") }),
+    jalankan: async (tx, p, _id, i, sekarang) => { await setBatasUang(tx, p, i, sekarang, { sebagaiPimpinan: true }); return { id: "" }; } }),
   batas: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ talangan: batasOpsional(m, "batas"), pimpinan: batasOpsional(m, "batas_pimpinan"), ambangSisa: m.bulatOpsional("ambang_sisa") }),
     jalankan: async (tx, p, _id, i, sekarang) => { await setBatasUang(tx, p, i, sekarang); return { id: "" }; } }),
 };

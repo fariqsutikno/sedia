@@ -204,6 +204,13 @@
       "when": 1795137373729,
       "tag": "0028_peran_pimpinan",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795139940386,
+      "tag": "0029_sandi_wajib_nilai_efektif",
+      "breakpoints": true
     }
   ]
 }

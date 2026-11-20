@@ -1,4 +1,4 @@
-import { and, count, desc, eq, exists, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, exists, gte, inArray, lt, lte, ne, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { barisBelanja, berkasBelanja, nota } from "../../db/schema/belanja";
 import { catatanAktivitas } from "../../db/schema/audit";
@@ -16,6 +16,10 @@ import { HAK_TAHAP, punyaGiliran, tahapGiliran } from "./giliran";
 import type { IzinPenuh } from "../auth/izin";
 import { tahunAnggaranMemuat } from "../../lib/rumus/periode";
 import { bacaTahunAnggaran, bacaVersiPeriode } from "../pengaturan/periode";
+import { KEJADIAN_AKUN_DIBUAT, KEJADIAN_PERAN_DIUBAH, KEJADIAN_SANDI_DIATUR_ULANG } from "../pengaturan/aksesPengguna";
+import { HARI_PENGAWASAN_PIMPINAN } from "../../lib/rumus/pola";
+
+const MS_PER_HARI = 86_400_000;
 
 type Conn = Tx | typeof db;
 export const PER_HALAMAN = 8;
@@ -109,7 +113,8 @@ export type BarisDetail = Baris & { nama: string; satuan: string; harga: number 
 export type RiwayatBerkas = { waktu: Date; pelaku: string; apa: string; sedia: boolean };
 export type DetailBerkas = {
   berkas: Berkas; baris: BarisDetail[]; dihapusSedia: string[]; nota: (NotaTalangan & { koreksi: Nota[] })[]; riwayat: RiwayatBerkas[];
-  pengaju: string | null; penyetuju: string | null; pimpinan: string | null; nilai: { usulan: number; disetujui: number; nota: number }; tagBayar: TagBayar | null;
+  pengaju: string | null; penyetuju: string | null; pimpinan: string | null;
+  /** Bila akun pimpinan dibuat/disetel ulang oleh orang yang ikut menyetujui berkas ini (dalam jendela pengawasan): kalimat peringatan untuk Riwayat. */ peringatanAkun: string | null; nilai: { usulan: number; disetujui: number; nota: number }; tagBayar: TagBayar | null;
 };
 
 export async function detailBerkas(conn: Conn, klinikId: string, id: string): Promise<DetailBerkas | null> {
@@ -132,11 +137,30 @@ export async function detailBerkas(conn: Conn, klinikId: string, id: string): Pr
   const asli = notas.filter((n) => n.sumber !== "koreksi").map((n) => ({ ...n, koreksi: notas.filter((k) => k.koreksiDariId === n.id) }));
   const nama = (uid: string | null) => orang.find((o) => o.id === uid)?.nama ?? null;
   return {
-    berkas, baris, dihapusSedia, nota: asli, pengaju: nama(berkas.diajukanOleh), penyetuju: nama(berkas.diputusOleh), pimpinan: nama(berkas.pimpinanOleh),
+    berkas, baris, dihapusSedia, nota: asli, pengaju: nama(berkas.diajukanOleh), penyetuju: nama(berkas.diputusOleh), pimpinan: nama(berkas.pimpinanOleh), peringatanAkun: await peringatanAkunPimpinan(conn, berkas),
     riwayat: riwayat.map((r) => ({ waktu: r.waktu, apa: r.apa, pelaku: r.pelaku ?? "SEDIA ✦", sedia: r.pelaku === null })),
     nilai: { usulan: nilaiUsulan(baris), disetujui: nilaiSetuju(baris), nota: notas.reduce((s, n) => s + n.nilai, 0) },
     tagBayar: tagBayar(berkas, notas),
   };
+}
+
+const KEJADIAN_AKUN_TEKS: Record<string, string> = { [KEJADIAN_AKUN_DIBUAT]: "dibuat", [KEJADIAN_SANDI_DIATUR_ULANG]: "disetel ulang sandinya", [KEJADIAN_PERAN_DIUBAH]: "diberi perannya" };
+
+/** "Akun pimpinan X dibuat/disetel ulang oleh Y" bila Y juga menyetujui (tahap Keuangan) atau mencatat nota berkas ini dalam HARI_PENGAWASAN_PIMPINAN sebelum persetujuan pimpinan. */
+async function peringatanAkunPimpinan(conn: Conn, berkas: Berkas): Promise<string | null> {
+  if (!berkas.pimpinanOleh || !berkas.pimpinanPada) return null;
+  const pencatat = (await conn.select({ oleh: nota.dicatatOleh }).from(nota).where(eq(nota.berkasId, berkas.id))).map((n) => n.oleh);
+  const terkait = [berkas.diputusOleh, ...pencatat].filter((x): x is string => !!x);
+  if (!terkait.length) return null;
+  const [c] = await conn.select({ sesudah: catatanAktivitas.sesudah, waktu: catatanAktivitas.waktu, oleh: sql<string>`coalesce(${pengguna.namaPendek}, ${pengguna.nama})` })
+    .from(catatanAktivitas).innerJoin(pengguna, eq(pengguna.id, catatanAktivitas.penggunaId))
+    .where(and(eq(catatanAktivitas.klinikId, berkas.klinikId), eq(catatanAktivitas.jenis, "Hak akses"), eq(catatanAktivitas.objekJenis, "pengguna"), eq(catatanAktivitas.objekId, berkas.pimpinanOleh),
+      inArray(catatanAktivitas.penggunaId, terkait), sql`${catatanAktivitas.sesudah}->>'kejadian' in (${KEJADIAN_AKUN_DIBUAT}, ${KEJADIAN_SANDI_DIATUR_ULANG}, ${KEJADIAN_PERAN_DIUBAH})`,
+      gte(catatanAktivitas.waktu, new Date(berkas.pimpinanPada.getTime() - HARI_PENGAWASAN_PIMPINAN * MS_PER_HARI)), lte(catatanAktivitas.waktu, berkas.pimpinanPada)))
+    .orderBy(desc(catatanAktivitas.waktu)).limit(1);
+  if (!c) return null;
+  const kejadian = KEJADIAN_AKUN_TEKS[(c.sesudah as { kejadian?: string } | null)?.kejadian ?? ""] ?? "diubah";
+  return `Akun pimpinan ini ${kejadian} oleh ${c.oleh} pada ${c.waktu.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: ZONA_KLINIK })}, orang yang sama yang ikut menyetujui berkas ini di tahap Keuangan. Pastikan pimpinan sendiri yang memutuskan.`;
 }
 
 export type Penerima = { peran: string; nama: string | null; telepon: string | null };

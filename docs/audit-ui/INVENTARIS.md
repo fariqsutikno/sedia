@@ -117,7 +117,7 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] Dialog Atur anggaran (total, cara bagi Ikut pola/Rata, alasan revisi) · Catat pencairan · Ganti talangan (cara mengganti) · Batas persetujuan · APP `DialogUang`
 - [x] HP
 - Selisih sengaja: dialog uang memakai PIN (aturan backend); kotak SEDIA punya baris "Hasil AI SEDIA. Bisa keliru…"; "Lihat nota" diganti label "Belum ada foto" bila talangan tanpa foto; batas pimpinan = berkas di atas batas masuk tahap "Menunggu pimpinan" dan disetujui pengguna berperan Pimpinan di SEDIA (PIN); judul tab "Biaya obat per kelompok obat"; grafik HP menjaga teks 11 px
-- Belum terlihat di layar (tak ada datanya di dev): dialog "Teruskan ke pimpinan" dan tahap Menunggu pimpinan (potret dan e2e `pimpinan.spec.ts`), keadaan "anggaran belum ditetapkan", Laju "Sisa tidak cukup" (logika diuji di anggaran.test.ts)
+- Belum terlihat di layar (tak ada datanya di dev): dialog "Teruskan ke pimpinan", tahap Menunggu pimpinan, kelebihan nota/talangan, Ubah batas pimpinan, dan halaman Ganti sandi dicakup e2e `pimpinan.spec.ts` (potret HP di `web/test-results/pimpinan-*.png`), keadaan "anggaran belum ditetapkan", Laju "Sisa tidak cukup" (logika diuji di anggaran.test.ts)
 
 
 ## 7. Biaya pelayanan · PROTO biaya.html · APP `components/biaya/*`

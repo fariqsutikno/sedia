@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { rp } from "../../lib/format";
 import { DialogAksi, TombolDialog } from "./DialogAksi";
-import { kirimAksi } from "./kirim";
+import { kirimAksi, toast } from "./kirim";
 import { LihatFotoNota } from "./LihatFotoNota";
 
 /** Keuangan mengganti uang perawat untuk satu nota talangan (PIN). `rincian` (kartu Talangan di Anggaran) memberi dialog bentuk prototipe Anggaran. */
@@ -13,8 +13,9 @@ export function GantiTalangan({ berkasId, notaId, nilai, pembayar, rincian }: { 
     <LihatFotoNota notaId={notaId} />
     <TombolDialog label={`Ganti ${rp(nilai)}`} kelas="pri" dialog={(tutup) => (
       <DialogAksi kelas={rincian ? "ag-dialog" : undefined} judul={rincian ? `Ganti talangan ${rp(nilai)}` : "Ganti uang talangan"} perluPin onTutup={tutup}
-        akibat={rincian ?? `Mengganti ${rp(nilai)} kepada ${pembayar}. Tidak bisa dibatalkan.`}
-        tombol={[{ label: rincian ? "Sudah diganti" : `Ganti ${rp(nilai)}`, sukses: `Talangan diganti. ${pembayar} diberi tahu.`, kirim: (pin) => kirimAksi(berkasId, "ganti", { nota_id: notaId, cara, pin }) }]}>
+        akibat={<>{rincian ?? `Mengganti ${rp(nilai)} kepada ${pembayar}. Tidak bisa dibatalkan.`} Bila nilainya di atas batas pimpinan, penggantian diteruskan ke pimpinan dulu dan uang diganti sesudah disetujui.</>}
+        tombol={[{ label: rincian ? "Sudah diganti" : `Ganti ${rp(nilai)}`, sukses: `Talangan diganti. ${pembayar} diberi tahu.`, kirim: (pin) => kirimAksi(berkasId, "ganti", { nota_id: notaId, cara, pin }),
+          sesudah: (h) => { if (h.tahap === "menunggu_pimpinan") toast("Di atas batas pimpinan: diteruskan ke pimpinan. Uang diganti sesudah disetujui."); } }]}>
         {rincian ? (
           <div className="field"><label htmlFor="cara-ganti">Cara mengganti</label>
             <select id="cara-ganti" value={cara} onChange={(e) => setCara(e.target.value as "transfer" | "tunai")}><option value="transfer">Transfer</option><option value="tunai">Tunai</option></select></div>

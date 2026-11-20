@@ -18,6 +18,12 @@ import { bolehMengubah } from "./simpan";
 
 export type SesiAkses = { klinikId: string; penggunaId: string; izin: IzinPenuh };
 export const KUNCI_VERSI_AKSES = "pengguna";
+/** Penanda di `sesudah` Catatan aktivitas yang dibaca pola Perlu dicek (satu sumber: nama kejadian). */
+export const KEJADIAN_AKUN_DIBUAT = "akun_dibuat";
+export const KEJADIAN_SANDI_DIATUR_ULANG = "sandi_diatur_ulang";
+export const KEJADIAN_PERAN_DIUBAH = "peran_diubah";
+export const KEJADIAN_PIMPINAN_HABIS = "pimpinan_habis";
+export const KEJADIAN_HAK_PIMPINAN_TANPA_PIMPINAN = "hak_pimpinan_diubah_tanpa_pimpinan";
 /** Batas aksi per pengelola: tiap tambah/atur ulang sandi memakai argon2, jadi tidak boleh dipakai menguras server. */
 const MAKS_AKSI = 30;
 const JENDELA_AKSI_MENIT = 10;
@@ -45,13 +51,27 @@ async function ubahAkses<T>(conn: typeof db, s: SesiAkses, kerjakan: (tx: Tx) =>
     const sebelum = await izinPenggunaAktif(tx, s.klinikId);
     const hasil = await kerjakan(tx);
     const sesudah = await izinPenggunaAktif(tx, s.klinikId);
+    const habis = sebelum.some((o) => cariHak("pimpinan")!.dipegang(o.izin)) && !sesudah.some((o) => cariHak("pimpinan")!.dipegang(o.izin));
     const kosong = hakKosong(sebelum.map((p) => p.izin), sesudah.map((p) => p.izin), (await bacaBatasUang(tx, s.klinikId)).pimpinan !== null);
     if (kosong.length) throw tolak(`Hak "${kosong[0]}" harus dipegang minimal satu pengguna aktif.`);
     const diriSesudah = sesudah.find((p) => p.id === s.penggunaId);
     if (!diriSesudah || !bolehMengubah(diriSesudah.izin, "keuangan")) throw tolak("Anda tidak bisa mencabut hak mengatur pengguna dari diri sendiri.");
+    // Boleh hanya bila batas pimpinan tidak diatur (kosong di atas ditolak); jejaknya jelas dan masuk Perlu dicek.
+    if (habis) await catatAktivitas(tx, { klinikId: s.klinikId, penggunaId: s.penggunaId, jenis: "Hak akses", objekJenis: "pengguna", objekId: null, apa: "Pemegang hak pimpinan terakhir dinonaktifkan atau dicabut: tidak ada lagi Pimpinan aktif", sesudah: { kejadian: KEJADIAN_PIMPINAN_HABIS }, waktu: sql`clock_timestamp()` });
     return hasil;
   });
 }
+
+/**
+ * Hak pimpinan (memberi, mencabut, atau memindahkan orang ke/dari peran yang memegangnya) hanya boleh diubah pemegang hak itu selama ada:
+ * yang diawasi tidak mengangkat dirinya jadi pengawas. Tanpa pemegang boleh, dengan jejak yang masuk Perlu dicek.
+ */
+async function jagaHakPimpinan(tx: Tx, s: SesiAkses): Promise<void> {
+  const pemegang = (await izinPenggunaAktif(tx, s.klinikId)).filter((o) => cariHak("pimpinan")!.dipegang(o.izin));
+  if (pemegang.length && !pemegang.some((o) => o.id === s.penggunaId)) throw new GalatSedia("HAK_PIMPINAN_DIKUNCI");
+  if (!pemegang.length) await catatAktivitas(tx, { klinikId: s.klinikId, penggunaId: s.penggunaId, jenis: "Hak akses", objekJenis: "pengguna", objekId: null, apa: "Hak pimpinan diubah tanpa ada Pimpinan aktif", sesudah: { kejadian: KEJADIAN_HAK_PIMPINAN_TANPA_PIMPINAN }, waktu: sql`clock_timestamp()` });
+}
+const hakPimpinanDi = (izin: unknown): boolean => cariHak("pimpinan")!.dipegang(izinEfektif([bersihkanIzin(izin)], {}));
 
 async function ambilPengguna(tx: Tx, klinikId: string, id: string) {
   const [p] = await tx.select().from(pengguna).where(and(eq(pengguna.id, id), eq(pengguna.klinikId, klinikId))).for("update");
@@ -86,8 +106,8 @@ export async function tambahPengguna(conn: typeof db, s: SesiAkses, badan: unkno
     // Masuk mencari nama pengguna di semua klinik dan butuh tepat satu cocok; pesan sama agar keberadaan di klinik lain tidak terbaca.
     const [{ n }] = await tx.select({ n: count() }).from(pengguna).where(sql`lower(${pengguna.username}) = ${username}`);
     if (n > 0) throw tolak(PESAN_USERNAME_TERPAKAI);
-    const [baru] = await tx.insert(pengguna).values({ klinikId: s.klinikId, nama, username, passwordHash, paketId: peran.id, createdBy: s.penggunaId, lihatRupiah: PERAN_LIHAT_RUPIAH.includes(peran.kunci ?? "") }).returning({ id: pengguna.id });
-    await catat(tx, s, baru.id, `Pengguna ${nama} ditambahkan sebagai ${peran.nama}`, undefined, { peran: peran.nama });
+    const [baru] = await tx.insert(pengguna).values({ klinikId: s.klinikId, nama, username, passwordHash, wajibGantiSandi: true, paketId: peran.id, createdBy: s.penggunaId, lihatRupiah: PERAN_LIHAT_RUPIAH.includes(peran.kunci ?? "") }).returning({ id: pengguna.id });
+    await catat(tx, s, baru.id, `Pengguna ${nama} ditambahkan sebagai ${peran.nama}`, undefined, { peran: peran.nama, kejadian: KEJADIAN_AKUN_DIBUAT });
     return baru.id;
   });
   return { id, sandiSementara };
@@ -102,9 +122,9 @@ export async function aturUlangSandi(conn: typeof db, s: SesiAkses, badan: unkno
   const passwordHash = await hashSandi(sandiSementara);
   await ubahAkses(conn, s, async (tx) => {
     const p = await ambilPengguna(tx, s.klinikId, id);
-    await tx.update(pengguna).set({ passwordHash, gagalMasuk: 0, terkunciSampai: null, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${pengguna.version} + 1` }).where(eq(pengguna.id, id));
+    await tx.update(pengguna).set({ passwordHash, wajibGantiSandi: true, gagalMasuk: 0, terkunciSampai: null, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${pengguna.version} + 1` }).where(eq(pengguna.id, id));
     await cabutSesi(tx, id);
-    await catat(tx, s, id, `Sandi ${p.nama} diatur ulang; semua sesinya berakhir`);
+    await catat(tx, s, id, `Sandi ${p.nama} diatur ulang; semua sesinya berakhir`, undefined, { kejadian: KEJADIAN_SANDI_DIATUR_ULANG });
   });
   return { id, sandiSementara };
 }
@@ -116,9 +136,11 @@ export async function ubahPeran(conn: typeof db, s: SesiAkses, badan: unknown): 
   await ubahAkses(conn, s, async (tx) => {
     const [p, peran] = [await ambilPengguna(tx, s.klinikId, id), await ambilPeran(tx, s.klinikId, paketId)];
     if (p.paketId === peran.id) return;
+    const [asal] = p.paketId ? await tx.select({ izin: paket.izin }).from(paket).where(eq(paket.id, p.paketId)) : [];
+    if (hakPimpinanDi(peran.izin) || hakPimpinanDi(asal?.izin)) await jagaHakPimpinan(tx, s);
     const [lama] = p.paketId ? await tx.select({ nama: paket.nama }).from(paket).where(eq(paket.id, p.paketId)) : [];
     await tx.update(pengguna).set({ paketId: peran.id, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${pengguna.version} + 1` }).where(eq(pengguna.id, id));
-    await catat(tx, s, id, `${p.nama}: peran ${lama?.nama ?? "—"} → ${peran.nama}`, { peran: lama?.nama }, { peran: peran.nama });
+    await catat(tx, s, id, `${p.nama}: peran ${lama?.nama ?? "—"} → ${peran.nama}`, { peran: lama?.nama }, { peran: peran.nama, kejadian: KEJADIAN_PERAN_DIUBAH });
   });
 }
 
@@ -150,6 +172,7 @@ export async function aturHakPeran(conn: typeof db, s: SesiAkses, badan: unknown
     const peran = await ambilPeran(tx, s.klinikId, peranId);
     const lama = izinEfektif([bersihkanIzin(peran.izin)], {});
     if (h.dipegang(lama) === nyala) return;
+    if (h.id === "pimpinan") await jagaHakPimpinan(tx, s);
     const baru = aturHak(lama, h, nyala);
     await tx.update(paket).set({ izin: baru, diubahDariBawaan: true, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${paket.version} + 1` }).where(eq(paket.id, peran.id));
     const semua = await tx.select({ nama: paket.nama, izin: paket.izin }).from(paket).where(eq(paket.klinikId, s.klinikId)).orderBy(paket.nama);

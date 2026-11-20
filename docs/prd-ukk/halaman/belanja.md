@@ -225,6 +225,16 @@ Berlaku bila **batas persetujuan pimpinan** (Anggaran › Batas persetujuan) ter
 5. Tahap tidak bisa dilompati lewat API: setiap aksi mengunci baris berkas dan memeriksa tahap asal dalam transaksi (`TAHAP_TIDAK_SESUAI`, 409); persetujuan ganda ditolak. Selama menunggu, semua aksi ubah/hapus/ajukan/nota/pesan ditolak karena bukan tahapnya.
 6. Jejak: tiap keputusan masuk Catatan aktivitas (jenis Belanja) dan Riwayat pengajuan dengan siapa, kapan, tahap sebelum/sesudah, dan alasan.
 
+### 3.6c Kelebihan nota dan talangan di atas batas pimpinan (SEDIA)
+
+Nota adalah fakta dan tidak pernah diblokir. **Nilai efektif berkas = yang lebih besar antara nilai yang disetujui Keuangan (`nilai_disetujui`) dan total nota** (nota + koreksi; talangan: nota talangannya). Bila nilai efektif **di atas batas pimpinan** dan **di atas nilai yang pernah disetujui pimpinan** (`nilai_pimpinan`, kosong = belum pernah), berkas pindah ke **Menunggu pimpinan** dengan tahap asalnya disimpan (`tahap_sebelum`) dan nilai beku `nilai_menunggu`. Satu gerbang (`teruskanBilaKelebihan`) dipanggil: sesudah **Catat nota**, sesudah **Koreksi nota**, sebelum **Ganti talangan** (uang tidak berpindah), dan sebelum **menutup berkas** saat barang diterima. Tidak ada jalan lain yang mengubah nilai atau menutup berkas.
+
+- Pimpinan **Setujui**: tahap asal dipulihkan, `nilai_pimpinan` = nilai efektif; langkah tertahan berjalan. **Kembalikan** (alasan wajib): tahap asal dipulihkan tetapi kelebihan tetap tertahan; langkah berikutnya (ganti/tutup) mengalihkan lagi. **Tarik kembali tidak berlaku untuk kelebihan** (hanya persetujuan pertama); Keuangan hanya bisa mengoreksi nota yang keliru. Sesudah pimpinan memutuskan dan semua nota sudah diterima, berkas ditutup (Selesai) otomatis. Yang menekan "Ganti" pada talangan tercatat sebagai pemutus tahap Keuangan.
+- Pemisahan tugas diperluas: **yang mencatat nota** ikut terlarang memutuskan kelebihannya.
+- **Ganti talangan** di atas batas tanpa pemegang hak pimpinan yang bisa memutuskan: ditolak (`TIDAK_ADA_PIMPINAN`), uang tidak berpindah.
+- Akibat operasional yang diterima: selama menunggu, penerimaan barang (stok) ikut tertahan karena tahapnya Menunggu pimpinan.
+- **Batas pimpinan hanya diubah pimpinan** (`batas_pimpinan`, PIN) selama ada pengguna Pimpinan aktif; Keuangan hanya melihat (`BATAS_PIMPINAN_DIKUNCI`) tetapi tetap mengatur batas talangan dan ambang peringatan. Tanpa pimpinan aktif Keuangan boleh dan kejadiannya masuk Perlu dicek.
+
 ### 3.7 Tahap Disetujui, peran Keuangan: belanja (`isiBelanja()`, `:480-482`; `statusBelanja`, `:477-479`)
 
 1. Teks abu kecil: **"Beli di apotek mana saja. Habis di satu apotek? Coba apotek lain, atau pesan supaya didatangkan."**

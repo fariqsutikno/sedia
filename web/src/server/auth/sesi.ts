@@ -34,6 +34,8 @@ export type SesiAktif = {
   klinikNama: string; namaPendek: string; jabatan: string;
   /** Id halaman menu yang boleh dibuka (data paket), dan empat jalan pintas menu bawah HP. */
   halaman: string[]; menuHp: string[];
+  /** Sandi sementara belum diganti sendiri: tidak boleh memakai apa pun selain halaman Ganti sandi (dijaga `bungkus` dan `wajibSesi`). */
+  wajibGantiSandi: boolean;
 };
 
 export const sha256Hex = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -237,7 +239,7 @@ export async function sesiDariToken(token: string | undefined | null, conn: Conn
   if (!token || !BENTUK_TOKEN.test(token)) return null;
   const [r] = await conn.select({
     sesiId: sesi.id, csrfHash: sesi.csrfHash, penggunaId: pengguna.id, klinikId: pengguna.klinikId, nama: pengguna.nama,
-    override: pengguna.izinOverride, dokter: pengguna.dokter, apotekerPj: pengguna.apotekerPj, lihatRupiah: pengguna.lihatRupiah,
+    override: pengguna.izinOverride, dokter: pengguna.dokter, apotekerPj: pengguna.apotekerPj, lihatRupiah: pengguna.lihatRupiah, wajibGantiSandi: pengguna.wajibGantiSandi,
     paketNama: paket.nama, paketIzin: paket.izin, paketHalaman: paket.halaman, paketMenuHp: paket.menuHp,
     namaPendek: pengguna.namaPendek, jabatan: pengguna.jabatan, klinikNama: klinik.nama, profil: klinik.profilFasilitas, modeData: klinik.modeData, modelLayanan: klinik.modelLayanan,
   }).from(sesi)
@@ -258,7 +260,7 @@ export async function sesiDariToken(token: string | undefined | null, conn: Conn
     flags: { dokter: r.dokter, apotekerPj: r.apotekerPj, lihatRupiah: r.lihatRupiah },
     profil: r.profil, modeData: r.modeData, modelLayanan: r.modelLayanan,
     klinikNama: r.klinikNama, namaPendek: r.namaPendek ?? r.nama, jabatan: r.jabatan ?? r.paketNama,
-    halaman: bersihkanHalaman(r.paketHalaman), menuHp: bersihkanHalaman(r.paketMenuHp),
+    halaman: bersihkanHalaman(r.paketHalaman), menuHp: bersihkanHalaman(r.paketMenuHp), wajibGantiSandi: r.wajibGantiSandi,
   };
 }
 
@@ -271,7 +273,9 @@ export const ambilSesi = cache(async (): Promise<SesiAktif | null> => {
 /** Server components: no session means back to the sign-in page (redirect throws; it never returns null). */
 export async function wajibSesi(): Promise<SesiAktif> {
   const s = await ambilSesi();
-  if (!s) (await import("next/navigation")).redirect("/masuk");
+  const { redirect } = await import("next/navigation");
+  if (!s) redirect("/masuk");
+  if (s!.wajibGantiSandi) redirect("/ganti-sandi");
   return s!;
 }
 

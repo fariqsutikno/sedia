@@ -3,12 +3,14 @@ import { tambahHari } from "../tanggal";
 
 /** Pola uang dan stok yang tidak biasa (aktivitas.md §9). Aturan tetap dengan ambang bernama; bukan model, bukan tuduhan. */
 export type Tingkat = "tinggi" | "sedang" | "rendah";
-export type KunciPola = "selisih" | "harga" | "koreksi";
+export type KunciPola = "selisih" | "harga" | "koreksi" | "pimpinan_akun" | "pimpinan_habis" | "batas_pimpinan";
 export type Pola = {
   pola: KunciPola; /** Menandai kejadian tertentu; kejadian baru dari pola yang sama muncul lagi. */ kunci: string;
   tingkat: Tingkat; judul: string; obyek: string; ringkasan: string; penjelasan: string;
   saringan: { q: string } | { jenis: "kunjungan" };
 };
+/** Pola pengawasan atas Keuangan: dilihat pimpinan dan hanya pimpinan yang menandainya; Keuangan boleh melihat tetapi tidak menandai. */
+export const POLA_PENGAWASAN: readonly KunciPola[] = ["pimpinan_akun", "pimpinan_habis", "batas_pimpinan"];
 export const URUT_TINGKAT: Record<Tingkat, number> = { tinggi: 0, sedang: 1, rendah: 2 };
 
 export const OPNAME_BERTURUT = 3;
@@ -17,6 +19,8 @@ export const HARI_PEMBANDING_HARGA = 90;
 export const HARI_HARGA_BARU = 30;
 export const HARI_KOREKSI = 7;
 export const BATAS_KOREKSI = 2;
+/** Jendela pola pengawasan pimpinan: akun pimpinan yang dibuat/disetel ulang orang yang kemudian berkasnya disetujui akun itu, dan perubahan pengawas. */
+export const HARI_PENGAWASAN_PIMPINAN = 30;
 const PERSEN = 100;
 const bulat = (n: number) => Math.round(n * PERSEN) / PERSEN;
 const minus = (n: number) => `−${Math.abs(n)}`;
@@ -79,5 +83,22 @@ export function polaKoreksi(baris: KoreksiAktivitas[]): Pola[] {
   }
   return hasil;
 }
+
+export type PersetujuanPimpinanAkunSama = { berkasId: string; no: string; pimpinan: string; keuangan: string; akun: "dibuat" | "disetel ulang" | "diberi peran" };
+const AKUN: Record<PersetujuanPimpinanAkunSama["akun"], string> = { dibuat: "membuat", "disetel ulang": "mengatur ulang sandi", "diberi peran": "mengubah peran" };
+/** Persetujuan pimpinan atas berkas yang disetujui Keuangan oleh orang yang sama yang membuat/mengatur ulang/mengubah peran akun pimpinan itu dalam HARI_PENGAWASAN_PIMPINAN (baris sudah disaring pembaca). */
+export const polaPimpinanAkunSama = (baris: PersetujuanPimpinanAkunSama[]): Pola[] => baris.map((b) => ({
+  pola: "pimpinan_akun", kunci: b.berkasId, tingkat: "tinggi", judul: "Persetujuan pimpinan dari akun buatan penyetuju", obyek: b.no,
+  ringkasan: `${b.keuangan} menyetujui ${b.no} di tahap Keuangan, lalu akun pimpinan ${b.pimpinan} yang disetujuinya ${AKUN[b.akun]} oleh orang yang sama dalam ${HARI_PENGAWASAN_PIMPINAN} hari terakhir.`,
+  penjelasan: "Bisa saja wajar (akun baru dibuat Keuangan dan pimpinan sungguhan memakainya). Pastikan pimpinan sendiri yang memutuskan: tanyakan langsung.",
+  saringan: { q: b.no },
+}));
+
+export type KejadianPengawas = { id: string; apa: string; oleh: string };
+const polaKejadian = (pola: "pimpinan_habis" | "batas_pimpinan", judul: string, penjelasan: string) => (baris: KejadianPengawas[]): Pola[] => baris.map((b) => ({
+  pola, kunci: b.id, tingkat: "tinggi", judul, obyek: b.oleh, ringkasan: b.apa, penjelasan, saringan: { q: b.apa },
+}));
+export const polaPimpinanHabis = polaKejadian("pimpinan_habis", "Pimpinan terakhir dinonaktifkan", "Tanpa pimpinan aktif, batas persetujuan bisa diubah Keuangan sendiri. Pastikan ini disengaja.");
+export const polaBatasPimpinan = polaKejadian("batas_pimpinan", "Pengawasan pimpinan diubah", "Batas atau hak pimpinan diubah tanpa pimpinan aktif, atau oleh pimpinan yang ikut menangani berkas yang menunggu. Pastikan disengaja.");
 
 export const urutkanPola = (p: Pola[]): Pola[] => [...p].sort((a, b) => URUT_TINGKAT[a.tingkat] - URUT_TINGKAT[b.tingkat]);

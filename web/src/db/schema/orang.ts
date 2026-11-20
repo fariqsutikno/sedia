@@ -34,6 +34,7 @@ export const pengguna = pgTable("pengguna", {
   apotekerPj: boolean("apoteker_pj").notNull().default(false),
   namaPendek: text("nama_pendek"),
   jabatan: text("jabatan"),
+  wajibGantiSandi: boolean("wajib_ganti_sandi").notNull().default(false), // sandi sementara (akun baru atau diatur ulang orang lain): wajib diganti sendiri sebelum apa pun
   pinGagal: integer("pin_gagal").notNull().default(0),
   pinTerkunciSampai: timestamp("pin_terkunci_sampai", { withTimezone: true }),
 }, (t) => [unique("pengguna_username_uniq").on(t.klinikId, t.username), unique("pengguna_klinik_id_uniq").on(t.klinikId, t.id)]);

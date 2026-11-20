@@ -11,7 +11,7 @@ const TINGKAT_AKSI = {
   tambah: 0, ubah: 0, hapus: 0, reset: 0, saran: 0, pesan: 0, rutin: 0, mendesak: 0,
   ajukan: 1, kembalikan: 1, tidak_tersedia: 1, terima: 1, minta_mendesak: 1,
   setujui: 2, ganti: 2, koreksi: 2, batas: 2, setujui_pimpinan: 2,
-  kembalikan_pimpinan: 1, tarik: 1,
+  kembalikan_pimpinan: 1, tarik: 1, batas_pimpinan: 2,
   nota: 1, talangan: 1, // naik ke 2 bila nilainya >= AMBANG_PIN_RUPIAH
 } as const satisfies Record<string, Tingkat>;
 export type NamaAksi = keyof typeof TINGKAT_AKSI;
@@ -26,8 +26,8 @@ export const adaAksi = (nama: string): nama is NamaAksi => Object.hasOwn(TINGKAT
  * Pemisahan tugas tahap pimpinan: yang menyusun, mengajukan, atau menyetujui di tahap Keuangan tidak boleh memutuskan di tahap ini.
  * Berlaku tanpa pengecualian satu pengguna (beda dengan tahap Keuangan): tahap ini ada justru supaya ada orang ketiga.
  */
-export const bolehMemutuskanSebagaiPimpinan = (berkas: { createdBy: string | null; diajukanOleh: string | null; diputusOleh: string | null }, penggunaId: string): boolean =>
-  ![berkas.createdBy, berkas.diajukanOleh, berkas.diputusOleh].includes(penggunaId);
+export const bolehMemutuskanSebagaiPimpinan = (berkas: { createdBy: string | null; diajukanOleh: string | null; diputusOleh: string | null }, penggunaId: string, pencatatNota: readonly string[] = []): boolean =>
+  ![berkas.createdBy, berkas.diajukanOleh, berkas.diputusOleh, ...pencatatNota].includes(penggunaId);
 
 const PANJANG_URUT_MIN = 2;
 /** PB-2611-01, NT-2611-12: urut dua digit, tidak patah di atas 99. */

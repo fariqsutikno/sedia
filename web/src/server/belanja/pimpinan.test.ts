@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { db as dbAsli, Tx } from "../../db";
 import { DATABASE_URL_TEST } from "../../db/env";
 import { catatanAktivitas } from "../../db/schema/audit";
-import { berkasBelanja } from "../../db/schema/belanja";
+import { berkasBelanja, pengaturanUang } from "../../db/schema/belanja";
 import { klinik } from "../../db/schema/klinik";
 import { obat } from "../../db/schema/obat";
 import { paket, pengguna } from "../../db/schema/orang";
@@ -65,7 +65,7 @@ async function dalamKlinik(fn: (c: Konteks) => Promise<void>, o: { batas?: boole
       jalankan: (s, aksi, id, badan = {}) => kerjakanAksi(tx as unknown as typeof dbAsli, s, aksi, id, badan, SEKARANG),
       berkas: async (id) => (await tx.select().from(berkasBelanja).where(eq(berkasBelanja.id, id)))[0],
     };
-    if (o.batas !== false) await c.jalankan(c.wisnu, "batas", "baru", { batas_pimpinan: BATAS_RENDAH_RP, pin: PIN });
+    if (o.batas !== false) await tx.insert(pengaturanUang).values({ klinikId: k, batasPimpinan: BATAS_RENDAH_RP }); // langsung: aksi batas dikunci selama ada Pimpinan (diuji di pengawasan.test.ts)
     await fn(c);
     throw new Rollback();
   }).catch((e) => { if (!(e instanceof Rollback)) throw e; });

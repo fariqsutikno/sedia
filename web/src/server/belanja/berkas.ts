@@ -9,13 +9,13 @@ import { perluPersetujuanPimpinan } from "../../lib/rumus/anggaran";
 import { hitungPutusan, jumlahDisetujui, type Putusan } from "../../lib/rumus/belanja";
 import { hariIni } from "../../lib/rumus/stok";
 import { bulanTahun, tambahHari } from "../../lib/tanggal";
-import { levelCukup } from "../auth/izin";
-import { izinPenggunaAktif } from "../auth/pemegang";
 import { GalatSedia } from "../galat";
 import { bacaBatasUang } from "./batas";
 import { SAAT_INI, barisBerkas, catatBerkas, jejakUbah, kunciBerkas, penggunaAktif, type Berkas, type Pelaku } from "./dasar";
 import { hargaTerakhirPerObat } from "./harga";
+import { adaPimpinanYangBisa, pencatatNota } from "./kelebihan";
 import { nomorBerikut } from "./nomor";
+import { tutupBilaTuntas } from "./penerimaan";
 import { saranBaru, saranBelanja, type KelompokSaran } from "./saran";
 
 const TENGGAT_MAKS_HARI = 14; // pilihan tanggal belanja gabungan: hari ini, saran, +7, +14
@@ -133,13 +133,7 @@ export async function ajukan(tx: Tx, p: Pelaku, berkasId: string, sekarang: Date
 export type MasukanPutusan = { barisId: string; putusan: Putusan; qty?: number; alasan?: string };
 
 /** Kolom yang dikosongkan tiap berkas keluar dari putusan Keuangan (kembali ke draf atau ke diajukan): keputusan lama tidak berlaku lagi. */
-const PUTUSAN_BATAL = { diputusOleh: null, diputusPada: null, disetujuiSendiri: false, nilaiMenunggu: null, alasanPimpinan: null } as const;
-
-/** Ada pengguna aktif lain yang boleh memutuskan di tahap pimpinan untuk berkas ini; tanpa itu berkas akan macet. */
-async function adaPimpinanYangBisa(tx: Tx, berkas: Berkas, keuanganId: string): Promise<boolean> {
-  const sebagaiKeuangan = { createdBy: berkas.createdBy, diajukanOleh: berkas.diajukanOleh, diputusOleh: keuanganId };
-  return (await izinPenggunaAktif(tx, berkas.klinikId)).some((o) => levelCukup(o.izin.persetujuan_pimpinan, "setujui") && bolehMemutuskanSebagaiPimpinan(sebagaiKeuangan, o.id));
-}
+const PUTUSAN_BATAL = { diputusOleh: null, diputusPada: null, disetujuiSendiri: false, nilaiMenunggu: null, nilaiDisetujui: null, alasanPimpinan: null, tahapSebelum: null } as const;
 
 /**
  * Keuangan memutuskan tiap baris lalu menyetujui. Hanya tahap Diajukan; melebihi sisa anggaran tidak memblokir.
@@ -168,7 +162,7 @@ export async function setujui(tx: Tx, p: Pelaku, berkasId: string, putusan: Masu
   }
   const [baru] = await tx.update(berkasBelanja).set({
     tahap: keTahapPimpinan ? "menunggu_pimpinan" : "disetujui", diputusOleh: p.penggunaId, diputusPada: sekarang, disetujuiSendiri: sendiri,
-    nilaiMenunggu: keTahapPimpinan ? nilai : null, alasanPimpinan: null, ...jejakUbah(berkasBelanja, p.penggunaId),
+    nilaiMenunggu: keTahapPimpinan ? nilai : null, nilaiDisetujui: nilai, alasanPimpinan: null, ...jejakUbah(berkasBelanja, p.penggunaId),
   }).where(eq(berkasBelanja.id, berkas.id)).returning();
   const n = hitungPutusan(hasil);
   const ringkas = `${rp(nilai)} · ${n.setuju} disetujui, ${n.kurang} dikurangi, ${n.tunda} ditunda${sendiri ? " · disetujui sendiri" : ""}`;
@@ -180,28 +174,34 @@ export async function setujui(tx: Tx, p: Pelaku, berkasId: string, putusan: Masu
 /** Pelaku tahap pimpinan: terkunci berkas, tahap benar, dan bukan orang yang menyusun, mengajukan, atau menyetujui di tahap Keuangan. */
 async function kunciUntukPimpinan(tx: Tx, p: Pelaku, berkasId: string): Promise<Berkas> {
   const berkas = await kunciBerkas(tx, p.klinikId, berkasId, ["menunggu_pimpinan"]);
-  if (!bolehMemutuskanSebagaiPimpinan(berkas, p.penggunaId)) throw new GalatSedia("PEMISAHAN_TUGAS_PIMPINAN");
+  if (!bolehMemutuskanSebagaiPimpinan(berkas, p.penggunaId, await pencatatNota(tx, berkas.id))) throw new GalatSedia("PEMISAHAN_TUGAS_PIMPINAN");
   return berkas;
 }
 
 /** Pimpinan menyetujui nilai yang dibekukan Keuangan; namanya diambil dari akun, bukan diketik. Sesudahnya berkas seperti Disetujui biasa. */
 export async function pimpinanSetujui(tx: Tx, p: Pelaku, berkasId: string, sekarang: Date): Promise<Berkas> {
   const berkas = await kunciUntukPimpinan(tx, p, berkasId);
-  const [baru] = await tx.update(berkasBelanja).set({ tahap: "disetujui", pimpinanOleh: p.penggunaId, pimpinanPada: sekarang, alasanPimpinan: null, ...jejakUbah(berkasBelanja, p.penggunaId) })
+  let [baru] = await tx.update(berkasBelanja).set({ tahap: berkas.tahapSebelum ?? "disetujui", tahapSebelum: null, pimpinanOleh: p.penggunaId, pimpinanPada: sekarang, nilaiPimpinan: berkas.nilaiMenunggu, alasanPimpinan: null, ...jejakUbah(berkasBelanja, p.penggunaId) })
     .where(eq(berkasBelanja.id, berkas.id)).returning();
   await catatBerkas(tx, baru, p.penggunaId, `Disetujui pimpinan ${rp(berkas.nilaiMenunggu ?? 0)}`,
     { sebelum: { tahap: berkas.tahap }, sesudah: { tahap: baru.tahap, pimpinan_id: p.penggunaId, nilai: berkas.nilaiMenunggu } });
+  if (berkas.tahapSebelum === "dibelanjakan") { await tutupBilaTuntas(tx, p, berkas.id); baru = (await tx.select().from(berkasBelanja).where(eq(berkasBelanja.id, berkas.id)))[0]; } // semua nota sudah diterima: tutup
   return baru;
 }
 
-/** Pimpinan mengembalikan ke Keuangan (tahap Diajukan) dengan alasan; Keuangan memutuskan ulang, mengurangi, atau mengembalikan ke perawat. */
+/** Kolom keluar dari Menunggu pimpinan: kembali ke tahap asal (kelebihan nota/talangan) atau ke Diajukan (persetujuan pertama, putusan Keuangan batal). */
+const keluarDariPimpinan = (berkas: Berkas) => berkas.tahapSebelum
+  ? { tahap: berkas.tahapSebelum, tahapSebelum: null, nilaiMenunggu: null }
+  : { ...PUTUSAN_BATAL, tahap: "diajukan" as const };
+
+/** Pimpinan mengembalikan dengan alasan. Persetujuan pertama: ke Keuangan (tahap Diajukan) untuk memutuskan ulang. Kelebihan nota/talangan: tahap asal dipulihkan, kelebihan tetap tertahan. */
 export async function pimpinanKembalikan(tx: Tx, p: Pelaku, berkasId: string, alasan: string): Promise<Berkas> {
   const teks = alasan.trim();
   if (!teks) throw new GalatSedia("DATA_TIDAK_SAH");
   const berkas = await kunciUntukPimpinan(tx, p, berkasId);
-  const [baru] = await tx.update(berkasBelanja).set({ ...PUTUSAN_BATAL, tahap: "diajukan", alasanPimpinan: teks, ...jejakUbah(berkasBelanja, p.penggunaId) })
+  const [baru] = await tx.update(berkasBelanja).set({ ...keluarDariPimpinan(berkas), alasanPimpinan: teks, ...jejakUbah(berkasBelanja, p.penggunaId) })
     .where(eq(berkasBelanja.id, berkas.id)).returning();
-  await catatBerkas(tx, baru, p.penggunaId, `Pimpinan mengembalikan ke Keuangan: ${teks}`,
+  await catatBerkas(tx, baru, p.penggunaId, `Pimpinan mengembalikan ke Keuangan${berkas.tahapSebelum ? " (kelebihan tidak disetujui)" : ""}: ${teks}`,
     { alasan: teks, sebelum: { tahap: berkas.tahap, nilai: berkas.nilaiMenunggu }, sesudah: { tahap: baru.tahap } });
   return baru;
 }
@@ -211,7 +211,8 @@ export async function tarikDariPimpinan(tx: Tx, p: Pelaku, berkasId: string, ala
   const teks = alasan.trim();
   if (!teks) throw new GalatSedia("DATA_TIDAK_SAH");
   const berkas = await kunciBerkas(tx, p.klinikId, berkasId, ["menunggu_pimpinan"]);
-  const [baru] = await tx.update(berkasBelanja).set({ ...PUTUSAN_BATAL, tahap: "diajukan", ...jejakUbah(berkasBelanja, p.penggunaId) })
+  if (berkas.tahapSebelum) throw tolak("Kelebihan nilai tidak bisa ditarik kembali; pimpinan yang memutuskan, atau koreksi nota yang keliru."); // menarik akan menghapus kelebihan dari antrean tanpa persetujuan
+  const [baru] = await tx.update(berkasBelanja).set({ ...keluarDariPimpinan(berkas), ...jejakUbah(berkasBelanja, p.penggunaId) })
     .where(eq(berkasBelanja.id, berkas.id)).returning();
   await catatBerkas(tx, baru, p.penggunaId, `Menarik kembali dari pimpinan: ${teks}`,
     { alasan: teks, sebelum: { tahap: berkas.tahap, nilai: berkas.nilaiMenunggu }, sesudah: { tahap: baru.tahap } });

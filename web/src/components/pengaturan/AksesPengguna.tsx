@@ -11,7 +11,7 @@ export type OrangAkses = { id: string; nama: string; peran: string; paketId: str
 /** `pegang` = id hak yang dipegang peran ini; dihitung di server karena definisi hak berisi fungsi. */
 export type PeranAkses = { id: string; nama: string; pegang: string[] };
 export type HakBaris = { id: string; judul: string; juga?: string };
-type Dialog = { jenis: "tambah" } | { jenis: "peran" | "sandi" | "aktif"; orang: OrangAkses } | { jenis: "sandiBaru"; nama: string; sandi: string } | null;
+type Dialog = { jenis: "tambah" } | { jenis: "peran" | "sandi" | "aktif"; orang: OrangAkses } | { jenis: "sandiBaru"; nama: string; sandi: string; pimpinan: boolean } | null;
 
 const API = "/api/v1/pengaturan/pengguna";
 
@@ -52,16 +52,17 @@ export function AksesPengguna({ orang, peran, hak, penggunaId, boleh }: { orang:
             {peran.map((p) => <td key={p.id} className="pg-tengah"><input type="checkbox" aria-label={`${h.judul} · ${p.nama}`} checked={p.pegang.includes(h.id)} disabled={!boleh || sibuk} onChange={(e) => centang(p, h, e.target.checked)} /></td>)}</tr>))}
         </tbody></table></div>
       <p className="small muted">Satu hak minimal dipegang satu orang. Menyetujui dan mengajukan sebaiknya tidak di orang yang sama.</p>
+      <p className="small muted">Pengguna Pimpinan: sandi sementara diserahkan langsung dan penggunanya wajib masuk lalu menggantinya segera. Selama ada pengguna Pimpinan aktif, hanya mereka yang bisa mengubah batas persetujuan pimpinan.</p>
       <Toast />
-      {dialog?.jenis === "tambah" && <FormTambah peran={peran} tutup={() => setDialog(null)} berhasil={(nama, sandi) => { setDialog({ jenis: "sandiBaru", nama, sandi }); router.refresh(); }} />}
+      {dialog?.jenis === "tambah" && <FormTambah peran={peran} tutup={() => setDialog(null)} berhasil={(nama, sandi, pimpinan) => { setDialog({ jenis: "sandiBaru", nama, sandi, pimpinan }); router.refresh(); }} />}
       {(dialog?.jenis === "peran" || dialog?.jenis === "sandi" || dialog?.jenis === "aktif") && (
-        <DialogAksi dialog={dialog} peran={peran} tutup={() => setDialog(null)} sandiBaru={(nama, sandi) => { setDialog({ jenis: "sandiBaru", nama, sandi }); router.refresh(); }} />)}
-      {dialog?.jenis === "sandiBaru" && <SandiSekali nama={dialog.nama} sandi={dialog.sandi} tutup={() => setDialog(null)} />}
+        <DialogAksi dialog={dialog} peran={peran} tutup={() => setDialog(null)} sandiBaru={(nama, sandi, pimpinan) => { setDialog({ jenis: "sandiBaru", nama, sandi, pimpinan }); router.refresh(); }} />)}
+      {dialog?.jenis === "sandiBaru" && <SandiSekali nama={dialog.nama} sandi={dialog.sandi} pimpinan={dialog.pimpinan} tutup={() => setDialog(null)} />}
     </div>
   );
 }
 
-function FormTambah({ peran, tutup, berhasil }: { peran: PeranAkses[]; tutup: () => void; berhasil: (nama: string, sandi: string) => void }) {
+function FormTambah({ peran, tutup, berhasil }: { peran: PeranAkses[]; tutup: () => void; berhasil: (nama: string, sandi: string, pimpinan: boolean) => void }) {
   const [nama, setNama] = useState("");
   const [username, setUsername] = useState("");
   const [paketId, setPaketId] = useState(""); // tanpa bawaan: peran menentukan hak, jadi dipilih sengaja
@@ -78,7 +79,7 @@ function FormTambah({ peran, tutup, berhasil }: { peran: PeranAkses[]; tutup: ()
     const r = await kirim<{ sandi_sementara: string }>("POST", `${API}/tambah`, { nama, username, paket_id: paketId });
     setSibuk(false);
     if (!r.ok) return setGalat({ umum: r.pesan });
-    berhasil(nama.trim(), r.isi.sandi_sementara);
+    berhasil(nama.trim(), r.isi.sandi_sementara, !!peran.find((p) => p.id === paketId)?.pegang.includes("pimpinan"));
   }
   return (
     <Modal judul="Tambah pengguna" tutup={tutup}>
@@ -89,14 +90,14 @@ function FormTambah({ peran, tutup, berhasil }: { peran: PeranAkses[]; tutup: ()
           <input id="pg-user" value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={!!galat.username} /></Isian>
         <Isian label="Peran" untuk="pg-peran" galat={galat.peran} bantu="Menentukan hak yang dipegang.">
           <select id="pg-peran" value={paketId} onChange={(e) => setPaketId(e.target.value)} aria-invalid={!!galat.peran}><option value="" disabled>Pilih peran…</option>{peran.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}</select></Isian>
-        <p className="small muted">SEDIA membuat sandi sementara dan menampilkannya sekali, setelah ini.</p>
+        <p className="small muted">SEDIA membuat sandi sementara dan menampilkannya sekali, setelah ini. Untuk peran Pimpinan, serahkan langsung dan minta penggunanya segera masuk dan menggantinya.</p>
         <div className="row pg-kanan"><button type="button" className="btn" onClick={tutup}>Batal</button><button className="btn pri" disabled={sibuk}>{sibuk ? "Menyimpan…" : "Tambah pengguna"}</button></div>
       </form>
     </Modal>
   );
 }
 
-function DialogAksi({ dialog, peran, tutup, sandiBaru }: { dialog: Extract<NonNullable<Dialog>, { orang: OrangAkses }>; peran: PeranAkses[]; tutup: () => void; sandiBaru: (nama: string, sandi: string) => void }) {
+function DialogAksi({ dialog, peran, tutup, sandiBaru }: { dialog: Extract<NonNullable<Dialog>, { orang: OrangAkses }>; peran: PeranAkses[]; tutup: () => void; sandiBaru: (nama: string, sandi: string, pimpinan: boolean) => void }) {
   const router = useRouter();
   const { orang } = dialog;
   const [paketId, setPaketId] = useState(orang.paketId ?? peran[0]?.id ?? "");
@@ -110,7 +111,7 @@ function DialogAksi({ dialog, peran, tutup, sandiBaru }: { dialog: Extract<NonNu
     if (dialog.jenis === "sandi") {
       const r = await kirim<{ sandi_sementara: string }>("POST", `${API}/sandi`, { id: orang.id });
       setSibuk(false);
-      return r.ok ? sandiBaru(orang.nama, r.isi.sandi_sementara) : setGalat(r.pesan);
+      return r.ok ? sandiBaru(orang.nama, r.isi.sandi_sementara, !!peran.find((p) => p.id === orang.paketId)?.pegang.includes("pimpinan")) : setGalat(r.pesan);
     }
     const r = dialog.jenis === "peran" ? await kirim("POST", `${API}/peran`, { id: orang.id, paket_id: paketId }) : await kirim("POST", `${API}/aktif`, { id: orang.id, aktif: orang.aktif ? "tidak" : "ya" });
     setSibuk(false);
@@ -131,12 +132,14 @@ function DialogAksi({ dialog, peran, tutup, sandiBaru }: { dialog: Extract<NonNu
 }
 
 /** Sandi sementara tampil sekali. Hanya ada di state ini; ditutup = hilang. */
-function SandiSekali({ nama, sandi, tutup }: { nama: string; sandi: string; tutup: () => void }) {
+function SandiSekali({ nama, sandi, pimpinan, tutup }: { nama: string; sandi: string; pimpinan: boolean; tutup: () => void }) {
   const [tersalin, setTersalin] = useState(false);
   async function salin() { try { await navigator.clipboard.writeText(sandi); setTersalin(true); } catch { setTersalin(false); } }
   return (
     <Modal judul={`Sandi sementara ${nama}`} tutup={tutup} tanpaTutup>
       <p>Berikan sandi ini ke {nama} secara langsung. <b>Sandi hanya tampil sekali</b> dan tidak bisa dilihat lagi; bila hilang, atur ulang sandinya.</p>
+      <p className="small muted">{nama} wajib mengganti sandi ini sendiri saat pertama masuk; sesudah itu sandi sementara tidak berlaku.</p>
+      {pimpinan && <p className="note n-warn" role="note"><b>Peran Pimpinan memegang persetujuan di atas batas.</b> Serahkan sandi ini langsung kepada {nama} dan minta {nama} masuk dan menggantinya SEGERA. Selama belum diganti, orang yang tahu sandi ini bisa bertindak atas nama {nama}. Pembuatan dan pengaturan ulang akun ini tercatat dan diperiksa di Perlu dicek.</p>}
       <div className="pg-sandi" role="status"><code>{sandi}</code><button type="button" className="btn sm" onClick={salin}>{tersalin ? "Tersalin" : "Salin"}</button></div>
       <div className="row pg-kanan"><button type="button" className="btn pri" onClick={tutup}>Sudah saya catat</button></div>
     </Modal>

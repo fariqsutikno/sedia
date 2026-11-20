@@ -6,6 +6,6 @@ export function bentukMe(s: SesiAktif) {
     nama: s.nama, nama_pendek: s.namaPendek, jabatan: s.jabatan, paket: s.paketNama, izin: s.izin,
     flags: { dokter: s.flags.dokter, apoteker_pj: s.flags.apotekerPj, lihat_rupiah: s.flags.lihatRupiah },
     profil_fasilitas: s.profil, mode_data: s.modeData,
-    halaman: s.halaman, menu_hp: s.menuHp,
+    halaman: s.halaman, menu_hp: s.menuHp, wajib_ganti_sandi: s.wajibGantiSandi,
   };
 }

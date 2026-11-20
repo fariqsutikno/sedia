@@ -71,7 +71,7 @@ export async function bacaJson(req: Request, maksByte: number): Promise<unknown>
  * the first result) and `If-Match` (row `version`) on updates (mismatch = 409). Both belong in this wrapper.
  */
 export function bungkus(
-  opsi: { publik?: boolean }, fn: (k: Konteks) => Promise<Response>,
+  opsi: { publik?: boolean; /** Hanya untuk ganti sandi, /me, dan keluar: selain itu akun bersandi sementara ditolak di sini. */ tanpaGantiSandi?: boolean }, fn: (k: Konteks) => Promise<Response>,
 ): (req: Request, ctx?: { params: Promise<Record<string, string>> }) => Promise<Response> {
   return async (req, ctx) => {
     try {
@@ -86,6 +86,7 @@ export function bungkus(
       if (!opsi.publik) {
         if (!sesi) throw new GalatSedia("BELUM_MASUK");
         if (ubah && !samaAman(sha256Hex(header!), sesi.csrfHash)) throw new GalatSedia("PERMINTAAN_DITOLAK");
+        if (sesi.wajibGantiSandi && !opsi.tanpaGantiSandi) throw new GalatSedia("WAJIB_GANTI_SANDI");
       }
       return await fn({ req, sesi, ip: ipKlien(req.headers), device: deviceDari(req.headers), params: (await ctx?.params) ?? {} });
     } catch (e) {

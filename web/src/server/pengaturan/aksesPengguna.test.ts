@@ -162,8 +162,12 @@ describe("peran Pimpinan: pengelolaan pengguna", () => {
     await lewat(aturAktif, d, d.sesiKeuangan, { id: d.idPimpinan, aktif: "ya" });
     await d.tx.insert(pengaturanUang).values({ klinikId: d.k, batasPimpinan: 5_000_000 });
     await expect(lewat(aturAktif, d, d.sesiKeuangan, { id: d.idPimpinan, aktif: "tidak" })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH", message: expect.stringContaining("Menyetujui belanja di atas batas pimpinan") });
-    await expect(lewat(ubahPeran, d, d.sesiKeuangan, { id: d.idPimpinan, paket_id: d.perawat })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
-    await expect(aturHakPeran(d.tx as never, d.sesiKeuangan, { paket_id: d.pimpinan, hak: "pimpinan", nyala: "tidak" }, new Date())).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
+    // hak pimpinan sendiri hanya bisa diubah pemegangnya (Keuangan tidak mengangkat atau mencabut pengawasnya)
+    await expect(lewat(ubahPeran, d, d.sesiKeuangan, { id: d.idPimpinan, paket_id: d.perawat })).rejects.toMatchObject({ kode: "HAK_PIMPINAN_DIKUNCI" });
+    await expect(lewat(ubahPeran, d, d.sesiKeuangan, { id: d.idPerawat, paket_id: d.pimpinan })).rejects.toMatchObject({ kode: "HAK_PIMPINAN_DIKUNCI" });
+    await expect(aturHakPeran(d.tx as never, d.sesiKeuangan, { paket_id: d.pimpinan, hak: "pimpinan", nyala: "tidak" }, new Date())).rejects.toMatchObject({ kode: "HAK_PIMPINAN_DIKUNCI" });
+    await expect(aturHakPeran(d.tx as never, d.sesiKeuangan, { paket_id: d.keuangan, hak: "pimpinan", nyala: "ya" }, new Date())).rejects.toMatchObject({ kode: "HAK_PIMPINAN_DIKUNCI" });
+    await expect(aturHakPeran(d.tx as never, d.sesiPimpinan, { paket_id: d.pimpinan, hak: "pimpinan", nyala: "tidak" }, new Date())).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" }); // pimpinan pun bukan pengelola pengguna
   }));
 
   it("pencabutan_sesi_pimpinan_saat_dinonaktifkan_seperti_peran_lain", () => dalamDunia(async (d) => {

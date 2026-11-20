@@ -103,5 +103,13 @@ export const PILIHAN_BATAS_PIMPINAN = [RP_1_JUTA, RP_2_5_JUTA, RP_5_JUTA] as con
 /** Usulan di atas batas (bukan sama dengan) menunggu pimpinan; batas null = tidak ada. */
 export const perluPersetujuanPimpinan = (nilai: number, batas: number | null): boolean => batas !== null && nilai > batas;
 
+/**
+ * Nota adalah fakta dan tidak diblokir, tetapi nilai efektif berkas = yang lebih besar antara nilai yang disetujui Keuangan dan total nota.
+ * Kelebihan di atas batas yang belum pernah disetujui pimpinan (`nilaiPimpinan`, kosong = belum pernah) menunggu pimpinan.
+ */
+export const nilaiEfektif = (disetujui: number | null, totalNota: number): number => Math.max(disetujui ?? 0, totalNota);
+export const perluPersetujuanKelebihan = (efektif: number, batas: number | null, nilaiPimpinan: number | null): boolean =>
+  batas !== null && efektif > batas && efektif > (nilaiPimpinan ?? 0);
+
 /** Peringatan hanya bila anggaran sudah ditetapkan; sisa negatif juga di bawah ambang. */
 export const sisaMenipis = (sisa: number, ambang: number, adaAnggaran: boolean): boolean => adaAnggaran && sisa < ambang;

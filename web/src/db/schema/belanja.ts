@@ -30,6 +30,9 @@ export const berkasBelanja = pgTable("berkas_belanja", {
   disetujuiSendiri: boolean("disetujui_sendiri").notNull().default(false), // 04-fitur-tambahan §1.4: fasilitas satu pengguna
   // Tahap pimpinan: nilai yang diputus Keuangan (dibekukan selama menunggu), alasan terakhir pimpinan mengembalikan, dan pimpinan yang menyetujui (dari akun).
   nilaiMenunggu: bigint("nilai_menunggu", { mode: "number" }),
+  nilaiDisetujui: bigint("nilai_disetujui", { mode: "number" }), // nilai saat Keuangan menyetujui (dibekukan); kosong pada berkas lama dan talangan
+  nilaiPimpinan: bigint("nilai_pimpinan", { mode: "number" }), // nilai tertinggi yang sudah disetujui pimpinan; kosong = belum pernah
+  tahapSebelum: tahapBerkas("tahap_sebelum"), // hanya saat menunggu_pimpinan karena kelebihan nota/talangan: tahap yang dipulihkan sesudah diputus
   alasanPimpinan: text("alasan_pimpinan"),
   pimpinanOleh: uuid("pimpinan_oleh"),
   pimpinanPada: timestamp("pimpinan_pada", { withTimezone: true }),
@@ -40,6 +43,7 @@ export const berkasBelanja = pgTable("berkas_belanja", {
   foreignKey({ name: "berkas_belanja_diputus_oleh_fk", columns: [t.klinikId, t.diputusOleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
   foreignKey({ name: "berkas_belanja_pimpinan_oleh_fk", columns: [t.klinikId, t.pimpinanOleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
   check("berkas_belanja_pimpinan_utuh", sql`(${t.pimpinanOleh} is null) = (${t.pimpinanPada} is null)`),
+  check("berkas_belanja_tahap_sebelum_valid", sql`${t.tahapSebelum} is null or ${t.tahap} = 'menunggu_pimpinan'`),
   check("berkas_belanja_nilai_menunggu_valid", sql`${t.nilaiMenunggu} is null or ${t.nilaiMenunggu} > 0`),
 ]);
 

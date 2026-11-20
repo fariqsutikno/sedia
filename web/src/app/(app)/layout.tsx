@@ -13,6 +13,7 @@ import { notifikasiUntuk } from "../../server/notifikasi";
 export default async function TataLetakAplikasi({ children }: { children: React.ReactNode }) {
   const sesi = await ambilSesi();
   if (!sesi) redirect("/masuk");
+  if (sesi.wajibGantiSandi) redirect("/ganti-sandi");
   const ciut = (await cookies()).get(NAMA_COOKIE_CIUT)?.value === "1";
   const menu = menuDalamPaket(sesi.halaman);
 

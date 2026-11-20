@@ -30,10 +30,13 @@ const tanggalDari = (d: Date) => hariIni(d);
 const BULAN_AWAL = 5, BULAN_AKHIR = 7; // posisi bulan dalam "2026-11-19"
 
 function Jejak({ d }: { d: DetailBerkas }) {
-  const lewatPimpinan = d.berkas.tahap === "menunggu_pimpinan" || d.berkas.pimpinanOleh !== null;
+  const talangan = d.berkas.jenis === "talangan"; // jejak talangan dua langkah: pimpinan menahan langkah "Diganti keuangan"
+  const lewatPimpinan = !talangan && (d.berkas.tahap === "menunggu_pimpinan" || d.berkas.pimpinanOleh !== null);
   const dasar = LANGKAH_JEJAK[d.berkas.jenis];
   const langkah = lewatPimpinan ? [...dasar.slice(0, 2), LANGKAH_PIMPINAN, ...dasar.slice(2)] : dasar;
-  const aktif = lewatPimpinan && d.berkas.tahap !== "menunggu_pimpinan" && LANGKAH_AKTIF[d.berkas.tahap] >= 2 ? LANGKAH_AKTIF[d.berkas.tahap] + 1 : LANGKAH_AKTIF[d.berkas.tahap];
+  const asal = d.berkas.tahap === "menunggu_pimpinan" ? d.berkas.tahapSebelum : d.berkas.tahap; // kelebihan: langkah tempat berkas tertahan
+  const dasarAktif = asal ? LANGKAH_AKTIF[asal] : LANGKAH_AKTIF.menunggu_pimpinan;
+  const aktif = talangan ? Math.min(dasarAktif, 1) : lewatPimpinan && (asal ? dasarAktif >= 2 : false) ? dasarAktif + 1 : dasarAktif;
   return (
     <ol className="bl-jejak" aria-label="Tahap pengajuan">
       {langkah.map((l, i) => {
@@ -126,8 +129,9 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
   const giliran = punyaGiliran(k.izin, tahap);
   const pengaju = d.pengaju ?? "perawat";
   const nilaiTampil = d.nota.length ? d.nilai.nota : tahap === "draf" || tahap === "diajukan" ? d.nilai.usulan : tahap === "menunggu_pimpinan" ? (berkas.nilaiMenunggu ?? d.nilai.disetujui) : d.nilai.disetujui;
-  const bolehPutuskanPimpinan = giliran && tahap === "menunggu_pimpinan" && bolehMemutuskanSebagaiPimpinan(berkas, k.penggunaId);
-  const bolehTarik = tahap === "menunggu_pimpinan" && levelCukup(k.izin.persetujuan_pesanan, "setujui");
+  const pencatatNota = d.nota.flatMap((n) => [n.dicatatOleh, ...n.koreksi.map((x) => x.dicatatOleh)]);
+  const bolehPutuskanPimpinan = giliran && tahap === "menunggu_pimpinan" && bolehMemutuskanSebagaiPimpinan(berkas, k.penggunaId, pencatatNota);
+  const bolehTarik = tahap === "menunggu_pimpinan" && !berkas.tahapSebelum && levelCukup(k.izin.persetujuan_pesanan, "setujui");
   const bolehKoreksi = levelCukup(k.izin.persetujuan_pesanan, "setujui") && berkas.jenis !== "talangan" && (tahap === "dibelanjakan" || tahap === "selesai");
   const bolehGanti = levelCukup(k.izin.persetujuan_pesanan, "setujui");
   const dituju = tahap === "selesai" ? undefined : k.penerima[tahap];
@@ -167,7 +171,7 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
       </div>
       <Jejak d={d} />
       {strip}
-      {tahap === "diajukan" && berkas.alasanPimpinan && <div className="bl-giliran tolak">Dikembalikan pimpinan: “{berkas.alasanPimpinan}”. Putuskan ulang, kurangi, atau kembalikan ke perawat.</div>}
+      {tahap !== "menunggu_pimpinan" && berkas.alasanPimpinan && <div className="bl-giliran tolak">Dikembalikan pimpinan: “{berkas.alasanPimpinan}”. {tahap === "diajukan" ? "Putuskan ulang, kurangi, atau kembalikan ke perawat." : "Kelebihan nilai belum disetujui: langkah berikutnya tertahan sampai pimpinan menyetujui; koreksi nota bila nilainya keliru."}</div>}
       {tahap === "draf" && berkas.alasanTolak && <div className="bl-giliran tolak">Dikembalikan {d.penyetuju ?? "keuangan"}: “{berkas.alasanTolak}”. Perbaiki lalu ajukan lagi.</div>}
 
       {tahap === "draf" && (giliran
@@ -181,8 +185,11 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
       {tahap === "diajukan" && (giliran ? <Putusan berkasId={berkas.id} baris={barisPutusan} sisaAnggaran={k.sisaAnggaran} batasPimpinan={k.batasPimpinan} pengaju={pengaju} kelompok={k.kelompok} /> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
       {tahap === "menunggu_pimpinan" && (
         <>
-          <div className="note">Disetujui {d.penyetuju ?? "keuangan"} sebesar <b>{rp(nilaiTampil)}</b>, di atas batas pimpinan{k.batasPimpinan !== null ? <> {rp(k.batasPimpinan)}</> : ""}. Nilai dan jumlah dibekukan sampai pimpinan memutuskan.</div>
+          {berkas.tahapSebelum
+            ? <div className="note n-warn">Nilai sebenarnya <b>{rp(nilaiTampil)}</b> (nota atau talangan) melebihi yang sudah disetujui{berkas.nilaiPimpinan ? <> pimpinan ({rp(berkas.nilaiPimpinan)})</> : <> dan batas pimpinan{k.batasPimpinan !== null ? <> {rp(k.batasPimpinan)}</> : ""}</>}. Kelebihannya menunggu persetujuan pimpinan; mengganti uang dan menutup berkas tertahan sampai itu.</div>
+            : <div className="note">Disetujui {d.penyetuju ?? "keuangan"} sebesar <b>{rp(nilaiTampil)}</b>, di atas batas pimpinan{k.batasPimpinan !== null ? <> {rp(k.batasPimpinan)}</> : ""}. Nilai dan jumlah dibekukan sampai pimpinan memutuskan.</div>}
           <DaftarBaca d={d} kelompok={k.kelompok} />
+          {berkas.tahapSebelum && <NotaBaca d={d} bolehKoreksi={false} bolehGanti={false} />}
           {bolehPutuskanPimpinan && <PutusanPimpinan berkasId={berkas.id} nilai={nilaiTampil} punyaPin={k.punyaPin} />}
           {bolehTarik && <TarikDariPimpinan berkasId={berkas.id} />}
         </>
@@ -212,6 +219,7 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
       )}
       {tahap === "talangan" && <><DaftarBaca d={d} kelompok={k.kelompok} /><NotaBaca d={d} bolehKoreksi={false} bolehGanti={giliran} /><p className="small muted">{d.baris[0]?.alasan ?? "Mendesak"} · barang sudah masuk stok</p></>}
 
+      {d.peringatanAkun && <div className="note n-warn" role="note">{d.peringatanAkun}</div>}
       <details className="bl-riwayat" open={tahap === "selesai"}>
         <summary>Riwayat pengajuan · {d.riwayat.length}</summary>
         <ol className="kecil">{d.riwayat.map((r, i) => (

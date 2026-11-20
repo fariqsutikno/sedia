@@ -126,6 +126,11 @@ Daftar pola (`aktivitas.html:148-153`; kolom: id | tingkat | judul | obyek | rin
 | `selisih` | Tinggi | `Selisih opname berulang` | `Parasetamol 500 mg` | `Kurang di 3 opname terakhir: −10, −8, −12 tablet.` | `Penghitungnya sama tiap bulan, jadi kecil kemungkinan salah hitung. Cek cara membagi obat dan pencatatan saat UKK ramai.` | cari `Parasetamol` | tidak |
 | `harga` | Sedang | `Harga nota di atas biasa` | `PB-2611-02` | `Oralit Rp 4.500/sachet; biasanya Rp 3.000 (+50%).` | `Talangan mendesak, kemungkinan dibeli di apotek terdekat yang lebih mahal. Cek foto nota.` | cari `PB-2611-02` | tidak |
 | `koreksi` | Sedang | `Koreksi kunjungan sering` | `Ns. Laila` | `2 kunjungan dikoreksi dalam 7 hari; biasanya 0–1 per pekan.` | `Keduanya salah pilih/ketik. Mungkin isian di form periksa membingungkan.` | jenis `kunjungan` | tidak |
+| `pimpinan_akun` (SEDIA) | Tinggi | `Persetujuan pimpinan dari akun buatan penyetuju` | no. berkas | `X menyetujui PB-… di tahap Keuangan, lalu akun pimpinan Y yang disetujuinya dibuat/disetel ulang/diberi peran oleh orang yang sama dalam 30 hari terakhir.` | `Bisa wajar; pastikan pimpinan sendiri yang memutuskan.` | cari no. berkas | tidak |
+| `pimpinan_habis` (SEDIA) | Tinggi | `Pimpinan terakhir dinonaktifkan` | pelaku | teks catatan | `Tanpa pimpinan aktif, batas bisa diubah Keuangan sendiri.` | cari teks | tidak |
+| `batas_pimpinan` (SEDIA) | Tinggi | `Batas pimpinan diubah tanpa pimpinan` | pelaku | teks catatan | `Batas diubah Keuangan karena tidak ada Pimpinan aktif.` | cari teks | tidak |
+
+Tiga pola SEDIA di atas adalah **pengawasan atas Keuangan**: tab Perlu dicek juga dibuka untuk pengguna Pimpinan (hanya pola ini); hanya Pimpinan yang menandai hasilnya, Keuangan hanya melihat.
 | `berulang` | Sedang | `Datang berulang` | `Mahasiswi 2024.13.3102` | `4 kunjungan dalam 30 hari (dispepsia).` | `Sinyal kesehatan, bukan kesalahan. Pertimbangkan rujuk atau kabari wali.` | cari `2024.13.3102` | **ya** |
 | `surat` | Rendah | `Surat diterbitkan ulang` | `SI-2611-031` | `Dibatalkan lalu diterbitkan ulang lebih panjang.` | `Wajar bila masih sakit saat kontrol; alasan sudah diisi.` | jenis `surat` | tidak |
 

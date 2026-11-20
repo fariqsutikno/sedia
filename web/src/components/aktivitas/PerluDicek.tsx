@@ -19,8 +19,10 @@ export function PerluDicek({ hasil }: { hasil: Hasil }) {
             <span><b>{p.judul}</b> <span className="small muted">· {p.obyek}</span><span className="small ak-ringkas">{p.ringkasan}</span></span></summary>
           <div className="ak-penjelasan"><b>✦ Kemungkinan penjelasan:</b> <span className="small">{p.penjelasan}</span></div>
           <div className="row"><Link className="btn sm" href={href(p)}>Lihat catatannya</Link>
-            <TombolTandai pola={p.pola} kunci={p.kunci} hasil="wajar" label={NAMA_HASIL.wajar} />
-            <TombolTandai pola={p.pola} kunci={p.kunci} hasil="ditindak" label={NAMA_HASIL.ditindak} utama /></div>
+            {p.bolehTandai ? <>
+              <TombolTandai pola={p.pola} kunci={p.kunci} hasil="wajar" label={NAMA_HASIL.wajar} />
+              <TombolTandai pola={p.pola} kunci={p.kunci} hasil="ditindak" label={NAMA_HASIL.ditindak} utama /></>
+              : <span className="small muted">Hanya pimpinan yang menandai hasilnya.</span>}</div>
         </details>
       ))}
       {hasil.sudah.length > 0 && (

@@ -13,8 +13,9 @@ import { catatTalangan, gantiTalangan } from "../uang/anggaran";
 import { bacaFotoNota, bacaHasilBaca } from "./fotoNota";
 import { SAAT_INI, barisBerkas, catatBerkas, jejakUbah, kunciBerkas, type Baris, type Berkas, type Pelaku } from "./dasar";
 import { buatBerkas } from "./berkas";
+import { teruskanBilaKelebihan } from "./kelebihan";
 import { nomorBerikut } from "./nomor";
-import { masukkanStok } from "./penerimaan";
+import { masukkanStok, tutupBilaTuntas } from "./penerimaan";
 import { saranBelanja } from "./saran";
 import { bacaBatasTalangan } from "./batas";
 
@@ -118,6 +119,7 @@ export async function catatNota(tx: Tx, p: Pelaku, berkasId: string, m: {
   const maju = await majuBilaTuntas(tx, p, berkas);
   await catatBerkas(tx, berkas, p.penggunaId, `Mencatat nota ${baru.no} ${tempat} · ${rp(baru.nilai)} · ${m.sumber === "talangan" ? "talangan" : "dana belanja"}${m.fotoKunci ? " · dengan foto" : ""}${maju ? " · semua sudah dibeli" : ""}`,
     { jenis: m.sumber === "talangan" ? "Talangan" : "Belanja" });
+  await teruskanBilaKelebihan(tx, p, berkas.id); // nota adalah fakta: tercatat dulu, kelebihannya menunggu pimpinan
   return baru;
 }
 
@@ -140,6 +142,8 @@ export async function koreksiNota(tx: Tx, p: Pelaku, berkasId: string, notaId: s
     koreksiDariId: asal.id, alasanKoreksi: teks, createdBy: p.penggunaId, createdAt: SAAT_INI,
   }).returning();
   await catatBerkas(tx, berkas, p.penggunaId, `Koreksi nota ${asal.no}: ${rp(sekarangNilai)} → ${rp(nilaiBenar)} · ${teks}`, { alasan: teks });
+  await teruskanBilaKelebihan(tx, p, berkas.id);
+  await tutupBilaTuntas(tx, p, berkas.id); // koreksi turun bisa membuka jalan penutupan yang tertahan
   return baru;
 }
 
@@ -189,6 +193,7 @@ export async function gantiUangTalangan(tx: Tx, p: Pelaku, berkasId: string, not
     .where(and(eq(talangan.notaId, notaId), eq(talangan.klinikId, p.klinikId)));
   const [n] = await tx.select({ id: nota.id }).from(nota).where(and(eq(nota.id, notaId), eq(nota.berkasId, berkas.id)));
   if (!t || !n) throw new GalatSedia("TIDAK_DITEMUKAN");
+  if (await teruskanBilaKelebihan(tx, p, berkas.id, { wajibAdaPimpinan: true })) return; // di atas batas pimpinan: uang diganti sesudah pimpinan menyetujui
   await gantiTalangan(p.klinikId, t.id, { cara, tanggal: hariIni(sekarang), olehId: p.penggunaId }, tx);
   if (berkas.tahap === "talangan") await tx.update(berkasBelanja).set({ tahap: "selesai", ...jejakUbah(berkasBelanja, p.penggunaId) }).where(eq(berkasBelanja.id, berkas.id));
   const [pembayar] = await tx.select({ nama: pengguna.namaPendek, lengkap: pengguna.nama }).from(pengguna).where(eq(pengguna.id, t.oleh));
