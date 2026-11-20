@@ -271,10 +271,13 @@ test("nota di atas yang disetujui dan talangan besar menunggu pimpinan; batas ha
   const barisId = detail.baris[0].id as string;
   const nota = await (await wisnu.post(`/api/v1/belanja/${id}/nota`, { tempat_beli: "Apotek Uji", sumber: "dana_belanja", baris: [{ baris_id: barisId, jumlah: 100, harga: 5_000_000 }], pin: PIN_SEED })).json();
   expect(nota.tahap).toBe("menunggu_pimpinan");
-  // Penggantian talangan besar juga menunggu pimpinan.
+  // Penggantian talangan besar juga menunggu pimpinan. Batas talangan spesifikasi lain tidak boleh menghalangi (kosongkan: Keuangan berhak, tanpa menyentuh batas pimpinan).
+  expect((await wisnu.post("/api/v1/belanja/baru/batas", { batas: null, pin: PIN_SEED })).status()).toBe(200);
   const laila = await sebagai(browser, baseURL!, (p) => masukSebagai(p, "laila"));
   const obat = (await (await laila.page.request.get("/api/v1/stok")).json()).data[0].obat_id as string;
-  const tal = await (await laila.post("/api/v1/belanja/baru/talangan", { tempat_beli: "Apotek Uji", alasan: "Mendesak", baris: [{ obat_id: obat, jumlah: 10, harga: BATAS_TINGGI_RP, ed: "12/29" }], pin: PIN_SEED })).json();
+  const talResp = await laila.post("/api/v1/belanja/baru/talangan", { tempat_beli: "Apotek Uji", alasan: "Mendesak", baris: [{ obat_id: obat, jumlah: 10, harga: BATAS_TINGGI_RP, ed: "12/29" }], pin: PIN_SEED });
+  expect(talResp.status()).toBe(200);
+  const tal = await talResp.json();
   await laila.konteks.close();
   const detailTal = await (await wisnu.page.request.get(`/api/v1/belanja/${tal.berkas_id}`)).json();
   const ganti = await (await wisnu.post(`/api/v1/belanja/${tal.berkas_id}/ganti`, { nota_id: detailTal.nota[0].id, cara: "transfer", pin: PIN_SEED })).json();

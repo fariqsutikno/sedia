@@ -33,7 +33,7 @@ mark{background:#FFF2B3;border-radius:3px}
 .pg-bar{width:100%;height:8px;accent-color:var(--primary);margin:6px 0 10px}
 .pg-cara label:has(input:checked){border:2px solid var(--primary);background:var(--primary-tint)}
 /* Kerangka kartu bagian = prototipe (.card.st: jarak 12; keterangan rapat di bawah judul; kotak kunci kecil abu-abu) */
-.pg-kartu{display:grid;gap:12px}
+.pg-kartu{display:grid;grid-template-columns:minmax(0,1fr);gap:12px} /* satu kolom boleh menyusut: tabel hak menggulir di dalam .geser, bukan melebarkan kartu */
 .pg-kartu p{margin:0}
 .pg-kartu .pg-kunci{background:#F4F6F9;font-size:12px;line-height:18px;color:var(--ink-muted)}
 .pg-kartu .pg-jejak{margin:0;padding-top:10px}
@@ -72,6 +72,7 @@ mark{background:#FFF2B3;border-radius:3px}
 .pg-sebaris{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 /* Pengguna & hak */
 .pg-akses{display:flex;flex-direction:column;gap:12px}
+.pg-akses>*{min-width:0} /* anak flex tidak boleh melebar mengikuti tabel hak; tabel menggulir di dalam .geser */
 .pg-daftar{display:flex;flex-direction:column;gap:8px}
 .pg-baris{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
 .pg-tengah{text-align:center}
