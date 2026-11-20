@@ -6,6 +6,7 @@ import { tglPendek } from "../../lib/tanggal";
 import { linkWhatsApp } from "../../lib/mahasiswi/identitas";
 import { levelCukup, type IzinPenuh } from "../../server/auth/izin";
 import type { DetailBerkas, Penerima, TagBayar } from "../../server/belanja/baca";
+import { bolehMemutuskanSebagaiPimpinan } from "../../lib/aturanBelanja";
 import { punyaGiliran } from "../../server/belanja/giliran";
 import { NamaProfil } from "../shell/LaciProfil";
 import { GantiTalangan, KoreksiNota } from "./AksiUang";
@@ -13,14 +14,15 @@ import { Belanja, type BarisBelanja } from "./Belanja";
 import { Draf, type BarisDraf, type ObatPilihan } from "./Draf";
 import { KartuSaran, type SaranTampil } from "./KartuSaran";
 import type { BeliMendesakProps } from "./BeliMendesak";
-import { GILIRAN_ANDA, GILIRAN_DRAF_KOSONG, JENIS_LABEL, LANGKAH_AKTIF, LANGKAH_JEJAK, MENUNGGU, PUTUSAN_LABEL, STATUS_BELI_LABEL, STATUS_BELI_WARNA, TAG_BAYAR_KELAS, type Tahap } from "./label";
+import { GILIRAN_ANDA, GILIRAN_DRAF_KOSONG, JENIS_LABEL, LANGKAH_AKTIF, LANGKAH_JEJAK, LANGKAH_PIMPINAN, MENUNGGU, PUTUSAN_LABEL, STATUS_BELI_LABEL, STATUS_BELI_WARNA, TAG_BAYAR_KELAS, type Tahap } from "./label";
 import { Legenda, PerKelompok, type KelompokObat } from "./KelompokBaris";
 import { Putusan, type BarisPutusan } from "./Putusan";
+import { PutusanPimpinan, TarikDariPimpinan } from "./TahapPimpinan";
 import { Terima, type NotaTerima } from "./Terima";
 import type { Tempat } from "./PilihTempat";
 
 export type KonteksBerkas = {
-  izin: IzinPenuh; sekarang: Date; peran: Partial<Record<Tahap, string>>; kelompok: KelompokObat; penerima: Partial<Record<Tahap, Penerima>>; sisaAnggaran: number | null; batasPimpinan: number | null;
+  izin: IzinPenuh; penggunaId: string; punyaPin: boolean; sekarang: Date; peran: Partial<Record<Tahap, string>>; kelompok: KelompokObat; penerima: Partial<Record<Tahap, Penerima>>; sisaAnggaran: number | null; batasPimpinan: number | null;
   pilihan: ObatPilihan[]; saran: SaranTampil[]; tempat: Tempat[]; belanjaMendesak: BeliMendesakProps;
 };
 
@@ -28,8 +30,10 @@ const tanggalDari = (d: Date) => hariIni(d);
 const BULAN_AWAL = 5, BULAN_AKHIR = 7; // posisi bulan dalam "2026-11-19"
 
 function Jejak({ d }: { d: DetailBerkas }) {
-  const langkah = LANGKAH_JEJAK[d.berkas.jenis];
-  const aktif = LANGKAH_AKTIF[d.berkas.tahap];
+  const lewatPimpinan = d.berkas.tahap === "menunggu_pimpinan" || d.berkas.pimpinanOleh !== null;
+  const dasar = LANGKAH_JEJAK[d.berkas.jenis];
+  const langkah = lewatPimpinan ? [...dasar.slice(0, 2), LANGKAH_PIMPINAN, ...dasar.slice(2)] : dasar;
+  const aktif = lewatPimpinan && d.berkas.tahap !== "menunggu_pimpinan" && LANGKAH_AKTIF[d.berkas.tahap] >= 2 ? LANGKAH_AKTIF[d.berkas.tahap] + 1 : LANGKAH_AKTIF[d.berkas.tahap];
   return (
     <ol className="bl-jejak" aria-label="Tahap pengajuan">
       {langkah.map((l, i) => {
@@ -41,6 +45,8 @@ function Jejak({ d }: { d: DetailBerkas }) {
   );
 }
 
+const KEPUTUSAN_GRUP = { setuju: ["Disetujui", "t-ok"], kurang: ["Dikurangi", "t-kuning"], tunda: ["Ditunda", "t-abu"] } as const;
+
 function BarisBaca({ d, b }: { d: DetailBerkas; b: DetailBerkas["baris"][number] }) {
   const susun = d.berkas.tahap === "draf" || d.berkas.tahap === "diajukan";
   return (
@@ -48,15 +54,13 @@ function BarisBaca({ d, b }: { d: DetailBerkas; b: DetailBerkas["baris"][number]
       <div className="bl-obr-nama"><b>{b.asal === "sedia" && "✦ "}<NamaProfil jenis="obat" id={b.obatId}>{b.nama}</NamaProfil></b>
         <div className="small muted">{b.alasan}{b.putusan !== "setuju" && b.alasanPutusan ? ` · alasan: ${b.alasanPutusan}` : ""}</div></div>
       <div className="bl-uang">{b.qty !== b.qtyDisetujui && !susun ? <><s>{b.qty}</s> → {b.qtyDisetujui}</> : b.qty} {b.satuan}</div>
-      {!susun && d.berkas.jenis !== "talangan" && (
-        <span className={`tag ${STATUS_BELI_WARNA[b.status]}`}>{b.putusan === "tunda" ? PUTUSAN_LABEL.tunda : STATUS_BELI_LABEL[b.status]}</span>
-      )}
+      {!susun && d.berkas.jenis !== "talangan" && (d.berkas.tahap === "menunggu_pimpinan"
+        ? <span className={`tag ${KEPUTUSAN_GRUP[b.putusan][1]}`}>{KEPUTUSAN_GRUP[b.putusan][0]}</span>
+        : <span className={`tag ${STATUS_BELI_WARNA[b.status]}`}>{b.putusan === "tunda" ? PUTUSAN_LABEL.tunda : STATUS_BELI_LABEL[b.status]}</span>)}
       <div className="bl-uang"><b className={b.putusan === "tunda" ? "bl-coret" : ""}>{rp((susun || b.putusan === "tunda" ? b.qty : b.qtyDisetujui) * b.harga)}</b></div>
     </div>
   );
 }
-
-const KEPUTUSAN_GRUP = { setuju: ["Disetujui", "t-ok"], kurang: ["Dikurangi", "t-kuning"], tunda: ["Ditunda", "t-abu"] } as const;
 
 /** Mode baca: sebelum disetujui dikelompokkan menurut sisa hari stok; sesudah selesai menurut putusan keuangan. */
 function DaftarBaca({ d, kelompok }: { d: DetailBerkas; kelompok: KelompokObat }) {
@@ -121,12 +125,16 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
   const tahap = berkas.tahap;
   const giliran = punyaGiliran(k.izin, tahap);
   const pengaju = d.pengaju ?? "perawat";
-  const nilaiTampil = d.nota.length ? d.nilai.nota : tahap === "draf" || tahap === "diajukan" ? d.nilai.usulan : d.nilai.disetujui;
+  const nilaiTampil = d.nota.length ? d.nilai.nota : tahap === "draf" || tahap === "diajukan" ? d.nilai.usulan : tahap === "menunggu_pimpinan" ? (berkas.nilaiMenunggu ?? d.nilai.disetujui) : d.nilai.disetujui;
+  const bolehPutuskanPimpinan = giliran && tahap === "menunggu_pimpinan" && bolehMemutuskanSebagaiPimpinan(berkas, k.penggunaId);
+  const bolehTarik = tahap === "menunggu_pimpinan" && levelCukup(k.izin.persetujuan_pesanan, "setujui");
   const bolehKoreksi = levelCukup(k.izin.persetujuan_pesanan, "setujui") && berkas.jenis !== "talangan" && (tahap === "dibelanjakan" || tahap === "selesai");
   const bolehGanti = levelCukup(k.izin.persetujuan_pesanan, "setujui");
   const dituju = tahap === "selesai" ? undefined : k.penerima[tahap];
   const ingatkan = dituju?.telepon ? `${linkWhatsApp(dituju.telepon)}?text=${encodeURIComponent(`Halo ${dituju.nama}, ${berkas.no} (${berkas.judul}) di SEDIA menunggu Anda.`)}` : null;
-  const strip = tahap === "selesai" ? null : giliran
+  const strip = tahap === "selesai" ? null : giliran && tahap === "menunggu_pimpinan" && !bolehPutuskanPimpinan
+    ? <div className="bl-giliran tolak">Anda ikut menyusun, mengajukan, atau menyetujui pengajuan ini di tahap Keuangan, jadi tidak bisa memutuskan sebagai pimpinan. Minta pimpinan lain.</div>
+    : giliran
     ? <div className="bl-giliran anda">Giliran Anda: {tahap === "draf" && !d.baris.length ? GILIRAN_DRAF_KOSONG : GILIRAN_ANDA[tahap]}</div>
     : (
       <div className="bl-giliran lain">
@@ -153,12 +161,13 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
       <div className="sp">
         <div>
           <h2>{berkas.judul}</h2>
-          <div className="kecil mut">{berkas.no} · {JENIS_LABEL[berkas.jenis]} · dibuat {tglPendek(tanggalDari(berkas.createdAt))}{d.tagBayar && <TagBayarTeks t={d.tagBayar} />}</div>
+          <div className="kecil mut">{berkas.no} · {JENIS_LABEL[berkas.jenis]} · dibuat {tglPendek(tanggalDari(berkas.createdAt))}{d.tagBayar && <TagBayarTeks t={d.tagBayar} />}{d.pimpinan && <> · disetujui pimpinan {d.pimpinan}</>}</div>
         </div>
         <b className="bl-nilai">{rp(nilaiTampil)}</b>
       </div>
       <Jejak d={d} />
       {strip}
+      {tahap === "diajukan" && berkas.alasanPimpinan && <div className="bl-giliran tolak">Dikembalikan pimpinan: “{berkas.alasanPimpinan}”. Putuskan ulang, kurangi, atau kembalikan ke perawat.</div>}
       {tahap === "draf" && berkas.alasanTolak && <div className="bl-giliran tolak">Dikembalikan {d.penyetuju ?? "keuangan"}: “{berkas.alasanTolak}”. Perbaiki lalu ajukan lagi.</div>}
 
       {tahap === "draf" && (giliran
@@ -170,6 +179,14 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
         </>
         : belumAdaBaris ? <p className="muted">Belum ada obat.</p> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
       {tahap === "diajukan" && (giliran ? <Putusan berkasId={berkas.id} baris={barisPutusan} sisaAnggaran={k.sisaAnggaran} batasPimpinan={k.batasPimpinan} pengaju={pengaju} kelompok={k.kelompok} /> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
+      {tahap === "menunggu_pimpinan" && (
+        <>
+          <div className="note">Disetujui {d.penyetuju ?? "keuangan"} sebesar <b>{rp(nilaiTampil)}</b>, di atas batas pimpinan{k.batasPimpinan !== null ? <> {rp(k.batasPimpinan)}</> : ""}. Nilai dan jumlah dibekukan sampai pimpinan memutuskan.</div>
+          <DaftarBaca d={d} kelompok={k.kelompok} />
+          {bolehPutuskanPimpinan && <PutusanPimpinan berkasId={berkas.id} nilai={nilaiTampil} punyaPin={k.punyaPin} />}
+          {bolehTarik && <TarikDariPimpinan berkasId={berkas.id} />}
+        </>
+      )}
       {tahap === "disetujui" && <Belanja berkasId={berkas.id} baris={barisBelanja} tempat={k.tempat} namaPembayar={pengaju} bisaKerja={giliran} />}
       {tahap === "dibelanjakan" && (
         <>

@@ -31,8 +31,9 @@ export type RingkasBerkas = {
 };
 
 /** Nilai berkas (belanja.md §3.2): sudah ada nota → jumlah nota; sudah diputus → nilai disetujui; selain itu nilai usulan. */
-export function nilaiBerkas(b: Pick<Berkas, "tahap">, baris: BarisUang[], notas: Pick<Nota, "nilai">[]): number {
+export function nilaiBerkas(b: Pick<Berkas, "tahap" | "nilaiMenunggu">, baris: BarisUang[], notas: Pick<Nota, "nilai">[]): number {
   if (notas.length) return notas.reduce((s, n) => s + n.nilai, 0);
+  if (b.tahap === "menunggu_pimpinan" && b.nilaiMenunggu !== null) return b.nilaiMenunggu; // nilai yang dibekukan, bukan harga terbaru
   return b.tahap === "draf" || b.tahap === "diajukan" ? nilaiUsulan(baris) : nilaiSetuju(baris);
 }
 type Nota = typeof nota.$inferSelect;
@@ -108,7 +109,7 @@ export type BarisDetail = Baris & { nama: string; satuan: string; harga: number 
 export type RiwayatBerkas = { waktu: Date; pelaku: string; apa: string; sedia: boolean };
 export type DetailBerkas = {
   berkas: Berkas; baris: BarisDetail[]; dihapusSedia: string[]; nota: (NotaTalangan & { koreksi: Nota[] })[]; riwayat: RiwayatBerkas[];
-  pengaju: string | null; penyetuju: string | null; nilai: { usulan: number; disetujui: number; nota: number }; tagBayar: TagBayar | null;
+  pengaju: string | null; penyetuju: string | null; pimpinan: string | null; nilai: { usulan: number; disetujui: number; nota: number }; tagBayar: TagBayar | null;
 };
 
 export async function detailBerkas(conn: Conn, klinikId: string, id: string): Promise<DetailBerkas | null> {
@@ -124,14 +125,14 @@ export async function detailBerkas(conn: Conn, klinikId: string, id: string): Pr
       .where(and(eq(catatanAktivitas.klinikId, klinikId), eq(catatanAktivitas.objekJenis, "berkas_belanja"), eq(catatanAktivitas.objekId, id)))
       .orderBy(catatanAktivitas.waktu, catatanAktivitas.id),
     conn.select({ id: pengguna.id, nama: sql<string>`coalesce(${pengguna.namaPendek}, ${pengguna.nama})` }).from(pengguna)
-      .where(and(eq(pengguna.klinikId, klinikId), inArray(pengguna.id, [berkas.diajukanOleh, berkas.diputusOleh].filter((x): x is string => !!x)))),
+      .where(and(eq(pengguna.klinikId, klinikId), inArray(pengguna.id, [berkas.diajukanOleh, berkas.diputusOleh, berkas.pimpinanOleh].filter((x): x is string => !!x)))),
   ]);
   const baris = barisRows.filter((r) => !r.b.dihapus).map((r) => ({ ...r.b, nama: r.nama, satuan: r.satuan, harga: harga.get(r.b.obatId) ?? 0 }));
   const dihapusSedia = barisRows.filter((r) => r.b.dihapus && r.b.asal === "sedia").map((r) => r.nama);
   const asli = notas.filter((n) => n.sumber !== "koreksi").map((n) => ({ ...n, koreksi: notas.filter((k) => k.koreksiDariId === n.id) }));
   const nama = (uid: string | null) => orang.find((o) => o.id === uid)?.nama ?? null;
   return {
-    berkas, baris, dihapusSedia, nota: asli, pengaju: nama(berkas.diajukanOleh), penyetuju: nama(berkas.diputusOleh),
+    berkas, baris, dihapusSedia, nota: asli, pengaju: nama(berkas.diajukanOleh), penyetuju: nama(berkas.diputusOleh), pimpinan: nama(berkas.pimpinanOleh),
     riwayat: riwayat.map((r) => ({ waktu: r.waktu, apa: r.apa, pelaku: r.pelaku ?? "SEDIA ✦", sedia: r.pelaku === null })),
     nilai: { usulan: nilaiUsulan(baris), disetujui: nilaiSetuju(baris), nota: notas.reduce((s, n) => s + n.nilai, 0) },
     tagBayar: tagBayar(berkas, notas),

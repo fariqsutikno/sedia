@@ -48,7 +48,7 @@ export type Beranda = {
 };
 
 const namaPendekObat = (nama: string) => nama.split(" ")[0];
-const tahapTeks: Record<string, string> = { draf: "masih disusun perawat", talangan: "menunggu uang diganti", diajukan: "menunggu persetujuan keuangan", disetujui: "disetujui, menunggu dibelanjakan", dibelanjakan: "dibelanjakan, menunggu barang diterima" };
+const tahapTeks: Record<string, string> = { draf: "masih disusun perawat", talangan: "menunggu uang diganti", diajukan: "menunggu persetujuan keuangan", menunggu_pimpinan: "menunggu persetujuan pimpinan", disetujui: "disetujui, menunggu dibelanjakan", dibelanjakan: "dibelanjakan, menunggu barang diterima" };
 
 /** Berkas belanja yang sedang di tangan orang lain (bukan giliran sesi ini), dengan tautan WhatsApp ke pemegang gilirannya bila nomornya ada. */
 export async function menungguOrangLain(conn: Conn, s: Pick<SesiAktif, "klinikId" | "izin">) {
@@ -143,9 +143,17 @@ async function bagianKeuangan(conn: Conn, s: SesiAktif, sekarang: Date) {
   ]);
   const { anggaran, terpakai, adaAnggaran } = h.ringkas;
   const sisa = anggaran - terpakai;
-  const diajukan = usulan.baris.filter((b) => b.tahap === "diajukan");
+  const bolehKelola = levelCukup(s.izin.persetujuan_pesanan, "setujui");
+  const diajukan = usulan.baris.filter((b) => b.tahap === "diajukan" && punyaGiliran(s.izin, "diajukan"));
   const totalUsulan = diajukan.reduce((n, b) => n + b.nilai, 0);
   const tugas: Tugas[] = [];
+  if (punyaGiliran(s.izin, "menunggu_pimpinan")) {
+    const menunggu = (await daftarBerkas(conn, s.klinikId, s.izin, { status: "anda", halaman: 1 })).baris.filter((b) => b.tahap === "menunggu_pimpinan");
+    if (menunggu.length) tugas.push({
+      id: "pimpinan", ikon: "cek", peringatan: true, judul: menunggu.length === 1 ? `Menunggu persetujuan Anda: “${menunggu[0].judul}”` : `${menunggu.length} pengajuan menunggu persetujuan Anda`,
+      ket: `${rp(menunggu.reduce((n, b) => n + b.nilai, 0))} · di atas batas pimpinan`, tombol: "Buka pengajuan", href: `/belanja?status=anda${menunggu.length === 1 ? `&buka=${menunggu[0].id}` : ""}`,
+    });
+  }
   if (diajukan.length) {
     tugas.push({
       id: "setujui", ikon: "cek", peringatan: false, judul: diajukan.length === 1 ? `Setujui usulan “${diajukan[0].judul}”` : `Setujui ${diajukan.length} usulan belanja`,
@@ -153,13 +161,13 @@ async function bagianKeuangan(conn: Conn, s: SesiAktif, sekarang: Date) {
     });
   }
   const belumDiganti = h.talangan.filter((t) => !t.digantiCara);
-  if (belumDiganti.length) {
+  if (belumDiganti.length && punyaGiliran(s.izin, "talangan")) {
     const t = belumDiganti[0];
     tugas.push({ id: "talangan", ikon: "uang", peringatan: true, judul: `Ganti talangan ${t.pembayar}`, ket: `${rp(t.nilai)} · ${t.tempatBeli}${belumDiganti.length > 1 ? ` · +${belumDiganti.length - 1} lagi` : ""}`, tombol: "Ganti talangan", href: "/belanja" });
   }
   const urutLalu = h.urut - 1; // bulan sebelumnya di tahun anggaran yang sama; di bulan pertama belum ada
   const bulanLalu = h.periode.bulan[urutLalu - 1]?.bulan;
-  if (bulanLalu !== undefined && !h.lpj[bulanLalu] && h.notaPerBulan[urutLalu - 1].jumlah > 0) {
+  if (bolehKelola && bulanLalu !== undefined && !h.lpj[bulanLalu] && h.notaPerBulan[urutLalu - 1].jumlah > 0) {
     tugas.push({ id: "lpj", ikon: "surat", peringatan: true, judul: `Pertanggungjawaban ${bulanPenuh(bulanLalu)}`, ket: `${h.notaPerBulan[urutLalu - 1].jumlah} nota · ${rp(h.belanjaPerBulan[urutLalu - 1])}`, tombol: "Susun rekap", href: "/anggaran" });
   }
   const bulanKalender = nomorBulan(h.periode);

@@ -12,6 +12,7 @@ import { hariIni } from "../../../lib/rumus/stok";
 import { tambahHari } from "../../../lib/tanggal";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
+import { punyaPin } from "../../../server/auth/pin";
 import type { Tahap } from "../../../server/belanja/dasar";
 import { daftarBerkas, daftarTempatBeli, detailBerkas, jumlahMenunggu, penerimaPerTahap, STATUS_DAFTAR, tahunBerkasTersedia, type StatusDaftar } from "../../../server/belanja/baca";
 import { bolehLihatBelanja } from "../../../server/belanja/giliran";
@@ -71,11 +72,11 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   }));
   const belanjaMendesak = { pilihan, mendesakIds: saran.filter((s) => s.kelompok === "mendesak").map((s) => s.obatId), tempat, batas };
   const kelompok = Object.fromEntries(saranSemua.map((s) => [s.obatId, s.kelompok]));
-  const konteks: KonteksBerkas = { izin, sekarang, peran, penerima, kelompok, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, batasPimpinan: batasUang.pimpinan, pilihan, saran, tempat, belanjaMendesak };
+  const konteks: KonteksBerkas = { izin, penggunaId: sesi.penggunaId, punyaPin: await punyaPin(db, klinikId, sesi.penggunaId), sekarang, peran, penerima, kelompok, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, batasPimpinan: batasUang.pimpinan, pilihan, saran, tempat, belanjaMendesak };
 
   return (
     <>
-      <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · perawat mengusulkan → keuangan menyetujui & membeli → perawat menerima`}
+      <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · perawat mengusulkan → keuangan menyetujui (pimpinan bila nilainya di atas batas) & membeli → perawat menerima`}
         aksiAtas={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>}>
         <KepalaUang a={anggaran} ambang={batasUang.ambangSisa} />
       </Hero>

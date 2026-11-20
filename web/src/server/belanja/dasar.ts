@@ -26,10 +26,10 @@ export const barisBerkas = (tx: Tx, berkasId: string): Promise<Baris[]> =>
   tx.select().from(barisBelanja).where(eq(barisBelanja.berkasId, berkasId)).orderBy(barisBelanja.createdAt, barisBelanja.id);
 
 /** Satu catatan di Riwayat pengajuan dan Catatan aktivitas. `penggunaId` null = SEDIA ✦. */
-export async function catatBerkas(tx: Tx, b: Pick<Berkas, "id" | "klinikId" | "no">, penggunaId: string | null, apa: string, o: { jenis?: JenisAktivitas; alasan?: string; sesudah?: unknown } = {}): Promise<void> {
+export async function catatBerkas(tx: Tx, b: Pick<Berkas, "id" | "klinikId" | "no">, penggunaId: string | null, apa: string, o: { jenis?: JenisAktivitas; alasan?: string; sebelum?: unknown; sesudah?: unknown } = {}): Promise<void> {
   await catatAktivitas(tx, {
     klinikId: b.klinikId, penggunaId, jenis: o.jenis ?? "Belanja", objekJenis: "berkas_belanja", objekId: b.id,
-    apa: `${b.no} · ${apa}`, alasan: o.alasan, sesudah: o.sesudah, waktu: SAAT_INI,
+    apa: `${b.no} · ${apa}`, alasan: o.alasan, sebelum: o.sebelum, sesudah: o.sesudah, waktu: SAAT_INI,
   });
 }
 

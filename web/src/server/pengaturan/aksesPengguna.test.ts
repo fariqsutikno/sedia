@@ -6,6 +6,7 @@ import { DATABASE_URL_TEST } from "../../db/env";
 import type { Tx } from "../../db";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { klinik } from "../../db/schema/klinik";
+import { pengaturanUang } from "../../db/schema/belanja";
 import { paket, pengguna, sesi } from "../../db/schema/orang";
 import { PAKET_BAWAAN } from "../../db/seed/data";
 import { cariHak } from "../../lib/akses";
@@ -18,7 +19,7 @@ const tdb = drizzle(client);
 afterAll(() => client.end());
 class Rollback extends Error {}
 
-type Dunia = { tx: Tx; k: string; perawat: string; keuangan: string; idPerawat: string; idKeuangan: string; sesiKeuangan: SesiAkses; sesiPerawat: SesiAkses };
+type Dunia = { tx: Tx; k: string; perawat: string; keuangan: string; pimpinan: string; idPerawat: string; idKeuangan: string; idPimpinan: string; sesiKeuangan: SesiAkses; sesiPerawat: SesiAkses; sesiPimpinan: SesiAkses };
 async function dalamDunia(fn: (d: Dunia) => Promise<void>) {
   const k = crypto.randomUUID();
   await tdb.transaction(async (trx) => {
@@ -30,8 +31,8 @@ async function dalamDunia(fn: (d: Dunia) => Promise<void>) {
       const [u] = await tx.insert(pengguna).values({ klinikId: k, nama: b.nama, username: `${username}-${k.slice(0, 8)}`, passwordHash: "x", paketId: p.id }).returning();
       return { paketId: p.id, id: u.id, izin: izinEfektif([bersihkanIzin(b.izin)], {}) as IzinPenuh };
     };
-    const p = await buat("perawat", "uji-perawat"), kw = await buat("keuangan", "uji-keuangan");
-    await fn({ tx, k, perawat: p.paketId, keuangan: kw.paketId, idPerawat: p.id, idKeuangan: kw.id,
+    const p = await buat("perawat", "uji-perawat"), kw = await buat("keuangan", "uji-keuangan"), pm = await buat("pimpinan", "uji-pimpinan");
+    await fn({ tx, k, perawat: p.paketId, keuangan: kw.paketId, pimpinan: pm.paketId, idPerawat: p.id, idKeuangan: kw.id, idPimpinan: pm.id, sesiPimpinan: { klinikId: k, penggunaId: pm.id, izin: pm.izin },
       sesiKeuangan: { klinikId: k, penggunaId: kw.id, izin: kw.izin }, sesiPerawat: { klinikId: k, penggunaId: p.id, izin: p.izin } });
     throw new Rollback();
   }).catch((e) => { if (!(e instanceof Rollback)) throw e; });
@@ -135,5 +136,40 @@ describe("pengguna & hak: akses", () => {
     const nama = crypto.randomUUID().slice(0, 6);
     for (let i = 0; i < 30; i++) await d.tx.insert(catatanAktivitas).values({ klinikId: d.k, penggunaId: d.idKeuangan, jenis: "Hak akses", objekJenis: "pengguna", apa: `x${i}` });
     await expect(lewat(tambahPengguna, d, d.sesiKeuangan, { nama: "Ani Baru", username: `ani-${nama}`, paket_id: d.perawat })).rejects.toMatchObject({ kode: "TERLALU_SERING" });
+  }));
+});
+
+describe("peran Pimpinan: pengelolaan pengguna", () => {
+  it("pimpinan_tidak_bisa_mengelola_pengguna_atau_hak_apa_pun", () => dalamDunia(async (d) => {
+    const s = d.sesiPimpinan;
+    await expect(lewat(tambahPengguna, d, s, { nama: "Ani Baru", username: "ani.baru", paket_id: d.pimpinan })).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+    await expect(lewat(ubahPeran, d, s, { id: d.idPerawat, paket_id: d.pimpinan })).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+    await expect(lewat(ubahPeran, d, s, { id: d.idPimpinan, paket_id: d.keuangan })).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+    await expect(lewat(aturAktif, d, s, { id: d.idKeuangan, aktif: "tidak" })).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+    await expect(lewat(aturUlangSandi, d, s, { id: d.idKeuangan })).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+    await expect(aturHakPeran(d.tx as never, s, { paket_id: d.pimpinan, hak: "setujui", nyala: "ya" }, new Date())).rejects.toMatchObject({ kode: "TIDAK_ADA_IZIN" });
+  }));
+
+  it("keuangan_menambah_pengguna_pimpinan_dengan_akses_rupiah_dan_tercatat", () => dalamDunia(async (d) => {
+    const { id } = await tambahPengguna(d.tx as never, d.sesiKeuangan, { nama: "Bu Rahma", username: `rahma-${d.k.slice(0, 6)}`, paket_id: d.pimpinan });
+    const [baru] = await d.tx.select().from(pengguna).where(eq(pengguna.id, id));
+    expect(baru).toMatchObject({ paketId: d.pimpinan, lihatRupiah: true, aktif: true });
+    expect((await d.tx.select().from(catatanAktivitas).where(and(eq(catatanAktivitas.klinikId, d.k), eq(catatanAktivitas.objekId, id))))[0]).toMatchObject({ jenis: "Hak akses", penggunaId: d.idKeuangan });
+  }));
+
+  it("pemegang_terakhir_hak_pimpinan_tak_boleh_hilang_selama_batas_diatur_tapi_boleh_tanpa_batas", () => dalamDunia(async (d) => {
+    await expect(lewat(aturAktif, d, d.sesiKeuangan, { id: d.idPimpinan, aktif: "tidak" })).resolves.toBeUndefined(); // tanpa batas: tidak ada berkas yang menunggu
+    await lewat(aturAktif, d, d.sesiKeuangan, { id: d.idPimpinan, aktif: "ya" });
+    await d.tx.insert(pengaturanUang).values({ klinikId: d.k, batasPimpinan: 5_000_000 });
+    await expect(lewat(aturAktif, d, d.sesiKeuangan, { id: d.idPimpinan, aktif: "tidak" })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH", message: expect.stringContaining("Menyetujui belanja di atas batas pimpinan") });
+    await expect(lewat(ubahPeran, d, d.sesiKeuangan, { id: d.idPimpinan, paket_id: d.perawat })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
+    await expect(aturHakPeran(d.tx as never, d.sesiKeuangan, { paket_id: d.pimpinan, hak: "pimpinan", nyala: "tidak" }, new Date())).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
+  }));
+
+  it("pencabutan_sesi_pimpinan_saat_dinonaktifkan_seperti_peran_lain", () => dalamDunia(async (d) => {
+    await d.tx.insert(sesi).values({ klinikId: d.k, penggunaId: d.idPimpinan, tokenHash: `h-${d.k}`, csrfHash: "c", expiresAt: new Date(Date.now() + 3_600_000) });
+    await lewat(aturAktif, d, d.sesiKeuangan, { id: d.idPimpinan, aktif: "tidak" });
+    const [s] = await d.tx.select().from(sesi).where(eq(sesi.penggunaId, d.idPimpinan));
+    expect(s.revokedAt).not.toBeNull();
   }));
 });

@@ -16,7 +16,7 @@
 
 Satu halaman untuk seluruh pekerjaan belanja obat. Satu usulan = satu **berkas** yang berpindah tangan, seperti map fisik (`konsep-solusi.md` §1, pilihan b). Isi dan tombol berubah mengikuti tahap dan peran.
 
-Urutan tahap berkas rutin/mendesak: **Draf → Ajukan → Disetujui → Dibelanjakan → Diterima → Selesai**. Berkas talangan: **Dibayar perawat → Diganti keuangan** (`belanja.html:289-293`).
+Urutan tahap berkas rutin/mendesak: **Draf → Ajukan → (Menunggu pimpinan, hanya bila nilai di atas batas pimpinan; lihat 3.6b) → Disetujui → Dibelanjakan → Diterima → Selesai**. Berkas talangan: **Dibayar perawat → Diganti keuangan** (`belanja.html:289-293`).
 
 JTBD yang dilayani (`analisis-ux.md` Tahap 2, baris 78-103):
 - **P4/P5 (Perawat):** tahu kapan harus mengajukan dan berapa banyak, supaya stok tidak putus. Tahu pilihan bila barang kosong/telat.
@@ -152,6 +152,7 @@ Kartu kanan terdiri dari, berurutan:
 |---|---|---|---|
 | Draf (`draf`) | Perawat | 3.5 Draf: kartu saran bila kosong, daftar yang bisa diubah bila ada. `isiDraf`/`kartuSaran` | **Keuangan:** daftar baca saja (`daftarKelompok`) atau **"Belum ada obat."** + strip menunggu |
 | Ajukan (`ajukan`; label menu "Menunggu persetujuan") | Keuangan | 3.6 Putusan per baris. `isiSetujui` | **Perawat:** daftar baca saja + strip "Menunggu Pak Wisnu menyetujui." |
+| Menunggu pimpinan (`menunggu_pimpinan`) | Pimpinan | 3.6b: nilai beku, **Setujui** (PIN) atau **Kembalikan ke keuangan** (alasan wajib) | **Keuangan:** daftar baca + tombol **Tarik kembali dari pimpinan**; **Perawat:** daftar baca + strip "Menunggu Pimpinan menyetujui karena nilainya di atas batas pimpinan." |
 | Disetujui (`setuju`) | Keuangan | 3.7 Daftar belanja + Catat nota. `isiBelanja` | **Perawat:** daftar status beli (tanpa tombol) + strip. `statusBelanja(b,false)` |
 | Dibelanjakan (`beli`) | Perawat | 3.8 Terima barang. `isiTerima` | **Keuangan:** nota baca (dengan **Koreksi nota**) + hasil keputusan + strip. `notaBaca`+`daftarKeputusan` |
 | Diterima/Selesai (`selesai`) | — | — | **Kedua peran:** 3.9 Ringkasan selesai. `isiSelesai`. Tombol **Koreksi nota** hanya Keuangan |
@@ -209,6 +210,20 @@ Catatan: mode baca selalu berisi strip "Menunggu …" dengan tombol **Ingatkan l
 4. Tiga kelompok seperti 3.5b. Tiap judul kelompok **kecuali "Tahan dulu"** punya tombol kecil **"Setujui semua"** dan **"Tunda semua"**.
 5. Tiap baris (`.obr.putusan`): nama (✦) tebal + ` · diusulkan ${n} ${satuan}` (abu); kecil `subObat` + (bila SEDIA diubah perawat) ` · perawat mengubah dari ${awal}`; lipatan "Kenapa …?"; segmen tiga tombol **Setujui · Kurangi · Tunda** (aktif = putusan baris); nilai: `qtyS × harga` (Tunda: `qty × harga` dicoret); bila putusan bukan Setujui: baris isian — untuk **Kurangi** satu kotak angka (`aria-label` "Jumlah disetujui") + isian teks alasan; untuk **Tunda** hanya alasan. Placeholder alasan **"Alasan (opsional)"** dengan saran (daftar `datalist`): Kurangi → "Melebihi sisa anggaran", "Stok masih ada"; Tunda → "Bulan depan saja", "Tunggu pencairan dari pusat" (`ALASAN_CEPAT`, `:249`). Baris Tunda: nama dan nilai dicoret abu.
 6. Bilah aksi: kiri **"Kembalikan ke perawat"** (merah garis) + **"Ulang dari awal"** (hanya bila ada putusan selain Setujui); kanan tombol utama **"Setujui · ${rp(s)}"** (semua Setujui) atau **"Setujui sebagian · ${rp(s)}"**.
+
+### 3.6b Tahap Menunggu pimpinan (peran Pimpinan; ditambahkan di SEDIA, tidak ada di prototipe)
+
+Berlaku bila **batas persetujuan pimpinan** (Anggaran › Batas persetujuan) terisi dan **nilai yang disetujui Keuangan lebih besar dari batas** (sama dengan batas = tidak perlu). Batas kosong: tahap ini tidak pernah muncul dan perilaku tidak berubah.
+
+1. **Keuangan menyetujui** (PIN seperti biasa): tombol dan dialog berganti menjadi **"Teruskan ke pimpinan"**. Putusan per baris disimpan, nilai dibekukan (`nilai_menunggu`), berkas pindah ke Menunggu pimpinan. Belum jadi komitmen anggaran, belum bisa dibelanjakan. Kolom teks "Pimpinan yang menyetujui" sudah dihapus: nama pimpinan selalu diambil dari akun yang menyetujui.
+2. **Pimpinan** melihat berkas di Beranda (kartu "Kerjakan sekarang": "Menunggu persetujuan Anda") dan di Belanja (segmen "Giliran saya"). Isi: nilai beku, putusan Keuangan per obat (Disetujui/Dikurangi/Ditunda dan alasannya), jejak dan riwayat. Aksi:
+   - **Setujui · Rp …**: dialog + PIN → berkas Disetujui; `pimpinan_oleh`/`pimpinan_pada` terisi; jejak menampilkan langkah "Disetujui pimpinan". Sesudahnya Keuangan mencatat nota seperti biasa.
+   - **Kembalikan ke keuangan**: alasan wajib → berkas kembali ke Ajukan dengan spanduk "Dikembalikan pimpinan: …"; Keuangan memutuskan ulang, mengurangi, atau mengembalikan ke perawat.
+   - Pengguna yang belum punya PIN melihat tombol **"Atur PIN dulu untuk menyetujui"**: PIN 6 angka ditetapkan sendiri dengan kata sandi akun sebagai bukti (`POST /api/v1/me/pin`; hanya bila belum ada PIN; salah 5 kali mengunci 15 menit seperti PIN lain).
+3. **Keuangan** boleh **Tarik kembali dari pimpinan** (alasan wajib) bila pimpinan berhalangan atau batas diubah: berkas kembali ke Ajukan. Ini mencegah berkas macet.
+4. **Pemisahan tugas** (server, tanpa pengecualian satu pengguna): yang membuat draf, yang mengajukan, atau yang menyetujui di tahap Keuangan tidak boleh memutuskan di tahap pimpinan, walau memegang dua peran (`PEMISAHAN_TUGAS_PIMPINAN`). Bila tidak ada pengguna aktif lain dengan hak pimpinan, Keuangan tidak bisa meneruskan (`TIDAK_ADA_PIMPINAN`) dan berkas tetap Ajukan.
+5. Tahap tidak bisa dilompati lewat API: setiap aksi mengunci baris berkas dan memeriksa tahap asal dalam transaksi (`TAHAP_TIDAK_SESUAI`, 409); persetujuan ganda ditolak. Selama menunggu, semua aksi ubah/hapus/ajukan/nota/pesan ditolak karena bukan tahapnya.
+6. Jejak: tiap keputusan masuk Catatan aktivitas (jenis Belanja) dan Riwayat pengajuan dengan siapa, kapan, tahap sebelum/sesudah, dan alasan.
 
 ### 3.7 Tahap Disetujui, peran Keuangan: belanja (`isiBelanja()`, `:480-482`; `statusBelanja`, `:477-479`)
 

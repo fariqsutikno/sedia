@@ -249,7 +249,7 @@ Semua dialog menutup-latar gelap `rgba(20,35,58,.45)`, kartu putih 22px, lebar 4
 - Judul "Batas persetujuan".
 - Tiga kelompok:
   1. **Talangan perawat tanpa persetujuan dulu** (radio): Tidak dibatasi · Rp 100.000 · Rp 250.000 · Rp 500.000; keterangan "Di atas batas, perawat minta persetujuan dulu sebelum membeli."
-  2. **Belanja perlu persetujuan pimpinan di atas** (radio): Tidak ada · Rp 1 jt · Rp 2,5 jt · Rp 5 jt; keterangan "Usulan di atas nilai ini menunggu pimpinan setelah keuangan."
+  2. **Belanja perlu persetujuan pimpinan di atas** (radio): Tidak ada · Rp 1 jt · Rp 2,5 jt · Rp 5 jt; keterangan "Usulan di atas nilai ini menunggu pimpinan setelah keuangan." Di SEDIA, pimpinan adalah pengguna berperan **Pimpinan** yang menyetujui langsung di Belanja (belanja.md 3.6b), bukan nama yang diketik.
   3. **Peringatan bila sisa anggaran di bawah (Rp)** — angka, bawaan 1.000.000; nilai negatif/kosong menjadi 0.
 - Pilihan radio berlaku seketika (tampilan digambar ulang). Tombol: **Simpan** saja. Hasil: dialog menutup, toast **"Batas disimpan. Ns. Laila diberi tahu."** Tidak ada Batal (perubahan sudah terjadi) dan tidak ada Catatan aktivitas di prototipe.
 

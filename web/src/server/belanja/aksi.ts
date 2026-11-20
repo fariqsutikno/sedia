@@ -31,6 +31,7 @@ const BARU: readonly NamaAksi[] = ["rutin", "mendesak", "minta_mendesak", "talan
 const PERAWAT: [KunciIzin, Level] = ["pesanan", "kerjakan"];
 const KEUANGAN_KERJA: [KunciIzin, Level] = ["persetujuan_pesanan", "kerjakan"];
 const KEUANGAN_SETUJU: [KunciIzin, Level] = ["persetujuan_pesanan", "setujui"];
+const PIMPINAN: [KunciIzin, Level] = ["persetujuan_pimpinan", "setujui"];
 const jumlahNilai = (baris: { jumlah: number; harga: number }[]) => baris.reduce((s, b) => s + b.jumlah * b.harga, 0);
 /** Batas uang yang boleh dikosongkan: tidak dikirim = tetap, null = tanpa batas. */
 const batasOpsional = (m: Masukan, kunci: string): number | null | undefined => (m.mentah(kunci) === undefined ? undefined : m.mentah(kunci) === null ? null : m.bulat(kunci));
@@ -70,8 +71,14 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
     jalankan: async (tx, p, id, i, sekarang) => { await terimaNota(tx, p, id, i.notaId, i.isian, sekarang); return berkasIni(id); } }),
   kembalikan: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ alasan: m.teks("alasan") }),
     jalankan: async (tx, p, id, i) => ({ id: (await berkas.kembalikan(tx, p, id, i.alasan)).id }) }),
-  setujui: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ putusan: m.daftar("putusan", barisPutusan), pimpinan: m.teksOpsional("pimpinan") }),
-    jalankan: async (tx, p, id, i, sekarang) => ({ id: (await berkas.setujui(tx, p, id, i.putusan, sekarang, i.pimpinan)).id }) }),
+  setujui: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ putusan: m.daftar("putusan", barisPutusan) }),
+    jalankan: async (tx, p, id, i, sekarang) => ({ id: (await berkas.setujui(tx, p, id, i.putusan, sekarang)).id }) }),
+  setujui_pimpinan: aksi({ hak: PIMPINAN, baca: () => null,
+    jalankan: async (tx, p, id, _i, sekarang) => ({ id: (await berkas.pimpinanSetujui(tx, p, id, sekarang)).id }) }),
+  kembalikan_pimpinan: aksi({ hak: PIMPINAN, baca: (m) => ({ alasan: m.teks("alasan") }),
+    jalankan: async (tx, p, id, i) => ({ id: (await berkas.pimpinanKembalikan(tx, p, id, i.alasan)).id }) }),
+  tarik: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ alasan: m.teks("alasan") }),
+    jalankan: async (tx, p, id, i) => ({ id: (await berkas.tarikDariPimpinan(tx, p, id, i.alasan)).id }) }),
   pesan: aksi({ hak: KEUANGAN_KERJA, baca: (m) => ({ barisId: m.uuid("baris_id"), tempat: m.teks("tempat", { kosong: true }) }),
     jalankan: async (tx, p, id, i) => { await nota.pesan(tx, p, id, i.barisId, i.tempat); return berkasIni(id); } }),
   tidak_tersedia: aksi({ hak: KEUANGAN_KERJA, baca: (m) => ({ barisId: m.uuid("baris_id") }),

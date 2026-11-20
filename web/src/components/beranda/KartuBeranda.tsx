@@ -14,6 +14,8 @@ const CEPAT_KLINIS = [["Pindai KTM", "ktm", "/pemeriksaan"], ["Panggil berikutny
 const CEPAT_KEUANGAN = [["Catat nota", "nota", "/belanja"], ["Anggaran terpakai", "dompet", "/anggaran"], ["Ganti talangan", "tangan", "/belanja"],
   ["Buka laporan", "grafik", "/laporan"], ["Perkiraan anggaran", "kalender", "/anggaran"], ["Ketepatan SEDIA", "cek", "/perkiraan"]] as const;
 
+const CEPAT_PIMPINAN = [["Pengajuan menunggu Anda", "cek", "/belanja?status=anda"], ["Anggaran terpakai", "dompet", "/anggaran"], ["Buka laporan", "grafik", "/laporan"]] as const;
+
 /** Kerjakan sekarang. Tugas pertama menonjol hanya bila `menonjol` (Keuangan); Perawat memakai kartu Antrean untuk yang utama. */
 export function KerjakanSekarang({ tugas, menonjol }: { tugas: Beranda["tugas"]; menonjol: boolean }) {
   return (
@@ -30,10 +32,10 @@ export function KerjakanSekarang({ tugas, menonjol }: { tugas: Beranda["tugas"];
   );
 }
 
-export function TugasCepat({ klinis }: { klinis: boolean }) {
+export function TugasCepat({ klinis, pimpinan = false }: { klinis: boolean; pimpinan?: boolean }) {
   return (
     <section className="card st" aria-label="Tugas cepat"><h2>Tugas cepat</h2>
-      <div className="br-cepat">{(klinis ? CEPAT_KLINIS : CEPAT_KEUANGAN).map(([label, ikon, href]) => (
+      <div className="br-cepat">{(klinis ? CEPAT_KLINIS : pimpinan ? CEPAT_PIMPINAN : CEPAT_KEUANGAN).map(([label, ikon, href]) => (
         <Link key={label} href={href}><span className="br-ikon"><IkonBeranda nama={ikon} /></span>{label}</Link>
       ))}</div>
     </section>

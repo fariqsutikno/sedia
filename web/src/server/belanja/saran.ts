@@ -17,7 +17,7 @@ export type SaranObat = {
 
 export const saranBaru = (saran: SaranObat[]): SaranObat[] => saran.filter((s) => !s.sudahAda);
 
-const TAHAP_TERBUKA = ["draf", "diajukan", "disetujui", "dibelanjakan"] as const;
+const TAHAP_TERBUKA = ["draf", "diajukan", "menunggu_pimpinan", "disetujui", "dibelanjakan"] as const;
 
 /** Obat yang sudah ada di berkas belanja yang belum selesai (selain talangan): tidak disarankan dua kali. */
 async function obatSudahAda(conn: Conn, klinikId: string): Promise<Set<string>> {

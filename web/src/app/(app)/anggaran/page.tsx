@@ -16,6 +16,7 @@ import { perkirakanSisaTahun, rekapBulanKas, sisaMenipis } from "../../../lib/ru
 import { bulanDalam, bulanSelesai as bulanLpjSelesai, nomorBulan, rentangPendek } from "../../../lib/rumus/periode";
 import { bulanPendek, bulanPenuh } from "../../../lib/tanggal";
 import { levelCukup } from "../../../server/auth/izin";
+import { bolehLihatAnggaran } from "../../../server/belanja/giliran";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { KATALOG_GALAT } from "../../../server/galat";
 import { bacaBiaya } from "../../../server/biaya/baca";
@@ -29,8 +30,9 @@ const sum = (n: readonly number[]) => n.reduce((s, x) => s + x, 0);
 export default async function Anggaran({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sesi = await wajibHalaman("anggaran");
   const judul = "Anggaran & kas";
-  if (!levelCukup(sesi.izin.persetujuan_pesanan, "setujui")) return <Hero judul={judul} kalimat={KATALOG_GALAT.TIDAK_ADA_IZIN.pesan} />;
+  if (!bolehLihatAnggaran(sesi.izin)) return <Hero judul={judul} kalimat={KATALOG_GALAT.TIDAK_ADA_IZIN.pesan} />;
 
+  const kelola = levelCukup(sesi.izin.persetujuan_pesanan, "setujui"); // pimpinan hanya membaca: tanpa tombol ubah, tanpa LPJ
   const sp = await searchParams;
   const satu = (k: string) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; };
   const sekarang = new Date();
@@ -49,7 +51,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
   const bulanSelesai = bulanLpjSelesai(h.periode, h.urut);
   const lpjBelum = bulanSelesai.filter((b) => !h.lpj[b]);
   const bulanBuka = Number(satu("lpj"));
-  const lembar = bulanSelesai.includes(bulanBuka) ? bulanBuka : null;
+  const lembar = kelola && bulanSelesai.includes(bulanBuka) ? bulanBuka : null;
   const urutLembar = lembar ? bulanKalender.indexOf(lembar) : -1;
   const pembagian = h.versi[0]?.pembagian ?? "pola";
   const akhirBulan = bulanPendek(h.bulanBerjalan);
@@ -60,8 +62,8 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
     <>
       <Hero judul={judul} kalimat={`Anggaran obat ${h.periode.nama} (${rentangPendek(h.periode)}) dari keuangan kampus · dana cair dari pusat`}
         aksiAtas={<>
-          <CatatPencairan hari={h.hari} sudahAda={h.danaMasuk.length} label="+ Catat pencairan" kepala />
-          {lpjBelum.length > 0
+          {kelola && <CatatPencairan hari={h.hari} sudahAda={h.danaMasuk.length} label="+ Catat pencairan" kepala />}
+          {!kelola ? null : lpjBelum.length > 0
             ? <Link className="hbtn kuning" href={`/anggaran?lpj=${lpjBelum[0]}`}>LPJ {bulanPendek(lpjBelum[0])} belum diserahkan ›</Link>
             : bulanSelesai.length > 0 && <Link className="hbtn" href={`/anggaran?lpj=${bulanSelesai[0]}`}>Laporan pertanggungjawaban ›</Link>}
         </>}>
@@ -97,9 +99,9 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
         </div>
         <div className="stack">
           <KartuBiaya bulan={h.bulanBerjalan} lpj={biaya.lpj} persediaan={biaya.lpj.persediaanAkhir} />
-          <KartuTalangan talangan={h.talangan} />
-          <LpjDaftar periode={h.periode} selesai={bulanSelesai} lpj={h.lpj} semua={satu("lpjSemua") === "1"} />
-          <KartuAnggaran h={h} totalCair={totalCair} danaDiTangan={danaDiTangan} belumDiganti={belumDiganti} />
+          <KartuTalangan talangan={h.talangan} bolehGanti={kelola} />
+          {kelola && <LpjDaftar periode={h.periode} selesai={bulanSelesai} lpj={h.lpj} semua={satu("lpjSemua") === "1"} />}
+          <KartuAnggaran h={h} totalCair={totalCair} danaDiTangan={danaDiTangan} belumDiganti={belumDiganti} bolehUbah={kelola} />
         </div>
       </div>
       {lembar && (

@@ -41,6 +41,7 @@ describe("hak peran dan inisial TV", () => {
     const pegang = (i: IzinPenuh) => HAK.filter((h) => h.dipegang(i)).map((h) => h.judul);
     expect(pegang(perawat)).toEqual(["Memeriksa & menulis surat", "Stok & opname (menghitung)", "Laporan (melihat)"]);
     expect(pegang(keuangan)).toEqual(["Menyetujui selisih opname", "Menyetujui belanja & mengganti talangan", "Laporan (melihat)"]);
+    expect(pegang(izin({ persetujuan_pimpinan: "setujui", laporan: "lihat" }))).toEqual(["Menyetujui belanja di atas batas pimpinan", "Laporan (melihat)"]);
   });
   it("inisial dua huruf dari dua kata pertama", () => {
     expect(inisialNama("Aisyah Rahmawati Putri")).toBe("AR");

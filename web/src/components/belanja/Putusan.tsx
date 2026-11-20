@@ -18,15 +18,13 @@ const SARAN_ALASAN: Record<"kurang" | "tunda", string[]> = {
   kurang: ["Melebihi sisa anggaran", "Stok masih ada"], tunda: ["Bulan depan saja", "Tunggu pencairan dari pusat"],
 };
 const ALASAN_KEMBALI = ["Melebihi sisa anggaran", "Tunggu pencairan dari pusat", "Jumlah terlalu banyak"];
-const MAKS_NAMA_PIMPINAN = 100;
 const JENIS: JenisPutusan[] = ["setuju", "kurang", "tunda"];
 
-/** Tahap Diajukan, Keuangan: putusan per baris (setujui, kurangi, tunda), lalu setujui dengan PIN atau kembalikan. */
+/** Tahap Diajukan, Keuangan: putusan per baris (setujui, kurangi, tunda), lalu setujui dengan PIN atau kembalikan. Di atas batas pimpinan, "setujui" meneruskan ke pimpinan. */
 export function Putusan({ berkasId, baris, sisaAnggaran, batasPimpinan, pengaju, kelompok }: { berkasId: string; baris: BarisPutusan[]; sisaAnggaran: number | null; batasPimpinan: number | null; pengaju: string; kelompok: KelompokObat }) {
   const awal = (): Record<string, Keputusan> => Object.fromEntries(baris.map((b) => [b.id, { putusan: "setuju" as const, qty: b.qty, alasan: "" }]));
   const [k, setK] = useState(awal);
   const [alasanKembali, setAlasanKembali] = useState("");
-  const [pimpinan, setPimpinan] = useState("");
   const atur = (id: string, u: Partial<Keputusan>) => setK((s) => ({ ...s, [id]: { ...s[id], ...u } }));
   const pilih = (b: BarisPutusan, p: JenisPutusan) => atur(b.id, { putusan: p, qty: p === "kurang" ? kurangiBawaan(b.qty) : b.qty, alasan: "" });
 
@@ -91,17 +89,13 @@ export function Putusan({ berkasId, baris, sisaAnggaran, batasPimpinan, pengaju,
           )} />
           {adaPutusan && <button type="button" className="btn" onClick={() => setK(awal())}>Ulang dari awal</button>}
         </div>
-        <TombolDialog label={`${adaPutusan ? "Setujui sebagian" : "Setujui"} · ${rp(setuju)}`} kelas="pri" nonaktif={setuju === 0} dialog={(tutup) => (
-          <DialogAksi judul="Setujui belanja" perluPin onTutup={tutup}
-            akibat={`Menyetujui ${rp(setuju)}.${sisaAnggaran === null ? "" : ` Sisa anggaran menjadi ${rp(sisaAnggaran - setuju)}.`}${lebih ? " Nilai ini melebihi sisa anggaran." : ""} Keuangan tidak bisa membatalkan persetujuan setelah nota dicatat.`}
-            tombol={[{ label: "Ya, setujui", nonaktif: perluPimpinan && !pimpinan.trim(), alasan: "Isi nama pimpinan yang menyetujui.", sukses: `Disetujui ${rp(setuju)}. Silakan belanja.`,
-              kirim: (pin) => kirimAksi(berkasId, "setujui", { putusan: kirimPutusan, pimpinan: perluPimpinan ? pimpinan.trim() : undefined, pin }) }]}>
-            {perluPimpinan && batasPimpinan !== null && (
-              <div className="field"><label htmlFor="pimpinan-setuju">Pimpinan yang menyetujui</label>
-                <input id="pimpinan-setuju" type="text" maxLength={MAKS_NAMA_PIMPINAN} placeholder="mis. Ns. Hj. Rahma, atasan UKK" value={pimpinan} onChange={(e) => setPimpinan(e.target.value)} />
-                <span className="small muted">Nilai ini di atas {rp(batasPimpinan)}, jadi perlu persetujuan pimpinan. Nama dicatat di riwayat pengajuan.</span></div>
-            )}
-          </DialogAksi>
+        <TombolDialog label={`${perluPimpinan ? "Teruskan ke pimpinan" : adaPutusan ? "Setujui sebagian" : "Setujui"} · ${rp(setuju)}`} kelas="pri" nonaktif={setuju === 0} dialog={(tutup) => (
+          <DialogAksi judul={perluPimpinan ? "Teruskan ke pimpinan" : "Setujui belanja"} perluPin onTutup={tutup}
+            akibat={perluPimpinan && batasPimpinan !== null
+              ? `Nilai ${rp(setuju)} di atas batas pimpinan ${rp(batasPimpinan)}. Putusan Anda disimpan dan pengajuan menunggu persetujuan pimpinan; belum bisa dibelanjakan sebelum itu. Nilainya tidak bisa diubah selama menunggu.`
+              : `Menyetujui ${rp(setuju)}.${sisaAnggaran === null ? "" : ` Sisa anggaran menjadi ${rp(sisaAnggaran - setuju)}.`}${lebih ? " Nilai ini melebihi sisa anggaran." : ""} Keuangan tidak bisa membatalkan persetujuan setelah nota dicatat.`}
+            tombol={[{ label: perluPimpinan ? "Ya, teruskan" : "Ya, setujui", sukses: perluPimpinan ? "Diteruskan ke pimpinan." : `Disetujui ${rp(setuju)}. Silakan belanja.`,
+              kirim: (pin) => kirimAksi(berkasId, "setujui", { putusan: kirimPutusan, pin }) }]} />
         )} />
       </div>
     </div>

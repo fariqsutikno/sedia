@@ -172,7 +172,7 @@ Nilai awal cara = `masuk` (`:133`).
 ### 3.13 Pengguna & hak (`pengguna`, `:239-241`)
 - Kartu per pengguna: nama tebal; baris abu "{Perawat|Keuangan}" + " · Anda" untuk akun yang sedang masuk. Bila boleh mengubah: tombol kecil "Atur ulang sandi".
 - Pengguna awal: "Ns. Laila Rahmawati" (Perawat), "Wisnu Jatmiko, S.E., M.M." (Keuangan).
-- Tabel hak: kolom "Hak" | "Perawat" | "Keuangan" (dua kolom tengah, kotak centang; aria-label "{hak} · {peran}"). 12 hak, awal (`HAK`, `:121`):
+- Tabel hak: kolom "Hak" | satu kolom per peran (Perawat, Keuangan, **Pimpinan**; kotak centang; aria-label "{hak} · {peran}"). Peran Pimpinan ditambahkan di SEDIA: ia memegang hanya "Menyetujui belanja di atas batas pimpinan" dan "Laporan (melihat)". Hak "Menyetujui belanja di atas batas pimpinan" tidak wajib punya pemegang selama batas pimpinan tidak diatur (tidak ada berkas yang menunggunya); setelah batas diatur, pemegang terakhirnya tidak boleh dicabut atau dinonaktifkan. Pengguna baru menetapkan PIN-nya sendiri (kata sandi akun sebagai bukti). 12 hak, awal (`HAK`, `:121`):
 
 | Hak | Pemegang awal |
 |---|---|

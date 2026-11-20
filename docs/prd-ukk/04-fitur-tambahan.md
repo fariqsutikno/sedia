@@ -21,7 +21,7 @@ Untuk lomba, bangun versi ringkas. Setiap bagian di bawah diberi label **MVP lom
 
 | § | Fitur | MVP lomba | Sesudah lomba |
 |---|---|---|---|
-| 1 | Peran dan hak | Dua peran bawaan (Perawat, Keuangan) dengan hak tetap seperti `00-README.md`; aturan §1.4 tetap ditegakkan | Halaman Pengguna/Peran, buat peran, matriks hak, hak khusus |
+| 1 | Peran dan hak | Tiga peran bawaan (Perawat, Keuangan, **Pimpinan**: hanya melihat Beranda, Belanja, Anggaran & kas, Laporan, Catatan aktivitas tanpa rincian kesehatan, dan memutuskan berkas di atas batas pimpinan; tanpa pengguna otomatis, Keuangan menambahkannya) dengan hak tetap seperti `00-README.md`; aturan §1.4 tetap ditegakkan | Halaman Pengguna/Peran, buat peran, matriks hak, hak khusus |
 | 2 | Konfirmasi berlapis | Tingkat 0–2: dialog + **PIN** untuk uang dan persetujuan | Tingkat 3 (ketik ulang), ambang yang bisa diatur, kunci layar 5 menit |
 | 3 | Penomoran dokumen | Format tetap seperti prototipe (konstanta) | Penyunting pola, pil, pengulangan |
 | 4 | Format NIM | Pola STDI tetap (konstanta) + normalisasi pemindai | Regex yang bisa diatur, peta grup, uji di tempat |

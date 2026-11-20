@@ -18,7 +18,7 @@ type Status = keyof typeof NAMA_STATUS;
 type ObatCari = { obat_id: string; nama: string; satuan: string; stok: string };
 
 /** Hero: salam, status UKK (klinis), kotak cari (beranda.md §3.1–3.3). Mahasiswi → profil; obat → Stok. */
-export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: string; tanggal: string; peran: string; status: Status; klinis: boolean }) {
+export function HeroBeranda({ sapa, tanggal, peran, status, klinis, pimpinan = false }: { sapa: string; tanggal: string; peran: string; status: Status; klinis: boolean; pimpinan?: boolean }) {
   const router = useRouter();
   const buka = useBukaLaci();
   const [q, setQ] = useState("");
@@ -78,6 +78,7 @@ export function HeroBeranda({ sapa, tanggal, peran, status, klinis }: { sapa: st
           )}
         </div>
         {klinis ? <><Link className="hbtn" href="/pemeriksaan"><Ikon nama="identification" /> Pindai KTM</Link><Link className="hbtn darurat" href="/pemeriksaan"><Ikon nama="exclamation-triangle" /> Darurat</Link></>
+          : pimpinan ? <Link className="hbtn" href="/belanja?status=anda"><Ikon nama="receipt-percent" /> Pengajuan menunggu Anda</Link>
           : <Link className="hbtn" href="/belanja"><Ikon nama="receipt-percent" /> Catat nota</Link>}
       </Hero>
       <Toast />

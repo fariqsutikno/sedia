@@ -9,7 +9,7 @@ const hariDari = (iso: string): string => iso.slice(0, PANJANG_TANGGAL);
 const CARA = { transfer: "Transfer", tunai: "Tunai" } as const;
 
 /** Talangan perawat (anggaran.md §3.6): yang belum diganti dengan alur dua langkah, riwayat yang sudah diganti di lipatan. */
-export function KartuTalangan({ talangan }: { talangan: TalanganTampil[] }) {
+export function KartuTalangan({ talangan, bolehGanti }: { talangan: TalanganTampil[]; bolehGanti: boolean }) {
   const belum = talangan.filter((t) => !t.digantiCara);
   const sudah = talangan.filter((t) => t.digantiCara);
   const totalBelum = belum.reduce((s, t) => s + t.nilai, 0);
@@ -23,7 +23,7 @@ export function KartuTalangan({ talangan }: { talangan: TalanganTampil[] }) {
           <div className="between"><div><b>{t.judul}</b> <span className="small muted">· {t.berkasNo}</span>
             <div className="small muted">{t.tempatBeli}{t.nomorNota ? ` · nota ${t.nomorNota}` : ""}</div></div><b>{rp(t.nilai)}</b></div>
           <Alur langkah={[{ judul: `Dibayar ${t.pembayar}`, ket: tglLengkap(hariDari(t.dibayarPada)), status: "sudah" }, { judul: "Diganti keuangan", ket: "menunggu", status: "kini" }]} />
-          <div className="row ag-kanan"><GantiTalangan berkasId={t.berkasId} notaId={t.notaId} nilai={t.nilai} pembayar={t.pembayar} rincian={`${t.judul} · dibayar ${t.pembayar} ${tglLengkap(hariDari(t.dibayarPada))}`} /></div>
+          {bolehGanti && <div className="row ag-kanan"><GantiTalangan berkasId={t.berkasId} notaId={t.notaId} nilai={t.nilai} pembayar={t.pembayar} rincian={`${t.judul} · dibayar ${t.pembayar} ${tglLengkap(hariDari(t.dibayarPada))}`} /></div>}
         </div>
       ))}
       {sudah.length > 0 && (

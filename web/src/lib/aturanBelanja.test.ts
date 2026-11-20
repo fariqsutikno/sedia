@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AMBANG_PIN_RUPIAH, adaAksi, bacaEd, formatNomor, perluPemisahanTugas, tingkatAksi, topengEd, yymmDari } from "./aturanBelanja";
+import { AMBANG_PIN_RUPIAH, adaAksi, bacaEd, bolehMemutuskanSebagaiPimpinan, formatNomor, perluPemisahanTugas, tingkatAksi, topengEd, yymmDari } from "./aturanBelanja";
 import { bulanTahun, tambahHari, tglPendek } from "./tanggal";
 
 const NOV_2026 = new Date("2026-11-09T03:00:00Z");
@@ -70,5 +70,22 @@ describe("tanggal", () => {
     expect(tglPendek("2026-11-09")).toBe("Sen 9 Nov");
     expect(tambahHari("2026-11-28", 5)).toBe("2026-12-03");
     expect(bulanTahun("2026-11-09")).toBe("November 2026");
+  });
+});
+
+describe("pemisahan tugas tahap pimpinan", () => {
+  const berkas = { createdBy: "penyusun", diajukanOleh: "pengaju", diputusOleh: "keuangan" };
+  it("menolak penyusun, pengaju, dan penyetuju tahap keuangan; menerima orang lain", () => {
+    for (const orang of ["penyusun", "pengaju", "keuangan"]) expect(bolehMemutuskanSebagaiPimpinan(berkas, orang)).toBe(false);
+    expect(bolehMemutuskanSebagaiPimpinan(berkas, "pimpinan")).toBe(true);
+    expect(bolehMemutuskanSebagaiPimpinan({ createdBy: null, diajukanOleh: null, diputusOleh: null }, "pimpinan")).toBe(true);
+  });
+});
+
+describe("tingkat aksi pimpinan", () => {
+  it("menyetujui sebagai pimpinan memakai PIN; mengembalikan dan menarik cukup dialog", () => {
+    expect(tingkatAksi("setujui_pimpinan")).toBe(2);
+    expect(tingkatAksi("kembalikan_pimpinan")).toBe(1);
+    expect(tingkatAksi("tarik")).toBe(1);
   });
 });

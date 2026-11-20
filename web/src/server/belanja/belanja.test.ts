@@ -173,18 +173,7 @@ describe("alur belanja rutin: usulan → setuju (PIN) → nota → terima → st
 });
 
 describe("batas persetujuan pimpinan", () => {
-  const RP_1 = 1;
-  it("usulan_di_atas_batas_butuh_nama_pimpinan_yang_tercatat_di_riwayat", () => dalamKlinik(async (c) => {
-    const { id } = await ajukanDuaObat(c);
-    await c.jalankan(c.wisnu, "batas", "baru", { batas_pimpinan: RP_1, pin: PIN });
-    await expect(c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [] })).rejects.toEqual(galat("PERLU_PERSETUJUAN_PIMPINAN"));
-    await expect(c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [], pimpinan: "  " })).rejects.toEqual(galat("PERLU_PERSETUJUAN_PIMPINAN"));
-    expect((await c.tx.select().from(berkasBelanja).where(eq(berkasBelanja.id, id)))[0].tahap).toBe("diajukan");
-    await c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [], pimpinan: "Bu Rahma" });
-    expect((await detailBerkas(c.tx, c.k, id))!.riwayat.at(-1)!.apa).toContain("disetujui pimpinan: Bu Rahma");
-  }));
-
-  it("tanpa_batas_pimpinan_atau_di_bawahnya_tidak_perlu_nama", () => dalamKlinik(async (c) => {
+  it("tanpa_batas_pimpinan_atau_di_bawahnya_langsung_disetujui_tanpa_tahap_pimpinan", () => dalamKlinik(async (c) => {
     const { id } = await ajukanDuaObat(c);
     await c.jalankan(c.wisnu, "batas", "baru", { batas_pimpinan: 1_000_000_000, pin: PIN });
     await c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [] });
