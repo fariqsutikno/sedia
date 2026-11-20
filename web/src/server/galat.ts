@@ -27,6 +27,7 @@ export const KATALOG_GALAT: Record<string, { status: number; pesan: string }> = 
   SETUJUI_SENDIRI: { status: 403, pesan: "Pengaju tidak boleh menyetujui usulannya sendiri. Minta orang lain menyetujui." },
   TERIMA_SENDIRI: { status: 403, pesan: "Yang mencatat nota tidak boleh menerima barangnya sendiri. Minta orang lain menerima." },
   MELEBIHI_BATAS_TALANGAN: { status: 422, pesan: "Melebihi batas talangan. Minta persetujuan dulu." },
+  PERLU_PERSETUJUAN_PIMPINAN: { status: 422, pesan: "Nilai ini di atas batas persetujuan pimpinan. Isi nama pimpinan yang menyetujui." },
   ED_TIDAK_SAH: { status: 422, pesan: "ED wajib (bb/tt) dan harus sesudah bulan ini." },
   BELANJA_KOSONG: { status: 422, pesan: "Belum ada obat yang diusulkan." },
   TIDAK_ADA_YANG_DISETUJUI: { status: 422, pesan: "Tidak ada obat yang disetujui. Pakai \"Kembalikan ke perawat\"." },

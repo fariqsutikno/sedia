@@ -15,7 +15,7 @@ import { wajibHalaman } from "../../../server/auth/halaman";
 import type { Tahap } from "../../../server/belanja/dasar";
 import { daftarBerkas, daftarTempatBeli, detailBerkas, jumlahMenunggu, penerimaPerTahap, STATUS_DAFTAR, tahunBerkasTersedia, type StatusDaftar } from "../../../server/belanja/baca";
 import { bolehLihatBelanja } from "../../../server/belanja/giliran";
-import { bacaBatasTalangan } from "../../../server/belanja/nota";
+import { bacaBatasUang } from "../../../server/belanja/batas";
 import { saranBelanja } from "../../../server/belanja/saran";
 import { KATALOG_GALAT } from "../../../server/galat";
 import { ringkasanAnggaran } from "../../../server/uang/ringkasan";
@@ -46,16 +46,17 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   const sekarang = new Date();
   const perawat = levelCukup(izin.pesanan, "kerjakan");
   const keuangan = levelCukup(izin.persetujuan_pesanan, "setujui");
-  const [anggaran, daftar, menunggu, penerima, tahunTersedia, tempat, batas, saranSemua] = await Promise.all([
+  const [anggaran, daftar, menunggu, penerima, tahunTersedia, tempat, batasUang, saranSemua] = await Promise.all([
     ringkasanAnggaran(db, klinikId, sekarang),
     daftarBerkas(db, klinikId, izin, { status, jenis, tahun, cari: q, talanganBelumDiganti: talangan, halaman }),
     jumlahMenunggu(db, klinikId, izin),
     penerimaPerTahap(db, klinikId),
     tahunBerkasTersedia(db, klinikId, sekarang),
     daftarTempatBeli(db, klinikId),
-    bacaBatasTalangan(db, klinikId),
+    bacaBatasUang(db, klinikId),
     saranBelanja(db, klinikId, sekarang),
   ]);
+  const batas = batasUang.talangan;
   const peran = Object.fromEntries(Object.entries(penerima).map(([t, p]) => [t, p.nama ?? p.peran])) as Partial<Record<Tahap, string>>;
   const tampilId = buka ?? daftar.baris[0]?.id;
   const detail = tampilId ? await detailBerkas(db, klinikId, tampilId) : null;
@@ -71,13 +72,13 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   }));
   const belanjaMendesak = { pilihan, mendesakIds: saran.filter((s) => s.kelompok === "mendesak").map((s) => s.obatId), tempat, batas };
   const kelompok = Object.fromEntries(saranSemua.map((s) => [s.obatId, s.kelompok]));
-  const konteks: KonteksBerkas = { izin, sekarang, peran, penerima, kelompok, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, pilihan, saran, tempat, belanjaMendesak };
+  const konteks: KonteksBerkas = { izin, sekarang, peran, penerima, kelompok, sisaAnggaran: anggaran.adaAnggaran ? anggaran.sisa : null, batasPimpinan: batasUang.pimpinan, pilihan, saran, tempat, belanjaMendesak };
 
   return (
     <>
       <Hero judul={judul} kalimat={`${menunggu ? `${menunggu} pengajuan menunggu Anda` : "Tidak ada yang menunggu Anda"} · perawat mengusulkan → keuangan menyetujui & membeli → perawat menerima`}
         aksiAtas={<>{perawat && <TombolBaru mendesak={belanjaMendesak} />}{keuangan && <BatasTalangan batas={batas} />}</>}>
-        <KepalaUang a={anggaran} />
+        <KepalaUang a={anggaran} ambang={batasUang.ambangSisa} />
       </Hero>
       <div className={`bl-grid ${buka ? "bl-buka" : ""}`}>
         <DaftarBerkas baris={daftar.baris} total={daftar.total} param={{ status, jenis, tahun, q, talangan, halaman }} tahunTersedia={tahunTersedia}

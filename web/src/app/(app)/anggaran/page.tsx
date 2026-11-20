@@ -12,7 +12,7 @@ import { KartuTalangan } from "../../../components/anggaran/Talangan";
 import { Toast } from "../../../components/belanja/Toast";
 import { Hero } from "../../../components/shell/Hero";
 import { rp, rpJt } from "../../../lib/format";
-import { perkirakanSisaTahun, rekapBulanKas } from "../../../lib/rumus/anggaran";
+import { perkirakanSisaTahun, rekapBulanKas, sisaMenipis } from "../../../lib/rumus/anggaran";
 import { bulanDalam, bulanSelesai as bulanLpjSelesai, nomorBulan, rentangPendek } from "../../../lib/rumus/periode";
 import { bulanPendek, bulanPenuh } from "../../../lib/tanggal";
 import { levelCukup } from "../../../server/auth/izin";
@@ -53,6 +53,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
   const urutLembar = lembar ? bulanKalender.indexOf(lembar) : -1;
   const pembagian = h.versi[0]?.pembagian ?? "pola";
   const akhirBulan = bulanPendek(h.bulanBerjalan);
+  const biayaLembar = lembar ? (await bacaBiaya(db, sesi, sekarang, { dari: h.periode.mulai, sampai: h.hari }, lembar)).lpj : null;
   const cap = lembar ? await bacaCapDokumen(db, sesi.klinikId, h.lpj[lembar]?.diserahkanPada ?? h.hari) : null;
 
   return (
@@ -77,20 +78,21 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
           <section className="card" aria-label="Laju pemakaian">
             <div className="between"><h2>Laju pemakaian</h2>
               {adaAnggaran && (p.cukup ? <span className="tag t-ok">✓ Cukup sampai {namaAkhir}</span> : <span className="tag t-kuning">! Tidak cukup sampai {namaAkhir}</span>)}</div>
+            {sisaMenipis(sisa, h.batas.ambangSisa, adaAnggaran) && <p className="note n-warn" role="status">! Sisa anggaran {rp(sisa)} di bawah batas peringatan {rp(h.batas.ambangSisa)}. Belanja baru bisa tidak tertutup; bicarakan tambahan dengan pusat.</p>}
             {adaAnggaran ? (
               <>
                 <div className="ai"><div className="lbl">✦ SEDIA</div>
-                  <div className="small">
+                  <div>
                     {p.rata > 0 ? <>Rata-rata belanja <b>{rp(p.rata)}/bulan</b>. {akhirBulan}–{bulanPendek(bulanAkhir)} diperkirakan butuh <b>{rp(p.butuh)}</b>. {p.akhir >= 0 ? <>Sisa cukup; akhir {namaAkhir} tersisa ±<b>{rpJt(p.akhir)}</b>.</> : <>Kurang ±<b>{rpJt(-p.akhir)}</b>; ajukan tambahan.</>}</>
                       : "Belum ada bulan yang selesai, jadi belum bisa memperkirakan."}
-                    <span className="muted"> Faktor musim (hujan, UAS) memakai angka tetap yang belum terbukti oleh data.</span>
+                    <span className="muted small"> Faktor musim (hujan, UAS) memakai angka tetap yang belum terbukti oleh data.</span>
                   </div></div>
                 <GrafikLaju anggaran={anggaran} pembagian={pembagian} belanjaPerBulan={h.belanjaPerBulan} bulan={bulanKalender} urut={h.urut} terpakai={terpakai} p={p} />
                 <ul className="ag-legenda"><li><i className="ag-k-nyata" />Terpakai (kumulatif)</li><li><i className="ag-k-ramalan" />Perkiraan SEDIA</li><li><i className="ag-k-jatah" />Jatah anggaran ({pembagian === "rata" ? "dibagi rata" : "ikut pola bulan"})</li></ul>
               </>
             ) : <p className="muted">Anggaran {h.periode.nama} belum ditetapkan. Tetapkan lewat tombol Atur anggaran di kartu Anggaran &amp; pencairan.</p>}
           </section>
-          <BelanjaGrafik belanjaPerBulan={h.belanjaPerBulan} bulan={bulanKalender} urut={h.urut} kelompok={biaya.kelompok} />
+          <BelanjaGrafik belanjaPerBulan={h.belanjaPerBulan} bulan={bulanKalender} tahun={h.periode.bulan.map((b) => b.tahun)} urut={h.urut} kelompok={biaya.kelompok} />
           <BukuKas kas={h.kas} />
         </div>
         <div className="stack">
@@ -102,7 +104,7 @@ export default async function Anggaran({ searchParams }: { searchParams: Promise
       </div>
       {lembar && (
         <LembarLpj d={{
-          cap: cap!, bulan: lembar, tahun: bulanDalam(h.periode, lembar!)!.tahun, periodeNama: h.periode.nama, klinikNama: h.klinikNama, perawatNama: h.perawatNama, keuanganNama: sesi.nama, hari: h.hari,
+          cap: cap!, biaya: biayaLembar!, bulan: lembar, tahun: bulanDalam(h.periode, lembar!)!.tahun, periodeNama: h.periode.nama, klinikNama: h.klinikNama, perawatNama: h.perawatNama, keuanganNama: sesi.nama, hari: h.hari,
           rekap: rekapBulanKas(h.kas, bulanDalam(h.periode, lembar)!.tahun, lembar), jumlahNota: h.notaPerBulan[urutLembar].jumlah, tanpaFoto: h.notaPerBulan[urutLembar].tanpaFoto,
           anggaran, terpakaiSd: sum(h.belanjaPerBulan.slice(0, urutLembar + 1)), diserahkan: h.lpj[lembar] ?? null, tutupHref: "/anggaran",
         }} />

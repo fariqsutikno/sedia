@@ -172,6 +172,32 @@ describe("alur belanja rutin: usulan → setuju (PIN) → nota → terima → st
   }));
 });
 
+describe("batas persetujuan pimpinan", () => {
+  const RP_1 = 1;
+  it("usulan_di_atas_batas_butuh_nama_pimpinan_yang_tercatat_di_riwayat", () => dalamKlinik(async (c) => {
+    const { id } = await ajukanDuaObat(c);
+    await c.jalankan(c.wisnu, "batas", "baru", { batas_pimpinan: RP_1, pin: PIN });
+    await expect(c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [] })).rejects.toEqual(galat("PERLU_PERSETUJUAN_PIMPINAN"));
+    await expect(c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [], pimpinan: "  " })).rejects.toEqual(galat("PERLU_PERSETUJUAN_PIMPINAN"));
+    expect((await c.tx.select().from(berkasBelanja).where(eq(berkasBelanja.id, id)))[0].tahap).toBe("diajukan");
+    await c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [], pimpinan: "Bu Rahma" });
+    expect((await detailBerkas(c.tx, c.k, id))!.riwayat.at(-1)!.apa).toContain("disetujui pimpinan: Bu Rahma");
+  }));
+
+  it("tanpa_batas_pimpinan_atau_di_bawahnya_tidak_perlu_nama", () => dalamKlinik(async (c) => {
+    const { id } = await ajukanDuaObat(c);
+    await c.jalankan(c.wisnu, "batas", "baru", { batas_pimpinan: 1_000_000_000, pin: PIN });
+    await c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [] });
+    expect((await c.tx.select().from(berkasBelanja).where(eq(berkasBelanja.id, id)))[0].tahap).toBe("disetujui");
+  }));
+
+  it("hanya_keuangan_mengubah_batas_dan_nilai_tak_sah_ditolak", () => dalamKlinik(async (c) => {
+    await expect(c.jalankan(c.laila, "batas", "baru", { batas_pimpinan: 5, pin: PIN })).rejects.toEqual(galat("TIDAK_ADA_IZIN"));
+    await expect(c.jalankan(c.wisnu, "batas", "baru", { batas_pimpinan: 0, pin: PIN })).rejects.toEqual(galat("DATA_TIDAK_SAH"));
+    await expect(c.jalankan(c.wisnu, "batas", "baru", { ambang_sisa: -1, pin: PIN })).rejects.toEqual(galat("DATA_TIDAK_SAH"));
+  }));
+});
+
 describe("penerima giliran", () => {
   it("menyebut orangnya bila satu pemegang paket, dan teleponnya untuk pengingat", () => dalamKlinik(async (c) => {
     await c.tx.update(pengguna).set({ telepon: "0812-3456-7890" }).where(and(eq(pengguna.klinikId, c.k), eq(pengguna.username, "wisnu")));

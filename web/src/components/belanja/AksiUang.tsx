@@ -5,18 +5,24 @@ import { DialogAksi, TombolDialog } from "./DialogAksi";
 import { kirimAksi } from "./kirim";
 import { LihatFotoNota } from "./LihatFotoNota";
 
-/** Keuangan mengganti uang perawat untuk satu nota talangan (PIN). */
-export function GantiTalangan({ berkasId, notaId, nilai, pembayar }: { berkasId: string; notaId: string; nilai: number; pembayar: string }) {
+/** Keuangan mengganti uang perawat untuk satu nota talangan (PIN). `rincian` (kartu Talangan di Anggaran) memberi dialog bentuk prototipe Anggaran. */
+export function GantiTalangan({ berkasId, notaId, nilai, pembayar, rincian }: { berkasId: string; notaId: string; nilai: number; pembayar: string; rincian?: string }) {
   const [cara, setCara] = useState<"transfer" | "tunai">("transfer");
   return (
     <>
     <LihatFotoNota notaId={notaId} />
     <TombolDialog label={`Ganti ${rp(nilai)}`} kelas="pri" dialog={(tutup) => (
-      <DialogAksi judul="Ganti uang talangan" perluPin onTutup={tutup} akibat={`Mengganti ${rp(nilai)} kepada ${pembayar}. Tidak bisa dibatalkan.`}
-        tombol={[{ label: `Ganti ${rp(nilai)}`, sukses: `Talangan diganti. ${pembayar} diberi tahu.`, kirim: (pin) => kirimAksi(berkasId, "ganti", { nota_id: notaId, cara, pin }) }]}>
-        <div className="radio-row" role="radiogroup" aria-label="Cara ganti">
-          {(["transfer", "tunai"] as const).map((c) => <label key={c}><input type="radio" name="cara" checked={cara === c} onChange={() => setCara(c)} />{c === "transfer" ? "Transfer" : "Tunai"}</label>)}
-        </div>
+      <DialogAksi kelas={rincian ? "ag-dialog" : undefined} judul={rincian ? `Ganti talangan ${rp(nilai)}` : "Ganti uang talangan"} perluPin onTutup={tutup}
+        akibat={rincian ?? `Mengganti ${rp(nilai)} kepada ${pembayar}. Tidak bisa dibatalkan.`}
+        tombol={[{ label: rincian ? "Sudah diganti" : `Ganti ${rp(nilai)}`, sukses: `Talangan diganti. ${pembayar} diberi tahu.`, kirim: (pin) => kirimAksi(berkasId, "ganti", { nota_id: notaId, cara, pin }) }]}>
+        {rincian ? (
+          <div className="field"><label htmlFor="cara-ganti">Cara mengganti</label>
+            <select id="cara-ganti" value={cara} onChange={(e) => setCara(e.target.value as "transfer" | "tunai")}><option value="transfer">Transfer</option><option value="tunai">Tunai</option></select></div>
+        ) : (
+          <div className="radio-row" role="radiogroup" aria-label="Cara ganti">
+            {(["transfer", "tunai"] as const).map((c) => <label key={c}><input type="radio" name="cara" checked={cara === c} onChange={() => setCara(c)} />{c === "transfer" ? "Transfer" : "Tunai"}</label>)}
+          </div>
+        )}
       </DialogAksi>
     )} />
     </>
@@ -45,11 +51,11 @@ const PILIHAN_BATAS: { nilai: number | null; label: string; ket: string }[] = [
   { nilai: 100_000, label: "Rp 100.000", ket: "" }, { nilai: 250_000, label: "Rp 250.000", ket: "" }, { nilai: 500_000, label: "Rp 500.000", ket: "" },
 ];
 
-/** `ringkas`: tombol kecil "Ubah" untuk kartu yang sudah menampilkan nilainya (Anggaran); selain itu kapsul di kepala berisi nilai sekarang. */
-export function BatasTalangan({ batas, ringkas }: { batas: number | null; ringkas?: boolean }) {
+/** Kapsul di kepala Belanja berisi batas talangan sekarang; tiga batas sekaligus diubah dari Anggaran. */
+export function BatasTalangan({ batas }: { batas: number | null }) {
   const [pilih, setPilih] = useState<number | null>(batas);
   return (
-    <TombolDialog kepala={!ringkas} kecil={ringkas} label={ringkas ? "Ubah" : `Batas talangan: ${batas === null ? "tidak dibatasi" : rp(batas)}`} dialog={(tutup) => (
+    <TombolDialog kepala label={`Batas talangan: ${batas === null ? "tidak dibatasi" : rp(batas)}`} dialog={(tutup) => (
       <DialogAksi judul="Batas talangan tanpa persetujuan" perluPin onTutup={tutup}
         akibat="Belanja mendesak di bawah batas boleh dibayar perawat dulu, lalu diganti. Di atasnya, perawat minta persetujuan dulu."
         tombol={[{ label: "Simpan", sukses: "Batas disimpan.", kirim: (pin) => kirimAksi("baru", "batas", { batas: pilih, pin }) }]}>

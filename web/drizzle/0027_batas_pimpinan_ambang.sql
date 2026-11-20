@@ -1,0 +1,6 @@
+-- Batas persetujuan lengkap (Anggaran > Batas persetujuan): batas belanja yang menunggu pimpinan dan ambang peringatan sisa anggaran. Baris lama tetap sah: pimpinan kosong = tidak ada, ambang bawaan Rp 1.000.000.
+-- Jalur mundur: ALTER TABLE "pengaturan_uang" DROP CONSTRAINT "pengaturan_uang_ambang_tak_negatif"; ALTER TABLE "pengaturan_uang" DROP CONSTRAINT "pengaturan_uang_pimpinan_positif"; ALTER TABLE "pengaturan_uang" DROP COLUMN "ambang_peringatan_sisa"; ALTER TABLE "pengaturan_uang" DROP COLUMN "batas_pimpinan";
+ALTER TABLE "pengaturan_uang" ADD COLUMN "batas_pimpinan" bigint;--> statement-breakpoint
+ALTER TABLE "pengaturan_uang" ADD COLUMN "ambang_peringatan_sisa" bigint DEFAULT 1000000 NOT NULL;--> statement-breakpoint
+ALTER TABLE "pengaturan_uang" ADD CONSTRAINT "pengaturan_uang_pimpinan_positif" CHECK ("pengaturan_uang"."batas_pimpinan" is null or "pengaturan_uang"."batas_pimpinan" > 0);--> statement-breakpoint
+ALTER TABLE "pengaturan_uang" ADD CONSTRAINT "pengaturan_uang_ambang_tak_negatif" CHECK ("pengaturan_uang"."ambang_peringatan_sisa" >= 0);

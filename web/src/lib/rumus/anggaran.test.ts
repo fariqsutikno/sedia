@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jatahKumulatif, jatahPerBulan, keteranganPencairan, perkirakanSisaTahun, persenCair, rekapBulanKas, susunBukuKas } from "./anggaran";
+import { AMBANG_PERINGATAN_BAWAAN, jatahKumulatif, jatahPerBulan, keteranganPencairan, perkirakanSisaTahun, perluPersetujuanPimpinan, persenCair, rekapBulanKas, sisaMenipis, susunBukuKas } from "./anggaran";
 
 // Contoh seed 9 Nov di PRD anggaran.md §8.
 const BELANJA_JAN_OKT = [650_000, 1_220_000, 1_185_000, 910_000, 940_000, 560_000, 610_000, 1_105_000, 1_303_900, 1_120_000];
@@ -79,5 +79,19 @@ describe("kecil-kecil", () => {
   it("keterangan pencairan berikutnya", () => {
     expect(keteranganPencairan(3)).toBe("Pencairan keempat");
     expect(keteranganPencairan(9)).toBe("Pencairan berikutnya");
+  });
+});
+
+describe("batas persetujuan", () => {
+  it("pimpinan_hanya_bila_nilai_di_atas_batas", () => {
+    expect(perluPersetujuanPimpinan(5_000_000, null)).toBe(false);
+    expect(perluPersetujuanPimpinan(1_000_000, 1_000_000)).toBe(false);
+    expect(perluPersetujuanPimpinan(1_000_001, 1_000_000)).toBe(true);
+  });
+  it("peringatan_sisa_di_bawah_ambang_dan_hanya_bila_anggaran_ada", () => {
+    expect(sisaMenipis(999_999, AMBANG_PERINGATAN_BAWAAN, true)).toBe(true);
+    expect(sisaMenipis(1_000_000, AMBANG_PERINGATAN_BAWAAN, true)).toBe(false);
+    expect(sisaMenipis(-1, AMBANG_PERINGATAN_BAWAAN, true)).toBe(true);
+    expect(sisaMenipis(0, AMBANG_PERINGATAN_BAWAAN, false)).toBe(false);
   });
 });

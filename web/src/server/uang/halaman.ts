@@ -6,7 +6,7 @@ import { anggaranVersi, awalTahunAnggaran, danaMasuk, lpjBulanan, talangan } fro
 import { susunBukuKas, type BarisKas, type BarisKasSaldo } from "../../lib/rumus/anggaran";
 import { urutBulan, type TahunAnggaran } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
-import { bacaBatasTalangan } from "../belanja/nota";
+import { bacaBatasUang, type BatasUang } from "../belanja/batas";
 import { bacaTahunAnggaran } from "../pengaturan/periode";
 import { ringkasanAnggaran, type AnggaranTahun } from "./ringkasan";
 
@@ -34,7 +34,7 @@ export type HalamanAnggaran = {
   talangan: TalanganTampil[];
   /** Menurut nomor bulan kalender (1-12); unik di dalam satu tahun anggaran. */
   lpj: Record<number, { diserahkanPada: string; kepada: string }>;
-  batasTalangan: number | null;
+  batas: BatasUang;
   klinikNama: string;
   perawatNama: string | null;
 };
@@ -45,7 +45,7 @@ export async function bacaHalamanAnggaran(conn: Conn, klinikId: string, klinikNa
   const periode = await bacaTahunAnggaran(conn, klinikId, hari);
   const { mulai: dari, sampai } = periode;
   const tahunKalender = [...new Set(periode.bulan.map((b) => b.tahun))];
-  const [ringkas, versiSemua, dana, notaTahun, talanganSemua, lpjTahun, batasTalangan, [perawat]] = await Promise.all([
+  const [ringkas, versiSemua, dana, notaTahun, talanganSemua, lpjTahun, batas, [perawat]] = await Promise.all([
     ringkasanAnggaran(conn, klinikId, sekarang),
     conn.select().from(anggaranVersi).where(and(eq(anggaranVersi.klinikId, klinikId), sql`${awalTahunAnggaran} = ${dari}::date`)).orderBy(desc(anggaranVersi.nomor)),
     conn.select().from(danaMasuk).where(and(eq(danaMasuk.klinikId, klinikId), gte(danaMasuk.tanggal, dari), lt(danaMasuk.tanggal, sampai))).orderBy(danaMasuk.createdAt),
@@ -56,7 +56,7 @@ export async function bacaHalamanAnggaran(conn: Conn, klinikId: string, klinikNa
       .innerJoin(nota, eq(nota.id, talangan.notaId)).innerJoin(berkasBelanja, eq(berkasBelanja.id, nota.berkasId))
       .where(and(eq(talangan.klinikId, klinikId), isNotNull(talangan.notaId))).orderBy(desc(talangan.dibayarPada)),
     conn.select().from(lpjBulanan).where(and(eq(lpjBulanan.klinikId, klinikId), inArray(lpjBulanan.tahun, tahunKalender))),
-    bacaBatasTalangan(conn, klinikId),
+    bacaBatasUang(conn, klinikId),
     conn.select({ nama: pengguna.nama }).from(pengguna).innerJoin(paket, eq(paket.id, pengguna.paketId))
       .where(and(eq(pengguna.klinikId, klinikId), eq(paket.kunci, "perawat"), eq(pengguna.aktif, true))).limit(1),
   ]);
@@ -85,7 +85,7 @@ export async function bacaHalamanAnggaran(conn: Conn, klinikId: string, klinikNa
 
   const lpj = Object.fromEntries(lpjTahun.filter((l) => l.diserahkanPada && periode.bulan.some((b) => b.tahun === l.tahun && b.bulan === l.bulan)).map((l) => [l.bulan, { diserahkanPada: l.diserahkanPada as string, kepada: l.diserahkanKepada as string }]));
   return {
-    ringkas, periode, urut: urutBulan(periode, hari), bulanBerjalan: Number(hari.slice(AWAL_BULAN, AKHIR_BULAN)), hari, batasTalangan, klinikNama, perawatNama: perawat?.nama ?? null,
+    ringkas, periode, urut: urutBulan(periode, hari), bulanBerjalan: Number(hari.slice(AWAL_BULAN, AKHIR_BULAN)), hari, batas, klinikNama, perawatNama: perawat?.nama ?? null,
     versi: versiSemua.map((v) => ({ nomor: v.nomor, nilai: v.nilai, pembagian: v.pembagian, tanggal: v.tanggal, oleh: oleh.get(v.oleh) ?? "", alasan: v.alasan })),
     danaMasuk: dana.map((d) => ({ id: d.id, tanggal: d.tanggal, keterangan: d.keterangan, jumlah: d.jumlah })),
     belanjaPerBulan, notaPerBulan, kas: susunBukuKas(baris), lpj,

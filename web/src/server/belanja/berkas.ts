@@ -5,10 +5,12 @@ import { barisBelanja, berkasBelanja } from "../../db/schema/belanja";
 import { obat } from "../../db/schema/obat";
 import { perluPemisahanTugas } from "../../lib/aturanBelanja";
 import { rp } from "../../lib/format";
+import { perluPersetujuanPimpinan } from "../../lib/rumus/anggaran";
 import { hitungPutusan, jumlahDisetujui, type Putusan } from "../../lib/rumus/belanja";
 import { hariIni } from "../../lib/rumus/stok";
 import { bulanTahun, tambahHari } from "../../lib/tanggal";
 import { GalatSedia } from "../galat";
+import { bacaBatasUang } from "./batas";
 import { SAAT_INI, barisBerkas, catatBerkas, jejakUbah, kunciBerkas, penggunaAktif, type Berkas, type Pelaku } from "./dasar";
 import { hargaTerakhirPerObat } from "./harga";
 import { nomorBerikut } from "./nomor";
@@ -128,8 +130,11 @@ export async function ajukan(tx: Tx, p: Pelaku, berkasId: string, sekarang: Date
 
 export type MasukanPutusan = { barisId: string; putusan: Putusan; qty?: number; alasan?: string };
 
-/** Keuangan memutuskan tiap baris lalu menyetujui. Hanya tahap Diajukan; melebihi sisa anggaran tidak memblokir. */
-export async function setujui(tx: Tx, p: Pelaku, berkasId: string, putusan: MasukanPutusan[], sekarang: Date): Promise<Berkas> {
+/**
+ * Keuangan memutuskan tiap baris lalu menyetujui. Hanya tahap Diajukan; melebihi sisa anggaran tidak memblokir.
+ * Di atas batas pimpinan, nama pimpinan yang menyetujui wajib dan dicatat (belum ada peran pimpinan di SEDIA; persetujuannya diterima di luar sistem).
+ */
+export async function setujui(tx: Tx, p: Pelaku, berkasId: string, putusan: MasukanPutusan[], sekarang: Date, pimpinan?: string): Promise<Berkas> {
   const berkas = await kunciBerkas(tx, p.klinikId, berkasId, ["diajukan"]);
   const sendiri = berkas.diajukanOleh === p.penggunaId;
   if (sendiri && perluPemisahanTugas(await penggunaAktif(tx, p.klinikId))) throw new GalatSedia("SETUJUI_SENDIRI");
@@ -142,6 +147,10 @@ export async function setujui(tx: Tx, p: Pelaku, berkasId: string, putusan: Masu
     return { b, putusan: keputusan, qtyDisetujui: jumlahDisetujui(keputusan, b.qty, m?.qty), alasan: keputusan === "setuju" ? null : m?.alasan?.trim() || null };
   });
   if (!hasil.some((h) => h.putusan !== "tunda" && h.qtyDisetujui > 0)) throw new GalatSedia("TIDAK_ADA_YANG_DISETUJUI");
+  const harga = await hargaTerakhirPerObat(tx, p.klinikId);
+  const nilai = hasil.reduce((s, h) => s + (h.putusan === "tunda" ? 0 : h.qtyDisetujui * (harga.get(h.b.obatId) ?? 0)), 0);
+  const namaPimpinan = pimpinan?.trim() || undefined;
+  if (perluPersetujuanPimpinan(nilai, (await bacaBatasUang(tx, p.klinikId)).pimpinan) && !namaPimpinan) throw new GalatSedia("PERLU_PERSETUJUAN_PIMPINAN");
   for (const h of hasil) {
     await tx.update(barisBelanja).set({ putusan: h.putusan, qtyDisetujui: h.qtyDisetujui, alasanPutusan: h.alasan, ...jejakUbah(barisBelanja, p.penggunaId) })
       .where(eq(barisBelanja.id, h.b.id));
@@ -150,12 +159,10 @@ export async function setujui(tx: Tx, p: Pelaku, berkasId: string, putusan: Masu
     tahap: "disetujui", diputusOleh: p.penggunaId, diputusPada: sekarang, disetujuiSendiri: sendiri,
     ...jejakUbah(berkasBelanja, p.penggunaId),
   }).where(eq(berkasBelanja.id, berkas.id)).returning();
-  const harga = await hargaTerakhirPerObat(tx, p.klinikId);
-  const nilai = hasil.reduce((s, h) => s + (h.putusan === "tunda" ? 0 : h.qtyDisetujui * (harga.get(h.b.obatId) ?? 0)), 0);
   const n = hitungPutusan(hasil);
   await catatBerkas(tx, baru, p.penggunaId,
-    `Menyetujui ${rp(nilai)} · ${n.setuju} disetujui, ${n.kurang} dikurangi, ${n.tunda} ditunda${sendiri ? " · disetujui sendiri" : ""}`,
-    { sesudah: { disetujui_sendiri: sendiri } });
+    `Menyetujui ${rp(nilai)} · ${n.setuju} disetujui, ${n.kurang} dikurangi, ${n.tunda} ditunda${sendiri ? " · disetujui sendiri" : ""}${namaPimpinan ? ` · disetujui pimpinan: ${namaPimpinan}` : ""}`,
+    { sesudah: { disetujui_sendiri: sendiri, pimpinan: namaPimpinan ?? null } });
   return baru;
 }
 

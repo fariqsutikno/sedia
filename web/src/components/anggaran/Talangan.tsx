@@ -23,7 +23,7 @@ export function KartuTalangan({ talangan }: { talangan: TalanganTampil[] }) {
           <div className="between"><div><b>{t.judul}</b> <span className="small muted">· {t.berkasNo}</span>
             <div className="small muted">{t.tempatBeli}{t.nomorNota ? ` · nota ${t.nomorNota}` : ""}</div></div><b>{rp(t.nilai)}</b></div>
           <Alur langkah={[{ judul: `Dibayar ${t.pembayar}`, ket: tglLengkap(hariDari(t.dibayarPada)), status: "sudah" }, { judul: "Diganti keuangan", ket: "menunggu", status: "kini" }]} />
-          <div className="row ag-kanan"><GantiTalangan berkasId={t.berkasId} notaId={t.notaId} nilai={t.nilai} pembayar={t.pembayar} /></div>
+          <div className="row ag-kanan"><GantiTalangan berkasId={t.berkasId} notaId={t.notaId} nilai={t.nilai} pembayar={t.pembayar} rincian={`${t.judul} · dibayar ${t.pembayar} ${tglLengkap(hariDari(t.dibayarPada))}`} /></div>
         </div>
       ))}
       {sudah.length > 0 && (

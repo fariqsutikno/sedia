@@ -87,3 +87,21 @@ export const persenCair = (cair: number, anggaran: number): number =>
 const NAMA_KE = ["pertama", "kedua", "ketiga", "keempat", "kelima"];
 /** Keterangan bawaan pencairan berikutnya menurut jumlah yang sudah ada. */
 export const keteranganPencairan = (sudahAda: number): string => `Pencairan ${NAMA_KE[sudahAda] ?? "berikutnya"}`;
+
+/** Sisa anggaran di bawah ini memunculkan peringatan di Anggaran dan Belanja (anggaran.md §3.9). */
+export const AMBANG_PERINGATAN_BAWAAN = 1_000_000;
+/** Pilihan cepat di dialog Batas persetujuan; server menerima nominal bulat positif mana pun. */
+const RP_100_RIBU = 100_000;
+const RP_250_RIBU = 250_000;
+const RP_500_RIBU = 500_000;
+const RP_1_JUTA = 1_000_000;
+const RP_2_5_JUTA = 2_500_000;
+const RP_5_JUTA = 5_000_000;
+export const PILIHAN_BATAS_TALANGAN = [RP_100_RIBU, RP_250_RIBU, RP_500_RIBU] as const;
+export const PILIHAN_BATAS_PIMPINAN = [RP_1_JUTA, RP_2_5_JUTA, RP_5_JUTA] as const;
+
+/** Usulan di atas batas (bukan sama dengan) menunggu pimpinan; batas null = tidak ada. */
+export const perluPersetujuanPimpinan = (nilai: number, batas: number | null): boolean => batas !== null && nilai > batas;
+
+/** Peringatan hanya bila anggaran sudah ditetapkan; sisa negatif juga di bawah ambang. */
+export const sisaMenipis = (sisa: number, ambang: number, adaAnggaran: boolean): boolean => adaAnggaran && sisa < ambang;

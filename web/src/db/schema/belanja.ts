@@ -1,5 +1,6 @@
 import { bigint, boolean, check, date, foreignKey, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { AMBANG_PERINGATAN_BAWAAN } from "../../lib/rumus/anggaran";
 import { kolomJejak } from "../kolom";
 import { obat } from "./obat";
 import { pengguna } from "./orang";
@@ -112,8 +113,15 @@ export const hargaBeli = pgTable("harga_beli", {
   check("harga_beli_positif", sql`${t.harga} > 0`),
 ]);
 
-// Satu baris per klinik, dibuat saat pertama diubah. batas_talangan null = tidak dibatasi.
+// Satu baris per klinik, dibuat saat pertama diubah. batas_talangan null = tidak dibatasi; batas_pimpinan null = tidak ada.
 export const pengaturanUang = pgTable("pengaturan_uang", {
   ...kolomJejak(),
   batasTalangan: bigint("batas_talangan", { mode: "number" }),
-}, (t) => [unique("pengaturan_uang_klinik_uniq").on(t.klinikId), check("pengaturan_uang_batas_positif", sql`${t.batasTalangan} is null or ${t.batasTalangan} > 0`)]);
+  batasPimpinan: bigint("batas_pimpinan", { mode: "number" }),
+  ambangPeringatanSisa: bigint("ambang_peringatan_sisa", { mode: "number" }).notNull().default(AMBANG_PERINGATAN_BAWAAN),
+}, (t) => [
+  unique("pengaturan_uang_klinik_uniq").on(t.klinikId),
+  check("pengaturan_uang_batas_positif", sql`${t.batasTalangan} is null or ${t.batasTalangan} > 0`),
+  check("pengaturan_uang_pimpinan_positif", sql`${t.batasPimpinan} is null or ${t.batasPimpinan} > 0`),
+  check("pengaturan_uang_ambang_tak_negatif", sql`${t.ambangPeringatanSisa} >= 0`),
+]);

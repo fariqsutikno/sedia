@@ -5,6 +5,7 @@ import { adaAksi, tingkatAksi, type NamaAksi } from "../../lib/aturanBelanja";
 import { levelCukup, type IzinPenuh, type KunciIzin, type Level } from "../auth/izin";
 import { wajibPin } from "../auth/pin";
 import { GalatSedia } from "../galat";
+import { setBatasUang } from "./batas";
 import * as berkas from "./berkas";
 import type { Pelaku } from "./dasar";
 import { Masukan } from "./masukan";
@@ -31,6 +32,8 @@ const PERAWAT: [KunciIzin, Level] = ["pesanan", "kerjakan"];
 const KEUANGAN_KERJA: [KunciIzin, Level] = ["persetujuan_pesanan", "kerjakan"];
 const KEUANGAN_SETUJU: [KunciIzin, Level] = ["persetujuan_pesanan", "setujui"];
 const jumlahNilai = (baris: { jumlah: number; harga: number }[]) => baris.reduce((s, b) => s + b.jumlah * b.harga, 0);
+/** Batas uang yang boleh dikosongkan: tidak dikirim = tetap, null = tanpa batas. */
+const batasOpsional = (m: Masukan, kunci: string): number | null | undefined => (m.mentah(kunci) === undefined ? undefined : m.mentah(kunci) === null ? null : m.bulat(kunci));
 const berkasIni = (id: string): Hasil => ({ id });
 
 const barisPutusan = (m: Masukan) => ({ barisId: m.uuid("baris_id"), putusan: m.pilihan("putusan", ["setuju", "kurang", "tunda"] as const), qty: m.bulatOpsional("qty"), alasan: m.teksOpsional("alasan") });
@@ -67,8 +70,8 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
     jalankan: async (tx, p, id, i, sekarang) => { await terimaNota(tx, p, id, i.notaId, i.isian, sekarang); return berkasIni(id); } }),
   kembalikan: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ alasan: m.teks("alasan") }),
     jalankan: async (tx, p, id, i) => ({ id: (await berkas.kembalikan(tx, p, id, i.alasan)).id }) }),
-  setujui: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ putusan: m.daftar("putusan", barisPutusan) }),
-    jalankan: async (tx, p, id, i, sekarang) => ({ id: (await berkas.setujui(tx, p, id, i.putusan, sekarang)).id }) }),
+  setujui: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ putusan: m.daftar("putusan", barisPutusan), pimpinan: m.teksOpsional("pimpinan") }),
+    jalankan: async (tx, p, id, i, sekarang) => ({ id: (await berkas.setujui(tx, p, id, i.putusan, sekarang, i.pimpinan)).id }) }),
   pesan: aksi({ hak: KEUANGAN_KERJA, baca: (m) => ({ barisId: m.uuid("baris_id"), tempat: m.teks("tempat", { kosong: true }) }),
     jalankan: async (tx, p, id, i) => { await nota.pesan(tx, p, id, i.barisId, i.tempat); return berkasIni(id); } }),
   tidak_tersedia: aksi({ hak: KEUANGAN_KERJA, baca: (m) => ({ barisId: m.uuid("baris_id") }),
@@ -81,8 +84,8 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
     jalankan: async (tx, p, id, i, sekarang) => { await nota.gantiUangTalangan(tx, p, id, i.notaId, i.cara, sekarang); return berkasIni(id); } }),
   koreksi: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ notaId: m.uuid("nota_id"), nilai: m.bulat("nilai"), alasan: m.teks("alasan") }),
     jalankan: async (tx, p, id, i, sekarang) => { await nota.koreksiNota(tx, p, id, i.notaId, i.nilai, i.alasan, sekarang); return berkasIni(id); } }),
-  batas: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ batas: m.mentah("batas") === null ? null : m.bulat("batas") }),
-    jalankan: async (tx, p, _id, i, sekarang) => { await nota.setBatasTalangan(tx, p, i.batas, sekarang); return { id: "" }; } }),
+  batas: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ talangan: batasOpsional(m, "batas"), pimpinan: batasOpsional(m, "batas_pimpinan"), ambangSisa: m.bulatOpsional("ambang_sisa") }),
+    jalankan: async (tx, p, _id, i, sekarang) => { await setBatasUang(tx, p, i, sekarang); return { id: "" }; } }),
 };
 
 /**

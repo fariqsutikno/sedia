@@ -18,22 +18,24 @@ export function AturAnggaran({ nama, versi }: { nama: string; versi: HalamanAngg
   const angka = Number.parseInt(nilai, 10) || 0;
   return (
     <TombolDialog kecil label="Atur anggaran" dialog={(tutup) => (
-      <DialogAksi judul={`Anggaran obat ${nama}`} perluPin onTutup={tutup} akibat="Ditetapkan keuangan kampus di awal tahun. Pencairan dari pusat dicatat terpisah."
+      <DialogAksi kelas="ag-dialog" judul={`Anggaran obat ${nama}`} perluPin onTutup={tutup} akibat="Ditetapkan keuangan kampus di awal tahun. Pencairan dari pusat dicatat terpisah."
         tombol={[{ label: "Simpan", nonaktif: angka <= 0, sukses: "Anggaran disimpan.", kirim: (pin) => kirimUang("atur", { nilai: angka, pembagian, alasan, pin }) }]}>
         {versi.length > 0 && (
-          <details className="small"><summary>Riwayat anggaran ({versi.length})</summary>
-            <ul className="ag-riwayat">{versi.map((v, i) => (
-              <li key={v.nomor}><b>{v.nomor === 0 ? "Penetapan awal" : `Revisi ${v.nomor}`}</b> · {rp(v.nilai)} · {v.pembagian === "rata" ? "dibagi rata" : "ikut pola"}{i === 0 && <span className="tag t-ok"> berlaku</span>}
-                <div className="muted">{tglLengkap(v.tanggal)} · {v.oleh} · {v.alasan}</div></li>
-            ))}</ul>
+          <details className="ag-tabel"><summary>Riwayat anggaran ({versi.length})</summary>
+            <div className="ag-riwayat">{versi.map((v, i) => (
+              <div key={v.nomor} className="small"><b>{v.nomor === 0 ? "Penetapan awal" : `Revisi ${v.nomor}`}</b> · {rp(v.nilai)} · {v.pembagian === "rata" ? "dibagi rata" : "ikut pola"}{i === 0 && <> <span className="tag t-ok">berlaku</span></>}
+                <br /><span className="muted">{tglLengkap(v.tanggal)} · {v.oleh} · {v.alasan}</span></div>
+            ))}</div>
           </details>
         )}
         <div className="field"><label htmlFor="ag-total">Total setahun (Rp)</label><input id="ag-total" type="number" min={1} value={nilai} onChange={(e) => setNilai(e.target.value)} /></div>
         {berlaku && <div className="field"><label htmlFor="ag-alasan">Alasan revisi (wajib; anggaran lama tetap tersimpan)</label>
           <input id="ag-alasan" type="text" placeholder="mis. tambahan dari yayasan untuk musim hujan" value={alasan} onChange={(e) => setAlasan(e.target.value)} /></div>}
-        <div className="ag-pilih" role="radiogroup" aria-label="Dibagi per bulan">
-          <label><input type="radio" name="bagi" checked={pembagian === "pola"} onChange={() => setPembagian("pola")} /> <b>Ikut pola bulan ✦</b> <span className="small muted">Musim hujan, UAS, Ramadan dapat lebih; libur lebih sedikit</span></label>
-          <label><input type="radio" name="bagi" checked={pembagian === "rata"} onChange={() => setPembagian("rata")} /> <b>Rata tiap bulan</b></label>
+        <div className="st8" role="radiogroup" aria-label="Dibagi per bulan"><b>Dibagi per bulan</b>
+          {([["pola", "Ikut pola bulan ✦", "Musim hujan, UAS, Ramadan dapat lebih; libur lebih sedikit"], ["rata", "Rata tiap bulan", ""]] as const).map(([nilaiPilih, judulPilih, ket]) => (
+            <label key={nilaiPilih} className={`opt${pembagian === nilaiPilih ? " on" : ""}`}><input type="radio" name="bagi" checked={pembagian === nilaiPilih} onChange={() => setPembagian(nilaiPilih)} />
+              <span><b>{judulPilih}</b>{ket && <><br /><span className="small muted">{ket}</span></>}</span></label>
+          ))}
         </div>
       </DialogAksi>
     )} />
@@ -48,7 +50,7 @@ export function CatatPencairan({ hari, sudahAda, label = "+ Catat", kecil, kepal
   const angka = Number.parseInt(jumlah, 10) || 0;
   return (
     <TombolDialog kecil={kecil} kepala={kepala} label={label} dialog={(tutup) => (
-      <DialogAksi judul="Catat pencairan dari pusat" perluPin={false} onTutup={tutup}
+      <DialogAksi kelas="ag-dialog" judul="Catat pencairan dari pusat" perluPin={false} onTutup={tutup}
         tombol={[{ label: "Simpan", nonaktif: angka <= 0, sukses: "Pencairan tercatat.", kirim: () => kirimUang("cair", { tanggal, keterangan, jumlah: angka }) }]}>
         <div className="field"><label htmlFor="ag-tgl">Tanggal</label><input id="ag-tgl" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} /></div>
         <div className="field"><label htmlFor="ag-ket">Keterangan</label><input id="ag-ket" type="text" value={keterangan} onChange={(e) => setKeterangan(e.target.value)} /></div>

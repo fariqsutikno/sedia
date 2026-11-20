@@ -21,7 +21,7 @@ export function BukuKas({ kas }: { kas: BarisKasSaldo[] }) {
           {SARINGAN.map(([v, l]) => <button key={v} type="button" aria-pressed={saring === v} className={saring === v ? "on" : ""} onClick={() => { setSaring(v); setTampil(BARIS_AWAL); }}>{l}</button>)}
         </div></div>
       <p className="small muted">Uang masuk dari pusat dan keluar per nota. Terbaru di atas.</p>
-      <div className="tbl"><table>
+      <div className="tbl ag-kas"><table>
         <thead><tr><th>Tanggal</th><th>Keterangan</th><th className="r">Masuk</th><th className="r">Keluar</th><th className="r ag-hp-x">Saldo</th></tr></thead>
         <tbody>{terbaru.slice(0, tampil).map((b, i) => (
           <tr key={`${b.tanggal}-${i}`}>

@@ -237,8 +237,8 @@ main{container-type:inline-size;container-name:main}
 .tgl:checked{background:var(--primary)}.tgl:checked::after{left:19px}
 .tgl:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}.setrow:last-child{border-bottom:0}
-.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
-.opt.on{border-color:var(--primary);background:var(--primary-tint)}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;background:#fff}
+.opt.on{border:2px solid var(--primary);background:var(--primary-tint)}
 .opt input{margin-top:4px}
 .askbox{display:flex;gap:8px}.askbox .srch{flex:1}
 .bar-ch rect{fill:var(--primary)}

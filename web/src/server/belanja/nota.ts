@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { db, Tx } from "../../db";
-import { barisBelanja, berkasBelanja, hargaBeli, nota, pengaturanUang } from "../../db/schema/belanja";
+import type { Tx } from "../../db";
+import { barisBelanja, berkasBelanja, hargaBeli, nota } from "../../db/schema/belanja";
 import { obat } from "../../db/schema/obat";
 import { pengguna } from "../../db/schema/orang";
 import { katalogPemasok, pemasok } from "../../db/schema/pengadaan";
@@ -10,14 +10,13 @@ import { rp } from "../../lib/format";
 import { hariIni } from "../../lib/rumus/stok";
 import { GalatSedia } from "../galat";
 import { catatTalangan, gantiTalangan } from "../uang/anggaran";
-import { catatAktivitas } from "../audit/catat";
 import { bacaFotoNota, bacaHasilBaca } from "./fotoNota";
 import { SAAT_INI, barisBerkas, catatBerkas, jejakUbah, kunciBerkas, type Baris, type Berkas, type Pelaku } from "./dasar";
 import { buatBerkas } from "./berkas";
 import { nomorBerikut } from "./nomor";
 import { masukkanStok } from "./penerimaan";
 import { saranBelanja } from "./saran";
-import { tambahVersi } from "../pengaturan/versi";
+import { bacaBatasTalangan } from "./batas";
 
 type Nota = typeof nota.$inferSelect;
 const tolak = (pesan: string) => new GalatSedia("BELANJA_TIDAK_SAH", { pesan });
@@ -142,26 +141,6 @@ export async function koreksiNota(tx: Tx, p: Pelaku, berkasId: string, notaId: s
   }).returning();
   await catatBerkas(tx, berkas, p.penggunaId, `Koreksi nota ${asal.no}: ${rp(sekarangNilai)} → ${rp(nilaiBenar)} · ${teks}`, { alasan: teks });
   return baru;
-}
-
-export async function bacaBatasTalangan(tx: Tx | typeof db, klinikId: string): Promise<number | null> {
-  const [r] = await tx.select({ batas: pengaturanUang.batasTalangan }).from(pengaturanUang).where(eq(pengaturanUang.klinikId, klinikId));
-  return r?.batas ?? null;
-}
-
-export async function setBatasTalangan(tx: Tx, p: Pelaku, batas: number | null, sekarang: Date): Promise<void> {
-  if (batas !== null && !bulat(batas)) throw new GalatSedia("DATA_TIDAK_SAH");
-  const lama = await bacaBatasTalangan(tx, p.klinikId);
-  if (lama === batas) return;
-  await tx.insert(pengaturanUang).values({ klinikId: p.klinikId, batasTalangan: batas, createdBy: p.penggunaId })
-    .onConflictDoUpdate({ target: pengaturanUang.klinikId, set: { batasTalangan: batas, ...jejakUbah(pengaturanUang, p.penggunaId) } });
-  const teksBatas = (b: number | null) => (b === null ? "Tidak dibatasi" : rp(b));
-  const ringkas = `${teksBatas(lama)} → ${teksBatas(batas)}`;
-  await tambahVersi(tx, p, "batas", { batas }, ringkas, sekarang);
-  await catatAktivitas(tx, {
-    klinikId: p.klinikId, penggunaId: p.penggunaId, jenis: "Pengaturan", objekJenis: "pengaturan:batas", objekId: null,
-    apa: `Batas persetujuan belanja · Ubah batas: ${ringkas}`, sebelum: { batas: lama }, sesudah: { batas },
-  });
 }
 
 /** "Saya bayar dulu": perawat membeli dengan uang sendiri; nota, talangan, dan stok tercatat sekaligus, berkas menunggu diganti. */

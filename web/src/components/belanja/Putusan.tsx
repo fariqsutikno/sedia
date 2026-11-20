@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { rp } from "../../lib/format";
+import { perluPersetujuanPimpinan } from "../../lib/rumus/anggaran";
 import { jumlahDisetujui, kurangiBawaan, type Putusan as JenisPutusan } from "../../lib/rumus/belanja";
 import { NamaProfil } from "../shell/LaciProfil";
 import { DialogAksi, TombolDialog } from "./DialogAksi";
@@ -17,13 +18,15 @@ const SARAN_ALASAN: Record<"kurang" | "tunda", string[]> = {
   kurang: ["Melebihi sisa anggaran", "Stok masih ada"], tunda: ["Bulan depan saja", "Tunggu pencairan dari pusat"],
 };
 const ALASAN_KEMBALI = ["Melebihi sisa anggaran", "Tunggu pencairan dari pusat", "Jumlah terlalu banyak"];
+const MAKS_NAMA_PIMPINAN = 100;
 const JENIS: JenisPutusan[] = ["setuju", "kurang", "tunda"];
 
 /** Tahap Diajukan, Keuangan: putusan per baris (setujui, kurangi, tunda), lalu setujui dengan PIN atau kembalikan. */
-export function Putusan({ berkasId, baris, sisaAnggaran, pengaju, kelompok }: { berkasId: string; baris: BarisPutusan[]; sisaAnggaran: number | null; pengaju: string; kelompok: KelompokObat }) {
+export function Putusan({ berkasId, baris, sisaAnggaran, batasPimpinan, pengaju, kelompok }: { berkasId: string; baris: BarisPutusan[]; sisaAnggaran: number | null; batasPimpinan: number | null; pengaju: string; kelompok: KelompokObat }) {
   const awal = (): Record<string, Keputusan> => Object.fromEntries(baris.map((b) => [b.id, { putusan: "setuju" as const, qty: b.qty, alasan: "" }]));
   const [k, setK] = useState(awal);
   const [alasanKembali, setAlasanKembali] = useState("");
+  const [pimpinan, setPimpinan] = useState("");
   const atur = (id: string, u: Partial<Keputusan>) => setK((s) => ({ ...s, [id]: { ...s[id], ...u } }));
   const pilih = (b: BarisPutusan, p: JenisPutusan) => atur(b.id, { putusan: p, qty: p === "kurang" ? kurangiBawaan(b.qty) : b.qty, alasan: "" });
 
@@ -32,6 +35,7 @@ export function Putusan({ berkasId, baris, sisaAnggaran, pengaju, kelompok }: { 
   const setuju = baris.reduce((s, b) => s + (k[b.id].putusan === "tunda" ? 0 : jumlahDisetujui(k[b.id].putusan, b.qty, k[b.id].qty) * b.harga), 0);
   const hitung = (p: JenisPutusan) => baris.filter((b) => k[b.id].putusan === p).length;
   const adaPutusan = baris.some((b) => k[b.id].putusan !== "setuju");
+  const perluPimpinan = perluPersetujuanPimpinan(setuju, batasPimpinan);
   const lebih = sisaAnggaran !== null && setuju > sisaAnggaran;
   const kirimPutusan = baris.filter((b) => k[b.id].putusan !== "setuju")
     .map((b) => ({ baris_id: b.id, putusan: k[b.id].putusan, qty: k[b.id].putusan === "kurang" ? k[b.id].qty : undefined, alasan: k[b.id].alasan || undefined }));
@@ -90,7 +94,14 @@ export function Putusan({ berkasId, baris, sisaAnggaran, pengaju, kelompok }: { 
         <TombolDialog label={`${adaPutusan ? "Setujui sebagian" : "Setujui"} · ${rp(setuju)}`} kelas="pri" nonaktif={setuju === 0} dialog={(tutup) => (
           <DialogAksi judul="Setujui belanja" perluPin onTutup={tutup}
             akibat={`Menyetujui ${rp(setuju)}.${sisaAnggaran === null ? "" : ` Sisa anggaran menjadi ${rp(sisaAnggaran - setuju)}.`}${lebih ? " Nilai ini melebihi sisa anggaran." : ""} Keuangan tidak bisa membatalkan persetujuan setelah nota dicatat.`}
-            tombol={[{ label: "Ya, setujui", sukses: `Disetujui ${rp(setuju)}. Silakan belanja.`, kirim: (pin) => kirimAksi(berkasId, "setujui", { putusan: kirimPutusan, pin }) }]} />
+            tombol={[{ label: "Ya, setujui", nonaktif: perluPimpinan && !pimpinan.trim(), alasan: "Isi nama pimpinan yang menyetujui.", sukses: `Disetujui ${rp(setuju)}. Silakan belanja.`,
+              kirim: (pin) => kirimAksi(berkasId, "setujui", { putusan: kirimPutusan, pimpinan: perluPimpinan ? pimpinan.trim() : undefined, pin }) }]}>
+            {perluPimpinan && batasPimpinan !== null && (
+              <div className="field"><label htmlFor="pimpinan-setuju">Pimpinan yang menyetujui</label>
+                <input id="pimpinan-setuju" type="text" maxLength={MAKS_NAMA_PIMPINAN} placeholder="mis. Ns. Hj. Rahma, atasan UKK" value={pimpinan} onChange={(e) => setPimpinan(e.target.value)} />
+                <span className="small muted">Nilai ini di atas {rp(batasPimpinan)}, jadi perlu persetujuan pimpinan. Nama dicatat di riwayat pengajuan.</span></div>
+            )}
+          </DialogAksi>
         )} />
       </div>
     </div>

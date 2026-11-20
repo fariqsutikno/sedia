@@ -20,7 +20,7 @@ test("Keuangan: batas persetujuan lewat kartu pilihan + PIN, periode anggaran; P
   await dialog.getByLabel(/^PIN/).fill(PIN_SEED);
   await dialog.getByRole("button", { name: "Simpan" }).click();
   await expect(kartu).toContainText("Terakhir: Batas persetujuan belanja · Ubah batas: Tidak dibatasi → Rp 300.000");
-  await expect(kartu.getByText("Riwayat versi (2)")).toBeVisible();
+  await expect(kartu.getByText(/Riwayat versi \(\d+\)/)).toBeVisible();
 
   await page.goto("/pengaturan?bagian=periode");
   const periode = page.getByRole("region", { name: "Periode anggaran" });

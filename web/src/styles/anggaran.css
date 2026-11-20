@@ -1,15 +1,20 @@
 /* Halaman Anggaran & kas (anggaran.md §2). Memakai token dari sedia.css; kartu dan dialog dari belanja.css. */
 .ag-angka{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}
-.ag-angka dt{font-size:12px;line-height:18px;opacity:.9}
-.ag-angka dd{margin:0;font-size:18px;line-height:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.hero .ag-angka{padding:12px 14px}
+.ag-angka dt{font-size:12px;line-height:22px;opacity:.9}
+.ag-angka dd{margin:0;font-size:18px;line-height:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .ag-angka dd.min{color:#FFD2CC}
 .ag-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+/* Jarak antarkartu 12 px dan tabel rapat seperti prototipe (.st gap 12, .tbl 8px 4px dengan garis atas). */
+.ag-grid .stack>*+*{margin-top:12px}
+.ag-grid .tbl td,.ag-grid .tbl th{padding:8px 4px;border-bottom:0;border-top:1px solid var(--line);vertical-align:middle}
+.ag-grid .tbl th{border-top:0;font-size:12px;line-height:22px;color:var(--ink-muted);font-weight:700}
 /* grafik: garis svg melar, huruf HTML tetap 12px (G6) */
 .ag-cht{height:240px;padding:12px 16px 28px 48px}
 .ag-area{position:relative;height:100%}
 .ag-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ag-bantu{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
-.ag-label{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-muted);white-space:nowrap}
+.ag-label{font-size:11px;line-height:16px;font-weight:600;color:var(--ink-muted);white-space:nowrap}
 .ag-sumbu{position:absolute;right:calc(100% + 6px);top:-8px}
 .ag-bln{position:absolute;top:calc(100% + 8px);transform:translateX(-50%)}
 .ag-tebal{font-weight:700;color:var(--ink)}
@@ -20,12 +25,12 @@
 .ag-jatah{stroke:#8FA3BD;stroke-width:2;stroke-dasharray:2 4}
 .ag-titik{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--primary);border:2px solid #fff;box-sizing:border-box}
 .ag-titik.kini{width:14px;height:14px;margin:-7px 0 0 -7px}
-.ag-batang-wrap{display:flex;gap:8px;height:200px;padding-top:20px}
+.ag-batang-wrap{display:flex;gap:8px;height:189px;padding-top:19px}
 .ag-kol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .ag-isi{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line-2)}
 .ag-isi i{position:relative;display:block;width:60%;max-width:44px;background:var(--primary);border-radius:4px 4px 0 0}
-.ag-isi i.baru{background:var(--primary-tint);border:1px solid var(--primary)}
-.ag-isi i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px}
+.ag-isi i.baru{background:#A9C8F5}
+.ag-isi i b{font-style:normal;position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px}
 .ag-hb{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 96px;gap:10px;align-items:center;min-height:32px;font-size:13px}
 .ag-hb-batang{height:14px;background:var(--primary);border-radius:0 4px 4px 0}
 .ag-hb:hover .ag-hb-batang{background:var(--primary-ink)}
@@ -33,7 +38,12 @@
 .ag-legenda{display:flex;gap:16px;flex-wrap:wrap;list-style:none;padding:0;margin:8px 0 0;font-size:12px}
 .ag-legenda i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 .ag-k-nyata{border-color:var(--primary)}.ag-k-ramalan{border-color:var(--primary);border-top-style:dashed!important}.ag-k-jatah{border-color:#8FA3BD;border-top-style:dotted!important}
-.ag-pilih{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+/* Dialog Anggaran: lebar dan jarak judul mengikuti prototipe (kotak 480 px, h2 dengan margin bawaan). */
+.modal.ag-dialog{width:min(480px,100%)}
+.modal.ag-dialog h2{margin:.83em 0}
+.ag-dialog .field{gap:2px}
+.ag-dialog .bl-dialog-isi>p{font-size:12px;line-height:18px}
+.ag-riwayat>div{border-top:1px solid var(--line);padding:6px 0}
 .ag-masuk{color:var(--success)}
 .ag-tl{border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:8px}
 .ag-alur{list-style:none;display:flex;margin:4px 0;padding:0}
@@ -48,15 +58,19 @@
 .ag-kanan{justify-content:flex-end}
 .ag-bar{height:10px;border-radius:5px;background:var(--surface-200);overflow:hidden;margin:8px 0}
 .ag-bar i{display:block;height:100%;background:var(--primary)}
-.ag-riwayat{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.ag-lpj{max-width:760px;max-height:92vh;overflow:auto}
-.lpj-kertas{background:#fff;color:#111;border:1px solid var(--line);padding:24px;font-size:13px;line-height:1.5;margin:12px 0}
-.lpj-kertas header{text-align:right}
-.lpj-kertas h3{text-align:center;margin:12px 0 0;padding-bottom:6px;border-bottom:2px solid #111}
-.lpj-kertas table{width:100%;border-collapse:collapse;margin:8px 0}
-.lpj-kertas td,.lpj-kertas th{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left}
+.modal.ag-lpj{width:min(760px,100%);max-height:92vh;overflow:auto}
+/* Kertas LPJ = kertas prototipe: kop satu halaman, isi dari 13% tinggi kertas (18,4 cqw); tumbuh bila rincian panjang (kop tetap di atas). */
+.lpj-kertas{position:relative;aspect-ratio:1414/2000;background:#fff url(/api/v1/pengaturan/kop) center top/100% auto no-repeat;container-type:inline-size;font-family:"Open Sans",system-ui,sans-serif;color:#14233A;border:1px solid var(--line);border-radius:6px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.lpj-unit{position:absolute;right:6%;top:6.8cqw;text-align:right;font-weight:800;color:#0B2A8A;font-size:2.5cqw;line-height:1.35;letter-spacing:.02em}
+.lpj-unit span{display:block;font-weight:600;font-size:2cqw;color:#B8913F}
+.lpj-isi{padding:18.4cqw 9% 4cqw;font-size:1.9cqw;line-height:1.55}
+.lpj-judul{text-align:center}.lpj-judul b{text-decoration:underline}
+.lpj-kertas p{margin:1.4cqw 0}
+.lpj-kertas table{width:100%;border-collapse:collapse}
+.lpj-kertas td,.lpj-kertas th{border:1px solid #C9D3E0;padding:.5cqw .8cqw;text-align:left}
+.lpj-kertas th{color:inherit;font-size:inherit;font-weight:700}
 .lpj-kertas .r{text-align:right}
-.lpj-kertas .ttd{display:flex;justify-content:space-between;margin-top:24px;text-align:center}
+.lpj-kertas .ttd{display:flex;justify-content:space-between;margin-top:3cqw;text-align:center;gap:2cqw}
 @media (max-width:1000px){.ag-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
   .ag-angka{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -69,6 +83,14 @@
   body *{visibility:hidden}
   .lpj-kertas,.lpj-kertas *{visibility:visible}
   .lpj-kertas{position:absolute;left:0;top:0;width:100%;border:0}
+  @page{size:A4;margin:0}
 }
 .ag-kv td.r{white-space:nowrap}
 .tbl td.r{white-space:nowrap} /* "Rp" dan angka tidak terpisah baris */
+
+/* Tombol sakelar dan tabel kas mengikuti prototipe (.seg button 12px, .tbl.kas td 13px). */
+.ag-grid .seg button{font-size:12px;padding:0 12px;min-height:36px}
+.ag-kas td{font-size:13px}
+.lpj-kertas tr:last-child td{border-bottom:1px solid #C9D3E0}
+.ag-dialog .bl-dialog-aksi .btn{flex:none}
+.ag-lpj .bl-dialog-aksi{justify-content:flex-end}.ag-lpj .bl-dialog-aksi .btn{flex:none}

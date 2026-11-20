@@ -105,17 +105,20 @@ Aturan: tiap baris diperiksa di lebar 1440 dan 390 (HP), dalam keadaan kosong da
 - [x] HP
 
 ## 6. Anggaran (Keuangan) · PROTO anggaran.html · APP `components/anggaran/*`
-- [ ] Hero: judul, + Catat pencairan, LPJ belum diserahkan, 4 angka + status "Cukup/Kurang"
-- [ ] Laju pemakaian: kotak SEDIA, grafik garis (terpakai, perkiraan, jatuh anggaran) + keterangan
-- [ ] Belanja per bulan / per kelompok obat (seg + grafik batang + "Lihat sebagai tabel")
-- [ ] Buku kas (seg Semua/Masuk/Keluar, tabel, Tampilkan lebih banyak, saldo)
-- [ ] Laporan pertanggungjawaban (daftar bulan, Susun & serahkan, Lihat bulan sebelumnya) dan lembar LPJ (Cetak, Tandai sudah diserahkan, Diserahkan kepada, Tanggal) · APP `LpjDaftar`, `LembarLpj`
-- [ ] Anggaran & pencairan (alur 3 langkah, Atur anggaran, + Catat, riwayat revisi)
-- [ ] Talangan perawat (Lihat nota, Ganti …)
-- [ ] Batas persetujuan (Ubah)
-- [ ] Biaya pelayanan · bulan (ringkas, Rincian)
-- [ ] Dialog Atur anggaran (total, cara bagi Ikut pola/Rata, alasan revisi) · Catat pencairan · Ganti talangan (cara mengganti) · Batas persetujuan · APP `DialogUang`
-- [ ] HP
+- [x] Hero: judul, + Catat pencairan, LPJ belum diserahkan, 4 angka + status "Cukup/Kurang"
+- [x] Laju pemakaian: kotak SEDIA, grafik garis (terpakai, perkiraan, jatuh anggaran) + keterangan
+- [x] Belanja per bulan / per kelompok obat (seg + grafik batang + "Lihat sebagai tabel")
+- [x] Buku kas (seg Semua/Masuk/Keluar, tabel, Tampilkan lebih banyak, saldo)
+- [x] Laporan pertanggungjawaban (daftar bulan, Susun & serahkan, Lihat bulan sebelumnya) dan lembar LPJ (Cetak, Tandai sudah diserahkan, Diserahkan kepada, Tanggal) · APP `LpjDaftar`, `LembarLpj`
+- [x] Anggaran & pencairan (alur 3 langkah, Atur anggaran, + Catat, riwayat revisi)
+- [x] Talangan perawat (Lihat nota, Ganti …)
+- [x] Batas persetujuan (Ubah)
+- [x] Biaya pelayanan · bulan (ringkas, Rincian)
+- [x] Dialog Atur anggaran (total, cara bagi Ikut pola/Rata, alasan revisi) · Catat pencairan · Ganti talangan (cara mengganti) · Batas persetujuan · APP `DialogUang`
+- [x] HP
+- Selisih sengaja: dialog uang memakai PIN (aturan backend); kotak SEDIA punya baris "Hasil AI SEDIA. Bisa keliru…"; "Lihat nota" diganti label "Belum ada foto" bila talangan tanpa foto; batas pimpinan = nama pimpinan diisi Keuangan saat menyetujui (SEDIA tidak punya peran pimpinan); judul tab "Biaya obat per kelompok obat"; grafik HP menjaga teks 11 px
+- Belum terlihat di layar (tak ada datanya di dev): dialog Setujui dengan kolom pimpinan (hanya tes DB), keadaan "anggaran belum ditetapkan", Laju "Sisa tidak cukup" (logika diuji di anggaran.test.ts)
+
 
 ## 7. Biaya pelayanan · PROTO biaya.html · APP `components/biaya/*`
 - [x] Hero + tab Ringkasan / Cek keuangan ✦ / Per kunjungan / Persediaan & LPJ

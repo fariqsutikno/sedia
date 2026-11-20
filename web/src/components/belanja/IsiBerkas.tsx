@@ -20,7 +20,7 @@ import { Terima, type NotaTerima } from "./Terima";
 import type { Tempat } from "./PilihTempat";
 
 export type KonteksBerkas = {
-  izin: IzinPenuh; sekarang: Date; peran: Partial<Record<Tahap, string>>; kelompok: KelompokObat; penerima: Partial<Record<Tahap, Penerima>>; sisaAnggaran: number | null;
+  izin: IzinPenuh; sekarang: Date; peran: Partial<Record<Tahap, string>>; kelompok: KelompokObat; penerima: Partial<Record<Tahap, Penerima>>; sisaAnggaran: number | null; batasPimpinan: number | null;
   pilihan: ObatPilihan[]; saran: SaranTampil[]; tempat: Tempat[]; belanjaMendesak: BeliMendesakProps;
 };
 
@@ -169,7 +169,7 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
             sisaAnggaran={k.sisaAnggaran} ada={!belumAdaBaris} bisaReset={d.baris.some((b) => b.asal === "sedia" && b.qty !== b.qtyAwal)} />
         </>
         : belumAdaBaris ? <p className="muted">Belum ada obat.</p> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
-      {tahap === "diajukan" && (giliran ? <Putusan berkasId={berkas.id} baris={barisPutusan} sisaAnggaran={k.sisaAnggaran} pengaju={pengaju} kelompok={k.kelompok} /> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
+      {tahap === "diajukan" && (giliran ? <Putusan berkasId={berkas.id} baris={barisPutusan} sisaAnggaran={k.sisaAnggaran} batasPimpinan={k.batasPimpinan} pengaju={pengaju} kelompok={k.kelompok} /> : <DaftarBaca d={d} kelompok={k.kelompok} />)}
       {tahap === "disetujui" && <Belanja berkasId={berkas.id} baris={barisBelanja} tempat={k.tempat} namaPembayar={pengaju} bisaKerja={giliran} />}
       {tahap === "dibelanjakan" && (
         <>

@@ -6,7 +6,7 @@ import { Ikon } from "../../../components/shell/Ikon";
 import { BAGIAN, cocokBagian, type KunciTersimpan, type Pemilik } from "../../../lib/pengaturan";
 import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
-import { bacaBatasTalangan } from "../../../server/belanja/nota";
+import { bacaBatasTalangan } from "../../../server/belanja/batas";
 import { bacaJejak, bacaNilai, bacaVersi } from "../../../server/pengaturan/baca";
 import { bacaPeriodeBerjalan } from "../../../server/pengaturan/periode";
 import { hariIni } from "../../../lib/rumus/stok";

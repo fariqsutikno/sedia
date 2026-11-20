@@ -6,7 +6,7 @@ import type { Tx } from "../../db";
 import { klinik } from "../../db/schema/klinik";
 import { pengguna } from "../../db/schema/orang";
 import { KUNCI_IZIN, type IzinPenuh } from "../auth/izin";
-import { bacaBatasTalangan, setBatasTalangan } from "../belanja/nota";
+import { bacaBatasTalangan, bacaBatasUang, setBatasUang } from "../belanja/batas";
 import { bacaJejak, bacaNilai, bacaVersi } from "./baca";
 import { simpanBagian } from "./simpan";
 
@@ -42,13 +42,25 @@ describe("pengaturan uang", () => {
 
   it("batas_talangan_tercatat_di_riwayat_versi_dan_jejak_nilai_sama_tidak_menulis", () => dalamTx(async (tx, k, u) => {
     const p = { klinikId: k, penggunaId: u };
-    await setBatasTalangan(tx, p, 500_000, SAAT);
-    await setBatasTalangan(tx, p, 500_000, SAAT);
-    await setBatasTalangan(tx, p, null, SAAT);
+    await setBatasUang(tx, p, { talangan: 500_000 }, SAAT);
+    await setBatasUang(tx, p, { talangan: 500_000 }, SAAT);
+    await setBatasUang(tx, p, { talangan: null }, SAAT);
     expect(await bacaBatasTalangan(tx, k)).toBeNull();
     const versi = (await bacaVersi(tx, k)).batas;
     expect(versi.map((v) => [v.nomor, v.apa])).toEqual([[2, "Rp 500.000 → Tidak dibatasi"], [1, "Tidak dibatasi → Rp 500.000"]]);
     // satu transaksi uji = satu `now()`, jadi urutan jejak tidak diuji; cukup bahwa bagian ini punya jejak.
     expect((await bacaJejak(tx, k)).batas.apa).toContain("Batas persetujuan belanja · Ubah batas: ");
+  }));
+
+  it("batas_pimpinan_dan_ambang_disimpan_bawaan_satu_juta_bagian_tak_dikirim_tetap", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    expect(await bacaBatasUang(tx, k)).toEqual({ talangan: null, pimpinan: null, ambangSisa: 1_000_000 });
+    await setBatasUang(tx, p, { talangan: 250_000, pimpinan: 2_500_000, ambangSisa: 500_000 }, SAAT);
+    await setBatasUang(tx, p, { pimpinan: null }, SAAT);
+    expect(await bacaBatasUang(tx, k)).toEqual({ talangan: 250_000, pimpinan: null, ambangSisa: 500_000 });
+    expect((await bacaVersi(tx, k)).batas.map((v) => v.apa)).toEqual([
+      "Persetujuan pimpinan: Rp 2.500.000 → Tidak ada",
+      "Talangan: Tidak dibatasi → Rp 250.000; Persetujuan pimpinan: Tidak ada → Rp 2.500.000; Peringatan sisa: Rp 1.000.000 → Rp 500.000",
+    ]);
   }));
 });

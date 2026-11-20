@@ -23,8 +23,8 @@ export type Tombol = {
  * Fokus awal ke isian pertama; Enter di isian menjalankan tombol bila hanya ada satu; judul dan tombol tetap terlihat saat isi digulir.
  */
 const ISIAN_PERTAMA = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not(:disabled), select:not(:disabled), textarea:not(:disabled)";
-export function DialogAksi({ judul, akibat, perluPin, tombol, onTutup, lebar, children }: {
-  judul: string; akibat?: React.ReactNode; perluPin: boolean; tombol: Tombol[]; onTutup: () => void; lebar?: boolean; children?: React.ReactNode;
+export function DialogAksi({ judul, akibat, perluPin, tombol, onTutup, lebar, kelas, fokusAwal = true, children }: {
+  judul: string; akibat?: React.ReactNode; perluPin: boolean; tombol: Tombol[]; onTutup: () => void; lebar?: boolean; /** Kelas tambahan pada kotak dialog, untuk ukuran khusus satu halaman. */ kelas?: string; /** false = fokus ke kotak dialog, bukan isian pertama (dialog panjang yang isian pertamanya di bawah). */ fokusAwal?: boolean; children?: React.ReactNode;
 }) {
   const router = useRouter();
   const [pin, setPin] = useState("");
@@ -35,7 +35,7 @@ export function DialogAksi({ judul, akibat, perluPin, tombol, onTutup, lebar, ch
   const kotak = useRef<HTMLDivElement>(null);
   const alasanMati = tombol.find((t) => t.nonaktif && t.alasan)?.alasan ?? (!pinSiap ? `Masukkan PIN ${PANJANG_PIN} angka.` : null);
 
-  useEffect(() => { (kotak.current?.querySelector<HTMLElement>(ISIAN_PERTAMA) ?? kotak.current)?.focus(); }, []);
+  useEffect(() => { ((fokusAwal ? kotak.current?.querySelector<HTMLElement>(ISIAN_PERTAMA) : null) ?? kotak.current)?.focus(); }, [fokusAwal]);
 
   function tekan(e: React.KeyboardEvent) {
     if (e.key === "Escape" && !sibuk) { e.stopPropagation(); onTutup(); return; }
@@ -62,7 +62,7 @@ export function DialogAksi({ judul, akibat, perluPin, tombol, onTutup, lebar, ch
   // Di body, bukan di tempat tombolnya: induk bertumpuk (mis. bilah sticky) bisa menaruh dialog di bawah kepala halaman.
   return createPortal(
     <div className="modal-bg">
-      <div ref={kotak} tabIndex={-1} className={`modal bl-dialog ${lebar ? "bl-lebar" : ""}`} role="dialog" aria-modal="true" aria-label={judul} onKeyDown={tekan}>
+      <div ref={kotak} tabIndex={-1} className={`modal bl-dialog ${lebar ? "bl-lebar" : ""} ${kelas ?? ""}`} role="dialog" aria-modal="true" aria-label={judul} onKeyDown={tekan}>
         <h2>{judul}</h2>
         <div className="bl-dialog-isi">
           {akibat && <p className="muted">{akibat}</p>}

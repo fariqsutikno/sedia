@@ -8,8 +8,8 @@ type Lihat = "bulan" | "kelompok";
 const PERSEN = 100;
 
 /** Sakelar Per bulan / Per kelompok obat. Kelompok = biaya obat terpakai di pelayanan (bukan nilai nota), karena nota tidak dicatat per kelompok. */
-export function BelanjaGrafik({ belanjaPerBulan, bulan, urut, kelompok }: {
-  belanjaPerBulan: number[]; bulan: number[]; urut: number; kelompok: { kelompok: string; biaya: number }[];
+export function BelanjaGrafik({ belanjaPerBulan, bulan, tahun, urut, kelompok }: {
+  belanjaPerBulan: number[]; bulan: number[]; tahun: number[]; urut: number; kelompok: { kelompok: string; biaya: number }[];
 }) {
   const [lihat, setLihat] = useState<Lihat>("bulan");
   const nilai = belanjaPerBulan.slice(0, urut);
@@ -34,13 +34,13 @@ export function BelanjaGrafik({ belanjaPerBulan, bulan, urut, kelompok }: {
           <p className="small muted">Biaya obat yang dipakai pasien {bulanPendek(bulan[0])}–{bulanPendek(bulan[urut - 1])}, menurut kelompok obat.</p>
         </>
       ) : <p className="kosong">Belum ada obat yang dipakai di pelayanan tahun anggaran ini.</p>}
-      <details className="ag-tabel"><summary>Lihat sebagai tabel</summary>
+      {(perBulan || kelompok.length > 0) && <details className="ag-tabel"><summary>Lihat sebagai tabel</summary>
         <div className="tbl"><table><tbody>
           {perBulan
-            ? nilai.map((v, i) => <tr key={i}><td>{bulanPendek(bulanTampil[i])}</td><td className="r">{rp(v)}</td></tr>)
+            ? nilai.map((v, i) => <tr key={i}><td>{bulanPendek(bulanTampil[i])} {tahun[i]}</td><td className="r">{rp(v)}</td></tr>)
             : kelompok.map((k) => <tr key={k.kelompok}><td>{k.kelompok}</td><td className="r">{rp(k.biaya)}</td><td className="r">{Math.round((k.biaya / total) * PERSEN)}%</td></tr>)}
         </tbody></table></div>
-      </details>
+      </details>}
     </section>
   );
 }

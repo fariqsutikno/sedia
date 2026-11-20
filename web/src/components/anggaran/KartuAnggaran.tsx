@@ -2,11 +2,11 @@ import { rp, rpJt } from "../../lib/format";
 import { persenCair } from "../../lib/rumus/anggaran";
 import { tglLengkap } from "../../lib/tanggal";
 import type { HalamanAnggaran } from "../../server/uang/halaman";
-import { BatasTalangan } from "../belanja/AksiUang";
+import { BatasPersetujuan } from "./BatasPersetujuan";
 import { Alur } from "./Alur";
 import { AturAnggaran, CatatPencairan } from "./DialogUang";
 
-/** Anggaran & pencairan (anggaran.md §3.8) dan Batas talangan (§3.9; batas lain menyusul bersama Pengaturan). */
+/** Anggaran & pencairan (anggaran.md §3.8) dan Batas persetujuan (§3.9). */
 export function KartuAnggaran({ h, totalCair, danaDiTangan, belumDiganti }: { h: HalamanAnggaran; totalCair: number; danaDiTangan: number; belumDiganti: number }) {
   const { anggaran, adaAnggaran } = h.ringkas;
   const belumCair = Math.max(0, anggaran - totalCair);
@@ -27,12 +27,11 @@ export function KartuAnggaran({ h, totalCair, danaDiTangan, belumDiganti }: { h:
         <p className="small">Dana belanja di tangan <b>{rp(danaDiTangan)}</b>{belumDiganti > 0 && <> · {rp(belumDiganti)} di antaranya untuk mengganti talangan</>}.</p>
       </section>
       <section className="card" aria-label="Batas persetujuan">
-        <div className="between"><h2>Batas persetujuan</h2><BatasTalangan ringkas batas={h.batasTalangan} /></div>
+        <div className="between"><h2>Batas persetujuan</h2><BatasPersetujuan key={`${h.batas.talangan}-${h.batas.pimpinan}-${h.batas.ambangSisa}`} batas={h.batas} /></div>
         <div className="tbl ag-kv"><table><tbody>
-          <tr><td>Talangan tanpa persetujuan dulu</td><td className="r"><b>{h.batasTalangan === null ? "Tidak dibatasi" : rp(h.batasTalangan)}</b></td></tr>
-          {/* Belum ada pengaturannya di backend; baris ditampilkan agar bentuknya sama dengan prototipe, tanpa angka karangan. */}
-          <tr><td>Belanja perlu persetujuan pimpinan di atas</td><td className="r muted">Belum tersedia</td></tr>
-          <tr><td>Peringatan bila sisa anggaran di bawah</td><td className="r muted">Belum tersedia</td></tr>
+          <tr><td>Talangan tanpa persetujuan dulu</td><td className="r"><b>{h.batas.talangan === null ? "Tidak dibatasi" : rp(h.batas.talangan)}</b></td></tr>
+          <tr><td>Belanja perlu persetujuan pimpinan di atas</td><td className="r"><b>{h.batas.pimpinan === null ? "Tidak ada" : rp(h.batas.pimpinan)}</b></td></tr>
+          <tr><td>Peringatan bila sisa anggaran di bawah</td><td className="r"><b>{rp(h.batas.ambangSisa)}</b></td></tr>
         </tbody></table></div>
         <p className="small muted">Belum ada aturan kampus; bawaan tidak dibatasi. Berlaku juga di Belanja obat.</p>
       </section>

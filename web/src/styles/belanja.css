@@ -32,6 +32,7 @@
 .bl-ang-leg dd{margin:0;font-weight:700;font-size:16px}
 .bl-merah{color:var(--danger)}
 .bl-ang .bl-merah{color:#FFD7D3}
+.bl-ang .bl-ang-awas{margin:8px 0 0;color:#FFE9A8;font-weight:600}
 .bl-coret{text-decoration:line-through;color:var(--ink-muted)}
 .bl-jejak{display:flex;list-style:none;padding:0;margin:0}
 .bl-jejak li{flex:1;position:relative;padding-top:30px;font-size:12px;line-height:16px;text-align:center;color:var(--ink-muted)}
