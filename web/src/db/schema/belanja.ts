@@ -7,8 +7,9 @@ import { pengguna } from "./orang";
 import { pemasok } from "./pengadaan";
 
 export const jenisBerkas = pgEnum("jenis_berkas_belanja", ["rutin", "mendesak", "talangan"]);
-// Rutin/mendesak: draf → diajukan → disetujui → dibelanjakan → selesai. Talangan: talangan → selesai. Tidak ada jalan mundur selain Kembalikan.
-export const tahapBerkas = pgEnum("tahap_berkas_belanja", ["draf", "diajukan", "disetujui", "dibelanjakan", "selesai", "talangan"]);
+// Rutin/mendesak: draf → diajukan → [menunggu_pimpinan, hanya bila nilai di atas batas pimpinan] → disetujui → dibelanjakan → selesai. Talangan: talangan → selesai.
+// Tidak ada jalan mundur selain Kembalikan (ke draf, oleh Keuangan; ke diajukan, oleh pimpinan atau Keuangan menarik kembali).
+export const tahapBerkas = pgEnum("tahap_berkas_belanja", ["draf", "diajukan", "menunggu_pimpinan", "disetujui", "dibelanjakan", "selesai", "talangan"]);
 export const asalBaris = pgEnum("asal_baris_belanja", ["sedia", "perawat"]);
 export const putusanBaris = pgEnum("putusan_baris_belanja", ["setuju", "kurang", "tunda"]);
 export const statusBeli = pgEnum("status_beli_belanja", ["belum", "dibeli", "dipesan", "tidak_tersedia"]);
@@ -27,11 +28,19 @@ export const berkasBelanja = pgTable("berkas_belanja", {
   diputusOleh: uuid("diputus_oleh"),
   diputusPada: timestamp("diputus_pada", { withTimezone: true }),
   disetujuiSendiri: boolean("disetujui_sendiri").notNull().default(false), // 04-fitur-tambahan §1.4: fasilitas satu pengguna
+  // Tahap pimpinan: nilai yang diputus Keuangan (dibekukan selama menunggu), alasan terakhir pimpinan mengembalikan, dan pimpinan yang menyetujui (dari akun).
+  nilaiMenunggu: bigint("nilai_menunggu", { mode: "number" }),
+  alasanPimpinan: text("alasan_pimpinan"),
+  pimpinanOleh: uuid("pimpinan_oleh"),
+  pimpinanPada: timestamp("pimpinan_pada", { withTimezone: true }),
 }, (t) => [
   unique("berkas_belanja_no_uniq").on(t.klinikId, t.no),
   unique("berkas_belanja_klinik_id_uniq").on(t.klinikId, t.id),
   foreignKey({ name: "berkas_belanja_diajukan_oleh_fk", columns: [t.klinikId, t.diajukanOleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
   foreignKey({ name: "berkas_belanja_diputus_oleh_fk", columns: [t.klinikId, t.diputusOleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
+  foreignKey({ name: "berkas_belanja_pimpinan_oleh_fk", columns: [t.klinikId, t.pimpinanOleh], foreignColumns: [pengguna.klinikId, pengguna.id] }),
+  check("berkas_belanja_pimpinan_utuh", sql`(${t.pimpinanOleh} is null) = (${t.pimpinanPada} is null)`),
+  check("berkas_belanja_nilai_menunggu_valid", sql`${t.nilaiMenunggu} is null or ${t.nilaiMenunggu} > 0`),
 ]);
 
 export const nota = pgTable("nota", {

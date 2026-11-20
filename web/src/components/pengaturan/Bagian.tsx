@@ -41,13 +41,13 @@ export function RiwayatVersi({ versi }: { versi: VersiTampil[] }) {
 
 type Isi = {
   nilai: import("../../lib/pengaturan").NilaiPengaturan; kalender: { id: string; nama: string; mulai: string; selesai: string }[]; batasTalangan: number | null;
-  obatWakil?: ObatWakil[]; periode?: { berjalan: TahunAnggaran; berikut: TahunAnggaran | null }; boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string; setup?: LangkahSetup[]; eksporKesehatan: boolean; eksporRupiah: boolean;
+  obatWakil?: ObatWakil[]; periode?: { berjalan: TahunAnggaran; berikut: TahunAnggaran | null; bolehSekarang: boolean }; boleh: boolean; bolehImpor: boolean; pengguna?: DataPengguna; penggunaId: string; setup?: LangkahSetup[]; eksporKesehatan: boolean; eksporRupiah: boolean;
 };
 function IsiBagian({ b, i }: { b: Bagian; i: Isi }) {
   const { nilai, boleh } = i;
   switch (b.id) {
     case "batas": return <FormBatas key={i.batasTalangan ?? "bebas"} batas={i.batasTalangan} boleh={boleh} />;
-    case "periode": return <FormPeriode key={nilai.periode.bulanMulai} bulanMulai={nilai.periode.bulanMulai} berjalan={i.periode!.berjalan} berikut={i.periode!.berikut} boleh={boleh} />;
+    case "periode": return <FormPeriode key={nilai.periode.bulanMulai} bulanMulai={nilai.periode.bulanMulai} berjalan={i.periode!.berjalan} berikut={i.periode!.berikut} bolehSekarang={i.periode!.bolehSekarang} boleh={boleh} />;
     case "wakil": return <DaftarObatWakil maks={nilai.wakil.maks} obat={i.obatWakil ?? []} terpilih={nilai.wakil.obat} boleh={boleh} />;
     case "rujukan": return <DaftarPilihan kunci="rujukan" daftar={nilai.rujukan} boleh={boleh} label="Tambah tujuan" />;
     case "aturan": return <DaftarPilihan kunci="aturan" daftar={nilai.aturan} boleh={boleh} label="Tambah aturan pakai" />;

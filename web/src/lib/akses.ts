@@ -15,6 +15,7 @@ export const HAK: readonly HakAkses[] = [
   hak("selisih", "Menyetujui selisih opname", [{ kunci: "selisih_stok", minimal: "setujui", bilaDicabut: "none" }]),
   hak("usulan", "Menyusun usulan belanja & talangan", [{ kunci: "pesanan", minimal: "kerjakan", bilaDicabut: "lihat" }]),
   hak("setujui", "Menyetujui belanja & mengganti talangan", [{ kunci: "persetujuan_pesanan", minimal: "setujui", bilaDicabut: "none" }], "Juga mengatur uang, kalender, UKK, pengguna & hak."),
+  hak("pimpinan", "Menyetujui belanja di atas batas pimpinan", [{ kunci: "persetujuan_pimpinan", minimal: "setujui", bilaDicabut: "none" }], "Hanya berlaku bila batas persetujuan pimpinan diatur di Anggaran."),
   hak("laporan", "Laporan (melihat)", [{ kunci: "laporan", minimal: "lihat", bilaDicabut: "none" }]),
 ];
 export const cariHak = (id: string): HakAkses | undefined => HAK.find((h) => h.id === id);
@@ -29,9 +30,12 @@ export function aturHak(izin: IzinPenuh, h: HakAkses, nyala: boolean): IzinPenuh
   return baru;
 }
 
-/** Judul hak yang tadinya dipegang minimal satu orang tetapi sesudahnya tidak ada lagi yang memegang. */
-export function hakKosong(sebelum: readonly IzinPenuh[], sesudah: readonly IzinPenuh[]): string[] {
-  return HAK.filter((h) => sebelum.some(h.dipegang) && !sesudah.some(h.dipegang)).map((h) => h.judul);
+/**
+ * Judul hak yang tadinya dipegang minimal satu orang tetapi sesudahnya tidak ada lagi yang memegang.
+ * Hak persetujuan pimpinan hanya wajib punya pemegang selama batas pimpinan diatur: tanpa batas tidak ada berkas yang menunggunya.
+ */
+export function hakKosong(sebelum: readonly IzinPenuh[], sesudah: readonly IzinPenuh[], batasPimpinanDiatur = true): string[] {
+  return HAK.filter((h) => (batasPimpinanDiatur || h.id !== "pimpinan") && sebelum.some(h.dipegang) && !sesudah.some(h.dipegang)).map((h) => h.judul);
 }
 
 const USERNAME_MIN = 3;

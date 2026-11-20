@@ -9,7 +9,8 @@ import { bacaTahunAnggaran } from "../pengaturan/periode";
 import { anggaranBerlaku } from "./anggaran";
 
 type Conn = Tx | typeof db;
-export type AnggaranTahun = RingkasUang & { periode: TahunAnggaran; adaAnggaran: boolean };
+/** `tahun` = tahun kalender bulan pertama tahun anggaran (tetap ada untuk pembaca API); namanya ada di `periode.nama`. */
+export type AnggaranTahun = RingkasUang & { tahun: number; periode: TahunAnggaran; adaAnggaran: boolean };
 
 /**
  * Terpakai, komitmen, sisa: satu-satunya hitungan (02-rumus.md §4), dipakai Belanja, Anggaran, Beranda.
@@ -33,5 +34,5 @@ export async function ringkasanAnggaran(conn: Conn, klinikId: string, sekarang: 
   ]);
   const komitmen = baris.reduce((s, b) => s + b.qty * (harga.get(b.obatId) ?? 0), 0);
   const hitung = ringkasUang({ anggaran: versi?.nilai ?? 0, terpakai: Number(jumlah), komitmen, bulanBerjalan: urutBulan(periode, hari) });
-  return { ...hitung, periode, adaAnggaran: versi !== null };
+  return { ...hitung, tahun: periode.tahun, periode, adaAnggaran: versi !== null };
 }

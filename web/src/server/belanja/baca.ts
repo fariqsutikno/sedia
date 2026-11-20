@@ -14,12 +14,14 @@ import type { Baris, Berkas, Tahap } from "./dasar";
 import { hargaTerakhirPerObat } from "./harga";
 import { HAK_TAHAP, punyaGiliran, tahapGiliran } from "./giliran";
 import type { IzinPenuh } from "../auth/izin";
+import { tahunAnggaranMemuat } from "../../lib/rumus/periode";
+import { bacaTahunAnggaran, bacaVersiPeriode } from "../pengaturan/periode";
 
 type Conn = Tx | typeof db;
 export const PER_HALAMAN = 8;
 export const STATUS_DAFTAR = ["jalan", "anda", "selesai", "semua"] as const;
 export type StatusDaftar = (typeof STATUS_DAFTAR)[number];
-export type SaringDaftar = { status: StatusDaftar; jenis?: Berkas["jenis"]; tahun?: number; cari?: string; talanganBelumDiganti?: boolean; halaman: number };
+export type SaringDaftar = { status: StatusDaftar; jenis?: Berkas["jenis"]; /** Awal tahun anggaran (YYYY-MM-DD) yang dipilih. */ periode?: string; cari?: string; talanganBelumDiganti?: boolean; halaman: number };
 export type TagBayar = { teks: string; warna: "ok" | "warn" | "neu" };
 
 type NotaTalangan = typeof nota.$inferSelect & { diganti: { cara: string; pada: string } | null };
@@ -54,16 +56,17 @@ async function notaDenganTalangan(conn: Conn, klinikId: string, berkasIds: strin
   return rows.map((r) => ({ ...r.n, diganti: r.cara && r.pada ? { cara: r.cara, pada: r.pada } : null }));
 }
 
-/** Daftar berkas: saringan status/jenis/tahun/cari, 8 per halaman, terbaru dulu. */
+/** Daftar berkas: saringan status/jenis/tahun anggaran/cari, 8 per halaman, terbaru dulu. */
 export async function daftarBerkas(conn: Conn, klinikId: string, izin: IzinPenuh, q: SaringDaftar): Promise<{ baris: RingkasBerkas[]; total: number }> {
   const cari = q.cari?.trim();
+  const ta = q.periode ? await bacaTahunAnggaran(conn, klinikId, q.periode) : null;
   const syarat = [
     eq(berkasBelanja.klinikId, klinikId),
     q.status === "jalan" ? ne(berkasBelanja.tahap, "selesai") : undefined,
     q.status === "anda" ? inArray(berkasBelanja.tahap, tahapGiliran(izin).length ? tahapGiliran(izin) : ["selesai"]) : undefined,
     q.status === "selesai" ? eq(berkasBelanja.tahap, "selesai") : undefined,
     q.jenis ? eq(berkasBelanja.jenis, q.jenis) : undefined,
-    q.tahun ? and(gte(berkasBelanja.createdAt, sql`make_timestamptz(${q.tahun}, 1, 1, 0, 0, 0, ${ZONA_KLINIK})`), lt(berkasBelanja.createdAt, sql`make_timestamptz(${q.tahun + 1}, 1, 1, 0, 0, 0, ${ZONA_KLINIK})`)) : undefined,
+    ta ? and(gte(sql`(${berkasBelanja.createdAt} at time zone ${ZONA_KLINIK})::date`, sql`${ta.mulai}::date`), lt(sql`(${berkasBelanja.createdAt} at time zone ${ZONA_KLINIK})::date`, sql`${ta.sampai}::date`)) : undefined,
     q.talanganBelumDiganti ? exists(conn.select({ x: sql`1` }).from(nota).innerJoin(talangan, eq(talangan.notaId, nota.id))
       .where(and(eq(nota.berkasId, berkasBelanja.id), sql`${talangan.digantiCara} is null`))) : undefined,
     cari ? sql`(${literal(berkasBelanja.judul, cari)} or ${literal(berkasBelanja.no, cari)}
@@ -157,10 +160,13 @@ export async function penerimaPerTahap(conn: Conn, klinikId: string): Promise<Pa
   return hasil;
 }
 
-export const tahunBerkasTersedia = async (conn: Conn, klinikId: string, sekarang: Date): Promise<number[]> => {
-  const rows = await conn.selectDistinct({ tahun: sql<number>`extract(year from ${berkasBelanja.createdAt} at time zone ${ZONA_KLINIK})::int` })
-    .from(berkasBelanja).where(eq(berkasBelanja.klinikId, klinikId));
-  return [...new Set([Number(hariIni(sekarang).split("-")[0]), ...rows.map((r) => r.tahun)])].sort((a, b) => b - a);
+/** Tahun anggaran yang punya berkas, ditambah yang berjalan; terbaru dulu. `mulai` dipakai sebagai nilai saringan. */
+export const tahunBerkasTersedia = async (conn: Conn, klinikId: string, sekarang: Date): Promise<{ mulai: string; nama: string }[]> => {
+  const bulanBerkas = sql<string>`to_char(${berkasBelanja.createdAt} at time zone ${ZONA_KLINIK}, 'YYYY-MM-01')`;
+  const rows = await conn.selectDistinct({ awalBulan: bulanBerkas }).from(berkasBelanja).where(eq(berkasBelanja.klinikId, klinikId));
+  const versi = await bacaVersiPeriode(conn, klinikId);
+  const semua = new Map([hariIni(sekarang), ...rows.map((r) => r.awalBulan)].map((h) => tahunAnggaranMemuat(h, versi)).map((t) => [t.mulai, { mulai: t.mulai, nama: t.nama }]));
+  return [...semua.values()].sort((a, b) => b.mulai.localeCompare(a.mulai));
 };
 
 /** Pemasok untuk pilihan tempat beli (aktif saja). */

@@ -1,7 +1,7 @@
 // Effective permissions (docs/07-api-spec.md §15.2). Which menu pages a user sees is paket.halaman (src/lib/halaman.ts), not a permission.
 export const KUNCI_IZIN = [
   "pasien", "pemeriksaan", "resep", "kasir", "stok", "terima", "opname",
-  "pesanan", "persetujuan_pesanan", "selisih_stok", "laporan", "pengaturan",
+  "pesanan", "persetujuan_pesanan", "persetujuan_pimpinan", "selisih_stok", "laporan", "pengaturan",
 ] as const;
 export type KunciIzin = (typeof KUNCI_IZIN)[number];
 export type Level = "none" | "lihat" | "kerjakan" | "setujui";

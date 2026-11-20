@@ -24,8 +24,7 @@ import "../../../styles/belanja.css";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const JENIS = ["rutin", "mendesak", "talangan"] as const;
 const KOSONG: Record<StatusDaftar, string> = { jalan: "Belum ada pengajuan berjalan.", anda: "Tidak ada pengajuan yang menunggu Anda.", selesai: "Belum ada pengajuan selesai.", semua: "Belum ada pengajuan." };
-const TAHUN_MIN = 2000;
-const TAHUN_MAKS = 2999;
+const BENTUK_TANGGAL = /^\d{4}-\d{2}-\d{2}$/;
 
 export default async function Belanja({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sesi = await wajibHalaman("belanja");
@@ -36,7 +35,7 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   const satu = (k: string) => { const v = sp[k]; return Array.isArray(v) ? v[0] : v; };
   const status: StatusDaftar = STATUS_DAFTAR.find((s) => s === satu("status")) ?? "jalan";
   const jenis = JENIS.find((j) => j === satu("jenis"));
-  const tahun = Number(satu("tahun")) >= TAHUN_MIN && Number(satu("tahun")) <= TAHUN_MAKS ? Number(satu("tahun")) : undefined;
+  const periode = BENTUK_TANGGAL.test(satu("periode") ?? "") ? satu("periode") : undefined;
   const halaman = Math.max(1, Math.trunc(Number(satu("halaman"))) || 1);
   const q = satu("q")?.trim() || undefined;
   const talangan = satu("talangan") === "1";
@@ -48,7 +47,7 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
   const keuangan = levelCukup(izin.persetujuan_pesanan, "setujui");
   const [anggaran, daftar, menunggu, penerima, tahunTersedia, tempat, batasUang, saranSemua] = await Promise.all([
     ringkasanAnggaran(db, klinikId, sekarang),
-    daftarBerkas(db, klinikId, izin, { status, jenis, tahun, cari: q, talanganBelumDiganti: talangan, halaman }),
+    daftarBerkas(db, klinikId, izin, { status, jenis, periode, cari: q, talanganBelumDiganti: talangan, halaman }),
     jumlahMenunggu(db, klinikId, izin),
     penerimaPerTahap(db, klinikId),
     tahunBerkasTersedia(db, klinikId, sekarang),
@@ -81,11 +80,11 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
         <KepalaUang a={anggaran} ambang={batasUang.ambangSisa} />
       </Hero>
       <div className={`bl-grid ${buka ? "bl-buka" : ""}`}>
-        <DaftarBerkas baris={daftar.baris} total={daftar.total} param={{ status, jenis, tahun, q, talangan, halaman }} tahunTersedia={tahunTersedia}
+        <DaftarBerkas baris={daftar.baris} total={daftar.total} param={{ status, jenis, periode, q, talangan, halaman }} tahunTersedia={tahunTersedia}
           bukaId={buka} bolehTalangan={keuangan} peranTahap={peran as Record<string, string>} />
         <div className={buka ? "" : "bl-otomatis"}>
           {detail ? <IsiBerkas d={detail} k={konteks} /> : (
-            <div className="card kosong"><h2>{q || jenis || tahun || talangan ? "Tidak ada pengajuan yang cocok dengan saringan." : KOSONG[status]}</h2>{perawat && status === "jalan" && !q && !jenis && !tahun && <TombolRutin />}</div>
+            <div className="card kosong"><h2>{q || jenis || periode || talangan ? "Tidak ada pengajuan yang cocok dengan saringan." : KOSONG[status]}</h2>{perawat && status === "jalan" && !q && !jenis && !periode && <TombolRutin />}</div>
           )}
         </div>
       </div>

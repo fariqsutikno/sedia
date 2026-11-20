@@ -6,13 +6,14 @@ import type { Tahap } from "./dasar";
 export const HAK_TAHAP: Record<Tahap, [KunciIzin, Level]> = {
   draf: ["pesanan", "kerjakan"],
   diajukan: ["persetujuan_pesanan", "setujui"],
+  menunggu_pimpinan: ["persetujuan_pimpinan", "setujui"],
   disetujui: ["persetujuan_pesanan", "kerjakan"],
   dibelanjakan: ["terima", "kerjakan"],
   talangan: ["persetujuan_pesanan", "setujui"],
   selesai: ["pesanan", "setujui"], // tidak ada yang punya giliran; tidak dipakai
 };
 
-const TAHAP_BERJALAN: Tahap[] = ["draf", "diajukan", "disetujui", "dibelanjakan", "talangan"];
+const TAHAP_BERJALAN: Tahap[] = ["draf", "diajukan", "menunggu_pimpinan", "disetujui", "dibelanjakan", "talangan"];
 
 export const punyaGiliran = (izin: IzinPenuh, tahap: Tahap): boolean =>
   tahap !== "selesai" && levelCukup(izin[HAK_TAHAP[tahap][0]], HAK_TAHAP[tahap][1]);
@@ -21,7 +22,11 @@ export const tahapGiliran = (izin: IzinPenuh): Tahap[] => TAHAP_BERJALAN.filter(
 
 /** Boleh membuka halaman Belanja: ikut mengerjakan atau menyetujui salah satu tahap, atau punya hak lihat. */
 export const bolehLihatBelanja = (izin: IzinPenuh): boolean =>
-  levelCukup(izin.pesanan, "lihat") || levelCukup(izin.persetujuan_pesanan, "lihat");
+  levelCukup(izin.pesanan, "lihat") || levelCukup(izin.persetujuan_pesanan, "lihat") || levelCukup(izin.persetujuan_pimpinan, "lihat");
+
+/** Boleh membuka Anggaran & kas: Keuangan (mengelola) atau pimpinan (hanya membaca). */
+export const bolehLihatAnggaran = (izin: IzinPenuh): boolean =>
+  levelCukup(izin.persetujuan_pesanan, "setujui") || levelCukup(izin.persetujuan_pimpinan, "lihat");
 
 /** Hak diperiksa di server untuk setiap API Belanja; menyembunyikan tombol hanya kenyamanan. */
 export function wajibLihatBelanja(sesi: { izin: IzinPenuh } | null): asserts sesi is { izin: IzinPenuh } {

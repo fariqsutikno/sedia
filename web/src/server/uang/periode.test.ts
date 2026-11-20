@@ -136,3 +136,20 @@ describe("bacaPeriodeBerjalan (Pengaturan)", () => {
     expect([berjalan.teks, berikut?.teks, berikut?.nama]).toEqual(["Januari 2026 – Desember 2026", "Januari 2027 – Juni 2027", "2027"]);
   }));
 });
+
+describe("berlaku mulai sekarang", () => {
+  const simpan = (tx: Tx, k: string, u: string, badan: object) => simpanBagian(tx as never, { klinikId: k, penggunaId: u, izin: KEUANGAN }, "periode", badan, NOV);
+  it("tahun_berjalan_kosong_langsung_berlaku_di_awal_periode_baru_yang_memuat_hari_ini", () => dalamTx(async (tx, k, u) => {
+    expect((await bacaPeriodeBerjalan(tx, k, "2026-11-20")).bolehSekarang).toBe(true);
+    await simpan(tx, k, u, { bulan_mulai: 7, sekarang: true });
+    expect((await bacaVersi(tx, k)).periode[0].berlakuMulai).toBe("2026-07-01");
+    expect((await bacaTahunAnggaran(tx, k, "2026-11-20")).nama).toBe("2026/2027");
+  }));
+  it("tahun_berjalan_berisi_data_menolak_langsung_dan_tetap_bisa_menunggu", () => dalamTx(async (tx, k, u, buatNota) => {
+    await buatNota("2026-03-01", 100);
+    expect((await bacaPeriodeBerjalan(tx, k, "2026-11-20")).bolehSekarang).toBe(false);
+    await expect(simpan(tx, k, u, { bulan_mulai: 7, sekarang: true })).rejects.toMatchObject({ kode: "PENGATURAN_TIDAK_SAH" });
+    await simpan(tx, k, u, { bulan_mulai: 7 });
+    expect((await bacaVersi(tx, k)).periode[0].berlakuMulai).toBe("2027-01-01");
+  }));
+});

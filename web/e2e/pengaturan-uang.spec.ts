@@ -25,6 +25,8 @@ test("Keuangan: batas persetujuan lewat kartu pilihan + PIN, periode anggaran; P
   await page.goto("/pengaturan?bagian=periode");
   const periode = page.getByRole("region", { name: "Periode anggaran" });
   await expect(periode).toContainText("Januari");
+  // Data awal sudah punya anggaran tahun berjalan: tidak bisa langsung berlaku.
+  await expect(periode.getByLabel("Berlaku mulai sekarang")).toBeDisabled();
   await periode.getByLabel("Mulai bulan").selectOption({ label: "Juli" });
   await expect(page.locator(".toast")).toHaveText("Tersimpan. Tercatat di Catatan aktivitas.");
   // Berlaku mulai tahun anggaran berikutnya: yang berjalan tetap Januari–Desember.

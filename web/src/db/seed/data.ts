@@ -40,7 +40,7 @@ export const GOLOBAT: Record<string, string> = {pct:'bebas',ant:'bebas',ora:'beb
 import type { IzinPaket } from "../../server/auth/izin";
 
 type PaketBawaan = { nama: string; halaman: string[]; menuHp: string[]; izin: IzinPaket };
-/** Dua peran bawaan (04-fitur-tambahan.md §1, MVP): hak tetap. Halaman yang terlihat = `halaman`; `izin` hanya untuk API stok/perkiraan. */
+/** Tiga peran bawaan (04-fitur-tambahan.md §1; Pimpinan menyusul): hak tetap. Halaman yang terlihat = `halaman`; `izin` hanya untuk API stok/perkiraan. */
 export const PAKET_BAWAAN: Record<string, PaketBawaan> = {
   perawat: {
     nama: "Perawat",
@@ -53,6 +53,13 @@ export const PAKET_BAWAAN: Record<string, PaketBawaan> = {
     halaman: ["beranda", "stok", "belanja", "anggaran", "biaya", "perkiraan", "laporan", "katalog", "aktivitas", "pengaturan"],
     menuHp: ["beranda", "belanja", "anggaran", "laporan"],
     izin: { stok: "lihat", pesanan: "lihat", laporan: "lihat", persetujuan_pesanan: "setujui", selisih_stok: "setujui" },
+  },
+  // Hak paling sempit yang masih cukup: tidak ada data kesehatan, stok kerja, pengaturan, atau pengelolaan pengguna. Ditulis eksplisit dan dijaga tes.
+  pimpinan: {
+    nama: "Pimpinan",
+    halaman: ["beranda", "belanja", "anggaran", "laporan", "aktivitas"],
+    menuHp: ["beranda", "belanja", "anggaran", "laporan"],
+    izin: { persetujuan_pimpinan: "setujui", laporan: "lihat" },
   },
 };
 

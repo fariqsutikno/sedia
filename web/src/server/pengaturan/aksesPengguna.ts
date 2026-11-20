@@ -8,6 +8,8 @@ import { aturHak, cariHak, galatNamaLengkap, galatUsername, hakKosong, rapikanUs
 import { hariIni } from "../../lib/rumus/stok";
 import { catatAktivitas } from "../audit/catat";
 import { bersihkanIzin, izinEfektif, type IzinPenuh } from "../auth/izin";
+import { izinPenggunaAktif } from "../auth/pemegang";
+import { bacaBatasUang } from "../belanja/batas";
 import { hashSandi } from "../auth/sandi";
 import { buatSandiSementara } from "../auth/sandiSementara";
 import { Masukan } from "../belanja/masukan";
@@ -20,6 +22,8 @@ export const KUNCI_VERSI_AKSES = "pengguna";
 const MAKS_AKSI = 30;
 const JENDELA_AKSI_MENIT = 10;
 const tolak = (pesan: string) => new GalatSedia("PENGATURAN_TIDAK_SAH", { pesan });
+/** Peran bawaan yang membaca angka rupiah (model lembaga menyembunyikannya dari yang lain). */
+const PERAN_LIHAT_RUPIAH = ["keuangan", "pimpinan"];
 const PESAN_USERNAME_TERPAKAI = "Nama pengguna ini tidak bisa dipakai. Coba yang lain.";
 
 async function wajibKelola(conn: typeof db, s: SesiAkses): Promise<void> {
@@ -30,13 +34,6 @@ async function wajibKelola(conn: typeof db, s: SesiAkses): Promise<void> {
   if (n >= MAKS_AKSI) throw new GalatSedia("TERLALU_SERING");
 }
 
-type Pemegang = { id: string; izin: IzinPenuh };
-const izinPengguna = async (tx: Tx, klinikId: string): Promise<Pemegang[]> =>
-  (await tx.select({ id: pengguna.id, izin: paket.izin, ganti: pengguna.izinOverride }).from(pengguna)
-    .innerJoin(paket, and(eq(paket.id, pengguna.paketId), eq(paket.klinikId, pengguna.klinikId)))
-    .where(and(eq(pengguna.klinikId, klinikId), eq(pengguna.aktif, true))))
-    .map((r) => ({ id: r.id, izin: izinEfektif([bersihkanIzin(r.izin)], bersihkanIzin(r.ganti)) }));
-
 /**
  * Satu pintu semua perubahan akses: hanya pemegang hak mengatur pengguna; pengguna klinik dikunci supaya dua perubahan tidak saling menyalip;
  * sesudah perubahan, tidak boleh ada hak yang kehilangan pemegang terakhir, dan pelaku tidak boleh kehilangan hak mengaturnya sendiri.
@@ -45,10 +42,10 @@ async function ubahAkses<T>(conn: typeof db, s: SesiAkses, kerjakan: (tx: Tx) =>
   return conn.transaction(async (trx) => {
     const tx = trx as unknown as Tx;
     await tx.select({ id: klinik.id }).from(klinik).where(eq(klinik.id, s.klinikId)).for("update");
-    const sebelum = await izinPengguna(tx, s.klinikId);
+    const sebelum = await izinPenggunaAktif(tx, s.klinikId);
     const hasil = await kerjakan(tx);
-    const sesudah = await izinPengguna(tx, s.klinikId);
-    const kosong = hakKosong(sebelum.map((p) => p.izin), sesudah.map((p) => p.izin));
+    const sesudah = await izinPenggunaAktif(tx, s.klinikId);
+    const kosong = hakKosong(sebelum.map((p) => p.izin), sesudah.map((p) => p.izin), (await bacaBatasUang(tx, s.klinikId)).pimpinan !== null);
     if (kosong.length) throw tolak(`Hak "${kosong[0]}" harus dipegang minimal satu pengguna aktif.`);
     const diriSesudah = sesudah.find((p) => p.id === s.penggunaId);
     if (!diriSesudah || !bolehMengubah(diriSesudah.izin, "keuangan")) throw tolak("Anda tidak bisa mencabut hak mengatur pengguna dari diri sendiri.");
@@ -89,7 +86,7 @@ export async function tambahPengguna(conn: typeof db, s: SesiAkses, badan: unkno
     // Masuk mencari nama pengguna di semua klinik dan butuh tepat satu cocok; pesan sama agar keberadaan di klinik lain tidak terbaca.
     const [{ n }] = await tx.select({ n: count() }).from(pengguna).where(sql`lower(${pengguna.username}) = ${username}`);
     if (n > 0) throw tolak(PESAN_USERNAME_TERPAKAI);
-    const [baru] = await tx.insert(pengguna).values({ klinikId: s.klinikId, nama, username, passwordHash, paketId: peran.id, createdBy: s.penggunaId, lihatRupiah: peran.kunci === "keuangan" }).returning({ id: pengguna.id });
+    const [baru] = await tx.insert(pengguna).values({ klinikId: s.klinikId, nama, username, passwordHash, paketId: peran.id, createdBy: s.penggunaId, lihatRupiah: PERAN_LIHAT_RUPIAH.includes(peran.kunci ?? "") }).returning({ id: pengguna.id });
     await catat(tx, s, baru.id, `Pengguna ${nama} ditambahkan sebagai ${peran.nama}`, undefined, { peran: peran.nama });
     return baru.id;
   });

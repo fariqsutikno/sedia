@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Ikon } from "../shell/Ikon";
 
 const JEDA_KETIK_MS = 250;
-type Param = { status: string; jenis?: string; tahun?: number; q?: string; talangan?: boolean };
+type Param = { status: string; jenis?: string; periode?: string; q?: string; talangan?: boolean };
 
 /** Cari, pilihan status (children), lalu dua select; URL adalah keadaannya (mengubah saringan kembali ke halaman 1). */
-export function SaringBerkas({ param, tahunTersedia, bukaId, children }: { param: Param; tahunTersedia: number[]; bukaId?: string; children: React.ReactNode }) {
+export function SaringBerkas({ param, tahunTersedia, bukaId, children }: { param: Param; tahunTersedia: { mulai: string; nama: string }[]; bukaId?: string; children: React.ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const [teks, setTeks] = useState(param.q ?? "");
@@ -17,7 +17,7 @@ export function SaringBerkas({ param, tahunTersedia, bukaId, children }: { param
     const qs = new URLSearchParams();
     if (p.status !== "jalan") qs.set("status", p.status);
     if (p.jenis) qs.set("jenis", p.jenis);
-    if (p.tahun) qs.set("tahun", String(p.tahun));
+    if (p.periode) qs.set("periode", p.periode);
     if (p.q) qs.set("q", p.q);
     if (p.talangan) qs.set("talangan", "1");
     if (bukaId) qs.set("buka", bukaId);
@@ -40,8 +40,8 @@ export function SaringBerkas({ param, tahunTersedia, bukaId, children }: { param
         <select aria-label="Jenis" value={param.jenis ?? ""} onChange={(e) => router.push(href({ jenis: e.target.value || undefined }))}>
           <option value="">Semua jenis</option><option value="rutin">Belanja rutin</option><option value="mendesak">Belanja mendesak</option><option value="talangan">Talangan</option>
         </select>
-        <select aria-label="Tahun" value={param.tahun ?? ""} onChange={(e) => router.push(href({ tahun: e.target.value ? Number(e.target.value) : undefined }))}>
-          <option value="">Semua tahun</option>{tahunTersedia.map((t) => <option key={t} value={t}>{t}</option>)}
+        <select aria-label="Tahun" value={param.periode ?? ""} onChange={(e) => router.push(href({ periode: e.target.value || undefined }))}>
+          <option value="">Semua tahun</option>{tahunTersedia.map((t) => <option key={t.mulai} value={t.mulai}>{t.nama}</option>)}
         </select>
       </div>
     </>

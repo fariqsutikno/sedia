@@ -8,14 +8,14 @@ import { SaringBerkas } from "./SaringBerkas";
 const STATUS: [StatusDaftar, string][] = [["jalan", "Berjalan"], ["anda", "Giliran saya"], ["selesai", "Selesai"], ["semua", "Semua"]];
 const GESER_HALAMAN = 1;
 
-type Param = { status: StatusDaftar; jenis?: string; tahun?: number; q?: string; talangan?: boolean; halaman: number };
+type Param = { status: StatusDaftar; jenis?: string; periode?: string; q?: string; talangan?: boolean; halaman: number };
 
 function tautan(p: Param, u: Partial<Param>, buka?: string): string {
   const x = { ...p, ...u };
   const qs = new URLSearchParams();
   if (x.status !== "jalan") qs.set("status", x.status);
   if (x.jenis) qs.set("jenis", x.jenis);
-  if (x.tahun) qs.set("tahun", String(x.tahun));
+  if (x.periode) qs.set("periode", x.periode);
   if (x.q) qs.set("q", x.q);
   if (x.talangan) qs.set("talangan", "1");
   if (x.halaman > 1) qs.set("halaman", String(x.halaman));
@@ -36,7 +36,7 @@ function TagTahap({ b, peran }: { b: RingkasBerkas; peran: string }) {
 
 /** Kolom kiri: Pengajuan belanja (cari, saringan, kartu berkas, pager). */
 export function DaftarBerkas({ baris, total, param, tahunTersedia, bukaId, bolehTalangan, peranTahap }: {
-  baris: RingkasBerkas[]; total: number; param: Param; tahunTersedia: number[]; bukaId?: string; bolehTalangan: boolean; peranTahap: Record<string, string>;
+  baris: RingkasBerkas[]; total: number; param: Param; tahunTersedia: { mulai: string; nama: string }[]; bukaId?: string; bolehTalangan: boolean; peranTahap: Record<string, string>;
 }) {
   const akhir = Math.max(1, Math.ceil(total / PER_HALAMAN));
   return (

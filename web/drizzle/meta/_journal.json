@@ -197,6 +197,13 @@
       "when": 1795132248022,
       "tag": "0027_batas_pimpinan_ambang",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795137373729,
+      "tag": "0028_peran_pimpinan",
+      "breakpoints": true
     }
   ]
 }

@@ -49,12 +49,13 @@ export function FormBatas({ batas, boleh }: { batas: number | null; boleh: boole
  * Bulan pertama tahun anggaran. Tersimpan begitu dipilih, tetapi berlaku mulai tahun anggaran berikutnya:
  * "Periode berjalan" tidak berubah sebelum itu dan baris "Mulai …" menunjukkan awal yang baru.
  */
-export function FormPeriode({ bulanMulai, berjalan, berikut, boleh }: { bulanMulai: number; berjalan: TahunAnggaran; berikut: TahunAnggaran | null; boleh: boolean }) {
+export function FormPeriode({ bulanMulai, berjalan, berikut, bolehSekarang, boleh }: { bulanMulai: number; berjalan: TahunAnggaran; berikut: TahunAnggaran | null; bolehSekarang: boolean; boleh: boolean }) {
   const simpan = usePenyimpan();
   const [pilih, setPilih] = useState(bulanMulai);
+  const [sekarang, setSekarang] = useState(false);
   async function ubah(bulan: number) {
     setPilih(bulan);
-    if (!(await simpan("/api/v1/pengaturan/periode", { bulan_mulai: bulan }))) setPilih(bulanMulai);
+    if (!(await simpan("/api/v1/pengaturan/periode", { bulan_mulai: bulan, sekarang: sekarang && bolehSekarang }))) setPilih(bulanMulai);
   }
   return (
     <div className="pg-isi-bagian">
@@ -65,7 +66,9 @@ export function FormPeriode({ bulanMulai, berjalan, berikut, boleh }: { bulanMul
         <div className="field"><span className="pg-label">Periode berjalan · {berjalan.nama}</span><div className="pg-kunci pg-periode">{berjalan.teks}</div>
           {berikut && <span className="small muted">Mulai {tglLengkap(berjalan.sampai)}: {berikut.teks} ({berikut.nama})</span>}</div>
       </div>
-      <p className="small muted">Mengubah periode tidak memindah nota lama; berlaku mulai tahun anggaran berikutnya. Tahun anggaran dinamai tahun mulainya, atau dua tahun bila melewati pergantian tahun (mis. 2026/2027).</p><Toast />
+      <label className="pg-cek"><input type="checkbox" checked={sekarang && bolehSekarang} disabled={!boleh || !bolehSekarang} onChange={(e) => setSekarang(e.target.checked)} /> Berlaku mulai sekarang
+        <span className="small muted">{bolehSekarang ? " (centang sebelum memilih bulan)" : " — tersedia hanya bila tahun anggaran berjalan belum berisi anggaran, nota, atau pencairan"}</span></label>
+      <p className="small muted">Mengubah periode tidak memindah nota lama; berlaku mulai tahun anggaran berikutnya kecuali dicentang di atas. Tahun anggaran dinamai tahun mulainya, atau dua tahun bila melewati pergantian tahun (mis. 2026/2027).</p><Toast />
     </div>
   );
 }

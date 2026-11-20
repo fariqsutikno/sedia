@@ -22,7 +22,7 @@ export const GET = bungkus({}, async ({ req, sesi }) => {
   if (!STATUS_DAFTAR.includes(status as StatusDaftar) || (jenis !== null && !JENIS.includes(jenis as (typeof JENIS)[number]))) throw new GalatSedia("DATA_TIDAK_SAH");
   const [daftar, anggaran] = await Promise.all([
     daftarBerkas(db, sesi.klinikId, sesi.izin, {
-      status: status as StatusDaftar, jenis: (jenis as (typeof JENIS)[number] | null) ?? undefined, tahun: angkaAtau(u.get("tahun")),
+      status: status as StatusDaftar, jenis: (jenis as (typeof JENIS)[number] | null) ?? undefined, periode: /^\d{4}-\d{2}-\d{2}$/.test(u.get("periode") ?? "") ? (u.get("periode") as string) : undefined,
       cari: u.get("q") ?? undefined, talanganBelumDiganti: u.get("talangan") === "1", halaman: angkaAtau(u.get("halaman")) ?? 1,
     }),
     ringkasanAnggaran(db, sesi.klinikId, new Date()),

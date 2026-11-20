@@ -6,7 +6,7 @@ import {
   CARA_ANTRE, cariBagian, KUNCI_TERSIMPAN, MAKS_TEKS_JALAN, TAMPIL_TV, nilaiTarif, npwpSah, type KunciTersimpan, type NilaiPengaturan, type Pemilik,
 } from "../../lib/pengaturan";
 import { rp } from "../../lib/format";
-import { awalBerlakuPeriode, bulanMulaiSah, NAMA_BULAN } from "../../lib/rumus/periode";
+import { bulanMulaiSah, NAMA_BULAN } from "../../lib/rumus/periode";
 import { hariIni } from "../../lib/rumus/stok";
 import { catatAktivitas } from "../audit/catat";
 import { levelCukup, type IzinPenuh } from "../auth/izin";
@@ -15,7 +15,7 @@ import { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
 import { GESER_HIJRIAH, type GeserHijriah } from "../../lib/rumus/hijriah";
 import { bacaNilai } from "./baca";
-import { bacaVersiPeriode } from "./periode";
+import { tanggalBerlakuPeriode } from "./periode";
 import { bacaObatWakil } from "./obatWakil";
 import { bacaWakil } from "./wakil";
 import { kunciKopMilikKlinik } from "./kop";
@@ -41,7 +41,7 @@ const petaTarif = (m: Masukan, kunci: string): Record<string, number> => {
   return hasil;
 };
 
-export type Baca = { baru: unknown; aksi: string; ringkas: (lama: unknown, baru: unknown) => string };
+export type Baca = { baru: unknown; /** hanya periode: berlaku langsung, bukan di tahun anggaran berikutnya */ sekarang?: boolean; aksi: string; ringkas: (lama: unknown, baru: unknown) => string };
 const diff = (lama: string[], baru: string[]): string => {
   const tambah = baru.filter((x) => !lama.includes(x));
   const buang = lama.filter((x) => !baru.includes(x));
@@ -56,7 +56,7 @@ const BACA: Record<Exclude<KunciTersimpan, "wakil">, (m: Masukan, lama: NilaiPen
   periode: (m, lama) => {
     const bulanMulai = m.mentah("bulan_mulai");
     if (!bulanMulaiSah(bulanMulai)) throw tolak("Pilih bulan mulai dari Januari sampai Desember.");
-    return { baru: { bulanMulai }, aksi: "Ubah bulan mulai", ringkas: () => `${NAMA_BULAN[lama.periode.bulanMulai - 1]} → ${NAMA_BULAN[bulanMulai - 1]}` };
+    return { baru: { bulanMulai }, sekarang: m.mentah("sekarang") === true, aksi: "Ubah bulan mulai", ringkas: () => `${NAMA_BULAN[lama.periode.bulanMulai - 1]} → ${NAMA_BULAN[bulanMulai - 1]}` };
   },
   rujukan: (m, lama) => { const b = daftarTeks(m, "daftar", 1); return { baru: b, aksi: b.length > lama.rujukan.length ? "Tambah pilihan" : "Hapus pilihan", ringkas: () => diff(lama.rujukan, b) }; },
   aturan: (m, lama) => { const b = daftarTeks(m, "daftar", 1); return { baru: b, aksi: b.length > lama.aturan.length ? "Tambah pilihan" : "Hapus pilihan", ringkas: () => diff(lama.aturan, b) }; },
@@ -123,17 +123,18 @@ export async function simpanBagian(conn: typeof db, s: SesiPengaturan, kunci: st
   return conn.transaction(async (trx) => {
     const tx = trx as unknown as Tx;
     const lama = await bacaNilai(tx, s.klinikId);
-    const { baru, aksi, ringkas } = kunci === "wakil" ? bacaWakil(m, lama, await bacaObatWakil(tx, s.klinikId)) : BACA[kunci as Exclude<KunciTersimpan, "wakil">](m, lama, s.klinikId);
+    const { baru, sekarang: berlakuLangsung, aksi, ringkas } = kunci === "wakil" ? bacaWakil(m, lama, await bacaObatWakil(tx, s.klinikId)) : BACA[kunci as Exclude<KunciTersimpan, "wakil">](m, lama, s.klinikId);
     const sebelum = lama[kunci as KunciTersimpan];
-    if (JSON.stringify(sebelum) === JSON.stringify(baru)) return false;
+    if (JSON.stringify(sebelum) === JSON.stringify(baru) && !berlakuLangsung) return false;
     const apa = ringkas(sebelum, baru);
     const [ada] = await tx.select({ nomor: pengaturan.nomorVersi }).from(pengaturan).where(and(eq(pengaturan.klinikId, s.klinikId), eq(pengaturan.kunci, kunci))).for("update");
     const nomor = (ada?.nomor ?? 0) + 1;
     if (ada) await tx.update(pengaturan).set({ isi: baru, nomorVersi: nomor, updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${pengaturan.version} + 1` }).where(and(eq(pengaturan.klinikId, s.klinikId), eq(pengaturan.kunci, kunci)));
     else await tx.insert(pengaturan).values({ klinikId: s.klinikId, kunci, isi: baru, nomorVersi: nomor, createdBy: s.penggunaId });
     const hari = hariIni(sekarang);
-    // Bulan mulai baru berlaku di awal tahun anggaran berikutnya; bagian lain berlaku hari ini.
-    const berlakuMulai = kunci === "periode" ? awalBerlakuPeriode(hari, await bacaVersiPeriode(tx, s.klinikId)) : hari;
+    // Bulan mulai baru berlaku di awal tahun anggaran berikutnya, atau langsung bila diminta dan tahun berjalan masih kosong; bagian lain berlaku hari ini.
+    const berlakuMulai = kunci === "periode" ? await tanggalBerlakuPeriode(tx, s.klinikId, hari, (baru as { bulanMulai: number }).bulanMulai, berlakuLangsung === true) : hari;
+    if (berlakuMulai === null) throw tolak("Tahun anggaran berjalan sudah berisi anggaran, nota, atau pencairan, jadi perubahan baru berlaku di tahun anggaran berikutnya.");
     await tx.insert(pengaturanVersi).values({ klinikId: s.klinikId, kunci, nomor, berlakuMulai, isi: baru, apa, oleh: s.penggunaId, createdBy: s.penggunaId });
     if (kunci === "ukk") {
       const u = baru as NilaiPengaturan["ukk"];

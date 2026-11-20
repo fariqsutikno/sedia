@@ -496,7 +496,7 @@ describe("daftar berkas", () => {
     expect((await daftarBerkas(c.tx, c.k, c.wisnu.izin, { status: "semua", cari: "ambroksol", halaman: 1 })).baris.map((b) => b.id)).toEqual([id]);
     expect((await daftarBerkas(c.tx, c.k, c.wisnu.izin, { status: "semua", cari: "NT-2611-01", halaman: 1 })).baris.map((b) => b.id)).toEqual([talanganBaru.id]);
     expect((await daftarBerkas(c.tx, c.k, c.wisnu.izin, { status: "semua", cari: "%", halaman: 1 })).total).toBe(0); // simbol dibaca apa adanya
-    expect((await daftarBerkas(c.tx, c.k, c.wisnu.izin, { status: "semua", tahun: 2026, halaman: 1 })).total).toBeGreaterThanOrEqual(0);
+    expect((await daftarBerkas(c.tx, c.k, c.wisnu.izin, { status: "semua", periode: "2000-01-01", halaman: 1 })).total).toBe(0); // tahun anggaran lama tidak berisi berkas ini
     const nilai = semua.baris.find((b) => b.id === talanganBaru.id)!;
     expect(nilai).toMatchObject({ nilai: 1500, tagBayar: { teks: "Talangan · belum diganti" } });
     expect((await daftarBerkas(c.tx, c.k, c.wisnu.izin, { status: "semua", halaman: 2 })).baris).toHaveLength(0);
