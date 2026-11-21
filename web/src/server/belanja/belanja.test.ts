@@ -142,6 +142,36 @@ describe("alur belanja rutin: usulan → setuju (PIN) → nota → terima → st
     expect(n).toBe(7);
   }));
 
+  it("terima dengan no. batch kemasan: batch memakai nomor itu, nomor yang ada + ED sama bertambah, ED beda ditolak, kosong otomatis", () => dalamKlinik(async (c) => {
+    const { id, a, o } = await ajukanDuaObat(c);
+    const putusan = (await barisDi(c.tx, id)).map((b) => ({ baris_id: b.id, putusan: "setuju" }));
+    await c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan });
+    const baris = await barisDi(c.tx, id);
+    const idA = baris.find((b) => b.obatId === a)!.id, idO = baris.find((b) => b.obatId === o)!.id;
+    await c.jalankan(c.wisnu, "nota", id, { tempat_beli: "Apotek Sejahtera", sumber: "dana_belanja", baris: [{ baris_id: idA, jumlah: 100, harga: 260 }, { baris_id: idO, jumlah: 60, harga: 300 }] });
+    const [n] = await c.tx.select().from(nota).where(eq(nota.berkasId, id));
+    const batchA = (noBatch: string) => c.tx.select().from(batch).where(and(eq(batch.obatId, a), eq(batch.noBatch, noBatch)));
+    const terima = (isi: { a: Record<string, unknown>; o?: Record<string, unknown> }) => c.jalankan(c.laila, "terima", id, {
+      nota_id: n.id, baris: [{ baris_id: idA, jumlah: 100, ed: "12/27", ...isi.a }, { baris_id: idO, jumlah: 60, ed: "12/27", ...isi.o }],
+    });
+    const stok = async () => (await bacaStokObat(c.k, SEKARANG, c.tx)).find((s) => s.obatId === a)!.stok;
+
+    // Batch LOT9 sudah ada (ED 12/27): ED beda ditolak tanpa mengubah stok.
+    const [lama] = await c.tx.insert(batch).values({ klinikId: c.k, obatId: a, noBatch: "LOT9", ed: "2027-12-31", hargaBeli: 111 }).returning({ id: batch.id });
+    const stokAwal = await stok();
+    await expect(terima({ a: { no_batch: "LOT9", ed: "01/28" } })).rejects.toMatchObject({ kode: "OPNAME_TIDAK_SAH", message: "No. batch LOT9 sudah ada dengan ED lain. Periksa kemasan." });
+    expect(await stok()).toBe(stokAwal);
+    await expect(terima({ a: { no_batch: "X".repeat(31) } })).rejects.toEqual(galat("DATA_TIDAK_SAH"));
+
+    // ED sama: stok masuk ke batch lama, harga beli batch lama tetap, tidak ada batch kedua; obat tanpa no. batch tetap otomatis.
+    await terima({ a: { no_batch: " LOT9 " } });
+    expect(await stok()).toBe(stokAwal + 100);
+    expect(await batchA("LOT9")).toHaveLength(1);
+    expect((await batchA("LOT9"))[0]).toMatchObject({ id: lama.id, hargaBeli: 111 });
+    const [bo] = await c.tx.select().from(batch).where(and(eq(batch.obatId, o), sql`${batch.noBatch} like 'SET2611%'`));
+    expect(bo).toMatchObject({ noBatch: "SET2611A" });
+  }));
+
   it("ajukan menolak draf kosong; baris jumlah 0 dibuang; kembalikan wajib alasan lalu perawat memperbaiki", () => dalamKlinik(async (c) => {
     const { id } = await c.jalankan(c.laila, "rutin", "baru");
     const again = await c.jalankan(c.laila, "rutin", "baru");

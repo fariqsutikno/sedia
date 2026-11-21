@@ -8,22 +8,23 @@ import { katalogPemasok, pemasok } from "../../db/schema/pengadaan";
 import { PENGGANTI_FUNGSI } from "../../lib/acuanPemeriksaan";
 import { hargaTerakhirPerObat } from "../belanja/harga";
 import { bacaStokObat, isiObat, type StokObat } from "../stok/baca";
+import { barcodePerObat } from "./barcode";
 import { bacaPenyakitKlinik, type PenyakitKlinik } from "./penyakit";
 
 type Conn = Tx | typeof db;
 
-export type KartuObat = { id: string; nama: string; isi: string; golongan: "bebas" | "bebas_terbatas" | "keras"; satuan: string; stok: number; harga: number | null; aktif: boolean };
+export type KartuObat = { id: string; nama: string; isi: string; golongan: "bebas" | "bebas_terbatas" | "keras"; satuan: string; stok: number; harga: number | null; aktif: boolean; barcode: string[] };
 export type KartuPemasok = { id: string; nama: string; jenis: string; alamat: string | null; lamaKirim: number | null; nObat: number; aktif: boolean };
 export type KartuPenyakit = PenyakitKlinik & { paketTeks: string[] };
 export type Perubahan = { waktu: Date; oleh: string | null; apa: string };
 
 /** Semua obat (aktif dan arsip) dengan stok hidup dan harga terakhir. */
 export async function daftarObatKatalog(conn: Conn, klinikId: string, sekarang: Date): Promise<KartuObat[]> {
-  const [rows, stok, harga] = await Promise.all([
-    conn.select().from(obat).where(eq(obat.klinikId, klinikId)).orderBy(obat.nama), bacaStokObat(klinikId, sekarang, conn), hargaTerakhirPerObat(conn, klinikId),
+  const [rows, stok, harga, barcode] = await Promise.all([
+    conn.select().from(obat).where(eq(obat.klinikId, klinikId)).orderBy(obat.nama), bacaStokObat(klinikId, sekarang, conn), hargaTerakhirPerObat(conn, klinikId), barcodePerObat(conn, klinikId),
   ]);
   const stokPeta = new Map(stok.map((s) => [s.obatId, s.stok]));
-  return rows.map((o) => ({ id: o.id, nama: o.nama, isi: isiObat(o), golongan: o.golonganObat, satuan: o.satuanJual, stok: stokPeta.get(o.id) ?? 0, harga: harga.get(o.id) ?? o.hargaBeliAcuan ?? null, aktif: o.aktif }));
+  return rows.map((o) => ({ id: o.id, nama: o.nama, isi: isiObat(o), golongan: o.golonganObat, satuan: o.satuanJual, stok: stokPeta.get(o.id) ?? 0, harga: harga.get(o.id) ?? o.hargaBeliAcuan ?? null, aktif: o.aktif, barcode: barcode.get(o.id) ?? [] }));
 }
 
 export async function daftarPemasokKatalog(conn: Conn, klinikId: string): Promise<KartuPemasok[]> {
@@ -48,17 +49,17 @@ export async function riwayat(conn: Conn, klinikId: string, jenis: string, id: s
 export type ProfilObat = {
   obat: typeof obat.$inferSelect; isi: string; stok: StokObat | null; penyakit: { kode: string; nama: string }[];
   isiSama: { id: string; nama: string }[]; pengganti: { id: string; nama: string }[];
-  harga: { pemasokId: string; pemasok: string; harga: number | null; tanggal: string | null }[]; riwayat: Perubahan[];
+  harga: { pemasokId: string; pemasok: string; harga: number | null; tanggal: string | null }[]; riwayat: Perubahan[]; barcode: string[];
 };
 export async function profilObat(conn: Conn, klinikId: string, id: string, sekarang: Date): Promise<ProfilObat | null> {
   const [o] = await conn.select().from(obat).where(and(eq(obat.id, id), eq(obat.klinikId, klinikId)));
   if (!o) return null;
-  const [semua, stok, harga, rw, penyakitKlinik] = await Promise.all([
+  const [semua, stok, harga, rw, penyakitKlinik, barcode] = await Promise.all([
     conn.select().from(obat).where(and(eq(obat.klinikId, klinikId), eq(obat.aktif, true))), bacaStokObat(klinikId, sekarang, conn),
     conn.select({ pemasokId: pemasok.id, pemasok: pemasok.nama, harga: katalogPemasok.hargaTerakhir, tanggal: katalogPemasok.fakturTerakhirTgl }).from(katalogPemasok).innerJoin(pemasok, eq(pemasok.id, katalogPemasok.pemasokId))
       .where(and(eq(katalogPemasok.klinikId, klinikId), eq(katalogPemasok.obatId, id))),
     riwayat(conn, klinikId, "obat", id),
-    bacaPenyakitKlinik(conn, klinikId, sekarang),
+    bacaPenyakitKlinik(conn, klinikId, sekarang), barcodePerObat(conn, klinikId),
   ]);
   const isi = isiObat(o);
   return {
@@ -66,7 +67,7 @@ export async function profilObat(conn: Conn, klinikId: string, id: string, sekar
     penyakit: penyakitKlinik.filter((k) => k.aktif && k.paket.some((p) => p.obatId === id)).map((k) => ({ kode: k.kode, nama: k.nama })),
     isiSama: semua.filter((x) => x.id !== id && isi && isiObat(x) === isi).map((x) => ({ id: x.id, nama: x.nama })),
     pengganti: (PENGGANTI_FUNGSI[o.nama] ?? []).flatMap((n) => semua.filter((x) => x.nama === n).map((x) => ({ id: x.id, nama: x.nama }))),
-    harga, riwayat: rw,
+    harga, riwayat: rw, barcode: barcode.get(id) ?? [],
   };
 }
 

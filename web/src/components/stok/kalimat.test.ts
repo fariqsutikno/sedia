@@ -5,7 +5,7 @@ const sekarang = new Date("2026-11-02T09:00:00+07:00");
 const dasar: BarisStok = {
   obatId: "o", nama: "Parasetamol", isi: "", golongan: "biasa", satuan: "tablet", stok: 100, harian: 5, hariCukup: 20,
   edTerdekatHari: 400, jarang: false, lamaKirim: 0, status: "Cukup", batches: [{ ed: "2027-12-31", jumlah: 100 }],
-  golonganObat: "keras", rak: null, lewatEd: 0, noBatches: ["B-1"],
+  golonganObat: "keras", rak: null, lewatEd: 0, noBatches: ["B-1"], barcode: ["08991234567891"],
 };
 
 describe("ringkasStok", () => {
@@ -46,5 +46,9 @@ describe("lewat ED, golongan, dan cari batch", () => {
   it("cari mencocokkan nomor batch", () => {
     expect(cocokCari(dasar, "b-1")).toBe(true);
     expect(cocokCari(dasar, "zzz")).toBe(false);
+  });
+  it("cari mencocokkan barcode kemasan, juga dalam bentuk 13 digit", () => {
+    expect(cocokCari(dasar, "8991234567891")).toBe(true);
+    expect(cocokCari(dasar, "96385074")).toBe(false);
   });
 });

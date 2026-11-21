@@ -1,22 +1,25 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { cocokBarcode, normalkanBarcode } from "../../lib/barcode";
 import { angka } from "../../lib/format";
 import { ALASAN_SELISIH, LINGKUP_OPNAME, MAKS_CATATAN, NAMA_ALASAN, NAMA_LINGKUP, type AlasanSelisih, type LingkupOpname } from "../../lib/opname";
 import { adaSelisih, edTeks, selisihBaris } from "../../lib/rumus/opname";
 import { kirimKe, toast } from "../belanja/kirim";
+import { DialogKenalBarcode } from "../katalog/DialogKenalBarcode";
 import { Ikon } from "../shell/Ikon";
+import { KameraPindai } from "../shell/KameraPindai";
 import { NamaProfil } from "../shell/LaciProfil";
 import { Toast } from "../belanja/Toast";
 
 /** Satu batch yang harus dihitung. Tanpa harga: perawat tidak melihat rupiah. */
-export type BatchHitungan = { batchId: string; obatId: string; obat: string; noBatch: string; ed: string; lokasi: Exclude<LingkupOpname, "semua">; satuan: string; jumlah: number };
+export type BatchHitungan = { batchId: string; obatId: string; obat: string; noBatch: string; ed: string; lokasi: Exclude<LingkupOpname, "semua">; satuan: string; jumlah: number; barcode: string[] };
 type Hasil = { diLemari: number; alasan: AlasanSelisih | null; catatan: string };
 
 const bulatNol = (n: number) => Math.max(0, Math.floor(n));
 const PERSEN = 100;
 
-export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[]; judul: string; tambahan: boolean }) {
+export function FormOpname({ batch, judul, tambahan, bisaTautkan }: { batch: BatchHitungan[]; judul: string; tambahan: boolean; bisaTautkan: boolean }) {
   const router = useRouter();
   const [lingkup, setLingkup] = useState<LingkupOpname>("semua");
   const [hasil, setHasil] = useState<Record<string, Hasil>>({});
@@ -24,12 +27,15 @@ export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[];
   const [cari, setCari] = useState("");
   const [ketik, setKetik] = useState<string | null>(null);
   const [mengirim, setMengirim] = useState(false);
+  const [kamera, setKamera] = useState(false);
+  const [kodeAsing, setKodeAsing] = useState<string | null>(null);
+  const cariUlang = useRef<string | null>(null);
 
   const daftar = batch.filter((b) => lingkup === "semua" || b.lokasi === lingkup);
   const i = Math.min(indeks, Math.max(0, daftar.length - 1));
   const b = daftar[i];
   const pencarian = cari.trim().toLowerCase();
-  const terlihat = daftar.filter((x) => !pencarian || `${x.obat} ${x.noBatch}`.toLowerCase().includes(pencarian));
+  const terlihat = daftar.filter((x) => !pencarian || `${x.obat} ${x.noBatch}`.toLowerCase().includes(pencarian) || cocokBarcode(cari, x.barcode));
 
   const dihitung = daftar.filter((x) => hasil[x.batchId]);
   const beda = (x: BatchHitungan) => !!hasil[x.batchId] && adaSelisih({ menurutCatatan: x.jumlah, diLemari: hasil[x.batchId].diLemari });
@@ -48,6 +54,21 @@ export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[];
     tulis(x, bulatNol(Number(teks)));
   };
   const ubahLingkup = (l: LingkupOpname) => { setLingkup(l); setIndeks(0); setKetik(null); };
+
+  /** Barcode sah yang tepat satu batch: buka batchnya; tak dikenal di daftar mana pun: tawarkan menautkan ke obat. */
+  const cariBarcode = (kode: string) => {
+    if (normalkanBarcode(kode) === null) return;
+    const cocok = daftar.filter((x) => cocokBarcode(kode, x.barcode));
+    if (cocok.length === 1) buka(daftar.indexOf(cocok[0]));
+    else if (!batch.some((x) => cocokBarcode(kode, x.barcode))) setKodeAsing(kode.trim());
+  };
+  const dariKamera = (kode: string) => { setKamera(false); setCari(kode); cariBarcode(kode); };
+  useEffect(() => { // sesudah tautan baru dan data segar, cari ulang kodenya
+    const kode = cariUlang.current;
+    cariUlang.current = null;
+    if (kode) cariBarcode(kode);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya bereaksi pada data batch baru
+  }, [batch]);
 
   const ajukan = async () => {
     setMengirim(true);
@@ -82,7 +103,9 @@ export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[];
         <div className="op-prog" role="progressbar" aria-label="Kemajuan hitung" aria-valuemin={0} aria-valuemax={daftar.length} aria-valuenow={dihitung.length}><i style={{ width: `${(dihitung.length / Math.max(1, daftar.length)) * PERSEN}%` }} /></div></div>
       <div className="op-isi">
         <div className="op-daftar">
-          <div className="op-cari"><Ikon nama="magnifying-glass" ukuran={20} className="ico" /><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari obat atau batch…" aria-label="Cari batch" autoComplete="off" /></div>
+          <div className="op-cari"><Ikon nama="magnifying-glass" ukuran={20} className="ico" /><input type="search" value={cari} onChange={(e) => setCari(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); cariBarcode(cari); } }} placeholder="Cari obat, batch, atau barcode…" aria-label="Cari batch" autoComplete="off" /></div>
+          <button type="button" className="btn sm" aria-expanded={kamera} onClick={() => setKamera((k) => !k)}>{kamera ? "Tutup kamera" : "Pindai barcode"}</button>
+          {kamera && <KameraPindai langsung saatTerbaca={dariKamera} petunjuk="Arahkan barcode kemasan obat ke kamera" pesanCadangan="ketik kode" />}
           <ul>{terlihat.length ? terlihat.map((x) => (
             <li key={x.batchId}><button type="button" className={x.batchId === b?.batchId ? "on" : ""} aria-current={x.batchId === b?.batchId} onClick={() => buka(daftar.indexOf(x))}>
               <span><b>{x.obat}</b><span className="kecil mut">{x.noBatch}{hasil[x.batchId] ? ` · ${hasil[x.batchId].diLemari}` : ""}</span></span>
@@ -122,6 +145,8 @@ export function FormOpname({ batch, judul, tambahan }: { batch: BatchHitungan[];
       </div>
       <div className="op-aksi"><span className="kecil mut">{belum > 0 ? `${belum} batch belum dihitung` : tanpaAlasan > 0 ? `${tanpaAlasan} selisih belum ada alasan` : "Siap diajukan"}</span>
         <button type="button" className="btn pri" disabled={!siap} onClick={ajukan}>{jumlahBeda > 0 ? `Ajukan ${jumlahBeda} selisih ke keuangan` : "Simpan hasil opname"}</button></div>
+      {kodeAsing && <DialogKenalBarcode kode={kodeAsing} pilihan={[...new Map(batch.map((x) => [x.obatId, { id: x.obatId, nama: x.obat }])).values()]} bolehSimpan={bisaTautkan}
+        saatTertaut={() => { cariUlang.current = kodeAsing; setKodeAsing(null); router.refresh(); }} onTutup={() => setKodeAsing(null)} />}
       <Toast />
     </section>
   );

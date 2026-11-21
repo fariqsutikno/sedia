@@ -1,7 +1,11 @@
 import { db, type Tx } from "../../db";
 import { GalatSedia } from "../galat";
 import { SORT_STOK, TAB_STOK, type ParamStok, type SortStok, type TabStok } from "../../lib/stokParam";
+import { barcodePerObat } from "../katalog/barcode";
 import { bacaStokObat, type StokObat } from "./baca";
+
+/** Baris stok plus kode barcode tersimpan, untuk pencarian di layar Stok. */
+export type StokDenganBarcode = StokObat & { barcode: string[] };
 
 export { TAB_STOK, SORT_STOK, type TabStok, type SortStok, type ParamStok } from "../../lib/stokParam";
 
@@ -27,9 +31,10 @@ const FILTER_TAB: Record<TabStok, (s: StokObat) => boolean> = {
  * done in TS (no SQL LIKE, so `%` `_` `'` are plain characters).
  * ponytail: loads every active medicine per request; fine up to a few thousand, push filtering into SQL beyond that.
  */
-export async function daftarStok(klinikId: string, q: ParamStok, sekarang: Date, conn: Tx | typeof db = db): Promise<StokObat[]> {
+export async function daftarStok(klinikId: string, q: ParamStok, sekarang: Date, conn: Tx | typeof db = db): Promise<StokDenganBarcode[]> {
   const cari = q.cari?.trim().toLocaleLowerCase("id");
-  let rows = (await bacaStokObat(klinikId, sekarang, conn)).filter(FILTER_TAB[q.tab]);
+  const [stok, kodePerObat] = await Promise.all([bacaStokObat(klinikId, sekarang, conn), barcodePerObat(conn, klinikId)]);
+  let rows = stok.filter(FILTER_TAB[q.tab]).map((s) => ({ ...s, barcode: kodePerObat.get(s.obatId) ?? [] }));
   if (cari) rows = rows.filter((s) => `${s.nama} ${s.isi}`.toLocaleLowerCase("id").includes(cari));
   const arah = q.dir === "desc" ? -1 : 1;
   const k = KUNCI[q.sort ?? "obat"];

@@ -211,6 +211,13 @@
       "when": 1795139940386,
       "tag": "0029_sandi_wajib_nilai_efektif",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795228209332,
+      "tag": "0030_barcode_obat",
+      "breakpoints": true
     }
   ]
 }

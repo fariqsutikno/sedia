@@ -7,6 +7,7 @@ import { hariCukupTeks } from "../../lib/rumus/beranda";
 import { tglLengkap } from "../../lib/tanggal";
 import type { KartuPenyakit, Perubahan, ProfilObat, ProfilPemasok } from "../../server/katalog/baca";
 import { KontakPemasok, TagGolongan } from "./BagianProfil";
+import { BarcodeObat } from "./BarcodeObat";
 import { FormObat, FormPemasok, TombolArsip, type ObatPaket } from "./FormKatalog";
 import { FormPenyakit } from "./FormPenyakit";
 
@@ -32,6 +33,7 @@ export function ProfilObatView({ p, boleh }: { p: ProfilObat; boleh: boolean }) 
       <section><h3>Data obat</h3>
         <div className="tbl"><table><tbody><tr><td>Isi zat</td><td>{p.isi || "—"}</td></tr><tr><td>Satuan</td><td>{o.satuanJual}</td></tr><tr><td>Golongan</td><td>{NAMA_GOLONGAN[o.golonganObat]}</td></tr></tbody></table></div>
         {boleh && <details><summary>Ubah data obat</summary><FormObat awal={{ id: o.id, nama: o.nama, zat: o.zatAktif ?? "", kekuatan: o.kekuatan ?? "", bentuk: o.bentuk ?? "", satuan: o.satuanJual, golongan: o.golonganObat }} /></details>}</section>
+      <section><h3>Barcode kemasan</h3><BarcodeObat obatId={o.id} kode={p.barcode} boleh={boleh} /></section>
       <section><h3>Penyakit terkait</h3><p className="small muted">Penyakit yang paket sarannya memuat obat ini.</p>
         {p.penyakit.length ? <div className="chips">{p.penyakit.map((k) => <Link key={k.kode} className="tag t-biru" href={`/katalog?tab=penyakit&pilih=${k.kode}`}>{k.nama} · {k.kode}</Link>)}</div> : <p className="small muted">Belum masuk paket penyakit mana pun.</p>}</section>
       <section><h3>Isi sama & pengganti</h3>

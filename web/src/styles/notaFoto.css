@@ -54,3 +54,5 @@
 .bl-terima-tbl input[type=number]{width:84px;text-align:right}
 .bl-terima-tbl input[type=text]{max-width:90px}
 .bl-kanan-baris{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap}
+.bl-terima-tbl{overflow-x:auto;max-width:100%}
+.bl-toko{min-width:0}

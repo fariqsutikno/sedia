@@ -9,6 +9,7 @@ import {
 import { adaSelisih, bulanSama, judulOpname, nilaiSelisih, selisihBaris } from "../../lib/rumus/opname";
 import { hariIni } from "../../lib/rumus/stok";
 import { catatAktivitas } from "../audit/catat";
+import { barcodePerObat } from "../katalog/barcode";
 import type { Pelaku } from "../belanja/dasar";
 import { Masukan } from "../belanja/masukan";
 import { GalatSedia } from "../galat";
@@ -22,21 +23,21 @@ const KUNCI_OPNAME = 19; // ruang kunci advisory khusus opname
 const RIWAYAT_MAKS = 24;
 
 export type BatchOpname = {
-  batchId: string; obatId: string; obat: string; noBatch: string; ed: string; lokasi: "gudang" | "ruang_periksa"; satuan: string; jumlah: number; harga: number;
+  batchId: string; obatId: string; obat: string; noBatch: string; ed: string; lokasi: "gudang" | "ruang_periksa"; satuan: string; jumlah: number; harga: number; barcode: string[];
 };
 
 /** Batch yang harus dihitung: ada sisa dan bukan karantina (yang sudah lewat ED masih fisik di lemari). Urut lokasi, obat, no. batch. */
 export async function daftarBatchOpname(conn: Conn, klinikId: string, lingkup: LingkupOpname): Promise<BatchOpname[]> {
   const sisa = sql<string>`coalesce(sum(${mutasiStok.jumlah}), 0)`;
-  const rows = await conn.select({
+  const [kodePerObat, rows] = await Promise.all([barcodePerObat(conn, klinikId), conn.select({
     batchId: batch.id, obatId: obat.id, obat: obat.nama, noBatch: batch.noBatch, ed: batch.ed, lokasi: batch.lokasi, satuan: obat.satuanJual, jumlah: sisa,
     harga: sql<string>`coalesce(${batch.hargaBeli}, ${obat.hargaBeliAcuan}, 0)`,
   }).from(batch).innerJoin(obat, eq(obat.id, batch.obatId)).leftJoin(mutasiStok, eq(mutasiStok.batchId, batch.id))
     .where(and(eq(batch.klinikId, klinikId), ne(batch.status, "KARANTINA"), lingkup === "semua" ? undefined : eq(batch.lokasi, lingkup)))
     .groupBy(batch.id, obat.id)
     .having(sql`${sisa} > 0`)
-    .orderBy(batch.lokasi, obat.nama, batch.noBatch);
-  return rows.map((r) => ({ ...r, jumlah: Number(r.jumlah), harga: Number(r.harga) }));
+    .orderBy(batch.lokasi, obat.nama, batch.noBatch)]);
+  return rows.map((r) => ({ ...r, jumlah: Number(r.jumlah), harga: Number(r.harga), barcode: kodePerObat.get(r.obatId) ?? [] }));
 }
 
 type Hitungan = { batchId: string; menurutCatatan: number; diLemari: number; alasan: AlasanSelisih | null; catatan: string | null };

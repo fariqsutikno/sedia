@@ -1,3 +1,4 @@
+import { cocokBarcode } from "../../lib/barcode";
 import { angka } from "../../lib/format";
 import { NAMA_GOLONGAN } from "../../lib/katalog";
 import { hariKeEd } from "../../lib/rumus/stok";
@@ -8,6 +9,7 @@ import type { StokObat } from "../../server/stok/baca"; // type only
 export type BarisStok = Omit<StokObat, "batches" | "nilaiBerisiko" | "titikPesan" | "isiSampai"> & {
   nilaiBerisiko?: number;
   batches: { ed: string; jumlah: number }[];
+  barcode: string[];
 };
 
 export const ED_DEKAT_HARI = 90; // same window as the "Pakai dulu" status (PRD §3.5)
@@ -19,8 +21,9 @@ export const cocokTampil = (s: BarisStok, t: Tampil): boolean =>
 /** "Obat keras · Lemari A": golongan, lalu rak bila sudah diisi di Katalog. */
 export const golonganRak = (s: BarisStok): string => [NAMA_GOLONGAN[s.golonganObat], s.rak].filter(Boolean).join(" · ");
 
-/** Cari mencakup nama, isi, dan nomor batch. */
-export const cocokCari = (s: BarisStok, q: string): boolean => [s.nama, s.isi, ...s.noBatches].join(" ").toLocaleLowerCase("id").includes(q);
+/** Cari mencakup nama, isi, nomor batch, dan barcode kemasan (bentuk apa pun yang bisa dinormalkan). */
+export const cocokCari = (s: BarisStok, q: string): boolean =>
+  [s.nama, s.isi, ...s.noBatches].join(" ").toLocaleLowerCase("id").includes(q) || cocokBarcode(q, s.barcode);
 
 export const edTeks = (ed: string): string => { const [tahun, bulan] = ed.split("-"); return `${bulanPendek(Number(bulan))} ${tahun}`; };
 

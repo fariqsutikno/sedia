@@ -67,7 +67,7 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
     nilai: (i) => jumlahNilai(i.baris),
     jalankan: async (tx, p, _id, i, sekarang) => ({ id: (await nota.buatTalangan(tx, p, { ...i, sekarang })).berkas.id }) }),
   terima: aksi({ hak: ["terima", "kerjakan"],
-    baca: (m) => ({ notaId: m.uuid("nota_id"), isian: m.daftar("baris", (b) => ({ barisId: b.uuid("baris_id"), jumlah: b.bulat("jumlah"), ed: b.teks("ed", { kosong: true }) })) }),
+    baca: (m) => ({ notaId: m.uuid("nota_id"), isian: m.daftar("baris", (b) => ({ barisId: b.uuid("baris_id"), jumlah: b.bulat("jumlah"), ed: b.teks("ed", { kosong: true }), noBatch: b.teksOpsional("no_batch") })) }),
     jalankan: async (tx, p, id, i, sekarang) => { await terimaNota(tx, p, id, i.notaId, i.isian, sekarang); return berkasIni(id); } }),
   kembalikan: aksi({ hak: KEUANGAN_SETUJU, baca: (m) => ({ alasan: m.teks("alasan") }),
     jalankan: async (tx, p, id, i) => ({ id: (await berkas.kembalikan(tx, p, id, i.alasan)).id }) }),

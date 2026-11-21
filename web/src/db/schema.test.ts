@@ -18,7 +18,7 @@ describe("skema inti", () => {
       "riwayat_kunjungan", "kalender_kejadian", "agg_kunjungan_mingguan", "agg_pemakaian_harian",
       "perkiraan", "backtest", "model_registry", "faktor_kelompok", "job_run", "diagnosa_sinonim",
       "anggaran_versi", "dana_masuk", "talangan", "lpj_bulanan", "pasien", "wali", "kunjungan", "antrean", "kunjungan_obat", "surat_kunjungan", "jejak_surat", "koreksi_kunjungan", "pengaturan", "pengaturan_versi", "opname", "opname_baris", "pengajuan_stok", "penandaan_pola", "penyakit", "penyakit_paket", "tindakan",
-      "berkas_belanja", "baris_belanja", "nota", "harga_beli", "pengaturan_uang",
+      "berkas_belanja", "baris_belanja", "nota", "harga_beli", "pengaturan_uang", "barcode_obat",
     ].sort());
     for (const [t, cols] of per) for (const c of JEJAK) expect(cols.has(c), `${t}.${c}`).toBe(true);
   });

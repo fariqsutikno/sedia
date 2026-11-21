@@ -1,4 +1,4 @@
-import { bigint, boolean, date, index, integer, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, foreignKey, index, integer, numeric, pgEnum, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { kolomJejak } from "../kolom";
 import { pemasok } from "./pengadaan";
 
@@ -45,6 +45,17 @@ export const obat = pgTable("obat", {
   pemasokUtamaId: uuid("pemasok_utama_id").references(() => pemasok.id),
   aktif: boolean("aktif").notNull().default(true),
 }, (t) => [index("obat_klinik_nama_idx").on(t.klinikId, t.nama), unique("obat_klinik_id_uniq").on(t.klinikId, t.id)]); // sasaran FK komposit
+
+// Satu obat boleh punya banyak kode kemasan (generik banyak pabrik, strip/dus); kode sudah dinormalkan (src/lib/barcode.ts).
+export const barcodeObat = pgTable("barcode_obat", {
+  ...kolomJejak(),
+  obatId: uuid("obat_id").notNull(),
+  kode: text("kode").notNull(),
+}, (t) => [
+  unique("barcode_obat_klinik_kode_uniq").on(t.klinikId, t.kode),
+  index("barcode_obat_obat_idx").on(t.obatId),
+  foreignKey({ name: "barcode_obat_obat_fk", columns: [t.klinikId, t.obatId], foreignColumns: [obat.klinikId, obat.id] }),
+]);
 
 export const batch = pgTable("batch", {
   ...kolomJejak(),

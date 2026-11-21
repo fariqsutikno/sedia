@@ -21,6 +21,7 @@ export const BIDANG_BARU: Record<JenisImporBaru, readonly Bidang[]> = {
     { id: "golongan", label: "Golongan obat", wajib: true, kamus: ["golongan", "gol", "golonganobat"], contoh: "Bebas terbatas" },
     { id: "satuan", label: "Satuan", wajib: true, kamus: ["satuan", "sat", "satuanjual"], contoh: "tablet" },
     { id: "hargaAcuan", label: "Harga beli acuan", wajib: false, kamus: ["hargabeli", "harga", "hargaacuan", "hargabeliacuan"], contoh: "250" },
+    { id: "barcode", label: "Barcode", wajib: false, kamus: ["barcode", "gtin", "ean", "kodebarcode", "kodebatang"], contoh: "8991234567891" },
   ],
   pemasok: [
     { id: "nama", label: "Nama pemasok", wajib: true, kamus: ["nama", "namapemasok", "pemasok", "supplier", "namatoko"], contoh: "PBF Mitra Sehat" },
@@ -80,15 +81,19 @@ export function angkaDariTeks(teks: string): number | null {
 const BULAN_MAKS = 12;
 const PUCUK_TAHUN_PENDEK = 2000;
 const PANJANG_HARI = 2;
+const NOMOR_BULAN: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, mei: 5, jun: 6, jul: 7, aug: 8, agu: 8, sep: 9, oct: 10, okt: 10, nov: 11, dec: 12, des: 12 };
 const dua = (n: number) => String(n).padStart(2, "0");
-const akhirBulan = (tahun: number, bulan: number) => `${tahun}-${dua(bulan)}-${dua(new Date(Date.UTC(tahun, bulan, 0)).getUTCDate())}`;
-/** 2027-09, 2027-09-30, 30/09/2027, 09/2027, 09/27 -> tanggal ISO (hanya bulan dan tahun = hari terakhir bulan, seperti ED bb/tt). Tak sah: null. */
+export const akhirBulan = (tahun: number, bulan: number) => `${tahun}-${dua(bulan)}-${dua(new Date(Date.UTC(tahun, bulan, 0)).getUTCDate())}`;
+/** 2027-09, 2027-09-30, 30/09/2027, 09/2027, 09/27, DEC 27, DES 2027 -> tanggal ISO (hanya bulan dan tahun = hari terakhir bulan, seperti ED bb/tt). Tak sah: null. */
 export function edDariTeks(teks: string): string | null {
   const t = teks.trim();
   let m = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(t);
   if (m) return tanggalSah(Number(m[1]), Number(m[2]), m[3] ? Number(m[3]) : undefined);
   m = /^(?:(\d{1,2})[/.-])?(\d{1,2})[/.-](\d{4}|\d{2})$/.exec(t);
   if (m) return tanggalSah(m[3].length === 2 ? PUCUK_TAHUN_PENDEK + Number(m[3]) : Number(m[3]), Number(m[2]), m[1] ? Number(m[1]) : undefined);
+  m = /^([a-z]{3})[\s/.-]*(\d{4}|\d{2})$/i.exec(t);
+  const bulan = m && NOMOR_BULAN[m[1].toLowerCase()];
+  if (m && bulan) return tanggalSah(m[2].length === 2 ? PUCUK_TAHUN_PENDEK + Number(m[2]) : Number(m[2]), bulan);
   return null;
 }
 function tanggalSah(tahun: number, bulan: number, hari?: number): string | null {
@@ -97,6 +102,9 @@ function tanggalSah(tahun: number, bulan: number, hari?: number): string | null 
   if (hari === undefined) return akhir;
   return hari >= 1 && hari <= Number(akhir.slice(-PANJANG_HARI)) ? `${tahun}-${dua(bulan)}-${dua(hari)}` : null;
 }
+
+/** Satu sel barcode boleh memuat beberapa kode dipisah ';' atau '|'. */
+export const pecahBarcode = (sel: string): string[] => sel.split(/[;|]/).map((kode) => kode.trim()).filter(Boolean);
 
 /** Berkas contoh untuk diunduh: judul kolom dan satu baris contoh, dipisah koma. */
 export function templatCsv(bidang: readonly Pick<Bidang, "label" | "contoh">[]): string {

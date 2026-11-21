@@ -6,7 +6,7 @@ import { DATABASE_URL_TEST } from "../../db/env";
 import type { Tx } from "../../db";
 import { catatanAktivitas } from "../../db/schema/audit";
 import { klinik } from "../../db/schema/klinik";
-import { batch, mutasiStok, obat } from "../../db/schema/obat";
+import { barcodeObat, batch, mutasiStok, obat } from "../../db/schema/obat";
 import { pemasok } from "../../db/schema/pengadaan";
 import { pengguna } from "../../db/schema/orang";
 import { KUNCI_IZIN, type IzinPenuh, type Level } from "../auth/izin";
@@ -107,4 +107,60 @@ describe("impor katalog, pemasok, dan stok awal", () => {
     await tx.insert(obat).values({ klinikId: lain, nama: "Ambroksol 30 mg", golonganObat: "keras", satuanJual: "botol" });
     expect(await pratinjau(tx, s, "katalog", KATALOG, PETA_KATALOG)).toMatchObject({ jumlah: { baru: 2, bentrok: 0 } });
   }));
+
+  describe("barcode", () => {
+    const PETA_BARCODE = [...PETA_KATALOG, "barcode"];
+    const KODE_A = "8991234567891", KODE_B = "8991234567884", KODE_C = "8991234567877";
+    const KODE_NOL_DEPAN = "0123456789012", KODE_NOL_HILANG = "123456789012", GTIN_NOL_DEPAN = "00123456789012";
+    const csvBarcode = (...baris: string[]) => `Nama,Gol,Sat,Harga,Barcode\n${baris.join("\n")}\n`;
+    const kodeObat = async (tx: Tx, s: SesiImpor) => (await tx.select({ kode: barcodeObat.kode, nama: obat.nama }).from(barcodeObat).innerJoin(obat, eq(obat.id, barcodeObat.obatId)).where(eq(barcodeObat.klinikId, s.klinikId))).map((r) => `${r.nama}:${r.kode}`).sort();
+    const keterangan = (p: Awaited<ReturnType<typeof pratinjau>>) => ("baris" in p ? p.baris : []).map((b) => b.keterangan);
+
+    it("obat_baru_menyimpan_barcode_dan_sel_dengan_dua_kode_menyimpan_keduanya", () => dalamTx(async (tx, s) => {
+      const csv = csvBarcode(`Ambroksol 30 mg,Bebas terbatas,tablet,250,${KODE_A}; ${KODE_B}`);
+      expect(await terapkan(tx, s, "katalog", csv, PETA_BARCODE)).toMatchObject({ baru: 1, barcode: 2 });
+      expect(await kodeObat(tx, s)).toEqual([`Ambroksol 30 mg:${KODE_B.padStart(14, "0")}`, `Ambroksol 30 mg:${KODE_A.padStart(14, "0")}`].sort());
+      const [log] = await tx.select().from(catatanAktivitas).where(and(eq(catatanAktivitas.klinikId, s.klinikId), eq(catatanAktivitas.objekJenis, "impor")));
+      expect(log.apa).toContain("2 barcode");
+    }));
+
+    it("kode_tak_sah_ditolak", () => dalamTx(async (tx, s) => {
+      const p = await pratinjau(tx, s, "katalog", csvBarcode("Ambroksol 30 mg,Bebas terbatas,tablet,250,abc", "Zinc 20 mg,Bebas terbatas,tablet,450,ab"), PETA_BARCODE);
+      expect(p).toMatchObject({ jumlah: { ditolak: 2, baru: 0 } });
+      expect(keterangan(p)).toEqual(["Barcode abc tidak sah", "Barcode ab tidak sah"]);
+    }));
+
+    it("nol_depan_yang_hilang_di_excel_tetap_cocok_dengan_obat_sama", () => dalamTx(async (tx, s) => {
+      await terapkan(tx, s, "katalog", csvBarcode(`Ambroksol 30 mg,Bebas terbatas,tablet,250,${KODE_NOL_DEPAN}`), PETA_BARCODE);
+      expect(await kodeObat(tx, s)).toEqual([`Ambroksol 30 mg:${GTIN_NOL_DEPAN}`]);
+      const lagi = csvBarcode(`Ambroksol 30 mg,Bebas terbatas,tablet,250,${KODE_NOL_HILANG}`);
+      expect(await pratinjau(tx, s, "katalog", lagi, PETA_BARCODE)).toMatchObject({ jumlah: { sama: 1, ditolak: 0 } });
+      // obat lain dengan kode yang sama (nol hilang) tetap tahu siapa pemiliknya
+      const lain = await pratinjau(tx, s, "katalog", csvBarcode(`Zinc 20 mg,Bebas terbatas,tablet,450,${KODE_NOL_HILANG}`), PETA_BARCODE);
+      expect(keterangan(lain)).toEqual([`Barcode ${KODE_NOL_DEPAN} sudah dipakai Ambroksol 30 mg`]);
+    }));
+
+    it("kode_dipakai_obat_lain_ditolak_dan_kode_ganda_dalam_berkas_menolak_baris_kedua", () => dalamTx(async (tx, s) => {
+      await terapkan(tx, s, "katalog", csvBarcode(`Ambroksol 30 mg,Bebas terbatas,tablet,250,${KODE_A}`), PETA_BARCODE);
+      const p = await pratinjau(tx, s, "katalog", csvBarcode(
+        `Zinc 20 mg,Bebas terbatas,tablet,450,${KODE_A}`,
+        `Loratadin,Bebas terbatas,tablet,100,${KODE_B}`,
+        `Parasetamol,Bebas,tablet,150,${KODE_B}`,
+      ), PETA_BARCODE);
+      expect(p).toMatchObject({ jumlah: { ditolak: 2, baru: 1 } });
+      expect(keterangan(p).filter((k) => k.includes("sudah dipakai"))).toEqual([`Barcode ${KODE_A} sudah dipakai Ambroksol 30 mg`, `Barcode ${KODE_B} sudah dipakai Loratadin`]);
+      expect(await terapkan(tx, s, "katalog", csvBarcode(`Loratadin,Bebas terbatas,tablet,100,${KODE_B}`, `Parasetamol,Bebas,tablet,150,${KODE_B}`), PETA_BARCODE)).toMatchObject({ baru: 1, ditolak: 1, barcode: 1 });
+    }));
+
+    it("kode_baru_untuk_obat_ada_diperbarui_lunak_dan_kode_lama_tidak_dilepas", () => dalamTx(async (tx, s) => {
+      await terapkan(tx, s, "katalog", csvBarcode(`Ambroksol 30 mg,Bebas terbatas,tablet,250,${KODE_A}`), PETA_BARCODE);
+      const csv = csvBarcode(`Ambroksol 30 mg,Bebas terbatas,tablet,250,${KODE_C}`);
+      expect(await pratinjau(tx, s, "katalog", csv, PETA_BARCODE)).toMatchObject({ jumlah: { diperbarui: 1, bentrok: 0 } });
+      expect(await terapkan(tx, s, "katalog", csv, PETA_BARCODE)).toMatchObject({ diperbarui: 1, barcode: 1 });
+      expect(await kodeObat(tx, s)).toEqual([`Ambroksol 30 mg:${KODE_C.padStart(14, "0")}`, `Ambroksol 30 mg:${KODE_A.padStart(14, "0")}`].sort());
+      // berkas tanpa kolom barcode tidak melepas apa pun
+      await terapkan(tx, s, "katalog", KATALOG, PETA_KATALOG);
+      expect(await kodeObat(tx, s)).toHaveLength(2);
+    }));
+  });
 });

@@ -11,7 +11,7 @@ const hak = (id: string, judul: string, syarat: Syarat[], juga?: string): HakAks
 export const HAK: readonly HakAkses[] = [
   hak("periksa", "Memeriksa & menulis surat", [{ kunci: "pemeriksaan", minimal: "kerjakan", bilaDicabut: "none" }], "Juga mengatur pemeriksaan & antrean."),
   hak("kesehatan", "Mengubah alergi & data kesehatan", [{ kunci: "pasien", minimal: "kerjakan", bilaDicabut: "none" }], "Juga impor pasien dan ekspor data kesehatan."),
-  hak("stok", "Stok & opname (menghitung)", [{ kunci: "stok", minimal: "kerjakan", bilaDicabut: "lihat" }, { kunci: "opname", minimal: "kerjakan", bilaDicabut: "lihat" }], "Juga impor stok dan katalog."),
+  hak("stok", "Stok & opname (menghitung)", [{ kunci: "stok", minimal: "kerjakan", bilaDicabut: "lihat" }, { kunci: "opname", minimal: "kerjakan", bilaDicabut: "lihat" }], "Juga impor stok dan katalog, dan barcode obat."),
   hak("selisih", "Menyetujui selisih opname", [{ kunci: "selisih_stok", minimal: "setujui", bilaDicabut: "none" }]),
   hak("usulan", "Menyusun usulan belanja & talangan", [{ kunci: "pesanan", minimal: "kerjakan", bilaDicabut: "lihat" }]),
   hak("setujui", "Menyetujui belanja & mengganti talangan", [{ kunci: "persetujuan_pesanan", minimal: "setujui", bilaDicabut: "none" }], "Juga mengatur uang, kalender, UKK, pengguna & hak."),

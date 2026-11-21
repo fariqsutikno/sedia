@@ -1,10 +1,12 @@
 import { eq, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
-import { batch, mutasiStok, obat } from "../../db/schema/obat";
+import { barcodeObat, batch, mutasiStok, obat } from "../../db/schema/obat";
 import { pemasok } from "../../db/schema/pengadaan";
 import {
-  ABAIKAN_BIDANG, BIDANG_BARU, angkaDariTeks, bersihkanBarisBaru, edDariTeks, galatPemetaanBaru, golonganDariTeks, jenisPemasokDariTeks, type BarisMentah, type JenisImporBaru,
+  ABAIKAN_BIDANG, BIDANG_BARU, angkaDariTeks, bersihkanBarisBaru, edDariTeks, galatPemetaanBaru, golonganDariTeks, jenisPemasokDariTeks, pecahBarcode, type BarisMentah, type JenisImporBaru,
 } from "../../lib/impor/bidang";
+import { normalkanBarcode, tampilBarcode } from "../../lib/barcode";
+import { MAKS_NO_BATCH } from "../../lib/aturanBelanja";
 import { angkaHp, hpSah, bersihTeks, NAMA_GOLONGAN, NAMA_JENIS } from "../../lib/katalog";
 import { IMPOR_BARIS_MAKS, IMPOR_BYTE_MAKS, bacaCsv } from "../../lib/mahasiswi/impor";
 import { npwpSah } from "../../lib/pengaturan";
@@ -21,7 +23,7 @@ export type BarisImpor = { baris: number; kunci: string; nama: string; status: S
 export type PratinjauImpor = { galatPemetaan: string[] } | { jumlah: Record<StatusImpor, number>; baris: BarisImpor[] };
 /** Kunci baris -> mana yang dipakai untuk baris bentrok. */
 export type KeputusanImpor = Record<string, "file" | "sedia">;
-export type RingkasImpor = { baru: number; diperbarui: number; bentrokDipakaiFile: number; bentrokPertahankanSedia: number; ditolak: number; duplikat: number };
+export type RingkasImpor = { baru: number; diperbarui: number; bentrokDipakaiFile: number; bentrokPertahankanSedia: number; ditolak: number; duplikat: number; barcode: number };
 
 const BARIS_PRATINJAU_MAKS = 1000;
 const MAKS_NAMA = 120;
@@ -35,7 +37,7 @@ const NAMA_JENIS_IMPOR: Record<JenisImporBaru, string> = { stok: "stok awal per 
 export const JENIS_IMPOR_BARU = ["stok", "katalog", "pemasok"] as const satisfies readonly JenisImporBaru[];
 
 /** Satu baris yang sudah dinilai. `tulis` hanya ada bila ada yang berubah; dijalankan untuk baru/diperbarui, dan untuk bentrok bila dipilih "file". */
-type Rencana = { b: BarisImpor; tulis?: (tx: Tx) => Promise<void> };
+type Rencana = { b: BarisImpor; tulis?: (tx: Tx) => Promise<void>; barcode?: number };
 type Penilai = (tx: Conn, s: SesiImpor, baris: BarisMentah[], sekarang: Date) => Promise<(b: BarisMentah, n: number) => Rencana>;
 
 const dasar = (n: number, kunci: string, nama: string) => ({ baris: n + 2, kunci, nama }); // baris 1 = judul kolom, seperti di Excel
@@ -56,8 +58,23 @@ const putusan = (d: Selisih[], d0: ReturnType<typeof dasar>, tulis: Rencana["tul
   return keras.length ? lewat(d0, "bentrok", `Beda dengan SEDIA (SEDIA → file). ${ketSelisih(keras)}`, tulis) : lewat(d0, "diperbarui", ketSelisih(d), tulis);
 };
 
+/** Sel barcode -> kode normal tanpa ganda; `tidakSah` memuat teks asli kode yang gagal dinormalkan. */
+function kodeDariSel(sel: string | undefined): { kode: string[]; tidakSah: string | null } {
+  const kode = new Set<string>();
+  for (const mentah of pecahBarcode(sel ?? "")) {
+    const normal = normalkanBarcode(mentah);
+    if (!normal) return { kode: [], tidakSah: mentah };
+    kode.add(normal);
+  }
+  return { kode: [...kode], tidakSah: null };
+}
+
 const nilaiKatalog: Penilai = async (tx, s) => {
-  const ada = new Map((await tx.select().from(obat).where(eq(obat.klinikId, s.klinikId))).map((o) => [bersihTeks(o.nama).toLowerCase(), o]));
+  const daftarObat = await tx.select().from(obat).where(eq(obat.klinikId, s.klinikId));
+  const ada = new Map(daftarObat.map((o) => [bersihTeks(o.nama).toLowerCase(), o]));
+  const namaPerId = new Map(daftarObat.map((o) => [o.id, o.nama]));
+  // kode -> nama pemilik; diisi dari SEDIA lalu bertambah oleh baris berkas yang diterima, supaya kode ganda dalam berkas ketahuan.
+  const pemilikKode = new Map((await tx.select().from(barcodeObat).where(eq(barcodeObat.klinikId, s.klinikId))).map((k) => [k.kode, namaPerId.get(k.obatId) ?? ""]));
   const terlihat = new Map<string, number>();
   return (b, n) => {
     const nama = b.nama ? bersihTeks(b.nama) : "";
@@ -72,10 +89,20 @@ const nilaiKatalog: Penilai = async (tx, s) => {
     terlihat.set(kunci, n + 2);
     const golongan = golonganDariTeks(b.golongan)!, harga = angkaBulat(b.hargaAcuan, MAKS_HARGA) ?? undefined;
     const lama = ada.get(kunci);
+    const { kode, tidakSah } = kodeDariSel(b.barcode);
+    if (tidakSah) return lewat(dk, "ditolak", `Barcode ${tidakSah} tidak sah`);
+    const dipakai = kode.find((k) => pemilikKode.has(k) && pemilikKode.get(k) !== (lama?.nama ?? null));
+    if (dipakai) return lewat(dk, "ditolak", `Barcode ${tampilBarcode(dipakai)} sudah dipakai ${pemilikKode.get(dipakai)}`);
+    const kodeBaru = kode.filter((k) => !pemilikKode.has(k));
+    kodeBaru.forEach((k) => pemilikKode.set(k, lama?.nama ?? nama));
+    const tulisKode = (t: Tx, obatId: string) => kodeBaru.length ? t.insert(barcodeObat).values(kodeBaru.map((k) => ({ klinikId: s.klinikId, createdBy: s.penggunaId, obatId, kode: k }))).then(() => undefined) : Promise.resolve();
+    const ketKode = `Barcode baru: ${kodeBaru.map(tampilBarcode).join(", ")}`;
     if (!lama) {
-      return lewat(dk, "baru", `${b.satuan} · ${NAMA_GOLONGAN[golongan]}`, async (t) => {
-        await t.insert(obat).values({ klinikId: s.klinikId, createdBy: s.penggunaId, nama, golonganObat: golongan, satuanJual: b.satuan, zatAktif: b.zatAktif ?? null, kekuatan: b.kekuatan ?? null, bentuk: b.bentuk ?? null, hargaBeliAcuan: harga ?? null });
-      });
+      const ket = `${b.satuan} · ${NAMA_GOLONGAN[golongan]}${kodeBaru.length ? ` · ${ketKode}` : ""}`;
+      return { ...lewat(dk, "baru", ket, async (t) => {
+        const [baru] = await t.insert(obat).values({ klinikId: s.klinikId, createdBy: s.penggunaId, nama, golonganObat: golongan, satuanJual: b.satuan, zatAktif: b.zatAktif ?? null, kekuatan: b.kekuatan ?? null, bentuk: b.bentuk ?? null, hargaBeliAcuan: harga ?? null }).returning({ id: obat.id });
+        await tulisKode(t, baru.id);
+      }), barcode: kodeBaru.length };
     }
     const beda: Selisih[] = [];
     bedaKolom(beda, "golonganObat", "Golongan", NAMA_GOLONGAN[lama.golonganObat], NAMA_GOLONGAN[golongan], true);
@@ -84,9 +111,16 @@ const nilaiKatalog: Penilai = async (tx, s) => {
     bedaKolom(beda, "kekuatan", "Kekuatan", lama.kekuatan, b.kekuatan, true);
     bedaKolom(beda, "bentuk", "Bentuk", lama.bentuk, b.bentuk, true);
     bedaKolom(beda, "hargaBeliAcuan", "Harga acuan", lama.hargaBeliAcuan, harga, false);
-    if (!beda.length) return lewat(dk, "sama", "Sama dengan SEDIA");
+    if (!beda.length && !kodeBaru.length) return lewat(dk, "sama", "Sama dengan SEDIA");
     const nilai = nilaiSelisih(beda);
-    return putusan(beda, dk, (t) => t.update(obat).set({ ...nilai, ...(nilai.golonganObat && { golonganObat: golongan }), ...(nilai.hargaBeliAcuan && { hargaBeliAcuan: harga }), updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${obat.version} + 1` }).where(eq(obat.id, lama.id)).then(() => undefined));
+    const tulis = async (t: Tx) => {
+      if (beda.length) await t.update(obat).set({ ...nilai, ...(nilai.golonganObat && { golonganObat: golongan }), ...(nilai.hargaBeliAcuan && { hargaBeliAcuan: harga }), updatedBy: s.penggunaId, updatedAt: sql`now()`, version: sql`${obat.version} + 1` }).where(eq(obat.id, lama.id));
+      await tulisKode(t, lama.id);
+    };
+    // Barcode baru bersifat lunak: tidak pernah membuat bentrok.
+    const rencana = beda.length ? putusan(beda, dk, tulis) : lewat(dk, "diperbarui", ketKode, tulis);
+    if (beda.length && kodeBaru.length) rencana.b.keterangan += `; ${ketKode}`;
+    return { ...rencana, barcode: kodeBaru.length };
   };
 };
 
@@ -139,7 +173,7 @@ const nilaiStok: Penilai = async (tx, s, baris, sekarang) => {
     const o = daftarObat.get(namaObat.toLowerCase());
     const d0 = dasar(n, `${noBatch}`, namaObat);
     const ed = b.ed ? edDariTeks(b.ed) : null, jumlah = b.jumlah ? angkaDariTeks(b.jumlah) : null, harga = angkaBulat(b.hargaBeli, MAKS_HARGA);
-    const galat = !namaObat ? "Nama obat kosong." : !o ? "Obat belum ada di Katalog. Impor katalog obat dulu." : !noBatch ? "No. batch kosong." : noBatch.length > MAKS_SATUAN ? "No. batch terlalu panjang."
+    const galat = !namaObat ? "Nama obat kosong." : !o ? "Obat belum ada di Katalog. Impor katalog obat dulu." : !noBatch ? "No. batch kosong." : noBatch.length > MAKS_NO_BATCH ? "No. batch terlalu panjang."
       : !ed ? "ED tidak sah (contoh 2027-09 atau 09/2027)." : jumlah === null || jumlah > MAKS_JUMLAH || Math.round(jumlah * DESIMAL_JUMLAH) !== jumlah * DESIMAL_JUMLAH ? `Jumlah harus angka 0–${MAKS_JUMLAH.toLocaleString("id-ID")} (maks 2 desimal).` : harga === null ? "Harga beli tidak sah." : null;
     const dk = { ...d0, kunci: `${namaObat.toLowerCase()}|${noBatch.toLowerCase()}`, nama: `${namaObat} · batch ${noBatch}` };
     if (galat) return lewat(dk, "ditolak", galat);
@@ -206,15 +240,15 @@ export async function terapkanImporBaru(conn: typeof db, s: SesiImpor, jenis: Je
     const h = await hitung(tx, s, jenis, csv, pemetaan, sekarang);
     if ("galatPemetaan" in h) throw new GalatSedia("DATA_TIDAK_SAH");
     if (h.rencana.some(({ b }) => b.status === "bentrok" && !keputusan[b.kunci])) throw new GalatSedia("DATA_TIDAK_SAH");
-    const ringkas: RingkasImpor = { baru: 0, diperbarui: 0, bentrokDipakaiFile: 0, bentrokPertahankanSedia: 0, ditolak: 0, duplikat: 0 };
-    for (const { b, tulis } of h.rencana) {
-      if (b.status === "baru" || b.status === "diperbarui") { await tulis!(tx); ringkas[b.status]++; }
-      else if (b.status === "bentrok") { if (keputusan[b.kunci] === "file") { await tulis!(tx); ringkas.bentrokDipakaiFile++; } else ringkas.bentrokPertahankanSedia++; }
+    const ringkas: RingkasImpor = { baru: 0, diperbarui: 0, bentrokDipakaiFile: 0, bentrokPertahankanSedia: 0, ditolak: 0, duplikat: 0, barcode: 0 };
+    for (const { b, tulis, barcode } of h.rencana) {
+      if (b.status === "baru" || b.status === "diperbarui") { await tulis!(tx); ringkas[b.status]++; ringkas.barcode += barcode ?? 0; }
+      else if (b.status === "bentrok") { if (keputusan[b.kunci] === "file") { await tulis!(tx); ringkas.bentrokDipakaiFile++; ringkas.barcode += barcode ?? 0; } else ringkas.bentrokPertahankanSedia++; }
       else if (b.status === "ditolak" || b.status === "duplikat") ringkas[b.status]++;
     }
     if (jenis === "stok") await perbaruiStatusBatch(tx, s.klinikId, sekarang);
     await catatAktivitas(tx, { klinikId: s.klinikId, penggunaId: s.penggunaId, jenis: JENIS_AKTIVITAS[jenis], objekJenis: "impor", objekId: null,
-      apa: `Impor ${NAMA_JENIS_IMPOR[jenis]}: ${ringkas.baru} baru, ${ringkas.diperbarui} diperbarui, ${ringkas.bentrokDipakaiFile} bentrok memakai file`, sesudah: ringkas });
+      apa: `Impor ${NAMA_JENIS_IMPOR[jenis]}: ${ringkas.baru} baru, ${ringkas.diperbarui} diperbarui, ${ringkas.bentrokDipakaiFile} bentrok memakai file${ringkas.barcode ? `, ${ringkas.barcode} barcode` : ""}`, sesudah: ringkas });
     return ringkas;
   });
 }

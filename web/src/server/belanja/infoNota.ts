@@ -1,9 +1,10 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { db, Tx } from "../../db";
-import { hargaBeli, nota } from "../../db/schema/belanja";
+import { barisBelanja, hargaBeli, nota } from "../../db/schema/belanja";
 import { klinik } from "../../db/schema/klinik";
 import { pemasok } from "../../db/schema/pengadaan";
 import { formatNpwp } from "../../lib/pengaturan";
+import { barcodePerObat } from "../katalog/barcode";
 
 type Conn = Tx | typeof db;
 
@@ -19,13 +20,18 @@ export async function tempatTerakhirPerObat(conn: Conn, klinikId: string): Promi
 export type InfoNotaTerima = {
   pembeli: { nama: string; npwp: string | null };
   nota: Record<string, { npwpPemasok: string | null; adaFoto: boolean }>;
+  /** obatId -> barcode tersimpan, hanya obat yang ada di nota berkas ini. */
+  barcode: Record<string, string[]>;
 };
 
 /** Pembeli (UKK) dan, per nota berkas ini, NPWP pemasok serta apakah fotonya sudah ada. Klinik disaring dari sesi. */
 export async function infoNotaTerima(conn: Conn, klinikId: string, berkasId: string): Promise<InfoNotaTerima> {
-  const [[k], rows] = await Promise.all([
+  const [[k], rows, obatNota, kodePerObat] = await Promise.all([
     conn.select({ nama: klinik.nama, npwp: klinik.npwp }).from(klinik).where(eq(klinik.id, klinikId)),
     conn.select({ id: nota.id, foto: nota.fotoKunci, pemasokId: nota.pemasokId }).from(nota).where(and(eq(nota.klinikId, klinikId), eq(nota.berkasId, berkasId))),
+    conn.selectDistinct({ obatId: barisBelanja.obatId }).from(barisBelanja)
+      .where(and(eq(barisBelanja.klinikId, klinikId), eq(barisBelanja.berkasId, berkasId), isNotNull(barisBelanja.notaId))),
+    barcodePerObat(conn, klinikId),
   ]);
   const idPemasok = rows.flatMap((r) => (r.pemasokId ? [r.pemasokId] : []));
   const npwp = idPemasok.length
@@ -33,6 +39,7 @@ export async function infoNotaTerima(conn: Conn, klinikId: string, berkasId: str
     : [];
   return {
     pembeli: { nama: k?.nama ?? "UKK", npwp: k?.npwp ? formatNpwp(k.npwp) : null },
+    barcode: Object.fromEntries(obatNota.map((o) => [o.obatId, kodePerObat.get(o.obatId) ?? []])),
     nota: Object.fromEntries(rows.map((r) => {
       const n = npwp.find((p) => p.id === r.pemasokId)?.npwp;
       return [r.id, { npwpPemasok: n ? formatNpwp(n) : null, adaFoto: !!r.foto }];

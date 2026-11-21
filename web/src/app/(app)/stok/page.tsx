@@ -87,8 +87,8 @@ export default async function Stok({ searchParams }: { searchParams: Promise<Rec
           </section></>
       );
     }
-    const batch = (await daftarBatchOpname(db, sesi.klinikId, "semua")).map((b) => ({ batchId: b.batchId, obatId: b.obatId, obat: b.obat, noBatch: b.noBatch, ed: b.ed, lokasi: b.lokasi, satuan: b.satuan, jumlah: b.jumlah }));
-    return <>{kepala}{bar}<FormOpname batch={batch} judul={tambahan ? `Opname tambahan ${namaBulan}` : `Opname ${namaBulan}`} tambahan={tambahan} /></>;
+    const batch = (await daftarBatchOpname(db, sesi.klinikId, "semua")).map((b) => ({ batchId: b.batchId, obatId: b.obatId, obat: b.obat, noBatch: b.noBatch, ed: b.ed, lokasi: b.lokasi, satuan: b.satuan, jumlah: b.jumlah, barcode: b.barcode }));
+    return <>{kepala}{bar}<FormOpname batch={batch} judul={tambahan ? `Opname tambahan ${namaBulan}` : `Opname ${namaBulan}`} tambahan={tambahan} bisaTautkan={bisaKerjakan} /></>;
   }
 
   // §11.6: without rupiah rights the money figure is removed, not blanked; the status word stays.

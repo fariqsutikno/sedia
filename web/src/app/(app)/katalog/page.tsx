@@ -2,12 +2,14 @@ import { trenTeks } from "../../../lib/rumus/tren";
 import { trenPerKode } from "../../../server/katalog/tren";
 import Link from "next/link";
 import { db } from "../../../db";
+import { CariKatalogBarcode } from "../../../components/katalog/CariKatalogBarcode";
 import { FormObat, FormPemasok } from "../../../components/katalog/FormKatalog";
 import { FormPenyakit } from "../../../components/katalog/FormPenyakit";
 import { ProfilObatView, ProfilPemasokView, ProfilPenyakitView } from "../../../components/katalog/Profil";
 import { TindakanKatalog } from "../../../components/katalog/TindakanKatalog";
 import { Hero } from "../../../components/shell/Hero";
 import { Ikon } from "../../../components/shell/Ikon";
+import { normalkanBarcode, cocokBarcode } from "../../../lib/barcode";
 import { rp } from "../../../lib/format";
 import { cocokKata, NAMA_GOLONGAN, NAMA_JENIS, PER_TAMPIL, type JenisPemasok } from "../../../lib/katalog";
 import { levelCukup } from "../../../server/auth/izin";
@@ -48,7 +50,8 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
   const adaArsip = tab === "obat" ? obat.some((o) => !o.aktif) : tab === "pemasok" ? pemasok.some((p) => !p.aktif) : penyakit.some((p) => !p.aktif);
 
   const sumber = tab === "obat" ? obat.filter((o) => o.aktif !== arsip) : tab === "pemasok" ? pemasok.filter((p) => p.aktif !== arsip) : penyakit.filter((p) => p.aktif !== arsip);
-  const cocok = q ? sumber.filter((x) => ("kode" in x ? cocokKata(q, x.kode, x.nama, x.medis, x.pemicu, ...x.paketTeks) : "isi" in x ? cocokKata(q, x.nama, x.isi) : cocokKata(q, x.nama, x.alamat, x.jenis))) : sumber;
+  const cocok = q ? sumber.filter((x) => ("kode" in x ? cocokKata(q, x.kode, x.nama, x.medis, x.pemicu, ...x.paketTeks) : "isi" in x ? cocokKata(q, x.nama, x.isi) || cocokBarcode(q, x.barcode) : cocokKata(q, x.nama, x.alamat, x.jenis))) : sumber;
+  const barcodeBelumDikenal = tab === "obat" && !arsip && !cocok.length && normalkanBarcode(q) !== null;
   const tampil = q || semua ? cocok : cocok.slice(0, PER_TAMPIL);
 
   const adaPilih = tab === "penyakit" ? penyakit.find((k) => k.kode === pilih) : UUID.test(pilih) ? pilih : null;
@@ -64,7 +67,7 @@ export default async function Katalog({ searchParams }: { searchParams: Promise<
     <div className={`kt-halaman${panel ? " kt-dengan-panel" : ""}`}>
       <Hero judul="Katalog" kalimat="Penyakit, obat, dan tempat beli. Ubah lewat ikon pensil; setiap perubahan tercatat.">
         <div className="seg kt-tab" role="tablist">{TAB.map(([k, label]) => <Link key={k} href={`/katalog?tab=${k}`} role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""}>{label}<span className="n">{jumlah[k]}</span></Link>)}</div>
-        <form method="get" className="cari"><input type="hidden" name="tab" value={tab} /><Ikon nama="magnifying-glass" ukuran={20} className="ico" /><input type="search" name="q" defaultValue={q} aria-label="Cari" placeholder={PLACEHOLDER[tab]} /></form>
+        <form method="get" className="cari"><input type="hidden" name="tab" value={tab} /><Ikon nama="magnifying-glass" ukuran={20} className="ico" /><input key={q} type="search" name="q" defaultValue={q} aria-label="Cari" placeholder={PLACEHOLDER[tab]} />{tab === "obat" && <CariKatalogBarcode kenal={barcodeBelumDikenal ? { kode: q, pilihan: aktifObat.map((o) => ({ id: o.id, nama: o.nama })), bolehSimpan: boleh } : undefined} />}</form>
       </Hero>
       {tab === "tindakan" ? <TindakanKatalog daftar={tindakan} tarif={{ bhp: nilaiTarif?.bhp ?? {}, jasa: nilaiTarif?.jasa.tindakan ?? {} }} q={q} kategori={satu("kat")} arsip={arsip} pilih={pilih} tambah={satu("tambah") === "1"} boleh={boleh} /> : <div className="kt-lay">
         <section className="card" id="daftar" aria-label={JUDUL[tab]}>

@@ -5,6 +5,8 @@ import { hariIni } from "./rumus/stok";
 export type Tingkat = 0 | 1 | 2;
 export const PANJANG_PIN = 6;
 export const PANJANG_ED = 5; // "bb/tt"
+/** Panjang maksimum no. batch dari kemasan; impor memakai batas yang sama (di sana masih bernama MAKS_SATUAN). */
+export const MAKS_NO_BATCH = 30;
 export const AMBANG_PIN_RUPIAH = 1_000_000; // "ambang besar" bawaan; belum bisa diatur (sesudah lomba)
 
 const TINGKAT_AKSI = {

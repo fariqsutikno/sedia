@@ -2,7 +2,7 @@ import { and, eq, like } from "drizzle-orm";
 import type { Tx } from "../../db";
 import { barisBelanja, berkasBelanja, nota } from "../../db/schema/belanja";
 import { batch, obat } from "../../db/schema/obat";
-import { bacaEd, perluPemisahanTugas, yymmDari } from "../../lib/aturanBelanja";
+import { bacaEd, MAKS_NO_BATCH, perluPemisahanTugas, yymmDari } from "../../lib/aturanBelanja";
 import { hariIni } from "../../lib/rumus/stok";
 import { GalatSedia } from "../galat";
 import { catatMutasi } from "../stok/mutasi";
@@ -12,21 +12,36 @@ import { barisBerkas, catatBerkas, jejakUbah, kunciBerkas, penggunaAktif, type P
 const HURUF = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const PANJANG_KODE_OBAT = 3;
 
-/** Batch baru dari barang yang diterima: no batch = 3 huruf nama obat + yymm + huruf urut (A, B, ...). Stok bertambah lewat satu fungsi stok. */
+/**
+ * Batch dari barang yang diterima. Tanpa `noBatch`: batch baru, nomor = 3 huruf nama obat + yymm + huruf urut (A, B, ...).
+ * Dengan `noBatch` (dari kemasan): bila obat+nomor itu sudah ada dan ED-nya sama, stok masuk ke batch itu; ED beda ditolak.
+ * Stok bertambah lewat satu fungsi stok.
+ */
 export async function masukkanStok(tx: Tx, p: Pelaku, m: {
-  obatId: string; jumlah: number; ed: string; hargaBeli: number; notaId: string; sekarang: Date;
+  obatId: string; jumlah: number; ed: string; hargaBeli: number; notaId: string; sekarang: Date; noBatch?: string;
 }): Promise<void> {
+  const mutasi = (batchId: string) => catatMutasi(tx, { klinikId: p.klinikId, batchId, jenis: "masuk", jumlah: m.jumlah, dokumenJenis: "nota", dokumenId: m.notaId, olehId: p.penggunaId });
+  if (m.noBatch) {
+    const [ada] = await tx.select({ id: batch.id, ed: batch.ed }).from(batch)
+      .where(and(eq(batch.klinikId, p.klinikId), eq(batch.obatId, m.obatId), eq(batch.noBatch, m.noBatch)));
+    if (ada) {
+      if (ada.ed !== m.ed) throw new GalatSedia("OPNAME_TIDAK_SAH", { pesan: `No. batch ${m.noBatch} sudah ada dengan ED lain. Periksa kemasan.` });
+      // ponytail: harga beli batch lama dipertahankan; harga rata-rata tertimbang bila selisih harga antar nota jadi masalah.
+      await mutasi(ada.id);
+      return;
+    }
+  }
   const [o] = await tx.select({ nama: obat.nama }).from(obat).where(and(eq(obat.id, m.obatId), eq(obat.klinikId, p.klinikId)));
   const awalan = o.nama.replace(/[^A-Za-z]/g, "").slice(0, PANJANG_KODE_OBAT).toUpperCase() + yymmDari(hariIni(m.sekarang));
   const sudah = await tx.select({ no: batch.noBatch }).from(batch)
     .where(and(eq(batch.klinikId, p.klinikId), eq(batch.obatId, m.obatId), like(batch.noBatch, `${awalan}%`)));
   const [b] = await tx.insert(batch).values({
-    klinikId: p.klinikId, obatId: m.obatId, noBatch: awalan + (HURUF[sudah.length] ?? String(sudah.length)), ed: m.ed, hargaBeli: m.hargaBeli, createdBy: p.penggunaId,
+    klinikId: p.klinikId, obatId: m.obatId, noBatch: m.noBatch ?? awalan + (HURUF[sudah.length] ?? String(sudah.length)), ed: m.ed, hargaBeli: m.hargaBeli, createdBy: p.penggunaId,
   }).returning({ id: batch.id });
-  await catatMutasi(tx, { klinikId: p.klinikId, batchId: b.id, jenis: "masuk", jumlah: m.jumlah, dokumenJenis: "nota", dokumenId: m.notaId, olehId: p.penggunaId });
+  await mutasi(b.id);
 }
 
-export type IsianTerima = { barisId: string; jumlah: number; ed: string };
+export type IsianTerima = { barisId: string; jumlah: number; ed: string; noBatch?: string };
 
 /**
  * Perawat mencocokkan barang dengan satu nota: jumlah diterima dan ED, lalu stok bertambah per baris sebagai batch baru.
@@ -47,11 +62,13 @@ export async function terimaNota(tx: Tx, p: Pelaku, berkasId: string, notaId: st
     if (!Number.isInteger(i.jumlah) || i.jumlah < 0 || i.jumlah > b.qtyBeli!) throw new GalatSedia("JUMLAH_TIDAK_SAH");
     const ed = i.jumlah > 0 ? bacaEd(i.ed, sekarang) : null;
     if (i.jumlah > 0 && !ed) throw new GalatSedia("ED_TIDAK_SAH");
-    return { b, jumlah: i.jumlah, ed };
+    const noBatch = i.noBatch?.trim() || undefined;
+    if (noBatch && noBatch.length > MAKS_NO_BATCH) throw new GalatSedia("DATA_TIDAK_SAH");
+    return { b, jumlah: i.jumlah, ed, noBatch };
   });
 
   for (const c of cek) {
-    if (c.jumlah > 0) await masukkanStok(tx, p, { obatId: c.b.obatId, jumlah: c.jumlah, ed: c.ed!, hargaBeli: c.b.hargaBeli!, notaId: n.id, sekarang });
+    if (c.jumlah > 0) await masukkanStok(tx, p, { obatId: c.b.obatId, jumlah: c.jumlah, ed: c.ed!, hargaBeli: c.b.hargaBeli!, notaId: n.id, sekarang, noBatch: c.noBatch });
     await tx.update(barisBelanja).set({ qtyDiterima: c.jumlah, ed: c.ed, ...jejakUbah(barisBelanja, p.penggunaId) }).where(eq(barisBelanja.id, c.b.id));
   }
   await tx.update(nota).set({ diterimaOleh: p.penggunaId, diterimaPada: sekarang, diterimaSendiri: sendiri, ...jejakUbah(nota, p.penggunaId) }).where(eq(nota.id, n.id));

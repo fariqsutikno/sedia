@@ -49,18 +49,18 @@ const PETUNJUK = [
   "Abaikan data selain itu (alamat, nama pembeli, pajak, total keseluruhan).",
 ].join(" ");
 
-const buatPemanggil = (): PanggilModel => {
+export const buatPemanggil = (): PanggilModel => {
   const klien = new Anthropic({ apiKey: kunciBacaFoto() ?? undefined, timeout: BATAS_WAKTU_MS, maxRetries: ULANG_MAKS });
   return (permintaan) => klien.messages.create(permintaan);
 };
 
-const gambarBase64 = (foto: FotoUntukBaca): Anthropic.Base64ImageSource => ({
+export const gambarBase64 = (foto: FotoUntukBaca): Anthropic.Base64ImageSource => ({
   type: "base64", media_type: foto.jenis,
   // eslint-disable-next-line id-denylist -- nama bidang dari API Anthropic
   data: Buffer.from(foto.isi).toString("base64"),
 });
 
-const gagal = (pesan: string) => new GalatSedia("BACA_FOTO_GAGAL", { pesan });
+export const gagal = (pesan: string) => new GalatSedia("BACA_FOTO_GAGAL", { pesan });
 const bulatPositif = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : 0);
 
 function bacaJawaban(jawaban: Anthropic.Message): NotaDibaca {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BIDANG_BARU, angkaDariTeks, edDariTeks, galatPemetaanBaru, golonganDariTeks, jenisPemasokDariTeks, tebakPemetaanBaru, templatCsv } from "./bidang";
+import { BIDANG_BARU, pecahBarcode, angkaDariTeks, edDariTeks, galatPemetaanBaru, golonganDariTeks, jenisPemasokDariTeks, tebakPemetaanBaru, templatCsv } from "./bidang";
 
 describe("impor stok, katalog, pemasok: lib", () => {
   it("ed_dari_beberapa_bentuk_dan_menolak_yang_mustahil", () => {
@@ -10,6 +10,18 @@ describe("impor stok, katalog, pemasok: lib", () => {
     expect(edDariTeks("2027-02-30")).toBeNull();
     expect(edDariTeks("2027-13")).toBeNull();
     expect(edDariTeks("besok")).toBeNull();
+  });
+  it("ed_dengan_nama_bulan_inggris_dan_indonesia", () => {
+    expect(edDariTeks("DEC 27")).toBe("2027-12-31");
+    expect(edDariTeks("DES 2027")).toBe("2027-12-31");
+    expect(edDariTeks("12/2027")).toBe("2027-12-31");
+    expect(edDariTeks("feb-28")).toBe("2028-02-29");
+    expect(edDariTeks("abc 27")).toBeNull();
+  });
+  it("sel_barcode_dipecah_per_kode", () => {
+    expect(pecahBarcode(" 8991234567891 ; 036000291452|;")).toEqual(["8991234567891", "036000291452"]);
+    expect(pecahBarcode("")).toEqual([]);
+    expect(BIDANG_BARU.katalog.find((b) => b.id === "barcode")?.wajib).toBe(false);
   });
   it("angka_indonesia", () => {
     expect([angkaDariTeks("1.250"), angkaDariTeks("Rp 2.000"), angkaDariTeks("1250,5"), angkaDariTeks("200"), angkaDariTeks("1.250,75")]).toEqual([1250, 2000, 1250.5, 200, 1250.75]);

@@ -130,3 +130,4 @@
 .bl-opt-ket{display:block}
 .bl-dialog.bl-lebar{width:min(600px,100%)}
 .bl-dialog-aksi{flex-wrap:wrap}
+.bl-buka>*{min-width:0}
