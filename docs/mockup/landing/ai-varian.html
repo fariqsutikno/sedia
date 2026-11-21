@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEDIA · Pilihan bagian AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14233A;--muted:#4A5A72;--primary:#1F6FEB;--primary-ink:#1553B8;--tint:#E6F0FF;--teal:#0E7369;--teal-tint:#E2F3F1;--line:#E1E8F2;--warning:#8A5300;--danger:#B3261E;--success:#1A7239}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F3F9FF,#fff 400px);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.pilih{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#0F1E36;color:#fff;font-size:14px}
+.pilih button{padding:8px 14px;border-radius:999px;background:#24344F;color:#fff;font-weight:600;min-height:40px}
+.pilih button[aria-pressed=true]{background:#fff;color:#0F1E36}
+.varian{display:none;max-width:1080px;margin:0 auto;padding:88px 20px}.varian.aktif{display:block}
+.lbl{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--teal-tint);color:var(--teal);font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-.03em;font-weight:800;margin:16px 0 12px}
+.sub{font-size:18px;line-height:1.55;color:var(--muted);max-width:620px}
+.tengah{text-align:center}.tengah .sub{margin:0 auto}
+.jujur{font-size:15px;color:var(--muted);margin-top:28px}
+/* kartu hasil AI (dipakai semua varian) */
+.hasil{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 24px 50px -30px rgba(15,30,54,.22);text-align:left}
+.hasil .atas{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.hasil .atas em{font-style:normal;color:var(--teal);font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.hasil b.j{display:block;font-size:19px;margin:10px 0 6px;letter-spacing:-.01em}
+.hasil p{font-size:15px;line-height:1.5;color:var(--muted)}
+.hasil .aksi{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hasil .aksi span{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;background:var(--tint);color:var(--primary-ink)}
+.hasil .aksi span:first-child{background:var(--primary);color:#fff}
+
+/* H — daftar kiri, contoh hasil berganti otomatis */
+.h-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;margin-top:40px}
+.h-list{display:grid;gap:8px}
+.h-list button{display:block;width:100%;text-align:left;padding:16px 18px;border-radius:16px;border:1px solid transparent;position:relative;overflow:hidden}
+.h-list button b{display:block;font-size:18px}
+.h-list button small{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.h-list button[aria-selected=true]{background:#fff;border-color:var(--line);box-shadow:0 14px 30px -20px rgba(15,30,54,.22)}
+.h-list button[aria-selected=true]::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--primary);animation:isi 5s linear forwards}
+@keyframes isi{from{width:0}to{width:100%}}
+.h-pane{position:relative;min-height:270px;padding:28px;border-radius:26px;background:linear-gradient(160deg,#CFE6FF,#EAF4FF)}
+.h-pane .hasil{position:absolute;inset:28px;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s}
+.h-pane .hasil.on{opacity:1;transform:none}
+
+/* I — empat kartu, tiap kartu satu contoh hasil */
+.i-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:40px}
+.i-k{border-radius:22px;padding:22px;background:linear-gradient(170deg,#EAF4FF,#fff 60%);border:1px solid #DCEBFF}
+.i-k h3{font-size:20px;letter-spacing:-.01em}
+.i-k>p{font-size:15.5px;color:var(--muted);margin:4px 0 16px}
+.i-k .hasil{box-shadow:none}
+.i-k .hasil b.j{font-size:16px;margin:8px 0 4px}.i-k .hasil p{font-size:14.5px}
+
+/* J — satu hari di klinik, geser otomatis */
+.j-jalur{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 20px;margin-top:40px;scrollbar-width:none}
+.j-jalur::-webkit-scrollbar{display:none}
+.j-k{flex:0 0 min(340px,82%);scroll-snap-align:start}
+.j-jam{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--primary-ink);margin-bottom:10px}
+.j-jam::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,#B9D3F5 0 6px,transparent 6px 12px)}
+.j-k .hasil{min-height:200px}
+.j-titik{display:flex;gap:8px;justify-content:center}
+.j-titik button{width:10px;height:10px;border-radius:50%;background:#C9D8EE;padding:0}
+.j-titik button[aria-current=true]{width:28px;border-radius:999px;background:var(--primary)}
+
+@media (max-width:820px){.h-grid,.i-grid{grid-template-columns:1fr}.h-grid{gap:24px}.h-pane{min-height:300px;padding:16px}.h-pane .hasil{inset:16px}.varian{padding:56px 16px}}
+@media (prefers-reduced-motion:reduce){.h-list button[aria-selected=true]::after{animation:none;width:100%}.h-pane .hasil{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="pilih" role="group" aria-label="Pilih varian bagian AI">
+  <span>Bagian AI:</span>
+  <button aria-pressed="true" data-v="h">H · Daftar + contoh berganti</button>
+  <button aria-pressed="false" data-v="i">I · Empat kartu</button>
+  <button aria-pressed="false" data-v="j">J · Satu hari di klinik</button>
+</div>
+
+<!-- H -->
+<section class="varian aktif" id="h">
+  <span class="lbl">Dibantu AI</span>
+  <h2>AI menyiapkan, Anda yang memutuskan.</h2>
+  <p class="sub">Dari data klinik Anda sendiri. Tiap usulan ada alasannya.</p>
+  <div class="h-grid">
+    <div class="h-list" role="tablist" aria-label="Yang dibantu AI">
+      <button role="tab" aria-selected="true"><b>Stok obat</b><small>Usulan pesanan bulanan dan obat yang perlu dipakai dulu</small></button>
+      <button role="tab" aria-selected="false"><b>Kas</b><small>Transaksi janggal ditandai untuk dicek</small></button>
+      <button role="tab" aria-selected="false"><b>Antrean</b><small>Perkiraan jam padat dari pola kunjungan</small></button>
+      <button role="tab" aria-selected="false"><b>Laporan</b><small>Disusun otomatis, tinggal kirim</small></button>
+    </div>
+    <div class="h-pane" aria-live="polite">
+      <div class="hasil on"><div class="atas"><span>Usulan pesanan · November</span><em>Dibantu AI</em></div><b class="j">6 obat perlu dipesan</b><p>Parasetamol 300 tablet: biasanya 220–260 sebulan, kasus demam diperkirakan naik di awal musim hujan.</p><div class="aksi"><span>Tinjau usulan</span><span>Ubah jumlah</span></div></div>
+      <div class="hasil"><div class="atas"><span>Kasir · hari ini</span><em>Dibantu AI</em></div><b class="j">1 transaksi perlu dicek</b><p>Laci kurang Rp 25.000 dari catatan. Terjadi setelah pembatalan pukul 11.40.</p><div class="aksi"><span>Lihat transaksi</span><span>Tandai sudah dicek</span></div></div>
+      <div class="hasil"><div class="atas"><span>Antrean · besok</span><em>Dibantu AI</em></div><b class="j">Padat pukul 09.00–10.00</b><p>Perkiraan dari pola 8 minggu terakhir. Pertimbangkan tambah satu petugas pendaftaran.</p><div class="aksi"><span>Lihat perkiraan</span></div></div>
+      <div class="hasil"><div class="atas"><span>Laporan · Oktober</span><em>Dibantu AI</em></div><b class="j">Laporan bulanan siap</b><p>412 kunjungan, 10 penyakit terbanyak, pemakaian obat, dan kas. Disusun dari data bulan ini.</p><div class="aksi"><span>Buka laporan</span><span>Kirim ke yayasan</span></div></div>
+    </div>
+  </div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<!-- I -->
+<section class="varian tengah" id="i">
+  <span class="lbl">Dibantu AI</span>
+  <h2>AI menyiapkan, Anda yang memutuskan.</h2>
+  <p class="sub">Dari data klinik Anda sendiri. Tiap usulan ada alasannya.</p>
+  <div class="i-grid" style="text-align:left">
+    <div class="i-k"><h3>Stok obat</h3><p>Usulan pesanan bulanan, lengkap dengan alasan.</p><div class="hasil"><div class="atas"><span>November</span><em>Dibantu AI</em></div><b class="j">6 obat perlu dipesan</b><p>Parasetamol 300 tablet, kasus demam diperkirakan naik.</p></div></div>
+    <div class="i-k"><h3>Kas</h3><p>Yang janggal ditandai untuk dicek pemilik.</p><div class="hasil"><div class="atas"><span>Hari ini</span><em>Dibantu AI</em></div><b class="j">1 transaksi perlu dicek</b><p>Laci kurang Rp 25.000 setelah pembatalan 11.40.</p></div></div>
+    <div class="i-k"><h3>Antrean</h3><p>Jam padat diperkirakan sebelum terjadi.</p><div class="hasil"><div class="atas"><span>Besok</span><em>Dibantu AI</em></div><b class="j">Padat 09.00–10.00</b><p>Dari pola kunjungan 8 minggu terakhir.</p></div></div>
+    <div class="i-k"><h3>Laporan</h3><p>Disusun otomatis setiap akhir bulan.</p><div class="hasil"><div class="atas"><span>Oktober</span><em>Dibantu AI</em></div><b class="j">Laporan bulanan siap</b><p>Tinggal periksa dan kirim ke yayasan.</p></div></div>
+  </div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<!-- J -->
+<section class="varian" id="j">
+  <div class="tengah">
+    <span class="lbl">Dibantu AI</span>
+    <h2>Satu hari di klinik, dibantu AI.</h2>
+    <p class="sub">Yang biasanya dihitung manual, sudah disiapkan saat Anda butuh.</p>
+  </div>
+  <div class="j-jalur" tabindex="0" aria-label="Contoh satu hari, geser untuk melihat">
+    <div class="j-k"><div class="j-jam">07.30 · Buka klinik</div><div class="hasil"><div class="atas"><span>Stok obat</span><em>Dibantu AI</em></div><b class="j">6 obat perlu dipesan</b><p>Usulan pesanan siap, alasan tertulis di tiap obat.</p><div class="aksi"><span>Tinjau usulan</span></div></div></div>
+    <div class="j-k"><div class="j-jam">09.00 · Antrean</div><div class="hasil"><div class="atas"><span>Antrean</span><em>Dibantu AI</em></div><b class="j">Padat sampai 10.00</b><p>Sudah diperkirakan kemarin, petugas pendaftaran ditambah.</p></div></div>
+    <div class="j-k"><div class="j-jam">13.00 · Tutup kasir siang</div><div class="hasil"><div class="atas"><span>Kas</span><em>Dibantu AI</em></div><b class="j">1 transaksi perlu dicek</b><p>Laci kurang Rp 25.000 setelah pembatalan 11.40.</p><div class="aksi"><span>Lihat transaksi</span></div></div></div>
+    <div class="j-k"><div class="j-jam">16.00 · Akhir bulan</div><div class="hasil"><div class="atas"><span>Laporan</span><em>Dibantu AI</em></div><b class="j">Laporan Oktober siap</b><p>Tinggal periksa dan kirim ke yayasan.</p><div class="aksi"><span>Buka laporan</span></div></div></div>
+  </div>
+  <div class="j-titik" role="group" aria-label="Pilih waktu"><button aria-label="07.30" aria-current="true"></button><button aria-label="09.00"></button><button aria-label="13.00"></button><button aria-label="16.00"></button></div>
+  <p class="jujur tengah">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<script>
+const tenang=matchMedia('(prefers-reduced-motion:reduce)').matches, JEDA_MS=5000;
+document.querySelectorAll('.pilih [data-v]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.pilih [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.varian').forEach(v=>v.classList.toggle('aktif',v.id===b.dataset.v));
+});
+// H: tab berganti otomatis, berhenti saat dipilih manual
+const tab=[...document.querySelectorAll('#h [role=tab]')], panel=[...document.querySelectorAll('#h .hasil')];
+let hKe=0, hJalan=!tenang;
+const pilihH=i=>{hKe=i;tab.forEach((t,k)=>t.setAttribute('aria-selected',k===i));panel.forEach((p,k)=>p.classList.toggle('on',k===i))};
+tab.forEach((t,i)=>t.onclick=()=>{hJalan=false;pilihH(i)});
+// J: geser otomatis, titik mengikuti
+const jalur=document.querySelector('.j-jalur'), kartu=[...jalur.children], titik=[...document.querySelectorAll('.j-titik button')];
+let jKe=0, jJalan=!tenang;
+const pilihJ=i=>{jKe=i;jalur.scrollTo({left:kartu[i].offsetLeft-jalur.offsetLeft,behavior:tenang?'auto':'smooth'});titik.forEach((t,k)=>t.setAttribute('aria-current',k===i))};
+titik.forEach((t,i)=>t.onclick=()=>{jJalan=false;pilihJ(i)});
+jalur.addEventListener('pointerdown',()=>jJalan=false);
+setInterval(()=>{if(hJalan)pilihH((hKe+1)%tab.length);if(jJalan&&document.querySelector('#j.aktif'))pilihJ((jKe+1)%kartu.length)},JEDA_MS);
+</script>
+</body>
+</html>

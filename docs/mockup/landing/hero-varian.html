@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEDIA · Pilihan hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1E36;--muted:#4A5A72;--primary:#1F6FEB;--primary-deep:#1553B8;--teal:#0E7369;--line:#E3EAF4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:#F4F7FB;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0}
+
+/* pemilih varian (khusus mockup) */
+.pilih{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#0F1E36;color:#fff;font-size:14px}
+.pilih button{padding:8px 14px;border-radius:999px;background:#24344F;color:#fff;font-weight:600;font-size:14px;min-height:40px}
+.pilih button[aria-pressed=true]{background:#fff;color:#0F1E36}
+.varian{display:none}.varian.aktif{display:block}
+
+/* bagian bersama */
+.bingkai{padding:16px}
+.panggung{position:relative;overflow:hidden;border-radius:28px;min-height:calc(100vh - 92px);padding:20px 20px 0}
+.nav{position:relative;z-index:3;display:flex;align-items:center;gap:24px;max-width:1040px;margin:0 auto;padding:10px 10px 10px 20px;border-radius:999px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px -12px rgba(15,30,54,.18)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--primary);display:grid;place-items:center}
+.logo i::after{content:"";width:10px;height:10px;border-radius:3px;background:#fff}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0 auto;font-size:15px;font-weight:500;color:var(--muted)}
+.nav .tb{padding:11px 20px;border-radius:999px;font-weight:700;font-size:15px;background:var(--ink);color:#fff}
+.isi{position:relative;z-index:2;text-align:center;max-width:860px;margin:0 auto;padding:72px 0 44px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;font-size:14px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.chip b{display:inline-block;padding:3px 9px;border-radius:999px;background:#E2F3F1;color:var(--teal);font-size:13px}
+h1{font-size:clamp(40px,6.4vw,72px);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:22px 0 18px}
+.sub{font-size:clamp(17px,1.7vw,20px);line-height:1.55;color:var(--muted);max-width:600px;margin:0 auto}
+.aksi{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btn{min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:8px}
+.btn-gelap{background:var(--ink);color:#fff;box-shadow:0 10px 24px -10px rgba(15,30,54,.5)}
+.btn-putih{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-biru{background:var(--primary);color:#fff;box-shadow:0 12px 28px -10px rgba(31,111,235,.6)}
+.catatan{margin-top:14px;font-size:14px;color:var(--muted)}
+
+/* layar aplikasi SEDIA (contoh) */
+.app{width:100%;max-width:1040px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 80px -30px rgba(15,30,54,.35);overflow:hidden;text-align:left}
+.app-top{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:#FAFCFF}
+.app-top span{width:10px;height:10px;border-radius:50%;background:#DDE4EE}
+.app-top em{margin-left:12px;font-style:normal;font-size:12px;color:var(--muted);background:#EEF3FA;padding:4px 12px;border-radius:999px}
+.pita{background:#FFF2D9;color:#6B4200;font-size:12px;font-weight:600;padding:5px 16px}
+.app-body{display:grid;grid-template-columns:180px 1fr;min-height:330px}
+.side{border-right:1px solid var(--line);padding:14px 10px;font-size:13px;color:var(--muted)}
+.side p{padding:8px 10px;border-radius:8px;margin-bottom:2px}
+.side p.on{background:#E6F0FF;color:var(--primary-deep);font-weight:700}
+.main{padding:18px 20px}
+.main h3{font-size:17px;font-weight:800}
+.main small{font-size:12px;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi small{display:block}
+.kpi b{font-size:22px;letter-spacing:-.02em}
+.baris2{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.grafik{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.batang{flex:1;display:flex;align-items:flex-end;gap:6px;min-height:90px;margin-top:10px}
+.batang i{flex:1;border-radius:4px 4px 0 0;background:#CFE0FF}
+.batang i.h{background:var(--primary)}
+.ai{border-radius:12px;padding:12px;background:#F1FAF8;border:1px solid #BFE3DE}
+.ai .lbl{font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em}
+.ai p{font-size:14px;font-weight:700;margin:6px 0 4px}
+.ai small{display:block;line-height:1.45}
+.ai u{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--teal);text-decoration:none}
+
+/* A — DentalPro: putih-biru tenang */
+#a .panggung{background:radial-gradient(60% 50% at 15% 0%,#DCE8FF 0%,transparent 70%),radial-gradient(50% 45% at 90% 10%,#FCE7EE 0%,transparent 70%),linear-gradient(#F3F7FF,#fff 75%)}
+#a h1 span{color:#5E6E88}
+
+/* B — Meditech: teal pucat, dasbor miring */
+#b .panggung{background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,transparent 1px 110px),linear-gradient(#CFEDEA,#EAF7F5 55%,#F6FBFA)}
+#b h1 .t{color:var(--teal);display:block}
+#b h1 .ik{display:inline-grid;place-items:center;width:1.25em;height:.82em;border-radius:999px;background:var(--teal);vertical-align:-.06em;margin:0 .15em}
+#b h1 .ik::after{content:"";width:.32em;height:.32em;border-radius:.08em;background:#fff}
+#b .nav .tb{background:#fff;color:var(--ink);border:1px solid var(--line)}
+#b .btn-teal{background:var(--teal);color:#fff;box-shadow:0 12px 28px -12px rgba(14,115,105,.7)}
+#b .miring{perspective:1600px}
+#b .app{transform:rotateX(14deg) rotateZ(-2deg) translateY(10px);transform-origin:50% 0}
+
+/* C — Pexo: biru cerah, judul putih */
+#c .panggung{background:radial-gradient(40% 30% at 50% 0%,rgba(255,255,255,.35),transparent 70%),linear-gradient(#2E7CF0 0%,#4E97F6 45%,#DCEBFF 78%,#F4F7FB 100%)}
+#c .panggung::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 40%,transparent 0 120px,rgba(255,255,255,.18) 121px 122px,transparent 123px),radial-gradient(circle at 88% 40%,transparent 0 120px,rgba(255,255,255,.18) 121px 122px,transparent 123px)}
+#c h1,#c .sub{color:#fff}
+#c .sub{opacity:.92}
+#c .chip{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(6px)}
+#c .chip b{background:#fff;color:var(--teal)}
+#c .btn-putih{border:0;box-shadow:0 14px 30px -12px rgba(10,40,100,.5)}
+#c .tautan{color:#fff;font-weight:700;font-size:16px;min-height:52px;display:inline-flex;align-items:center;background:none;text-decoration:underline;text-underline-offset:4px}
+#c .nav .tb{background:var(--primary);color:#fff}
+
+/* D — NuroAI: pastel, kartu AI di tengah */
+#d .panggung{background:radial-gradient(50% 40% at 50% 85%,#FDE3E3 0%,transparent 70%),linear-gradient(#E3ECFF,#EEF1FF 50%,#FBEFF2)}
+#d .isi{padding-bottom:16px}
+#d .rakit{position:relative;max-width:900px;height:430px;margin:0 auto}
+#d .pusat{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:340px;background:#fff;border-radius:22px;padding:22px;box-shadow:0 30px 60px -28px rgba(30,50,110,.35);text-align:left}
+#d .pusat .bulat{width:44px;height:44px;border-radius:50%;margin:6px auto 14px;background:radial-gradient(circle at 35% 30%,#7FE0D3,#0E7369)}
+#d .pusat h4{text-align:center;font-size:15px;color:var(--muted);font-weight:600;margin-bottom:14px}
+#d .pusat .ai{margin-bottom:10px}
+#d .tanya{display:flex;align-items:center;gap:8px;border:1.5px solid #BFE3DE;border-radius:999px;padding:10px 14px;font-size:13px;color:var(--muted)}
+#d .kecil{position:absolute;width:200px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 20px 40px -24px rgba(30,50,110,.4);text-align:left;font-size:13px}
+#d .kecil small{color:var(--muted);font-size:12px;display:block}
+#d .kecil b{font-size:22px;letter-spacing:-.02em;display:block;margin-top:4px}
+#d .kecil em{font-style:normal;font-size:12px;font-weight:700;color:#1A7239}
+#d .k1{left:20px;top:40px;transform:rotate(-4deg)}
+#d .k2{left:0;top:230px;transform:rotate(3deg)}
+#d .k3{right:20px;top:30px;transform:rotate(4deg)}
+#d .k4{right:0;top:240px;transform:rotate(-3deg)}
+#d .aksi{margin-top:0;padding-bottom:48px}
+#d .btn-gelap{background:#14306B}
+
+/* HP */
+@media (max-width:900px){
+  .nav ul{display:none}.nav{justify-content:space-between}
+  .side{display:none}.app-body{grid-template-columns:1fr}
+  .kpi{grid-template-columns:repeat(2,1fr)}.baris2{grid-template-columns:1fr}
+  .isi{padding:48px 0 32px}
+  #b .app{transform:none}
+  #d .rakit{height:auto}#d .pusat{position:relative;left:auto;top:auto;transform:none;width:100%;max-width:340px;margin:0 auto 24px}
+  #d .kecil{display:none}
+}
+@media (max-width:420px){.bingkai{padding:8px}.panggung{border-radius:20px;padding:12px 12px 0}.nav .tb{padding:10px 14px;font-size:14px}.btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+
+<div class="pilih" role="group" aria-label="Pilih varian hero">
+  <span>Varian hero:</span>
+  <button aria-pressed="true" data-v="a">A · Putih-biru tenang</button>
+  <button aria-pressed="false" data-v="b">B · Teal kesehatan</button>
+  <button aria-pressed="false" data-v="c">C · Biru cerah</button>
+  <button aria-pressed="false" data-v="d">D · Pastel, kartu AI</button>
+</div>
+
+<template id="layar">
+  <div class="app" aria-label="Contoh layar aplikasi SEDIA">
+    <div class="app-top"><span></span><span></span><span></span><em>sedia.id/beranda</em></div>
+    <div class="pita">Mode data contoh · data ini tidak nyata</div>
+    <div class="app-body">
+      <div class="side"><p class="on">Beranda</p><p>Pendaftaran</p><p>Pemeriksaan</p><p>Obat</p><p>Kasir</p><p>Laporan</p></div>
+      <div class="main">
+        <h3>Selamat pagi, Bu Sari</h3><small>Klinik Pratama Sehat Bersama · Selasa, 18 November</small>
+        <div class="kpi">
+          <div><small>Kunjungan hari ini</small><b>38</b></div>
+          <div><small>Antrean sekarang</small><b>6</b></div>
+          <div><small>Kas hari ini</small><b>Rp 2,4 jt</b></div>
+          <div><small>Perlu dipesan</small><b>6 obat</b></div>
+        </div>
+        <div class="baris2">
+          <div class="grafik"><small>Kunjungan 7 hari terakhir</small><div class="batang"><i style="height:55%"></i><i style="height:70%"></i><i style="height:48%"></i><i style="height:82%"></i><i style="height:64%"></i><i style="height:76%"></i><i class="h" style="height:92%"></i></div></div>
+          <div class="ai"><span class="lbl">Hasil AI SEDIA</span><p>Usulan pesanan minggu ini: 6 obat</p><small>Dihitung dari pemakaian 8 minggu terakhir. Bisa keliru, periksa sebelum memutuskan.</small><u>Lihat alasannya</u></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- A -->
+<section class="varian aktif" id="a"><div class="bingkai"><div class="panggung">
+  <nav class="nav"><span class="logo"><i></i>SEDIA</span><ul><li>Fitur</li><li>Harga</li><li>Tanya jawab</li></ul><button class="tb">Gabung daftar tunggu</button></nav>
+  <div class="isi">
+    <span class="chip"><b>Baru</b>Untuk klinik pratama, UKK, dan pos kesehatan</span>
+    <h1>SIM klinik lengkap,<br><span>dibantu AI.</span></h1>
+    <p class="sub">Pendaftaran sampai laporan dalam satu aplikasi. AI membantu menghitung stok, kas, dan laporan.</p>
+    <div class="aksi"><button class="btn btn-putih">Coba sekarang</button><button class="btn btn-biru">Gabung daftar tunggu</button></div>
+  </div>
+  <div class="slot"></div>
+</div></div></section>
+
+<!-- B -->
+<section class="varian" id="b"><div class="bingkai"><div class="panggung">
+  <nav class="nav"><span class="logo"><i></i>SEDIA</span><ul><li>Fitur</li><li>Harga</li><li>Tanya jawab</li></ul><button class="tb">Gabung daftar tunggu</button></nav>
+  <div class="isi">
+    <h1>SIM klinik <span class="ik" aria-hidden="true"></span> lengkap,<span class="t">dibantu AI.</span></h1>
+    <p class="sub">Pendaftaran, pemeriksaan, obat, kasir, sampai laporan dalam satu aplikasi.</p>
+    <div class="aksi"><button class="btn btn-teal">Gabung daftar tunggu</button><button class="btn btn-putih">Coba sekarang</button></div>
+  </div>
+  <div class="miring"><div class="slot"></div></div>
+</div></div></section>
+
+<!-- C -->
+<section class="varian" id="c"><div class="bingkai"><div class="panggung">
+  <nav class="nav"><span class="logo"><i></i>SEDIA</span><ul><li>Fitur</li><li>Harga</li><li>Tanya jawab</li></ul><button class="tb">Gabung daftar tunggu</button></nav>
+  <div class="isi">
+    <span class="chip"><b>AI</b>SIM klinik generasi baru</span>
+    <h1>SIM klinik lengkap,<br>dibantu AI.</h1>
+    <p class="sub">Pendaftaran sampai laporan dalam satu aplikasi. AI membantu menghitung stok, kas, dan laporan.</p>
+    <div class="aksi"><button class="btn btn-putih">Gabung daftar tunggu</button><button class="tautan">Coba sekarang</button></div>
+  </div>
+  <div class="slot"></div>
+</div></div></section>
+
+<!-- D -->
+<section class="varian" id="d"><div class="bingkai"><div class="panggung">
+  <nav class="nav"><span class="logo"><i></i>SEDIA</span><ul><li>Fitur</li><li>Harga</li><li>Tanya jawab</li></ul><button class="tb">Gabung daftar tunggu</button></nav>
+  <div class="isi">
+    <h1>SIM klinik lengkap,<br>dibantu AI.</h1>
+    <p class="sub">Pendaftaran sampai laporan dalam satu aplikasi. AI membantu menghitung stok, kas, dan laporan.</p>
+  </div>
+  <div class="rakit">
+    <div class="kecil k1"><small>Kunjungan hari ini</small><b>38</b><em>+6 dari kemarin</em></div>
+    <div class="kecil k2"><small>Laporan Oktober</small><b>Siap</b><em>Tinggal unduh</em></div>
+    <div class="pusat">
+      <div class="bulat" aria-hidden="true"></div>
+      <h4>Ringkasan pagi ini</h4>
+      <div class="ai"><span class="lbl">Hasil AI SEDIA</span><p>Usulan pesanan minggu ini: 6 obat</p><small>Bisa keliru, periksa sebelum memutuskan.</small></div>
+      <div class="tanya">Tanya: berapa kunjungan bulan ini?</div>
+    </div>
+    <div class="kecil k3"><small>Kas hari ini</small><b>Rp 2,4 jt</b><em>Cocok dengan catatan</em></div>
+    <div class="kecil k4"><small>Antrean sekarang</small><b>6 pasien</b><em>Perkiraan 25 menit</em></div>
+  </div>
+  <div class="aksi"><button class="btn btn-gelap">Gabung daftar tunggu</button><button class="btn btn-putih">Coba sekarang</button></div>
+</div></div></section>
+
+<script>
+const layar=document.getElementById('layar');
+document.querySelectorAll('.slot').forEach(s=>s.replaceWith(layar.content.cloneNode(true)));
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.varian').forEach(v=>v.classList.toggle('aktif',v.id===b.dataset.v));
+});
+</script>
+</body>
+</html>

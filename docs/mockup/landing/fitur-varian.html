@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEDIA · Pilihan bagian fitur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14233A;--muted:#4A5A72;--primary:#1F6FEB;--ink2:#1553B8;--tint:#E6F0FF;--teal:#0E7369;--line:#E1E8F2;--ok:#1A7239;--okt:#E3F3E8;--warn:#8A5300;--warnt:#FFF2D9;--bad:#B3261E;--badt:#FCE8E6;--shadow:0 10px 20px rgba(15,30,54,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F3F9FF,#fff 400px);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;text-align:left}
+.pilih{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#0F1E36;color:#fff;font-size:14px}
+.pilih button{padding:8px 14px;border-radius:999px;background:#24344F;color:#fff;font-weight:600;min-height:40px}
+.pilih button[aria-pressed=true]{background:#fff;color:#0F1E36}
+.varian{display:none;max-width:1080px;margin:0 auto;padding:88px 20px}.varian.aktif{display:block}
+.kepala{max-width:720px;margin:0 auto 44px;text-align:center}
+.lbl{display:inline-flex;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid #D6E2F3;color:var(--ink2);font-size:13px;font-weight:800}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-.03em;font-weight:800;margin:16px 0 12px}
+h2 span{color:#6B7A90}
+.sub{font-size:18px;line-height:1.55;color:var(--muted)}
+
+/* jendela aplikasi (dipakai semua varian) */
+.win{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);text-align:left}
+.win-top{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);background:#F7FAFE}
+.win-top i{width:10px;height:10px;border-radius:50%;background:#DDE4EE}
+.win-top em{margin:0 auto;font-style:normal;font-size:13px;color:var(--muted);background:#EEF3FA;padding:3px 14px;border-radius:999px}
+.panel{padding:8px 18px 14px}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EEF2F8;font-size:15px}
+.baris:first-child{border-top:0}
+.baris .m{color:var(--muted)}
+.baris b{font-variant-numeric:tabular-nums}
+.bd{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.b-biru{background:var(--tint);color:var(--ink2)}.b-kuning{background:var(--warnt);color:var(--warn)}.b-merah{background:var(--badt);color:var(--bad)}.b-hijau{background:var(--okt);color:var(--ok)}.b-abu{background:#ECEFF2;color:#4A5663}
+
+.no{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--tint);color:var(--ink2);font-weight:800;font-size:15px;flex:none}
+
+/* Q — langkah di atas, satu layar besar di bawah */
+.q-langkah{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;position:relative;margin-bottom:36px}
+.q-langkah::before{content:"";position:absolute;left:7%;right:7%;top:17px;border-top:2px dashed #C3D5F0}
+.q-langkah button{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;font-weight:700;font-size:14.5px;line-height:1.3;padding:0 2px}
+.q-langkah .no{background:#fff;border:2px solid #C9D8EE;color:var(--muted);transition:.25s}
+.q-langkah [aria-selected=true] .no{background:var(--primary);border-color:var(--primary);color:#fff}
+.q-langkah [aria-selected=true]{color:var(--ink2)}
+.q-isi{display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center}
+.q-isi h3{font-size:28px;line-height:1.2;letter-spacing:-.02em}
+.q-isi p{font-size:18px;line-height:1.55;color:var(--muted);margin-top:10px}
+.q-isi .manfaat{margin-top:18px;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:16px;font-weight:600}
+
+/* R — kartu modul, tiap kartu ada cuplikan layar */
+.r-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.r-k{padding:22px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+.r-k h3{font-size:20px;letter-spacing:-.01em;display:flex;gap:10px;align-items:center}
+.r-k>p{font-size:16px;line-height:1.5;color:var(--muted)}
+.r-k .cuplik{margin-top:auto;padding-top:14px}
+.r-k .cuplik>div{border:1px solid var(--line);border-radius:14px;background:#F7FAFE;padding:2px 14px}
+.r-k .baris{padding:9px 0;font-size:14.5px}
+
+/* S — geser otomatis */
+.s-jalur{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 18px}
+.s-jalur::-webkit-scrollbar{display:none}
+.s-slide{flex:0 0 min(560px,86%);scroll-snap-align:center}
+.s-slide .cap{display:flex;gap:12px;align-items:flex-start;margin-top:16px}
+.s-slide .cap b{display:block;font-size:20px}
+.s-slide .cap span{font-size:16px;color:var(--muted)}
+.s-nav{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px}
+.s-nav button{width:10px;height:10px;border-radius:50%;background:#C9D8EE;padding:0}
+.s-nav button[aria-current=true]{width:28px;border-radius:999px;background:var(--primary)}
+
+/* T — bento penuh, tanpa pill */
+.t-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(250px,auto);gap:16px}
+.t-k{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:18px;padding:26px;border-radius:32px;background:#fff;border:1px solid var(--line);opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.t-k.tampil{opacity:1;transform:none}
+.t-k h3{font-size:clamp(20px,2vw,26px);line-height:1.2;letter-spacing:-.02em;font-weight:800}
+.t-k h3 span{color:#6B7A90;font-weight:700}
+.t-antre{grid-column:span 2;grid-row:span 2;background:linear-gradient(180deg,#EEF5FF,#fff 70%)}
+.t-kasir{grid-column:span 2;background:#F4F7FB}
+.t-stok{grid-column:span 2}
+.t-lapor{background:#0F1E36;border-color:#0F1E36;color:#fff}
+.t-lapor h3 span{color:#A9B7CC}
+.t-lapor .t-angka small{color:#A9B7CC}
+.t-periksa,.t-resep{background:#F4F7FB}
+.t-angka{margin-top:auto}
+.t-angka b{display:block;font-size:clamp(36px,4.2vw,56px);line-height:1;letter-spacing:-.04em;font-weight:800}
+.t-angka small{display:block;margin-top:8px;font-size:15px;color:var(--muted)}
+.t-uangb b{font-size:clamp(26px,2.9vw,38px)!important;white-space:nowrap}
+.t-antre .t-angka b{display:inline}
+.t-antre .t-angka{font-size:22px;font-weight:800}
+.t-daftar{list-style:none;display:grid;gap:4px}
+.t-daftar li{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #DCE7F7;font-size:17px}
+.t-daftar li:first-child{border-top:0}
+.t-daftar em{margin-left:auto;font-style:normal;font-size:15px;color:var(--muted)}
+.d{width:10px;height:10px;border-radius:50%;flex:none}
+.d.biru{background:var(--primary)}.d.kuning{background:#C98A1B}.d.abu{background:#9AA7B8}
+.t-ketik{margin-top:auto;font-size:15px;color:var(--muted)}
+.t-ketik::before{content:"Cari: ";font-weight:600}
+.t-ketik b{display:block;margin-top:6px;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.02em;color:var(--ink2)}
+.t-ganti{margin-top:auto;display:grid;gap:4px;font-size:16px;color:var(--muted)}
+.t-ganti s{text-decoration-thickness:2px}
+.t-ganti b{font-size:clamp(22px,2.4vw,28px);line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+.t-bagi{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.t-bagi small{display:block;font-size:15px;color:var(--muted)}
+.t-bagi b{display:block;margin-top:6px;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.03em;white-space:nowrap}
+.hijau{color:var(--ok)}.merah{color:var(--bad)}.kuning{color:var(--warn)}
+.t-batang{list-style:none;margin-top:auto;display:grid;gap:14px}
+.t-batang li{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;font-size:16px}
+.t-batang i{height:8px;border-radius:8px;background:#E3EAF4;position:relative}
+.t-batang i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:8px;background:var(--primary);transform-origin:left;transform:scaleX(0);transition:transform 1s .3s}
+.t-k.tampil .t-batang i::after{transform:scaleX(1)}
+.t-batang em{font-style:normal;font-weight:700;font-size:15px}
+@media (max-width:980px){.t-grid{grid-template-columns:repeat(2,1fr)}.t-antre{grid-row:auto}}
+@media (max-width:620px){.t-grid{grid-template-columns:1fr}.t-antre,.t-kasir,.t-stok{grid-column:auto}.t-k{padding:24px;border-radius:26px}.t-bagi{grid-template-columns:1fr}.t-batang li{grid-template-columns:1fr auto}.t-batang i{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){.t-k{opacity:1;transform:none;transition:none}.t-batang i::after{transform:none;transition:none}}
+/* U — tangkapan halaman aplikasi asli yang diperkecil, terpotong di tepi kotak */
+.u-grid{grid-auto-rows:auto;gap:14px}
+.u-grid .t-k{padding:22px 22px 0;gap:12px;border-radius:26px}
+.u-grid .t-k h3{font-size:clamp(17px,1.6vw,20px)}
+.u-grid .t-uang{grid-column:span 2}
+.thumb{margin-top:auto;height:var(--h);overflow:hidden;position:relative;margin-inline:-22px;padding-left:22px}
+.thumb .rp{width:1000px;transform:scale(var(--s));transform-origin:0 0;border-radius:18px 0 0 0}
+.thumb::after{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(transparent,#fff);pointer-events:none}
+.t-periksa .thumb::after,.t-resep .thumb::after{background:linear-gradient(transparent,#F4F7FB)}
+.t-kasir .thumb::after{background:linear-gradient(transparent,#F4F7FB)}
+.rp{display:grid;grid-template-columns:200px 1fr;background:#EDF4FF;color:#14233A;font:400 14px/22px Manrope,"Segoe UI",system-ui,sans-serif;border:1px solid #D6E4F8;text-align:left}
+.rp .side{background:#fff;border-right:1px solid #E1E8F2;padding:16px 12px}
+.rp .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 16px;border-bottom:1px solid #E1E8F2;margin-bottom:12px}
+.rp .mark{width:32px;height:32px;border-radius:10px;background:#1F6FEB;color:#fff;display:grid;place-items:center;font-weight:600}
+.rp .brand b{font-size:16px}.rp .brand small{display:block;color:#516178;font-size:12px;line-height:16px}
+.rp .sep{font-size:12px;color:#516178;padding:12px 10px 4px}
+.rp .nv{display:flex;align-items:center;gap:10px;border-radius:12px;padding:8px 10px;margin:1px 0;min-height:40px}
+.rp .nv.on{background:#E6F0FF;color:#1F6FEB;font-weight:600}
+.rp .ib{width:30px;height:30px;border-radius:50%;background:#EEF3FA;flex:none}
+.rp .nv.on .ib{background:#1F6FEB}
+.rp .main{padding:22px 24px;display:grid;gap:16px;align-content:start}
+.rp .ph{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:16px;background:linear-gradient(120deg,#1F6FEB 0%,#2D8CF0 55%,#2FA8F5 100%);border-radius:22px;padding:20px 24px;color:#fff;box-shadow:0 8px 24px rgba(31,111,235,.25)}
+.rp .ph::before,.rp .ph::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.rp .ph::before{width:180px;height:180px;right:-40px;top:-70px}.rp .ph::after{width:110px;height:110px;right:140px;bottom:-60px;background:rgba(255,255,255,.1)}
+.rp .ph>*{position:relative;z-index:1}
+.rp .ph h1{margin:0;font-size:24px;line-height:32px;font-weight:700}.rp .ph p{margin:0;color:rgba(255,255,255,.92)}
+.rp .card{background:#fff;border:1px solid #D6E4F8;border-radius:22px;padding:18px;box-shadow:0 1px 2px rgba(20,50,100,.04),0 4px 16px rgba(20,50,100,.06)}
+.rp .card h2{margin:0 0 4px;font-size:18px;line-height:26px;font-weight:600}.rp .card h3{margin:0 0 6px;font-size:15px;line-height:22px;font-weight:600}
+.rp .small{font-size:12px;line-height:18px}.rp .muted{color:#516178}
+.rp .metric{font-size:26px;line-height:32px;font-weight:700}.rp .big{font-size:32px;line-height:40px;font-weight:700;color:#1553B8}
+.rp .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.rp .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.rp .dua{display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start}
+.rp .between{display:flex;justify-content:space-between;gap:12px}
+.rp .num,.rp .code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.rp .code{font-size:12px;background:#EEF3FA;border-radius:6px;padding:1px 6px}
+.rp .chip{display:inline-block;font-size:12px;line-height:18px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.rp .c-ok{background:#E3F3E8;color:#1A7239}.rp .c-warn{background:#FFF2D9;color:#8A5300}.rp .c-info{background:#E6F0FF;color:#1F6FEB}
+.rp .lst{padding:12px}.rp .lrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px}
+.rp .lrow.on{background:#E6F0FF}.rp .lrow .chip{margin-left:auto}.rp .lrow .no{font-weight:700;color:#1553B8;white-space:nowrap}
+.rp .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin-top:10px}.rp .kv>div:nth-child(odd){color:#516178}
+.rp .aks{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.rp .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #C9D5E5;background:#fff;border-radius:12px;padding:8px 16px;min-height:40px;font-weight:600;white-space:nowrap}
+.rp .btn.sm{padding:3px 10px;min-height:32px;font-size:13px;border-radius:999px}.rp .btn.pri{background:#1F6FEB;border-color:#1F6FEB;color:#fff}
+.rp .btn.sel{background:#E6F0FF;border-color:#1F6FEB;color:#1F6FEB}
+.rp .row{display:flex;gap:8px;flex-wrap:wrap}
+.rp label{display:block;font-size:12px;color:#516178}.rp .g5 i{display:block;font-style:normal;border:1px solid #8A9AB0;border-radius:12px;padding:7px 10px;margin-top:4px;background:#fff}
+.rp .hd{padding:8px 12px;border-radius:12px;background:#E6F0FF}
+.rp table{width:100%;border-collapse:collapse;margin-top:8px}
+.rp th{background:#EEF3FA;text-align:left;font-size:12px;line-height:16px;font-weight:500;color:#516178;padding:8px 12px;border-bottom:1px solid #E1E8F2}
+.rp td{padding:9px 12px;border-bottom:1px solid #E1E8F2;vertical-align:top}.rp tr:last-child td{border-bottom:0}
+.rp .r{text-align:right}
+.rp .tbl{border:1px solid #D6E4F8;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(20,50,100,.04),0 4px 16px rgba(20,50,100,.06)}.rp .tbl table{margin:0}
+.rp .tabs{display:flex;gap:6px}.rp .tabs span{padding:6px 14px;border-radius:999px;border:1px solid #C9D5E5;background:#fff;font-weight:600}.rp .tabs .on{background:#E6F0FF;border-color:#1F6FEB;color:#1F6FEB}
+@media (max-width:860px){
+  .varian{padding:56px 16px}
+  .q-langkah{display:flex;overflow-x:auto;scrollbar-width:none;gap:14px;padding-bottom:6px}.q-langkah::before{display:none}
+  .q-langkah button{flex:0 0 96px}
+  .q-isi{grid-template-columns:1fr;gap:24px}
+  .r-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="pilih" role="group" aria-label="Pilih varian bagian fitur">
+  <span>Bagian fitur:</span>
+  <button aria-pressed="true" data-v="q">Q · Langkah + satu layar</button>
+  <button aria-pressed="false" data-v="r">R · Enam kartu modul</button>
+  <button aria-pressed="false" data-v="s">S · Geser otomatis</button>
+  <button aria-pressed="false" data-v="t">T · Bento penuh</button>
+  <button aria-pressed="false" data-v="u">U · Bento + layar aplikasi</button>
+</div>
+
+<template id="judul">
+  <div class="kepala">
+    <span class="lbl">Semua dalam satu sistem</span>
+    <h2>Dari pasien datang <span>sampai laporan bulanan</span></h2>
+    <p class="sub">Data dicatat sekali di tempat kejadian, lalu dipakai langkah berikutnya, termasuk oleh AI. Tidak ada yang diketik ulang.</p>
+  </div>
+</template>
+
+<section class="varian aktif" id="q"><div class="slot-judul"></div>
+  <div class="q-langkah" role="tablist" aria-label="Alur klinik"></div>
+  <div class="q-isi"><div class="q-teks"></div><div class="q-layar" aria-live="polite"></div></div>
+</section>
+
+<section class="varian" id="r"><div class="slot-judul"></div><div class="r-grid"></div></section>
+
+<section class="varian" id="s"><div class="slot-judul"></div>
+  <div class="s-jalur" tabindex="0" aria-label="Alur klinik, geser untuk melihat"></div>
+  <div class="s-nav" role="group" aria-label="Pilih langkah"></div>
+</section>
+
+<section class="varian" id="t"><div class="slot-judul"></div>
+  <div class="t-grid">
+    <article class="t-k t-antre"><h3>Pendaftaran &amp; antrean. <span>Pasien lama ketemu dalam hitungan detik, nomor tidak bisa mundur.</span></h3>
+      <ul class="t-daftar"><li><i class="d biru"></i><b>A-014</b> Ahmad Fauzi<em>Diperiksa</em></li><li><i class="d kuning"></i><b>A-015</b> Siti Rahma<em>Menunggu</em></li><li><i class="d abu"></i><b>A-016</b> Dimas Arya<em>Batal, alasan tercatat</em></li><li><i class="d kuning"></i><b>A-017</b> Nur Aini<em>Menunggu</em></li></ul>
+      <p class="t-angka"><b>12</b> menit<small>lama tunggu rata-rata hari ini</small></p></article>
+    <article class="t-k t-periksa"><h3>Pemeriksaan. <span>Ketik "maag", kode ketemu.</span></h3>
+      <p class="t-ketik">maag<b>K29 Gastritis</b></p></article>
+    <article class="t-k t-resep"><h3>Resep &amp; obat. <span>Stok kurang, muncul pengganti.</span></h3>
+      <p class="t-ganti"><s>Omeprazol 20 mg</s><b>Lansoprazol 30 mg</b></p></article>
+    <article class="t-k t-kasir"><h3>Kasir. <span>Tagihan terbentuk sendiri, dibagi penjamin dan pasien.</span></h3>
+      <div class="t-bagi"><div><small>Pemeriksaan + obat</small><b>Rp 63.000</b></div><div><small>Ditanggung yayasan</small><b>Rp 63.000</b></div><div><small>Dibayar pasien</small><b class="hijau">Rp 0</b></div></div></article>
+    <article class="t-k t-stok"><h3>Stok &amp; pesanan. <span>Peringatan 90, 60, dan 30 hari sebelum kedaluwarsa. Pesanan disetujui dari HP.</span></h3>
+      <ul class="t-batang"><li><span>Amoksisilin 500 mg</span><i style="--w:12%"></i><em class="merah">Habis dalam 5 hari</em></li><li><span>Parasetamol 500 mg</span><i style="--w:34%"></i><em class="kuning">Hampir habis</em></li><li><span>Antasida tablet</span><i style="--w:82%"></i><em class="hijau">Aman</em></li></ul></article>
+    <article class="t-k t-uang"><h3>Uang &amp; LPJ. <span>Tersusun dari catatan harian.</span></h3>
+      <p class="t-angka t-uangb"><b>Rp 972.700</b><small>sisa dana Oktober, dari Rp 6.000.000</small></p></article>
+    <article class="t-k t-lapor"><h3>Laporan. <span>Tinggal periksa dan kirim ke yayasan.</span></h3>
+      <p class="t-angka"><b>412</b><small>kunjungan Oktober</small></p></article>
+  </div>
+</section>
+
+<section class="varian" id="u"><div class="slot-judul"></div>
+  <div class="t-grid u-grid">
+    <article class="t-k t-antre"><h3>Pendaftaran &amp; antrean. <span>Pasien lama ketemu dalam hitungan detik, nomor tidak bisa mundur.</span></h3><div class="thumb" style="--s:0.62;--h:340px"><div class="rp"><div class="side"><div class="brand"><span class="mark">S</span><div><b>SEDIA</b><small>Klinik Sehat Contoh</small></div></div><div class="sep">Sering dipakai</div><div class="nv"><span class="ib"></span>Hari ini</div><div class="nv on"><span class="ib"></span>Antrean</div><div class="nv"><span class="ib"></span>Pemeriksaan</div><div class="nv"><span class="ib"></span>Resep</div><div class="nv"><span class="ib"></span>Kasir</div><div class="nv"><span class="ib"></span>Stok</div><div class="nv"><span class="ib"></span>Laporan</div></div><div class="main"><div class="ph"><div><h1>Antrean</h1><p>Ruang periksa 1 · dr. Andi Pratama · sisa kuota 18 dari 30</p></div><div></div></div><div class="g4"><div class="card"><div class="small muted">Menunggu</div><div class="metric">4</div></div><div class="card"><div class="small muted">Lama tunggu rata-rata</div><div class="metric">14 mnt</div></div><div class="card"><div class="small muted">Selesai hari ini</div><div class="metric">9</div></div><div class="card"><div class="small muted">Sisa kuota</div><div class="metric">18</div></div></div><div class="dua"><div class="card lst"><div class="lrow on"><span class="num no">A-012</span><span><b>Siti Aminah</b><br><span class="small muted">Berobat · datang 08.41</span></span><span class="chip c-warn">Menunggu</span></div><div class="lrow"><span class="num no">A-013</span><span><b>Joko Susilo</b><br><span class="small muted">Berobat · datang 08.55</span></span><span class="chip c-warn">Menunggu</span></div><div class="lrow"><span class="num no">A-014</span><span><b>Budi Santoso</b><br><span class="small muted">Kontrol · datang 09.02</span></span><span class="chip c-warn">Menunggu</span></div><div class="lrow"><span class="num no">A-015</span><span><b>Nurul Hidayah</b><br><span class="small muted">Surat sehat · datang 09.10</span></span><span class="chip c-warn">Menunggu</span></div><div class="lrow"><span class="num no">A-011</span><span><b>Ahmad Fauzi</b><br><span class="small muted">Berobat · datang 08.20</span></span><span class="chip c-info">Diperiksa</span></div></div><div class="card"><div class="small muted">Nomor antrean</div><div class="big">A-012</div><div class="kv"><div>Pasien</div><div><b>Siti Aminah</b></div><div>Keperluan</div><div>Berobat</div><div>Penjamin</div><div>Pondok Al-Hikmah</div><div>Datang</div><div class="num">08.41</div></div><div class="aks"><span class="btn">Batalkan</span><span class="btn">Lewati</span><span class="btn pri">Panggil</span></div></div></div></div></div></div></article>
+    <article class="t-k t-periksa"><h3>Pemeriksaan. <span>Pilih gejala, kode ikut tersimpan.</span></h3><div class="thumb" style="--s:0.4;--h:150px"><div class="rp"><div class="side"><div class="brand"><span class="mark">S</span><div><b>SEDIA</b><small>Klinik Sehat Contoh</small></div></div><div class="sep">Sering dipakai</div><div class="nv"><span class="ib"></span>Hari ini</div><div class="nv"><span class="ib"></span>Antrean</div><div class="nv on"><span class="ib"></span>Pemeriksaan</div><div class="nv"><span class="ib"></span>Resep</div><div class="nv"><span class="ib"></span>Kasir</div><div class="nv"><span class="ib"></span>Stok</div><div class="nv"><span class="ib"></span>Laporan</div></div><div class="main"><div class="ph"><div><h1>Pemeriksaan</h1><p>Siti Aminah · <span class="code">RM-08-0977</span> · 21 th · Pondok Pesantren Al-Hikmah</p></div><div></div></div><div class="card"><h3>Tanda vital</h3><div class="g5"><div><label>Tekanan darah</label><i>110/70</i></div><div><label>Nadi /menit</label><i>84</i></div><div><label>Suhu °C</label><i>36,8</i></div><div><label>Napas /menit</label><i>18</i></div><div><label>Berat kg</label><i>49</i></div></div></div><div class="card"><h3>Keluhan utama</h3><div class="row"><span class="btn sm sel">nyeri ulu hati <span class="code">R10.1</span></span><span class="btn sm sel">mual <span class="code">R11</span></span><span class="btn sm">batuk <span class="code">R05</span></span><span class="btn sm">demam <span class="code">R50.9</span></span></div></div></div></div></div></article>
+    <article class="t-k t-resep"><h3>Resep &amp; obat. <span>Aturan pakai langsung terisi.</span></h3><div class="thumb" style="--s:0.4;--h:150px"><div class="rp"><div class="side"><div class="brand"><span class="mark">S</span><div><b>SEDIA</b><small>Klinik Sehat Contoh</small></div></div><div class="sep">Sering dipakai</div><div class="nv"><span class="ib"></span>Hari ini</div><div class="nv"><span class="ib"></span>Antrean</div><div class="nv"><span class="ib"></span>Pemeriksaan</div><div class="nv on"><span class="ib"></span>Resep</div><div class="nv"><span class="ib"></span>Kasir</div><div class="nv"><span class="ib"></span>Stok</div><div class="nv"><span class="ib"></span>Laporan</div></div><div class="main"><div class="ph"><div><h1>Resep</h1><p>Resep dibuat dari diagnosa, stok dicek saat itu juga</p></div><div></div></div><div class="card"><h3>Diagnosa</h3><div class="hd"><span class="code">K30</span> <b>Dispepsia</b></div></div><div class="tbl"><table><thead><tr><th>Obat</th><th>Jumlah</th><th>Aturan pakai</th><th>Untuk diagnosa</th></tr></thead><tbody><tr><td>Antasida doen</td><td class="num">10</td><td>3×1 kunyah sebelum makan</td><td>K30</td></tr><tr><td>Omeprazol 20 mg</td><td class="num">7</td><td>1×1 pagi sebelum makan</td><td>K30</td></tr></tbody></table></div></div></div></div></article>
+    <article class="t-k t-kasir"><h3>Kasir. <span>Tagihan terbentuk sendiri, dibagi penjamin dan pasien.</span></h3><div class="thumb" style="--s:0.5;--h:165px"><div class="rp"><div class="side"><div class="brand"><span class="mark">S</span><div><b>SEDIA</b><small>Klinik Sehat Contoh</small></div></div><div class="sep">Sering dipakai</div><div class="nv"><span class="ib"></span>Hari ini</div><div class="nv"><span class="ib"></span>Antrean</div><div class="nv"><span class="ib"></span>Pemeriksaan</div><div class="nv"><span class="ib"></span>Resep</div><div class="nv on"><span class="ib"></span>Kasir</div><div class="nv"><span class="ib"></span>Stok</div><div class="nv"><span class="ib"></span>Laporan</div></div><div class="main"><div class="ph"><div><h1>Kasir</h1><p>Tagihan terbentuk otomatis dari pemeriksaan dan obat yang diserahkan. Nominal tidak diketik ulang.</p></div><div></div></div><div class="card"><div class="between"><div><h2>Siti Aminah</h2><div class="small muted"><span class="code">A-012</span> · Pondok Al-Hikmah</div></div><span class="chip c-warn">Menunggu bayar</span></div><table><thead><tr><th>Layanan</th><th class="r">Jml</th><th class="r">Harga</th><th class="r">Ditanggung penjamin</th><th class="r">Dibayar pasien</th></tr></thead><tbody><tr><td>Pemeriksaan umum</td><td class="r num">1</td><td class="r num">Rp 35.000</td><td class="r num">Rp 35.000</td><td class="r num">—</td></tr><tr><td>Antasida doen</td><td class="r num">10</td><td class="r num">Rp 1.200</td><td class="r num">Rp 12.000</td><td class="r num">—</td></tr><tr><td><b>Jumlah</b></td><td></td><td></td><td class="r num"><b>Rp 47.000</b></td><td class="r num"><b>Rp 0</b></td></tr></tbody></table><div class="aks"><span class="btn">Beri diskon</span><span class="btn pri">Catat pembayaran Rp 0</span></div></div></div></div></div></article>
+    <article class="t-k t-stok"><h3>Stok &amp; pesanan. <span>Peringatan 90, 60, dan 30 hari sebelum kedaluwarsa.</span></h3><div class="thumb" style="--s:0.5;--h:165px"><div class="rp"><div class="side"><div class="brand"><span class="mark">S</span><div><b>SEDIA</b><small>Klinik Sehat Contoh</small></div></div><div class="sep">Sering dipakai</div><div class="nv"><span class="ib"></span>Hari ini</div><div class="nv"><span class="ib"></span>Antrean</div><div class="nv"><span class="ib"></span>Pemeriksaan</div><div class="nv"><span class="ib"></span>Resep</div><div class="nv"><span class="ib"></span>Kasir</div><div class="nv on"><span class="ib"></span>Stok</div><div class="nv"><span class="ib"></span>Laporan</div></div><div class="main"><div class="ph"><div><h1>Stok</h1><p>Sisa, pemakaian harian, dan ED per obat</p></div><div></div></div><div class="tabs"><span class="on">Semua</span><span>Hampir habis</span><span>Pakai dulu</span><span>ED ≤ 90 hari</span></div><div class="tbl"><table><thead><tr><th>Obat</th><th class="r">Sisa</th><th class="r">Pemakaian/hari</th><th class="r">Habis dalam</th><th>ED terdekat</th></tr></thead><tbody><tr><td>Parasetamol 500 mg</td><td class="r num">395</td><td class="r num">45</td><td class="r num">9 hari</td><td><span class="chip c-ok">ED 95 hari</span></td></tr><tr><td>Asam mefenamat 500 mg</td><td class="r num">130</td><td class="r num">10</td><td class="r num">13 hari</td><td><span class="chip c-warn">ED 25 hari</span></td></tr><tr><td>Antasida doen</td><td class="r num">300</td><td class="r num">15</td><td class="r num">20 hari</td><td><span class="chip c-ok">Aman</span></td></tr></tbody></table></div></div></div></div></article>
+    <article class="t-k t-uang"><h3>Uang &amp; laporan. <span>Tersusun dari catatan harian, tinggal kirim.</span></h3><div class="thumb" style="--s:0.5;--h:165px"><div class="rp"><div class="side"><div class="brand"><span class="mark">S</span><div><b>SEDIA</b><small>Klinik Sehat Contoh</small></div></div><div class="sep">Sering dipakai</div><div class="nv"><span class="ib"></span>Hari ini</div><div class="nv"><span class="ib"></span>Antrean</div><div class="nv"><span class="ib"></span>Pemeriksaan</div><div class="nv"><span class="ib"></span>Resep</div><div class="nv"><span class="ib"></span>Kasir</div><div class="nv"><span class="ib"></span>Stok</div><div class="nv on"><span class="ib"></span>Laporan</div></div><div class="main"><div class="ph"><div><h1>Laporan</h1><p>Ringkasan pemilik. Semua angka dihitung dari catatan transaksi.</p></div><div></div></div><div class="g4"><div class="card"><div class="small muted">Belanja obat Oktober</div><div class="metric">Rp 4,81 jt</div></div><div class="card"><div class="small muted">Nilai stok sekarang</div><div class="metric">Rp 12,3 jt</div></div><div class="card"><div class="small muted">Kunjungan Oktober</div><div class="metric">412</div></div><div class="card"><div class="small muted">Sisa dana</div><div class="metric">Rp 972.700</div></div></div><div class="card"><h3>Laporan lengkap</h3><div class="row"><span class="btn">Pembelian obat</span><span class="btn">Pemakaian obat</span><span class="btn">10 besar penyakit (ICD-10)</span><span class="btn">Piutang penjamin</span></div></div></div></div></div></article>
+  </div>
+</section>
+
+<script>
+const JEDA_MS=6000, tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bd=(w,t)=>`<span class="bd b-${w}">${t}</span>`;
+const L=(k,v)=>`<div class="baris"><span>${k}</span>${v}</div>`;
+const LM=(k,v)=>`<div class="baris"><span class="m">${k}</span><b>${v}</b></div>`;
+// satu sumber: 7 langkah alur, dipakai ketiga varian
+const LANGKAH=[
+ {n:'Pendaftaran & antrean',s:'Cari pasien lama, ambil nomor',m:'Pasien lama ketemu dalam hitungan detik. Nomor antrean tidak bisa mundur.',url:'Antrean · Ruang periksa 1',
+  b:[L('<b>A-014</b> Ahmad Fauzi',bd('biru','Diperiksa')),L('<b>A-015</b> Siti Rahma',bd('kuning','Menunggu')),L('<b>A-016</b> Dimas Arya',bd('abu','Batal · alasan tercatat')),LM('Lama tunggu rata-rata','12 menit')]},
+ {n:'Pemeriksaan',s:'Keluhan, tanda vital, diagnosa',m:'Ketik "maag", kode ketemu. Tanda vital tersimpan di rekam pasien.',url:'Pemeriksaan · A-014',
+  b:[L('Keluhan','<b>Nyeri ulu hati 3 hari</b>'),L('Tekanan darah','<b>120/80</b>'),L('Diagnosa',bd('biru','K29 Gastritis')),L('Tindakan',bd('hijau','Resep dibuat'))]},
+ {n:'Resep & obat',s:'ED terdekat keluar dulu',m:'Stok kurang, muncul obat pengganti yang sama isinya. Obat dengan ED terdekat dikeluarkan lebih dulu.',url:'Resep · A-014',
+  b:[L('Antasida tablet','<b>3 x 1 · 15 tablet</b>'),L('Omeprazol 20 mg',bd('kuning','Stok kurang')),L('Pengganti, isi sama',bd('hijau','Lansoprazol 30 mg')),LM('Diambil dari batch','ED Mar 2027')]},
+ {n:'Kasir',s:'Tagihan terbentuk sendiri',m:'Tagihan dibagi penjamin dan pasien. Tutup kasir tanpa melihat angka sistem.',url:'Kasir · A-014',
+  b:[LM('Pemeriksaan','Rp 35.000'),LM('Obat','Rp 28.000'),L('Ditanggung penjamin',bd('hijau','Yayasan')),LM('Dibayar pasien','Rp 0')]},
+ {n:'Stok & pesanan',s:'Terima, opname, pesan',m:'Peringatan 90, 60, dan 30 hari sebelum kedaluwarsa. Pesanan bulanan dari AI, disetujui dari HP.',url:'Stok · Hampir habis dan ED',
+  b:[L('Amoksisilin 500 mg',bd('merah','Habis dalam 5 hari')),L('Parasetamol 500 mg',bd('kuning','Hampir habis')),L('Salep Gentamisin',bd('kuning','Perlu dipakai dulu')),L('Antasida tablet',bd('hijau','Aman'))]},
+ {n:'Uang & LPJ',s:'Dana, belanja, talangan',m:'Dana, belanja, dan talangan tersusun dari catatan harian untuk yayasan.',url:'LPJ · Oktober 2026',
+  b:[LM('Dana masuk dari yayasan','Rp 6.000.000'),LM('Belanja obat','Rp 4.812.300'),LM('Talangan perawat, sudah diganti','Rp 215.000'),LM('Sisa dana','Rp 972.700')]},
+ {n:'Laporan',s:'Untuk pemilik dan yayasan',m:'Laporan bulanan tersusun dari data harian. Tinggal periksa dan kirim.',url:'Laporan · Oktober 2026',
+  b:[LM('Kunjungan','412'),L('Penyakit terbanyak','<b>ISPA</b>'),LM('Pemakaian obat','86 jenis'),L('Status',bd('hijau','Siap dikirim'))]}
+];
+const layar=(x,pot)=>`<div class="win"><div class="win-top"><i></i><i></i><i></i><em>${x.url}</em></div><div class="panel">${x.b.slice(0,pot||4).join('')}</div></div>`;
+document.querySelectorAll('.slot-judul').forEach(s=>s.replaceWith(document.getElementById('judul').content.cloneNode(true)));
+
+// Q: langkah memilih layar; berganti otomatis sampai pengunjung memilih sendiri
+const q=document.getElementById('q'), qTab=q.querySelector('.q-langkah');
+qTab.innerHTML=LANGKAH.map((x,i)=>`<button role="tab"><span class="no">${i+1}</span>${x.n}</button>`).join('');
+let qKe=0,qJalan=!tenang;
+const pilihQ=i=>{qKe=i;[...qTab.children].forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+  q.querySelector('.q-teks').innerHTML=`<h3>${LANGKAH[i].n}</h3><p>${LANGKAH[i].m}</p><div class="manfaat">Diketik sekali, dipakai langkah berikutnya.</div>`;
+  q.querySelector('.q-layar').innerHTML=layar(LANGKAH[i])};
+[...qTab.children].forEach((b,i)=>b.onclick=()=>{qJalan=false;pilihQ(i)});pilihQ(0);
+
+// R: enam kartu (Pendaftaran + Pemeriksaan digabung dalam urutan alur: tujuh langkah -> enam kartu)
+const GABUNG=[[0],[1],[2],[3],[4],[5,6]];
+document.querySelector('#r .r-grid').innerHTML=GABUNG.map((g,i)=>{
+  const x=LANGKAH[g[0]],y=g.length>1?LANGKAH[g[1]]:null;
+  return `<div class="r-k"><h3><span class="no">${i+1}</span>${y?'Uang & laporan':x.n}</h3><p>${y?'Dana, belanja, dan talangan tersusun jadi laporan untuk yayasan.':x.s+'.'}</p><div class="cuplik"><div>${x.b.slice(0,3).join('')}</div></div></div>`}).join('');
+
+// S: geser otomatis, titik mengikuti
+const sJ=document.querySelector('#s .s-jalur'), sN=document.querySelector('#s .s-nav');
+sJ.innerHTML=LANGKAH.map((x,i)=>`<div class="s-slide">${layar(x)}<div class="cap"><span class="no">${i+1}</span><div><b>${x.n}</b><span>${x.s}</span></div></div></div>`).join('');
+sN.innerHTML=LANGKAH.map((x,i)=>`<button aria-label="${x.n}"></button>`).join('');
+let sKe=0,sJalan=!tenang;
+const pilihS=i=>{sKe=i;const c=sJ.children[i];sJ.scrollTo({left:sJ.scrollLeft+c.getBoundingClientRect().left-sJ.getBoundingClientRect().left-(sJ.clientWidth-c.clientWidth)/2,behavior:tenang?'auto':'smooth'});[...sN.children].forEach((b,k)=>b.setAttribute('aria-current',k===i))};
+[...sN.children].forEach((b,i)=>b.onclick=()=>{sJalan=false;pilihS(i)});
+sJ.addEventListener('pointerdown',()=>sJalan=false);
+sN.children[0].setAttribute('aria-current',true);
+
+setInterval(()=>{
+  if(qJalan&&q.classList.contains('aktif'))pilihQ((qKe+1)%LANGKAH.length);
+  if(sJalan&&document.getElementById('s').classList.contains('aktif'))pilihS((sKe+1)%LANGKAH.length)},JEDA_MS);
+// T: kartu muncul bergantian saat terlihat
+const tampil=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('tampil');tampil.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.t-k').forEach((k,i)=>{k.style.transitionDelay=(i%4)*80+'ms';tampil.observe(k)});
+document.querySelectorAll('.pilih [data-v]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.pilih [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.varian').forEach(v=>v.classList.toggle('aktif',v.id===b.dataset.v))});
+</script>
+</body>
+</html>

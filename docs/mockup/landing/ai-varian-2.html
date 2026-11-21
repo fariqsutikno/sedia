@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEDIA · Pilihan bagian AI 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14233A;--muted:#4A5A72;--primary:#1F6FEB;--primary-ink:#1553B8;--tint:#E6F0FF;--teal:#0E7369;--teal-tint:#E2F3F1;--line:#E1E8F2;--shadow:0 24px 50px -30px rgba(15,30,54,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#F3F9FF,#fff 400px);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;text-align:left}
+.pilih{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:#0F1E36;color:#fff;font-size:14px}
+.pilih button{padding:8px 14px;border-radius:999px;background:#24344F;color:#fff;font-weight:600;min-height:40px}
+.pilih button[aria-pressed=true]{background:#fff;color:#0F1E36}
+.varian{display:none;max-width:1080px;margin:0 auto;padding:88px 20px}.varian.aktif{display:block}
+.kepala{text-align:center}
+.lbl{display:inline-flex;padding:5px 12px;border-radius:999px;background:var(--teal-tint);color:var(--teal);font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-.03em;font-weight:800;margin:16px 0 12px}
+.sub{font-size:18px;line-height:1.55;color:var(--muted);max-width:620px;margin:0 auto}
+.jujur{font-size:15px;color:var(--muted);margin-top:28px;text-align:center}
+
+/* kartu hasil AI */
+.hasil{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.hasil .atas{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);font-weight:600}
+.hasil .atas em{font-style:normal;color:var(--teal);font-weight:800;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.hasil b.j{display:block;font-size:20px;margin:10px 0 6px;letter-spacing:-.01em}
+.hasil p{font-size:15.5px;line-height:1.5;color:var(--muted)}
+.hasil .aksi{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hasil .aksi span{padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;background:var(--tint);color:var(--primary-ink)}
+.hasil .aksi span:first-child{background:var(--primary);color:#fff}
+
+/* panel berganti (dipakai semua varian) */
+.panggung{position:relative;min-height:260px}
+.panggung .hasil{position:absolute;inset:0 0 auto;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s;pointer-events:none}
+.panggung .hasil.on{opacity:1;transform:none;pointer-events:auto}
+.jam{font-weight:800;font-size:15px;color:var(--primary-ink)}
+
+/* K — daftar jam di kiri, contoh di kanan */
+.k-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center;margin-top:44px}
+.k-list{display:grid;gap:8px}
+.k-list button{display:grid;grid-template-columns:64px 1fr;gap:4px 12px;width:100%;padding:16px 18px;border-radius:16px;border:1px solid transparent;position:relative;overflow:hidden}
+.k-list b{font-size:18px}.k-list small{grid-column:2;font-size:15px;color:var(--muted)}
+.k-list [aria-selected=true]{background:#fff;border-color:var(--line);box-shadow:var(--shadow)}
+.k-list [aria-selected=true]::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--primary);animation:isi 5s linear forwards}
+.k-latar{padding:28px;border-radius:26px;background:linear-gradient(160deg,#CFE6FF,#EAF4FF)}
+
+/* L — garis waktu mendatar di atas, satu kartu besar di bawah */
+.l-garis{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:48px auto 28px;max-width:860px}
+.l-garis::before{content:"";position:absolute;left:12.5%;right:12.5%;top:11px;height:3px;background:#D5E3F6;border-radius:3px}
+.l-maju{position:absolute;left:12.5%;top:11px;height:3px;background:var(--primary);border-radius:3px;transition:width .6s}
+.l-garis button{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;padding:0 4px}
+.l-garis button::before{content:"";width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #C9D8EE;transition:border-color .3s,background .3s}
+.l-garis button.lewat::before{border-color:var(--primary)}
+.l-garis [aria-selected=true]::before{background:var(--primary);border-color:var(--primary)}
+.l-garis small{font-size:14.5px;color:var(--muted);font-weight:600}
+.l-panggung{max-width:620px;margin:0 auto;min-height:230px}
+
+/* M — garis waktu tegak, layar HP menampilkan hasil */
+.m-grid{display:grid;grid-template-columns:1fr 360px;gap:56px;align-items:center;margin-top:44px;max-width:900px;margin-inline:auto}
+.m-list{position:relative;display:grid;gap:4px;padding-left:28px}
+.m-list::before{content:"";position:absolute;left:9px;top:20px;bottom:20px;width:2px;background:repeating-linear-gradient(180deg,#B9D3F5 0 6px,transparent 6px 12px)}
+.m-list button{position:relative;padding:14px 16px;border-radius:14px}
+.m-list button::before{content:"";position:absolute;left:-26px;top:20px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #C9D8EE}
+.m-list [aria-selected=true]{background:#fff;box-shadow:var(--shadow)}
+.m-list [aria-selected=true]::before{background:var(--primary);border-color:var(--primary)}
+.m-list b{display:block;font-size:18px;margin-top:2px}.m-list small{font-size:15px;color:var(--muted)}
+.hp{border-radius:38px;padding:12px;background:#0F1E36;box-shadow:0 40px 70px -40px rgba(15,30,54,.5)}
+.hp-layar{border-radius:28px;background:#F5F8FD;padding:44px 14px 18px;min-height:420px;position:relative}
+.hp-layar::before{content:"";position:absolute;top:14px;left:50%;width:80px;height:18px;margin-left:-40px;border-radius:99px;background:#0F1E36}
+.hp-layar .notif{font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.hp .panggung{min-height:320px}
+
+/* N: titik yang sudah lewat ikut biru, garis progres di bawah kartu terpilih */
+.n-list button.lewat::before{border-color:var(--primary)}
+.n-list [aria-selected=true]::after{content:"";position:absolute;left:16px;bottom:6px;height:3px;border-radius:3px;max-width:calc(100% - 32px);background:var(--primary);animation:isi 5s linear forwards}
+/* O: garis waktu mendatar di atas kartu AI */
+.o-list [aria-selected=true]::after{display:none}
+.o-garis{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.o-garis::before{content:"";position:absolute;left:12.5%;right:12.5%;top:7px;height:3px;border-radius:3px;background:rgba(255,255,255,.8)}
+.o-garis .l-maju{top:7px}
+.o-garis i{position:relative;display:grid;justify-items:center;gap:6px;font-style:normal;font-size:13px;font-weight:800;color:var(--primary-ink)}
+.o-garis i::before{content:"";width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 1px 3px rgba(15,30,54,.15);transition:background .3s}
+.o-garis i.lewat::before,.o-garis i.kini::before{background:var(--primary)}
+.o-garis i.kini::before{box-shadow:0 0 0 5px rgba(255,255,255,.9)}
+/* P: langit pagi, siang, sore, menjelang petang */
+.p-list [aria-selected=true]{box-shadow:none;background:transparent}
+.p-list [aria-selected=true] b{color:var(--primary-ink)}
+.p-langit{position:relative;overflow:hidden;padding:32px 28px 40px;border-radius:26px;transition:background 1s ease}
+.p-langit[data-waktu="0"]{background:linear-gradient(170deg,#FFC48F 0%,#FFE1C2 35%,#A9D3FF 100%)}
+.p-langit[data-waktu="1"]{background:linear-gradient(170deg,#6FB8FF 0%,#B7DCFF 55%,#E6F3FF 100%)}
+.p-langit[data-waktu="2"]{background:linear-gradient(170deg,#2E8BF0 0%,#7DC0FF 50%,#CFE8FF 100%)}
+.p-langit[data-waktu="3"]{background:linear-gradient(170deg,#F27A4A 0%,#F7A86E 35%,#E9B6C9 70%,#B8C3EE 100%)}
+/* matahari kecil berpindah posisi sesuai jam, awan tipis, label waktu */
+.p-langit::before{content:"";position:absolute;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#FFF6D6 0 45%,rgba(255,240,190,.55) 46%,rgba(255,240,190,0) 70%);transition:left 1s ease,top 1s ease,background 1s}
+.p-langit[data-waktu="0"]::before{left:6%;top:58%}
+.p-langit[data-waktu="1"]::before{left:24%;top:14%}
+.p-langit[data-waktu="2"]::before{left:46%;top:-4%}
+.p-langit[data-waktu="3"]::before{left:82%;top:52%;background:radial-gradient(circle,#FFE0B8 0 45%,rgba(255,200,150,.55) 46%,rgba(255,200,150,0) 70%)}
+.p-langit::after{content:"";position:absolute;inset:auto -10% 8% -10%;height:70px;background:radial-gradient(40% 60% at 25% 50%,rgba(255,255,255,.55),transparent 70%),radial-gradient(35% 55% at 75% 40%,rgba(255,255,255,.45),transparent 70%);pointer-events:none}
+.p-langit .panggung{z-index:1}
+.p-waktu{position:relative;z-index:1;display:inline-block;margin-bottom:14px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.85);font-size:13px;font-weight:800;color:var(--ink)}
+.p-progres{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.65)}
+.p-progres i{display:block;height:100%;width:0;background:var(--primary)}
+.p-progres i.jalan{animation:isi 5s linear forwards}
+@keyframes isi{from{width:0}to{width:100%}}
+@media (max-width:820px){
+  .varian{padding:56px 16px}
+  .k-grid,.m-grid{grid-template-columns:1fr;gap:24px}.k-latar{padding:16px}
+  .l-garis small{font-size:13px}.l-garis small span{display:none}
+  .hp{max-width:340px;margin:0 auto;width:100%}
+}
+@media (prefers-reduced-motion:reduce){.k-list [aria-selected=true]::after,.n-list [aria-selected=true]::after,.p-progres i.jalan{animation:none;width:100%}.p-langit::before{transition:none}.panggung .hasil,.l-maju{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="pilih" role="group" aria-label="Pilih varian bagian AI">
+  <span>Bagian AI:</span>
+  <button aria-pressed="true" data-v="k">K · Daftar jam + contoh</button>
+  <button aria-pressed="false" data-v="l">L · Garis waktu mendatar</button>
+  <button aria-pressed="false" data-v="m">M · Garis waktu + layar HP</button>
+  <button aria-pressed="false" data-v="n">N · K dengan garis waktu</button>
+  <button aria-pressed="false" data-v="o">O · Garis waktu di kartu AI</button>
+  <button aria-pressed="false" data-v="p">P · Langit pagi sampai sore</button>
+</div>
+
+<template id="kartu">
+  <div class="hasil"><div class="atas"><span>Stok obat</span><em>Dibantu AI</em></div><b class="j">6 obat perlu dipesan</b><p>Usulan pesanan siap. Parasetamol 300 tablet: kasus demam diperkirakan naik di awal musim hujan.</p><div class="aksi"><span>Tinjau usulan</span><span>Ubah jumlah</span></div></div>
+  <div class="hasil"><div class="atas"><span>Antrean</span><em>Dibantu AI</em></div><b class="j">Padat sampai 10.00</b><p>Sudah diperkirakan kemarin dari pola 8 minggu, jadi petugas pendaftaran ditambah.</p><div class="aksi"><span>Lihat perkiraan</span></div></div>
+  <div class="hasil"><div class="atas"><span>Kas</span><em>Dibantu AI</em></div><b class="j">1 transaksi perlu dicek</b><p>Laci kurang Rp 25.000 dari catatan, setelah pembatalan pukul 11.40.</p><div class="aksi"><span>Lihat transaksi</span><span>Tandai sudah dicek</span></div></div>
+  <div class="hasil"><div class="atas"><span>Laporan</span><em>Dibantu AI</em></div><b class="j">Laporan Oktober siap</b><p>412 kunjungan, penyakit terbanyak, pemakaian obat, dan kas. Tinggal periksa dan kirim ke yayasan.</p><div class="aksi"><span>Buka laporan</span><span>Kirim ke yayasan</span></div></div>
+</template>
+
+<template id="judul">
+  <div class="kepala">
+    <span class="lbl">Dibantu AI</span>
+    <h2>Satu hari di klinik, dibantu AI.</h2>
+    <p class="sub">Yang biasanya dihitung manual, sudah disiapkan saat Anda butuh. Keputusan tetap di Anda.</p>
+  </div>
+</template>
+
+<!-- K: H dengan jam dari J -->
+<section class="varian aktif" id="k" data-putar>
+  <div class="slot-judul"></div>
+  <div class="k-grid">
+    <div class="k-list" role="tablist" aria-label="Satu hari di klinik">
+      <button role="tab"><span class="jam">07.30</span><b>Buka klinik</b><small>Usulan pesanan obat sudah siap</small></button>
+      <button role="tab"><span class="jam">09.00</span><b>Antrean</b><small>Jam padat diperkirakan sebelumnya</small></button>
+      <button role="tab"><span class="jam">13.00</span><b>Tutup kasir siang</b><small>Yang janggal ditandai untuk dicek</small></button>
+      <button role="tab"><span class="jam">16.00</span><b>Akhir bulan</b><small>Laporan tersusun, tinggal kirim</small></button>
+    </div>
+    <div class="k-latar"><div class="panggung slot-kartu" aria-live="polite"></div></div>
+  </div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<!-- L: J jadi garis waktu mendatar, satu contoh seperti H -->
+<section class="varian" id="l" data-putar>
+  <div class="slot-judul"></div>
+  <div class="l-garis" role="tablist" aria-label="Satu hari di klinik">
+    <span class="l-maju" aria-hidden="true"></span>
+    <button role="tab"><span class="jam">07.30</span><small>Buka <span>klinik</span></small></button>
+    <button role="tab"><span class="jam">09.00</span><small>Antrean</small></button>
+    <button role="tab"><span class="jam">13.00</span><small>Kasir <span>siang</span></small></button>
+    <button role="tab"><span class="jam">16.00</span><small>Laporan</small></button>
+  </div>
+  <div class="panggung l-panggung slot-kartu" aria-live="polite"></div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<!-- M: garis waktu tegak + layar HP seperti notifikasi -->
+<section class="varian" id="m" data-putar>
+  <div class="slot-judul"></div>
+  <div class="m-grid">
+    <div class="m-list" role="tablist" aria-label="Satu hari di klinik">
+      <button role="tab"><span class="jam">07.30</span><b>Buka klinik</b><small>Usulan pesanan obat sudah siap</small></button>
+      <button role="tab"><span class="jam">09.00</span><b>Antrean</b><small>Jam padat diperkirakan sebelumnya</small></button>
+      <button role="tab"><span class="jam">13.00</span><b>Tutup kasir siang</b><small>Yang janggal ditandai untuk dicek</small></button>
+      <button role="tab"><span class="jam">16.00</span><b>Akhir bulan</b><small>Laporan tersusun, tinggal kirim</small></button>
+    </div>
+    <div class="hp" aria-label="Contoh layar SEDIA di HP pemilik"><div class="hp-layar"><div class="notif">SEDIA · Hari ini</div><div class="panggung slot-kartu" aria-live="polite"></div></div></div>
+  </div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<!-- N: tata letak K, daftar berupa garis waktu seperti M -->
+<section class="varian" id="n" data-putar>
+  <div class="slot-judul"></div>
+  <div class="k-grid">
+    <div class="m-list n-list" role="tablist" aria-label="Satu hari di klinik">
+      <button role="tab"><span class="jam">07.30</span><b>Buka klinik</b><small>Usulan pesanan obat sudah siap</small></button>
+      <button role="tab"><span class="jam">09.00</span><b>Antrean</b><small>Jam padat diperkirakan sebelumnya</small></button>
+      <button role="tab"><span class="jam">13.00</span><b>Tutup kasir siang</b><small>Yang janggal ditandai untuk dicek</small></button>
+      <button role="tab"><span class="jam">16.00</span><b>Akhir bulan</b><small>Laporan tersusun, tinggal kirim</small></button>
+    </div>
+    <div class="k-latar"><div class="panggung slot-kartu" aria-live="polite"></div></div>
+  </div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<!-- O: daftar K polos; garis waktu pindah ke dalam panel kartu AI -->
+<section class="varian" id="o" data-putar>
+  <div class="slot-judul"></div>
+  <div class="k-grid">
+    <div class="k-list o-list" role="tablist" aria-label="Satu hari di klinik">
+      <button role="tab"><span class="jam">07.30</span><b>Buka klinik</b><small>Usulan pesanan obat sudah siap</small></button>
+      <button role="tab"><span class="jam">09.00</span><b>Antrean</b><small>Jam padat diperkirakan sebelumnya</small></button>
+      <button role="tab"><span class="jam">13.00</span><b>Tutup kasir siang</b><small>Yang janggal ditandai untuk dicek</small></button>
+      <button role="tab"><span class="jam">16.00</span><b>Akhir bulan</b><small>Laporan tersusun, tinggal kirim</small></button>
+    </div>
+    <div class="k-latar">
+      <div class="o-garis" aria-hidden="true"><span class="l-maju"></span><i>07.30</i><i>09.00</i><i>13.00</i><i>16.00</i></div>
+      <div class="panggung slot-kartu" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<!-- P: garis waktu kiri bersih; panel kanan berganti warna langit sesuai jam, garis progres di panel -->
+<section class="varian" id="p" data-putar>
+  <div class="slot-judul"></div>
+  <div class="k-grid">
+    <div class="m-list p-list" role="tablist" aria-label="Satu hari di klinik">
+      <button role="tab"><span class="jam">07.30</span><b>Buka klinik</b><small>Usulan pesanan obat sudah siap</small></button>
+      <button role="tab"><span class="jam">09.00</span><b>Antrean</b><small>Jam padat diperkirakan sebelumnya</small></button>
+      <button role="tab"><span class="jam">13.00</span><b>Tutup kasir siang</b><small>Yang janggal ditandai untuk dicek</small></button>
+      <button role="tab"><span class="jam">16.00</span><b>Akhir bulan</b><small>Laporan tersusun, tinggal kirim</small></button>
+    </div>
+    <div class="p-langit" data-waktu="0">
+      <span class="p-waktu">Pagi · 07.30</span>
+      <div class="panggung slot-kartu" aria-live="polite"></div>
+      <div class="p-progres" aria-hidden="true"><i></i></div>
+    </div>
+  </div>
+  <p class="jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
+</section>
+
+<script>
+const JEDA_MS=5000, tenang=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const salin=id=>document.getElementById(id).content.cloneNode(true);
+document.querySelectorAll('.slot-judul').forEach(s=>s.replaceWith(salin('judul')));
+document.querySelectorAll('.slot-kartu').forEach(s=>s.append(salin('kartu')));
+
+// tiap varian: tab memilih kartu; berganti otomatis sampai pengunjung memilih sendiri
+const putar=[...document.querySelectorAll('[data-putar]')].map(v=>{
+  const tab=[...v.querySelectorAll('[role=tab]')], kartu=[...v.querySelectorAll('.hasil')], maju=v.querySelector('.l-maju');
+  const o={v,ke:0,jalan:!tenang,pilih(i){
+    o.ke=i;
+    tab.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.classList.toggle('lewat',k<i)});
+    kartu.forEach((c,k)=>c.classList.toggle('on',k===i));
+    const langit=v.querySelector('.p-langit');if(langit){langit.dataset.waktu=i;langit.querySelector('.p-waktu').textContent=['Pagi · 07.30','Pagi · 09.00','Siang · 13.00','Sore · 16.00'][i];const bar=langit.querySelector('.p-progres i');bar.classList.remove('jalan');bar.offsetWidth;bar.classList.toggle('jalan',o.jalan);bar.style.width=o.jalan?'':'100%'}
+    if(maju)maju.style.width=(75*i/(tab.length-1))+'%';
+    v.querySelectorAll('.o-garis i').forEach((t,k)=>{t.classList.toggle('lewat',k<i);t.classList.toggle('kini',k===i)});
+    // ulang animasi garis progres
+    tab[i].style.animation='none';tab[i].offsetWidth;tab[i].style.animation='';
+  },maju(){o.pilih((o.ke+1)%tab.length)}};
+  tab.forEach((t,i)=>t.onclick=()=>{o.jalan=false;o.pilih(i)});
+  o.pilih(0);return o;
+});
+setInterval(()=>putar.forEach(o=>{if(o.jalan&&o.v.classList.contains('aktif'))o.maju()}),JEDA_MS);
+
+document.querySelectorAll('.pilih [data-v]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.pilih [data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.varian').forEach(v=>v.classList.toggle('aktif',v.id===b.dataset.v));
+});
+</script>
+</body>
+</html>
