@@ -59,6 +59,7 @@ The small "Demo lomba / MVP pilot / Produk" label next to page titles in the moc
 | 07-api-spec.md | §15 API spec: conventions, endpoint catalog with permissions, examples, error codes, realtime, external integrations, clinic↔cloud sync | Backend, frontend data calls, integrations |
 | 08-acceptance.md | §10 Acceptance criteria | Testing and done-checks |
 | 09-open-questions.md | §12 Assumptions and open questions | Before deciding anything not covered |
+| 10-saas-operator.md | §16 SaaS operation: tenant isolation (RLS, kode klinik), operator roles, tenant lifecycle, pricing per visit, Koin AI, invoices, time-limited support access [P] | Multi-clinic, operator console, billing |
 | design-system/ | Design system v2: brand book, components, screen patterns, tokens | Any component or layout |
 | referensi/analisis-ux.md | UX analysis (why decisions were made), Indonesian | Background only; not a build rule |
 | PROMPT-SERAH-TERIMA.md | Ready-to-paste handoff prompt for a build agent (Indonesian) | Starting a new agent |
