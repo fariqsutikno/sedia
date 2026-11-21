@@ -11,7 +11,7 @@ export function BatangMendatar({ baris, aria }: { baris: { nama: string; kode?: 
     <div className="lp-hb-daftar" role="img" aria-label={aria}>
       {baris.map((b) => (
         <div key={b.nama + (b.kode ?? "")} className="lp-hb" title={`${b.nama}: ${b.teks}`}>
-          <span className="lp-hb-nama">{b.rujuk ? <NamaProfil jenis={b.rujuk.jenis} id={b.rujuk.id}>{b.nama}</NamaProfil> : b.nama}{b.kode && <span className="tag t-abu">{b.kode}</span>}</span>
+          <span className="lp-hb-nama">{b.rujuk ? <NamaProfil jenis={b.rujuk.jenis} id={b.rujuk.id}>{b.nama}</NamaProfil> : b.nama}{b.kode && <span className="lp-kode">{b.kode}</span>}</span>
           <div className="lp-hb-bar" style={{ width: `${(b.nilai / maks) * PERSEN}%` }} />
           <span className="lp-hb-nilai">{b.teks}</span>
         </div>
