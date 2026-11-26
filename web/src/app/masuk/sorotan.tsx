@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
 const SLIDE = [
   { gambar: "/masuk/beranda.png", alt: "Layar Beranda SEDIA", judul: "Mulai hari dari satu layar", isi: "Antrean, tugas yang perlu dikerjakan, dan peringatan stok terlihat sejak halaman awal." },
@@ -9,27 +9,14 @@ const SLIDE = [
   { gambar: "/masuk/laporan.png", alt: "Layar Laporan SEDIA", judul: "Laporan siap cetak", isi: "Kunjungan, penyakit, dan obat dirangkum jadi surat laporan untuk atasan dan yayasan." },
 ];
 const GANTI_MS = 5000;
-const GERAK_KURANG = "(prefers-reduced-motion: reduce)";
-const pantauGerak = (ubah: () => void) => {
-  const m = window.matchMedia(GERAK_KURANG);
-  m.addEventListener("change", ubah);
-  return () => m.removeEventListener("change", ubah);
-};
 
-/** Panel kanan halaman masuk: tangkapan layar aplikasi bergantian; berhenti saat disorot atau bila pengguna meminta gerak dikurangi. */
+/** Panel kanan halaman masuk: tangkapan layar aplikasi bergantian; pindah slide saat bar progres selesai (CSS); disorot = bar berhenti, gerak dikurangi = tidak berganti sendiri. */
 export default function Sorotan() {
   const [ke, setKe] = useState(0);
   const [jeda, setJeda] = useState(false);
-  const diam = useSyncExternalStore(pantauGerak, () => window.matchMedia(GERAK_KURANG).matches, () => false);
-
-  useEffect(() => {
-    if (jeda || diam) return;
-    const t = setTimeout(() => setKe((i) => (i + 1) % SLIDE.length), GANTI_MS);
-    return () => clearTimeout(t);
-  }, [ke, jeda, diam]);
 
   return (
-    <aside className="msk-kanan" aria-roledescription="carousel" aria-label="Sekilas fitur SEDIA"
+    <aside className={`msk-kanan${jeda ? " jeda" : ""}`} aria-roledescription="carousel" aria-label="Sekilas fitur SEDIA"
       onMouseEnter={() => setJeda(true)} onMouseLeave={() => setJeda(false)} onFocus={() => setJeda(true)} onBlur={() => setJeda(false)}>
       <div className="msk-layar">
         {SLIDE.map((s, i) => (
@@ -37,7 +24,7 @@ export default function Sorotan() {
             className={i === ke ? "on" : ""} aria-hidden={i !== ke} />
         ))}
       </div>
-      <div className="msk-teks" aria-live={jeda || diam ? "polite" : "off"}>
+      <div className="msk-teks" aria-live={jeda ? "polite" : "off"}>
         <h2>{SLIDE[ke].judul}</h2>
         <p>{SLIDE[ke].isi}</p>
       </div>
@@ -45,7 +32,7 @@ export default function Sorotan() {
         {SLIDE.map((s, i) => (
           <button key={s.gambar} type="button" aria-label={`Tampilkan: ${s.judul}`} aria-current={i === ke} onClick={() => setKe(i)}
             className={i === ke ? "on" : i < ke ? "lalu" : ""}>
-            <span style={i === ke && !jeda && !diam ? { animationDuration: `${GANTI_MS}ms` } : undefined} />
+            <span><i style={{ animationDuration: `${GANTI_MS}ms` }} onAnimationEnd={() => i === ke && setKe((k) => (k + 1) % SLIDE.length)} /></span>
           </button>
         ))}
       </div>

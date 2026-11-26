@@ -1,9 +1,10 @@
 /* Halaman masuk: kartu dua kolom, form kiri, sorotan layar aplikasi kanan. Token dari sedia.css. */
-.msk{min-height:100dvh;display:grid;place-items:center;padding:24px}
-.msk-kartu{width:100%;max-width:1240px;height:min(760px,calc(100dvh - 48px));min-height:640px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--surface-0);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-overlay);overflow:hidden}
-.msk-kiri{padding:32px 56px 28px;display:flex;flex-direction:column;overflow:auto}
+.msk{max-width:none;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px}
+.msk-kartu{margin-inline:auto}
+.msk-kartu{width:100%;max-width:1680px;height:calc(100dvh - 48px);min-height:640px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--surface-0);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-overlay);overflow:hidden}
+.msk-kiri{padding:40px 64px 32px;display:flex;flex-direction:column;overflow:auto}
 .msk-merek{height:36px;width:auto;align-self:flex-start}
-.msk-isi{display:grid;gap:16px;width:100%;max-width:420px;margin:auto}
+.msk-isi{display:grid;gap:18px;width:100%;max-width:460px;margin:auto}
 .msk-isi h1{margin:0;font-size:30px;line-height:38px;font-weight:800}
 .msk-isi p{margin:0;font-size:15px;line-height:24px}
 .msk-isi .field label{font-size:14px;line-height:20px;color:var(--ink)}
@@ -32,23 +33,23 @@
 .msk-mata:disabled{opacity:.4;cursor:not-allowed}
 
 /* panel kanan */
-.msk-kanan{position:relative;display:flex;flex-direction:column;min-height:0;padding:40px 0 28px 40px;color:var(--on-primary);background:linear-gradient(160deg,var(--hero-a),var(--hero-b));overflow:hidden}
+.msk-kanan{position:relative;display:flex;flex-direction:column;min-height:0;padding:48px 0 32px 48px;color:var(--on-primary);background:linear-gradient(160deg,var(--hero-a),var(--hero-b));overflow:hidden}
 .msk-layar{position:relative;flex:1;min-height:0;overflow:hidden}
 .msk-layar img{position:absolute;top:0;left:0;width:150%;max-width:none;height:auto;border-radius:16px 0 0 0;box-shadow:0 20px 50px rgba(8,30,80,.35);opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
 .msk-layar img.on{opacity:1;transform:none}
-.msk-teks{padding:20px 40px 0 0;min-height:112px}
+.msk-teks{padding:24px 48px 0 0;min-height:112px}
 .msk-teks h2{margin:0 0 6px;font-size:26px;line-height:34px;font-weight:800}
 .msk-teks p{margin:0;opacity:.92;font-size:15px;line-height:24px}
-.msk-bar{display:flex;gap:10px;padding:20px 40px 0 0}
+.msk-bar{display:flex;gap:10px;padding:16px 48px 0 0}
 .msk-bar button{flex:1;height:20px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center}
-.msk-bar button::before{content:"";position:absolute}
-.msk-bar span{display:block;position:relative;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
-.msk-bar span::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
-.msk-bar .lalu span::after{transform:none}
-.msk-bar .on span::after{animation:msk-isi linear forwards;transform:scaleX(1)}
+.msk-bar span{display:block;position:relative;width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.msk-bar i{position:absolute;inset:0;display:block;background:#fff;transform:scaleX(0);transform-origin:left}
+.msk-bar .lalu i{transform:none}
+.msk-bar .on i{animation:msk-isi linear forwards}
+.msk-kanan.jeda .on i{animation-play-state:paused}
 .msk-bar button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
 @keyframes msk-isi{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){.msk-layar img{transition:none;transform:none}.msk-bar .on span::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.msk-layar img{transition:none;transform:none}.msk-bar .on i{animation:none;transform:none}}
 @media (max-width:1000px){.msk-kiri{padding:28px 32px}}
 @media (max-width:860px){
   .msk{padding:0;place-items:stretch}
