@@ -17,4 +17,5 @@ Perbarui di awal dan akhir sesi. Satu baris per item. Tanggal format `2026-11-22
 - Tampilan vs prototipe ±94%: sisa dialog Pindai/Darurat/Diambilkan teman, keadaan Selesai/Dilewati, dan `INVENTARIS.md` bagian 0 dan 15 yang usang.
 - Di luar lingkup UKK (`docs/prd-ukk/00-README.md` §5): Kasir, Penjamin/invoice, dokter, resep terpisah, SATUSEHAT.
 - Celah MVP lomba: penilaian bintang 1–5 lewat QR/tautan + baris "% puas" di Laporan (`prd-ukk/04-fitur-tambahan.md` §7.1); belum ada skema maupun kode. Halaman Masukan penuh = sesudah lomba.
-- Belum ada: offline/PWA, sinkronisasi cloud, konsol operator SaaS (§16, baru spek).
+- Belum ada: offline/PWA (PRD UKK tidak menentukan, `prd-ukk/halaman/*` bagian 13; aplikasi jalan di LAN), sinkronisasi cloud, konsol operator SaaS (§16, baru spek).
+- 2026-11-27: penilaian bintang ditunda atas permintaan pemilik. Dialog Pindai dan Darurat di Pemeriksaan ternyata sudah ada (`CariPeriksa.tsx`); tes 683, lint, tsc lulus.
