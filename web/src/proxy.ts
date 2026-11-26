@@ -7,7 +7,8 @@ const COOKIE = process.env.NODE_ENV === "production" ? "__Host-sedia_sesi" : "se
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   // /cek/<nomor surat>: pemeriksa keaslian (QR di surat) tidak punya akun; halaman itu hanya menampilkan nama disamarkan dan tanggal terbit.
-  const publik = pathname === "/masuk" || pathname.startsWith("/cek/");
+  // /masuk/* = tangkapan layar di panel halaman masuk (public/masuk); logo dipakai halaman masuk.
+  const publik = pathname === "/masuk" || pathname.startsWith("/masuk/") || pathname === "/logo-sedia.svg" || pathname.startsWith("/cek/");
   if (!publik && !req.cookies.has(COOKIE)) return NextResponse.redirect(new URL("/masuk", req.url));
 
   // Per-request CSP nonce (docs/01-app/02-guides/content-security-policy.md). style-src keeps 'unsafe-inline':

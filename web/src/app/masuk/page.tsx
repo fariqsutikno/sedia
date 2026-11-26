@@ -1,7 +1,9 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { daftarAkunDemo } from "../../server/auth/akunDemo";
 import { ambilSesi } from "../../server/auth/sesi";
 import FormMasuk from "./form";
+import Sorotan from "./sorotan";
 import "../../styles/masuk.css";
 
 export const metadata = { title: "Masuk ke SEDIA" };
@@ -13,17 +15,15 @@ export default async function Masuk() {
     <main className="msk">
       <div className="msk-kartu">
         <section className="msk-kiri">
-          <div className="msk-merek">SEDIA</div>
+          <Image src="/logo-sedia.svg" alt="SEDIA" width={118} height={36} priority className="msk-merek" />
           <div className="msk-isi">
             <h1>Masuk ke SEDIA</h1>
             <p className="mut">Gunakan nama pengguna dan kata sandi dari klinik Anda.</p>
             <FormMasuk akunDemo={akunDemo} />
           </div>
+          <div className="msk-kaki kecil mut">UKK Asrama Putri STDI</div>
         </section>
-        <aside className="msk-kanan" aria-hidden="true">
-          <h2>Stok obat terbaca lebih awal</h2>
-          <p>Perkiraan kebutuhan obat, pemeriksaan, dan belanja klinik asrama dalam satu tempat.</p>
-        </aside>
+        <Sorotan />
       </div>
     </main>
   );
