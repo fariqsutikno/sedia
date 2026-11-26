@@ -8,3 +8,6 @@ export const dirData = (): string => resolve(process.env.SEDIA_DATA_DIR || DIR_D
 
 /** Kunci layanan baca foto nota (env ANTHROPIC_API_KEY); null = belum diisi, fitur baca otomatis nonaktif. */
 export const kunciBacaFoto = (): string | null => process.env.ANTHROPIC_API_KEY?.trim() || null;
+
+/** Sandi akun demo lomba (env SEDIA_DEMO_LOGIN=1 + SEDIA_DEMO_PASSWORD); null = mati. Hanya dipakai di server, tidak pernah dikirim ke browser. */
+export const sandiDemo = (): string | null => (process.env.SEDIA_DEMO_LOGIN === "1" ? process.env.SEDIA_DEMO_PASSWORD || null : null);

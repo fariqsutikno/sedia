@@ -7,3 +7,7 @@ Worker AI (Python): `cd worker && uv run pytest`; jalankan via `SEDIA_WORKER_TOK
 
 `SEDIA_WORKER_TOKEN` harus ada di dua tempat dengan nilai sama: `.env` di root (dibaca Docker Compose untuk worker) dan `web/.env.local` (satu-satunya file env yang dibaca web; `.env` root tidak). Buat dengan `openssl rand -hex 32`. Jika tidak cocok atau kosong: sapuan batch dijawab 401 sehingga `job_run` bernilai `gagal`, dan status batch tidak diperbarui.
 Tes e2e (`pnpm -C web e2e`) memakai database sendiri `sedia_e2e` di port 3100; dibuat, dimigrasi, dan di-seed otomatis, data dev `sedia` tidak disentuh.
+
+### Mode demo lomba (login satu klik)
+
+Env di `web/.env.local` atau env hosting; keduanya wajib, dan nilai sandi tidak boleh di-commit: `SEDIA_DEMO_LOGIN=1` dan `SEDIA_DEMO_PASSWORD=<sandi akun demo>`. Bila menyala, halaman `/masuk` menampilkan kartu tiap akun aktif; satu klik masuk lewat `POST /api/v1/auth/masuk-demo` yang memanggil `masuk()` yang sama (batas laju, kunci akun, audit). Browser hanya mengirim nama pengguna; sandi dibaca di server (`web/src/server/konfigurasi.ts`) dan tidak pernah masuk HTML. Tanpa kedua env itu kartu tidak tampil dan rute itu menjawab 404. Semua akun demo harus memakai sandi yang sama dengan `SEDIA_DEMO_PASSWORD`.
