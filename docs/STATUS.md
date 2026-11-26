@@ -13,4 +13,7 @@ Perbarui di awal dan akhir sesi. Satu baris per item. Tanggal format `2026-11-22
 - `c2acca8` Barcode obat, pindai kemasan di Katalog/Opname/Terima, baca foto label
 
 ## Berikutnya / terblokir
-- Belum ada.
+- Progres 2026-11-26 (perkiraan kasar, 7 dari 10 rencana): selesai R1, R2, R2b, R4, R8; sebagian R3, R5, R6, R7; belum R9. Rincian di `docs/superpowers/plans/2026-11-02-sedia-peta-rencana.md`.
+- Tampilan vs prototipe ±94%: sisa dialog Pindai/Darurat/Diambilkan teman, keadaan Selesai/Dilewati, dan `INVENTARIS.md` bagian 0 dan 15 yang usang.
+- Butuh keputusan pemilik: Kasir dan Penjamin/invoice (di PRD, tanpa halaman prototipe); halaman Masukan pasien (di prototipe, tanpa PRD).
+- Belum ada: offline/PWA, sinkronisasi cloud, konsol operator SaaS (§16, baru spek).
