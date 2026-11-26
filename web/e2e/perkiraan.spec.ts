@@ -12,7 +12,7 @@ test.describe("dengan data worker", () => {
   test("Perkiraan: semua bagian prototipe tampil dari data worker", async ({ page }) => {
     await masukSebagai(page, "wisnu");
     await page.goto("/perkiraan");
-    await expect(page.locator(".seg a")).toHaveCount(5);
+    await expect(page.locator(".pk-ubin a")).toHaveCount(5);
     // pita info
     await expect(page.locator(".pk-pita > div")).toHaveCount(4);
     for (const t of ["Yang diperkirakan", "Dihitung", "Belajar dari", "Ditambah"]) await expect(page.locator(".pk-pita .k", { hasText: t })).toBeVisible();
@@ -99,8 +99,8 @@ test.describe("dengan data worker", () => {
     await page.goto("/perkiraan");
     const kasus = [{ tab: 0, lencana: "✦ AI", teks: ALASAN_AI }, { tab: 1, lencana: "Dasar", teks: ALASAN_DASAR_AWAL }];
     for (const { tab, lencana, teks } of kasus) {
-      await page.locator(".seg a").nth(tab).click();
-      await expect(page.locator(".seg a.on")).toHaveCount(1);
+      await page.locator(".pk-ubin a").nth(tab).click();
+      await expect(page.locator(".pk-ubin a.on")).toHaveCount(1);
       await expect(page.locator(".lencana")).toHaveText(lencana);
       const tombolInfo = page.locator(".mode-info");
       await expect(tombolInfo).toHaveAttribute("aria-expanded", "false");
@@ -120,10 +120,10 @@ test.describe("dengan data worker", () => {
     await masukSebagai(page, "wisnu");
     await page.goto("/perkiraan");
     const sebelum = await page.locator(".ai").first().innerText();
-    await page.locator(".seg a").nth(1).click();
+    await page.locator(".pk-ubin a").nth(1).click();
     await expect(page).toHaveURL(/kelompok=/);
-    await expect(page.locator(".seg a.on")).toHaveCount(1);
-    await expect(page.locator(".seg a[aria-current=page]")).toHaveCount(1);
+    await expect(page.locator(".pk-ubin a.on")).toHaveCount(1);
+    await expect(page.locator(".pk-ubin a[aria-current=true]")).toHaveCount(1);
     await expect(page.locator(".ai").first()).not.toHaveText(sebelum);
   });
 

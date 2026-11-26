@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { GalatSedia, KATALOG_GALAT } from "../../../server/galat";
 import { Hero } from "../../../components/shell/Hero";
 import { Analisis } from "../../../components/perkiraan/Analisis";
@@ -65,11 +64,7 @@ export default async function PerkiraanKebutuhan({ searchParams }: { searchParam
 
   return (
     <>
-      <Hero judul={JUDUL} kalimat={KALIMAT}>
-        <nav className="seg" aria-label="Kelompok penyakit">
-          {r.kelompok.map((k) => <Link key={k.id} href={`?kelompok=${k.id}`} className={k.id === terpilih?.id ? "on" : ""} aria-current={k.id === terpilih?.id ? "page" : undefined}>{k.nama}</Link>)}
-        </nav>
-      </Hero>
+      <Hero judul={JUDUL} kalimat={KALIMAT} />
       <PitaInfo p={{ mingguDepan, dihitung: sumber.dihitungPada, awalData: r.awalData, akhirData: r.akhirData, bulanData: r.bulanData, kunjungan: r.kunjunganNyata, sumber }} />
       <div className="small muted pk-catatan">
         <span className="ai-nama">✦ SEDIA</span> menghitung semua ini dari data lama, jadi <b>bisa meleset</b>
