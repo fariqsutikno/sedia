@@ -14,7 +14,7 @@ Acuan: `sedia-prototipe/mockup/halaman/pemeriksaan.html`. Potret sesudah: `docs/
 - Ikon Pindai KTM (scan) dan Darurat (plus) disamakan dengan prototipe, hanya di Pemeriksaan.
 
 ## Kelas B (butuh data), sudah dikerjakan
-- Baris "Terakhir <tanggal>: <penyakit> · obat" di kartu BERIKUTNYA: `berikutTerakhir` di `server/pemeriksaan/halaman.ts` dan `BarisTerakhir.tsx` (ba655e7). Dicek ulang 2026-11-26: antrean dev kosong, keadaan berisi belum dipotret.
+- Baris "Terakhir <tanggal>: <penyakit> · obat" di kartu BERIKUTNYA: `berikutTerakhir` di `server/pemeriksaan/halaman.ts` dan `BarisTerakhir.tsx` (ba655e7). Dicek ulang 2026-11-26 dengan 7 nomor antrean contoh: daftar antrean, kartu Berikutnya (+ Terakhir), dan form kunjungan (`pemeriksaan-form-{1440,hp}.png`) sama dengan prototipe. Sisa selisih kecil: nama pasien dan obat di baris Terakhir tanpa garis putus-putus prototipe (`.nama-profil`).
 
 ## Kelas C (bentrok backend)
 - Tidak ada. Label "Pasien" (bukan "mahasiswi") sengaja.
