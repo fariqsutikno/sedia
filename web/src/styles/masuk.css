@@ -1,7 +1,7 @@
 /* Halaman masuk: kartu dua kolom, form kiri, sorotan layar aplikasi kanan. Token dari sedia.css. */
 .msk{max-width:none;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px}
 .msk-kartu{margin-inline:auto}
-.msk-kartu{width:100%;max-width:1680px;height:calc(100dvh - 48px);min-height:640px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--surface-0);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-overlay);overflow:hidden}
+.msk-kartu{width:100%;max-width:1260px;height:min(calc(100dvh - 48px),720px);min-height:640px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);background:var(--surface-0);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-overlay);overflow:hidden}
 .msk-kiri{padding:40px 64px 32px;display:flex;flex-direction:column;overflow:auto}
 .msk-merek{height:36px;width:auto;align-self:flex-start}
 .msk-isi{display:grid;gap:18px;width:100%;max-width:460px;margin:auto}
