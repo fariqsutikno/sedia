@@ -59,6 +59,8 @@ Dokumen ini satu berkas yang terus bertambah: regulasi → pengguna → JTBD →
 | R17 | Pelimpahan kewenangan ada dua bentuk. **Mandat**: tanggung jawab tetap pada pemberi. **Delegatif**: tanggung jawab berpindah ke penerima. Pimpinan fasilitas **wajib menetapkan** jenis layanan yang boleh dilimpahkan. | PP 28/2024 Ps 745 | Sedang (dari cuplikan) |
 | R18 | Perawat boleh memberi obat bebas dan bebas terbatas secara mandiri. Obat keras hanya lewat pelimpahan dokter. Ini aturan lama Permenkes 26/2019, yang statusnya kini tercatat "tidak berlaku". Pasal penggantinya di PP 28/2024 belum ditemukan. | Permenkes 26/2019; `docs/04-data-rules.md` §7.8.2 | Rendah **[CEK]** |
 | R19 | **Diagnosis ditegakkan dokter** (dokter gigi untuk gigi-mulut). **Pengodean ICD-10 adalah tugas perekam medis (PMIK)** atas diagnosis dokter. | Permenkes 55/2013 (lama), sumber akademik | Sedang **[CEK]** |
+| R19a | **Praktik mandiri perawat** hanya boleh dibuka oleh perawat profesi (Ners) yang punya **SIPP**. Lulusan vokasi (D3) disebut perlu pengalaman ≥ 2 tahun. Tempat praktik **tidak** perlu izin fasilitas tersendiri karena izinnya melekat pada SIPP; dinkes kabupaten/kota menilai tempatnya. Rekomendasi PPNI biasanya jadi syarat SIPP. | Pedoman Praktik Keperawatan Mandiri PPNI ed. II; persyaratan SIPP dinas daerah | Sedang **[CEK]** terhadap PP 28/2024 |
+| R19b | Untuk praktik mandiri, kewenangan mengikuti **STR dan SIP** orangnya, bukan penetapan pimpinan fasilitas. | PP 28/2024 Ps 743 | Sedang |
 | R20 | KMK 1186/2022 (diubah KMK 1936/2022): Panduan Praktik Klinis dokter di FKTP, **144 diagnosis** yang dituntaskan dokter umum di FKTP. Daftar ini adalah **kompetensi** dan aturan rujukan JKN, **bukan larangan** dokter umum menulis kode lain. | antaranews, halodoc | Sedang |
 
 ### 1.4 Kewajiban SEDIA sebagai penyedia RME
@@ -78,6 +80,7 @@ Dokumen ini satu berkas yang terus bertambah: regulasi → pengguna → JTBD →
 2. **SEDIA tidak boleh menjadi penentu kewenangan.** Hukum menyerahkan kewenangan klinis kepada **pimpinan fasilitas** (R16, R17). SEDIA menyediakan bawaan yang aman, menegakkannya, dan mencatat siapa yang menetapkan apa.
 3. **Temuan terbesar (R11):** klinik pratama rawat jalan **tanpa instalasi farmasi** secara hukum hanya menyimpan obat darurat. Bagi klinik seperti itu, modul stok dan beri obat SEDIA harus dibatasi ke obat darurat. Klinik yang memakai SEDIA penuh berarti klinik **dengan apoteker penanggung jawab**.
 4. **UKK di kampus atau pesantren belum tentu "klinik"** menurut Permenkes 11/2025. Status hukumnya (pos kesehatan, UKS, atau Klinik Kesehatan Kerja?) perlu dipastikan per lembaga. Sampai pasti, UKK tetap memakai profil "Pos kesehatan perawat" yang ada sekarang.
+5. **Praktik mandiri perawat dan UKK perawat tunggal punya bentuk yang sama:** satu perawat, tanpa dokter tetap, dan tanpa izin klinik. Bedanya hanya siapa pemiliknya. Praktik mandiri dimiliki perawat sendiri; UKK dimiliki lembaga yang menugaskan perawat. Untuk keduanya, lapis "izin klinik" diganti **SIPP perawat** (praktik mandiri) atau **SIPP + surat tugas lembaga** (UKK). Lapis "orang" mengikuti STR dan SIPP (R19b). Tidak ada kepala klinik yang menetapkan kewenangan.
 
 ---
 
@@ -102,19 +105,17 @@ Dokumen ini satu berkas yang terus bertambah: regulasi → pengguna → JTBD →
 
 ### 2.3 Kosakata
 
-Semua teks layar **wajib** memakai kolom kiri.
+**Keputusan Fariq (27 Nov):** pengguna fitur ini tenaga kesehatan, jadi istilah kedokteran, keperawatan, dan farmasi **boleh** dipakai apa adanya: Diagnosis, ICD-10, ICD-9-CM, SIP, SIPP, SIPA, STR, kredensial, kewenangan klinis, RKK, pelimpahan mandat/delegatif, formularium, Fornas, obat keras, golongan. Yang tetap dilarang adalah istilah teknis aplikasi dan bahasa Inggris yang punya padanan di dunia kesehatan.
 
 | Pakai (UI) | Jangan pakai | Catatan |
 |---|---|---|
-| Izin klinik | License, compliance, legalitas usaha | |
-| Sertifikat standar, NIB | Izin OSS (ambigu) | Sesuai OSS |
-| SIP, STR | Lisensi praktik | Singkatan dikenal semua tenaga |
-| Kewenangan | Privilege, permission, hak akses klinis | "Hak" sudah dipakai untuk menu/aplikasi (`04-fitur-tambahan.md` §1.3). Jangan dicampur |
-| Pelimpahan dokter | Delegasi, standing order | Prototipe sudah memakai "perlu pelimpahan dokter" |
-| Di luar Fornas | Non-formularium, off-formulary | Tag kecil di samping nama obat |
-| Kode penyakit (perawat) · Diagnosis (dokter) | ICD | Kosakata perawat sudah "Kode penyakit" (`halaman/pemeriksaan.md`) |
-| Perlu diperiksa dokter | Rujuk internal, eskalasi | |
-| Menunggu verifikasi · Terverifikasi · Perlu dilengkapi | Pending, approved, rejected | Status klinik di mata klinik |
+| Kewenangan klinis | Privilege, permission | "Hak" tetap untuk akses menu aplikasi (`04-fitur-tambahan.md` §1.3). Jangan dicampur |
+| Pelimpahan (mandat / delegatif) | Standing order, delegation | |
+| Di luar Fornas | Off-formulary | |
+| Menunggu verifikasi · Terverifikasi · Perlu dilengkapi | Pending, approved, rejected | |
+| Izin klinik, Sertifikat standar, NIB | Compliance, legalitas usaha | |
+
+Catatan: PRD UKK sekarang memakai "Kode penyakit", bukan "Diagnosa", di layar perawat (`prd-ukk/halaman/pemeriksaan.md`). Keputusan di atas berlaku untuk fitur kewenangan. Mengganti label di layar Pemeriksaan yang sudah ada adalah keputusan terpisah (Q-K7).
 
 ---
 
@@ -240,12 +241,23 @@ Satu fungsi di server, mis. `nilaiKewenangan(orang, klinik, butir)`, mengembalik
 
 ### 6.4 Bawaan per jenis fasilitas (usulan)
 
-| Jenis | Kode penyakit | Obat | Stok obat |
+| Jenis | Diagnosis | Obat | Stok obat |
 |---|---|---|---|
-| Pos kesehatan perawat (UKK) | Semua kode umum boleh dicatat sebagai "kode penyakit" oleh perawat **[ASUMSI, CEK R19]** | Bebas + bebas terbatas. Keras lewat pelimpahan atau darurat | Penuh (seperti sekarang) |
+| **Praktik mandiri perawat** | Perawat mencatat diagnosis ICD-10 dari katalog umum **[ASUMSI, CEK R19]**. Kode gigi dan kebidanan tidak tersedia | Bebas + bebas terbatas. Keras hanya lewat pelimpahan dokter yang tercatat (nama, SIP, masa berlaku) atau Tindakan darurat dengan alasan | Bebas + bebas terbatas + obat darurat **[CEK]** |
+| **UKK / pos kesehatan perawat** (pilot sekarang) | Sama dengan praktik mandiri perawat | Sama. Dokter visit atau dokter mitra lembaga bisa memberi pelimpahan | Penuh, seperti sekarang |
 | Klinik pratama tanpa instalasi farmasi | Dokter: umum. Dokter gigi: gigi | Hanya obat darurat dan BMHP. Selebihnya resep keluar | Dibatasi ke obat darurat |
 | Klinik pratama dengan instalasi farmasi | Dokter: umum. Dokter gigi: gigi. Perawat: tidak menetapkan diagnosis, hanya keluhan | Sesuai kewenangan. Keras dan psikotropika lewat resep dan telaah apoteker | Penuh |
 | Klinik kesehatan kerja | Dokter: umum | Sesuai kewenangan | Sesuai ada tidaknya farmasi |
+
+### 6.4a Yang diverifikasi SEDIA per jenis fasilitas
+
+| Jenis | Dokumen wajib | Lapis kewenangan "orang" ditetapkan oleh |
+|---|---|---|
+| Praktik mandiri perawat | STR, **SIPP dengan alamat praktik = alamat yang didaftarkan**, KTP pemilik | STR + SIPP (R19b). Tidak ada kepala klinik |
+| UKK / pos kesehatan perawat | STR + SIPP perawat, **surat tugas atau SK dari lembaga** (kampus/pesantren), pernyataan penanggung jawab lembaga | STR + SIPP. Lembaga hanya menyetujui uang dan stok, bukan kewenangan klinis |
+| Klinik pratama, utama, kesehatan kerja | NIB, sertifikat standar, profil klinik, SK kepala klinik, STR + SIP setiap tenaga di klinik itu, SIPA apoteker PJ bila punya instalasi farmasi | Kepala klinik (R16) |
+
+Pelimpahan di praktik mandiri dan UKK datang dari **dokter di luar fasilitas**. Karena itu dokter pemberi pelimpahan dicatat sebagai pihak luar (nama, nomor SIP, berkas SK pelimpahan, daftar obat atau diagnosis, masa berlaku), bukan sebagai pengguna aplikasi.
 
 ### 6.5 Perkiraan ukuran
 
@@ -262,6 +274,8 @@ Ini **proyek**, bukan perubahan kecil: 4 entitas baru, satu fungsi penilai kewen
 | Q-K3 | UKK kampus atau pesantren: diperlakukan sebagai pos kesehatan perawat (tanpa izin klinik), atau wajib berizin klinik bila ingin pakai SEDIA? | Pos kesehatan perawat, verifikasi berupa surat tugas lembaga + STR/SIP perawat |
 | Q-K4 | Perawat di klinik (bukan UKK) boleh memilih kode ICD-10, atau hanya mencatat keluhan lalu dokter yang menetapkan? | Hanya keluhan bila ada dokter jaga |
 | Q-K5 **[CEK]** | Pasal pengganti Permenkes 26/2019 tentang obat yang boleh diberikan perawat | Tetap bebas + bebas terbatas |
+| Q-K7 | Label "Kode penyakit" di Pemeriksaan UKK diganti "Diagnosis (ICD-10)" mengikuti keputusan istilah medis? | Tetap "Kode penyakit" sampai diputuskan |
+| Q-K8 **[CEK]** | Praktik mandiri perawat boleh menyimpan stok obat bebas terbatas, dan boleh mencatat diagnosis medis ICD-10 atau hanya diagnosis keperawatan? | Boleh, ditandai sebagai catatan perawat |
 | Q-K6 **[CEK]** | Masa berlaku izin operasional klinik (R9) dan cara cek SIP/STR daring (R23) | Simpan tanggal berlaku bila ada, pengingat 60/30 hari |
 
 ---
@@ -277,4 +291,5 @@ Ini **proyek**, bukan perubahan kecil: 4 entitas baru, satu fungsi penilai kewen
 - Fornas: <https://farmalkes.kemkes.go.id/2024/12/kemenkes-tingkatkan-mutu-pelayanan-kesehatan-melalui-penerapan-formularium-nasional/>
 - 144 diagnosis FKTP: <https://jatim.antaranews.com/berita/880905/bpjs-kesehatan-ungkap-144-diagnosis-penyakit-yang-ditangani-fktp>
 - RME dan SATUSEHAT: <https://www.kemkes.go.id/id/begini-cara-terintegrasi-ke-satusehat-bagi-fasyankes-dan-penyedia-rekam-medis-elektronik>; Permenkes 24/2022: <https://jdih.kemkes.go.id/common/dokumen/2022permenkes024.pdf>
+- Pedoman Praktik Keperawatan Mandiri PPNI ed. II: <https://perawat.org/wp-content/uploads/2022/07/Pedoman-Praktik-Keperawatan-Mandiri-Edisi-II.pdf>; syarat SIPP contoh daerah: <https://nakes.malangkab.go.id/frontend/sipp>; <https://mediaperawat.id/mau-buka-praktik-keperawatan-mandiri-pahami-syarat-dan-ketentuannya/>
 - STR seumur hidup lewat SATUSEHAT SDMK: <https://kemkes.go.id/id/penerbitan-str-seumur-hidup-lebih-mudah-lewat-portal-satusehat-sdmk>
