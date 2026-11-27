@@ -17,8 +17,10 @@ const SEMUA_HASIL = [...HASIL_BIASA, ...HASIL_WAKIL] as const;
 const VITAL_KUNCI = ["suhu", "tensi", "nadi", "napas", "spo2", "gds", "bb", "nyeri"] as const;
 const tolak = (pesan: string) => new GalatSedia("PEMERIKSAAN_TIDAK_SAH", { pesan });
 
+export type TakTerlayani = { obatId: string; diminta: number };
+
 export type Draf = {
-  vital: Vital; keluhan: string; kode: string[]; obat: { obatId: string; jumlah: number; aturan: string }[];
+  vital: Vital; keluhan: string; kode: string[]; obat: { obatId: string; jumlah: number; aturan: string }[]; takTerlayani?: TakTerlayani[];
   tindakan: string[]; catatan: string; hasil: (typeof SEMUA_HASIL)[number]; hariSurat: number;
   rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
 };
@@ -37,6 +39,7 @@ export function bacaDraf(m: Masukan, aturanSah: readonly string[]): Draf {
   return {
     vital, keluhan: m.teks("keluhan", { kosong: true }).trim(), kode: [...new Set(m.teksDaftar("kode"))],
     obat: m.daftar("obat", (o) => ({ obatId: o.uuid("obat_id"), jumlah: o.bulat("jumlah"), aturan: o.pilihan("aturan", aturanSah) })),
+    takTerlayani: m.mentah("tak_terlayani") === undefined ? [] : m.daftar("tak_terlayani", (t) => ({ obatId: t.uuid("obat_id"), diminta: t.bulat("diminta") })),
     tindakan: m.teksDaftar("tindakan"), catatan: m.teks("catatan", { kosong: true }),
     hasil: m.pilihan("hasil", SEMUA_HASIL), hariSurat: m.bulat("hari_surat"),
     rujukTujuan: m.teks("rujuk_tujuan", { kosong: true }), alasanRujuk: m.teks("alasan_rujuk", { kosong: true }).trim(), kabariWali: m.mentah("kabari_wali") === true,
@@ -49,6 +52,18 @@ const kunjunganAktif = async (tx: Tx, klinikId: string, antreanId: string) => {
   return k;
 };
 
+/** Permintaan yang tinggal selisihnya: diminta lebih banyak dari jumlah akhir di daftar obat (0 bila obatnya diganti). Obat harus milik klinik ini. */
+async function hitungTakTerlayani(tx: Tx, klinikId: string, d: Draf): Promise<(TakTerlayani & { diberikan: number })[]> {
+  const diminta = d.takTerlayani ?? [];
+  if (!diminta.length) return [];
+  const ids = [...new Set(diminta.map((t) => t.obatId))];
+  const ada = await tx.select({ id: obat.id }).from(obat).where(and(eq(obat.klinikId, klinikId), inArray(obat.id, ids)));
+  if (ada.length !== ids.length) throw new GalatSedia("DATA_TIDAK_SAH");
+  const diberikan = (obatId: string) => d.obat.filter((o) => o.obatId === obatId).reduce((s, o) => s + o.jumlah, 0);
+  return ids.map((obatId) => ({ obatId, diminta: Math.max(...diminta.filter((t) => t.obatId === obatId).map((t) => t.diminta)), diberikan: diberikan(obatId) }))
+    .filter((t) => t.diminta > t.diberikan);
+}
+
 /** Menyimpan isian apa adanya (Jeda). Baris obat diganti seluruhnya. */
 export async function simpanDraf(tx: Tx, p: Pelaku, antreanId: string, d: Draf): Promise<typeof kunjungan.$inferSelect> {
   const k = await kunjunganAktif(tx, p.klinikId, antreanId);
@@ -59,8 +74,9 @@ export async function simpanDraf(tx: Tx, p: Pelaku, antreanId: string, d: Draf):
     const ada = await tx.select({ id: obat.id }).from(obat).where(and(eq(obat.klinikId, p.klinikId), inArray(obat.id, ids)));
     if (ada.length !== ids.length || ids.length !== d.obat.length) throw new GalatSedia("DATA_TIDAK_SAH");
   }
+  const takTerlayani = await hitungTakTerlayani(tx, p.klinikId, d);
   const [baru] = await tx.update(kunjungan).set({
-    vital: d.vital, keluhan: d.keluhan, kodePenyakit: d.kode, tindakan: d.tindakan, catatan: d.catatan, hasil: d.hasil,
+    vital: d.vital, takTerlayani, keluhan: d.keluhan, kodePenyakit: d.kode, tindakan: d.tindakan, catatan: d.catatan, hasil: d.hasil,
     hariSurat: d.hasil === "istirahat" ? d.hariSurat : null, rujukTujuan: d.hasil === "rujuk" ? d.rujukTujuan : null,
     alasanRujuk: d.hasil === "rujuk" ? d.alasanRujuk : null, kabariWali: d.hasil === "rujuk" ? d.kabariWali : null, ...jejakUbah(kunjungan, p.penggunaId),
   }).where(eq(kunjungan.id, k.id)).returning();

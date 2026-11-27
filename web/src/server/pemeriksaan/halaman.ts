@@ -23,7 +23,7 @@ export type TerakhirBerobat = {
   tanggal: string; hariLalu: number; kode: string[]; obat: { obatId: string; nama: string; jumlah: number }[]; hasil: string | null; hariSurat: number | null;
 };
 export type DrafTampil = {
-  vital: Vital; keluhan: string; kode: string[]; obat: { obatId: string; jumlah: number; aturan: string }[]; tindakan: string[];
+  vital: Vital; keluhan: string; kode: string[]; obat: { obatId: string; jumlah: number; aturan: string }[]; takTerlayani: { obatId: string; diminta: number }[]; tindakan: string[];
   catatan: string; hasil: "kembali" | "istirahat" | "rujuk" | "cukup" | "datang"; hariSurat: number; rujukTujuan: string; alasanRujuk: string; kabariWali: boolean;
 };
 export type Aktif = BarisAntre & {
@@ -46,7 +46,7 @@ const dariOrang = (o: Omit<OrangAntre, "alergi" | "kronis"> & { alergi: string[]
   ({ ...o, alergi: o.alergi ?? [], kronis: o.kronis ?? [] });
 
 const DRAF_KOSONG: DrafTampil = {
-  vital: {}, keluhan: "", kode: [], obat: [], tindakan: [], catatan: "", hasil: "kembali", hariSurat: 1, rujukTujuan: "", alasanRujuk: "", kabariWali: false,
+  vital: {}, keluhan: "", kode: [], obat: [], takTerlayani: [], tindakan: [], catatan: "", hasil: "kembali", hariSurat: 1, rujukTujuan: "", alasanRujuk: "", kabariWali: false,
 };
 
 const barisAntre = (sekarang: Date) => ({ a, ...o }: { a: typeof antrean.$inferSelect } & Omit<OrangAntre, "alergi" | "kronis"> & { alergi: string[] | null; kronis: string[] | null }): BarisAntre =>
@@ -121,6 +121,7 @@ async function bacaAktif(conn: Conn, klinikId: string, b: BarisAntre, diambilOle
     draf: k ? {
       vital: (k.vital as Vital | null) ?? {}, keluhan: k.keluhan ?? "", kode: k.kodePenyakit ?? [], tindakan: k.tindakan ?? [], catatan: k.catatan ?? "",
       obat: baris.map((o) => ({ obatId: o.obatId, jumlah: Number(o.jumlah), aturan: o.aturan })),
+      takTerlayani: ((k.takTerlayani as { obatId: string; diminta: number }[] | null) ?? []).map(({ obatId, diminta }) => ({ obatId, diminta })),
       hasil: k.hasil ?? (b.seri === "W" ? "cukup" : "kembali"), hariSurat: k.hariSurat ?? 1,
       rujukTujuan: k.rujukTujuan ?? "", alasanRujuk: k.alasanRujuk ?? "", kabariWali: k.kabariWali ?? false,
     } : { ...DRAF_KOSONG, hasil: b.seri === "W" ? "cukup" : "kembali" },

@@ -19,4 +19,5 @@ Perbarui di awal dan akhir sesi. Satu baris per item. Tanggal format `2026-11-22
 - Di luar lingkup UKK (`docs/prd-ukk/00-README.md` §5): Kasir, Penjamin/invoice, dokter, resep terpisah, SATUSEHAT.
 - Celah MVP lomba: penilaian bintang 1–5 lewat QR/tautan + baris "% puas" di Laporan (`prd-ukk/04-fitur-tambahan.md` §7.1); belum ada skema maupun kode. Halaman Masukan penuh = sesudah lomba.
 - Belum ada: offline/PWA (PRD UKK tidak menentukan, `prd-ukk/halaman/*` bagian 13; aplikasi jalan di LAN), sinkronisasi cloud, konsol operator SaaS (§16, baru spek).
+- 2026-11-27: cek R3 terhadap AC-RO selesai, hasil di `docs/superpowers/laporan/r3-acceptance.md`. FEFO lulus. Permintaan tak terlayani kini dicatat di `kunjungan.tak_terlayani` (migrasi 0031); worker belum memakainya. PIN/NIK untuk OOT dan retur belum ada; menunggu keputusan lingkup.
 - 2026-11-27: penilaian bintang ditunda atas permintaan pemilik. Dialog Pindai dan Darurat di Pemeriksaan ternyata sudah ada (`CariPeriksa.tsx`); tes 683, lint, tsc lulus.

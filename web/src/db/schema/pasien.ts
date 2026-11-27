@@ -62,6 +62,8 @@ export const kunjungan = pgTable("kunjungan", {
   mulai: timestamp("mulai", { withTimezone: true }).notNull(),
   selesai: timestamp("selesai", { withTimezone: true }),
   vital: jsonb("vital"),
+  /** Obat yang diminta lebih banyak dari yang diberikan karena stok kurang: [{obatId, diminta, diberikan}]. Bahan "kebutuhan nyata" Perkiraan. */
+  takTerlayani: jsonb("tak_terlayani"),
   keluhan: text("keluhan"),
   kodePenyakit: text("kode_penyakit").array(),
   catatan: text("catatan"),

@@ -1,0 +1,1 @@
+ALTER TABLE "kunjungan" ADD COLUMN "tak_terlayani" jsonb;

@@ -154,6 +154,29 @@ describe("selesai", () => {
   }));
 });
 
+describe("permintaan tak terlayani", () => {
+  it("selisih_diminta_dan_diberikan_tercatat_dan_hilang_bila_dipenuhi_atau_obat_asing", () => dalamTx(async (tx, k, u) => {
+    const p = { klinikId: k, penggunaId: u };
+    const { o, masuk } = await obatDenganBatch(tx, k);
+    await masuk("B", "2027-12-31", 10);
+    const { id } = await a.daftarkan(tx, p, (await orang(tx, k, u, "1")).id, SEKARANG);
+    await a.panggil(tx, p, id, SEKARANG);
+    const baris = { obatId: o.id, aturan: "3×1 sesudah makan" };
+    const baca = async () => (await tx.select().from(kunjungan).where(eq(kunjungan.klinikId, k)))[0].takTerlayani;
+
+    await simpanDraf(tx, p, id, draf({ obat: [{ ...baris, jumlah: 10 }], takTerlayani: [{ obatId: o.id, diminta: 15 }] }));
+    expect(await baca()).toEqual([{ obatId: o.id, diminta: 15, diberikan: 10 }]);
+
+    await simpanDraf(tx, p, id, draf({ obat: [], takTerlayani: [{ obatId: o.id, diminta: 15 }] })); // diganti obat lain
+    expect(await baca()).toEqual([{ obatId: o.id, diminta: 15, diberikan: 0 }]);
+
+    await simpanDraf(tx, p, id, draf({ obat: [{ ...baris, jumlah: 15 }], takTerlayani: [{ obatId: o.id, diminta: 15 }] }));
+    expect(await baca()).toEqual([]);
+
+    await expect(simpanDraf(tx, p, id, draf({ takTerlayani: [{ obatId: crypto.randomUUID(), diminta: 5 }] }))).rejects.toMatchObject({ kode: "DATA_TIDAK_SAH" });
+  }));
+});
+
 describe("bacaDraf", () => {
   const badan = { vital: { suhu: "38" }, keluhan: " batuk ", kode: ["J06.9"], obat: [], tindakan: ["Kompres"], catatan: "", hasil: "istirahat", hari_surat: 2, rujuk_tujuan: "", alasan_rujuk: "", kabari_wali: false };
   it("membaca_isi_valid_dan_menolak_hasil_asing", () => {

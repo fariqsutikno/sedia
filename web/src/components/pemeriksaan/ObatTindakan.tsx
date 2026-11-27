@@ -39,8 +39,10 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
   const { saran, kenaAlergi } = saranPaket(acuan.paket, draf.kode, katalog, alergi, kartu, syarat);
   const namaKode = draf.kode.map((k) => acuan.nama[k]).filter(Boolean).join(" + ");
   const pakaiPaket = () => ubah({ obat: [...draf.obat, ...saran.map((x) => ({ obatId: x.obat.id, jumlah: x.jumlah, aturan: aturanAwal(x.obat.satuan, aturan) }))] });
+  // Stok kurang: jumlah awal yang diminta dicatat supaya selisihnya terbaca sebagai permintaan tak terlayani.
+  const catatTak = (lama: ObatPilih, diminta: number) => (diminta > lama.stok ? [...draf.takTerlayani.filter((t) => t.obatId !== lama.id), { obatId: lama.id, diminta }] : draf.takTerlayani);
   const ganti = (lama: ObatPilih, p: ObatPilih, jumlah: number) => {
-    ubah({ obat: draf.obat.map((b) => (b.obatId === lama.id ? { ...b, obatId: p.id, jumlah: Math.max(JUMLAH_MINIMAL, batasJumlah(Math.min(jumlah, p.stok), syarat)) } : b)) });
+    ubah({ takTerlayani: catatTak(lama, jumlah), obat: draf.obat.map((b) => (b.obatId === lama.id ? { ...b, obatId: p.id, jumlah: Math.max(JUMLAH_MINIMAL, batasJumlah(Math.min(jumlah, p.stok), syarat)) } : b)) });
     toast(`Diganti ${p.nama}.`);
   };
   const tombolGanti = (lama: ObatPilih, jumlah: number, daftar: Pengganti[]) => daftar.slice(0, PENGGANTI_MAKS).map(({ obat: p, isiSama }) => (
@@ -107,7 +109,7 @@ export function ObatTindakan({ acuan, draf, ubah, katalog, alergi, diwakilkan, a
                 {tombolGanti(o, baris.jumlah, cariPengganti(o, katalog, alergi, dipilih, syarat))}
                 <button type="button" className="btn sm bl-merah-btn" onClick={() => ubah({ obat: draf.obat.filter((x) => x.obatId !== o.id) })}>Hapus obat ini</button></div>}
               {kurang && <div className="note n-warn">Stok tinggal {o.stok} {o.satuan}, kurang {baris.jumlah - o.stok}.
-                {o.stok > 0 && <button type="button" className="btn sm" onClick={() => ubahObat(o.id, { jumlah: o.stok })}>Beri {o.stok} saja</button>}
+                {o.stok > 0 && <button type="button" className="btn sm" onClick={() => ubah({ takTerlayani: catatTak(o, baris.jumlah), obat: draf.obat.map((b) => (b.obatId === o.id ? { ...b, jumlah: o.stok } : b)) })}>Beri {o.stok} saja</button>}
                 {tombolGanti(o, baris.jumlah, cariPengganti(o, katalog, alergi, dipilih, syarat))}
                 <Link className="btn ghost sm" href="/belanja">Masukkan ke usulan belanja</Link></div>}
             </div>

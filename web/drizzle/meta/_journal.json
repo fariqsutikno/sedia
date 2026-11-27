@@ -218,6 +218,13 @@
       "when": 1795228209332,
       "tag": "0030_barcode_obat",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795771899329,
+      "tag": "0031_tak_terlayani",
+      "breakpoints": true
     }
   ]
 }

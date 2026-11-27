@@ -46,7 +46,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
 
   const badan = () => ({
     antrean_id: aktif.id, vital: draf.vital, keluhan: draf.keluhan, kode: draf.kode,
-    obat: draf.obat.map((o) => ({ obat_id: o.obatId, jumlah: o.jumlah, aturan: o.aturan })), tindakan: draf.tindakan, catatan: draf.catatan,
+    obat: draf.obat.map((o) => ({ obat_id: o.obatId, jumlah: o.jumlah, aturan: o.aturan })), tak_terlayani: draf.takTerlayani.map((t) => ({ obat_id: t.obatId, diminta: t.diminta })), tindakan: draf.tindakan, catatan: draf.catatan,
     hasil: draf.hasil, hari_surat: draf.hariSurat, rujuk_tujuan: draf.rujukTujuan || (pengaturan.rujukan[0] ?? ""), alasan_rujuk: draf.alasanRujuk, kabari_wali: draf.kabariWali,
   });
 
