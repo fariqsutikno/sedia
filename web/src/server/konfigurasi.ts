@@ -6,8 +6,12 @@ const DIR_DATA_BAWAAN = "./data";
 /** Folder induk berkas unggahan (env SEDIA_DATA_DIR; bawaan ./data, sudah di-.gitignore). Dibaca tiap panggilan agar tes bisa mengganti. */
 export const dirData = (): string => resolve(process.env.SEDIA_DATA_DIR || DIR_DATA_BAWAAN);
 
-/** Kunci layanan baca foto nota (env ANTHROPIC_API_KEY); null = belum diisi, fitur baca otomatis nonaktif. */
-export const kunciBacaFoto = (): string | null => process.env.ANTHROPIC_API_KEY?.trim() || null;
+/** OCR foto nota dan label ada di worker Python (POST /ocr, token yang sama). null = belum diisi, baca foto otomatis nonaktif. */
+export const konfigurasiOcr = (): { url: string; token: string } | null => {
+  const url = process.env.SEDIA_WORKER_URL?.trim();
+  const token = process.env.SEDIA_WORKER_TOKEN?.trim();
+  return url && token ? { url: url.replace(/\/+$/, ""), token } : null;
+};
 
 /** Sandi akun demo lomba (env SEDIA_DEMO_LOGIN=1 + SEDIA_DEMO_PASSWORD); null = mati. Hanya dipakai di server, tidak pernah dikirim ke browser. */
 export const sandiDemo = (): string | null => (process.env.SEDIA_DEMO_LOGIN === "1" ? process.env.SEDIA_DEMO_PASSWORD || null : null);

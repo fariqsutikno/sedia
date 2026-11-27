@@ -5,7 +5,7 @@ description = "SEDIA worker AI: agregasi, perkiraan, backtest"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi", "uvicorn", "apscheduler<4", "sqlalchemy>=2", "psycopg[binary]",
-  "pandas", "numpy", "statsmodels", "lightgbm", "httpx", "scipy",
+  "pandas", "numpy", "statsmodels", "lightgbm", "httpx", "scipy", "rapidocr-onnxruntime",
 ]
 
 [project.scripts]

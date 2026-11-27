@@ -1,51 +1,45 @@
-import type Anthropic from "@anthropic-ai/sdk";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { bacaLabelObat, bacaLabelTersedia } from "./bacaLabelObat";
-import { MODEL_BACA_NOTA } from "./bacaNota";
+import type { PermintaanModel } from "./modelTeks";
+
+afterEach(() => vi.unstubAllEnvs());
 
 const FOTO = { isi: new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2]), jenis: "image/jpeg" as const };
-const jawaban = (isi: Partial<Anthropic.Message>) => ({ stop_reason: "end_turn", content: [], ...isi }) as Anthropic.Message;
-const teksJson = (v: unknown) => jawaban({ content: [{ type: "text", text: typeof v === "string" ? v : JSON.stringify(v), citations: null }] });
 const GTIN_SAH = "8991234567891"; // digit cek benar
 const dasar = { nama: " Amoxicillin 500 mg ", no_batch: " B123 ", ed: "DEC 27", barcode: GTIN_SAH };
+const ocr = async () => ["AMOXICILLIN 500 MG", "Batch B123 | Exp DEC 27"];
+const model = (v: unknown) => async () => (typeof v === "string" ? v : JSON.stringify(v));
 
 describe("batas layanan luar bacaLabelObat", () => {
   it("jawaban sah: ED jadi ISO, barcode dinormalkan, teks dirapikan", async () => {
-    const hasil = await bacaLabelObat(FOTO, async () => teksJson(dasar));
-    expect(hasil).toEqual({ nama: "Amoxicillin 500 mg", noBatch: "B123", ed: "2027-12-31", barcode: "08991234567891" });
+    expect(await bacaLabelObat(FOTO, { ocr, model: model(dasar) })).toEqual({ nama: "Amoxicillin 500 mg", noBatch: "B123", ed: "2027-12-31", barcode: "08991234567891" });
   });
   it("ED aneh jadi null dan barcode tak sah dibuang", async () => {
-    const hasil = await bacaLabelObat(FOTO, async () => teksJson({ ...dasar, ed: "segera", barcode: "ab" }));
-    expect(hasil).toMatchObject({ ed: null, barcode: "" });
+    expect(await bacaLabelObat(FOTO, { ocr, model: model({ ...dasar, ed: "segera", barcode: "ab" }) })).toMatchObject({ ed: null, barcode: "" });
   });
-  it("hanya gambar dan petunjuk dikirim ke model, tanpa id klinik atau pengguna", async () => {
-    let dikirim: Anthropic.MessageCreateParamsNonStreaming | undefined;
-    await bacaLabelObat(FOTO, async (p) => { dikirim = p; return teksJson(dasar); });
-    expect(dikirim?.model).toBe(MODEL_BACA_NOTA);
-    const kirim = JSON.stringify(dikirim);
-    expect(kirim).toContain("json_schema");
-    expect(kirim).toMatch(/nama pasien/);
-    expect(kirim).not.toMatch(/klinik|penggunaId|pengguna_id|laila|wisnu/i);
-    expect(dikirim?.messages[0].content).toHaveLength(2);
+  it("hanya teks OCR dan petunjuk baku dikirim ke model, tanpa id klinik atau pengguna", async () => {
+    let dikirim: PermintaanModel | undefined;
+    await bacaLabelObat(FOTO, { ocr, model: async (p) => { dikirim = p; return JSON.stringify(dasar); } });
+    expect(dikirim?.user).toBe("Teks OCR label:\nAMOXICILLIN 500 MG\nBatch B123 | Exp DEC 27");
+    expect(dikirim?.system).toMatch(/nama pasien/);
+    expect(JSON.stringify(dikirim)).not.toMatch(/klinik|penggunaId|pengguna_id|laila|wisnu/i);
   });
-  it("penolakan, JSON rusak, dan jaringan putus jadi BACA_FOTO_GAGAL berakhiran Isi manual.", async () => {
-    for (const panggil of [
-      async () => jawaban({ stop_reason: "refusal" }),
-      async () => teksJson("bukan json"),
-      async () => teksJson("[]"),
-      async () => { throw new Error("jaringan putus"); },
+  it("OCR kosong, JSON rusak, bukan objek, dan layanan putus jadi BACA_FOTO_GAGAL berakhiran Isi manual.", async () => {
+    for (const dep of [
+      { ocr: async () => [], model: model(dasar) },
+      { ocr, model: model("bukan json") },
+      { ocr, model: model("[]") },
+      { ocr, model: async () => { throw new Error("jaringan putus"); } },
+      { ocr: async () => { throw new Error("worker mati"); }, model: model(dasar) },
     ]) {
-      const e = await bacaLabelObat(FOTO, panggil).catch((x: unknown) => x);
+      const e = await bacaLabelObat(FOTO, dep).catch((x: unknown) => x);
       expect(e).toMatchObject({ kode: "BACA_FOTO_GAGAL" });
       expect((e as Error).message).toMatch(/Isi manual\.$/);
     }
   });
-  it("tanpa kunci: nonaktif dengan alasan terbaca", async () => {
-    const awal = process.env.ANTHROPIC_API_KEY;
-    delete process.env.ANTHROPIC_API_KEY;
-    try {
-      expect(bacaLabelTersedia()).toMatchObject({ siap: false, alasan: expect.stringContaining("kunci layanan") });
-      await expect(bacaLabelObat(FOTO)).rejects.toThrow(/kunci layanan/);
-    } finally { if (awal === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = awal; }
+  it("tanpa OCR dan model teks: nonaktif dengan alasan terbaca", async () => {
+    vi.stubEnv("SEDIA_WORKER_URL", ""); vi.stubEnv("SEDIA_LLM_URL", ""); vi.stubEnv("SEDIA_LLM_MODEL", "");
+    expect(bacaLabelTersedia()).toMatchObject({ siap: false, alasan: expect.stringContaining("worker OCR") });
+    await expect(bacaLabelObat(FOTO)).rejects.toThrow(/worker OCR/);
   });
 });

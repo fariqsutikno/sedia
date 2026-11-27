@@ -5,8 +5,9 @@ from functools import lru_cache
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
-from sedia_worker import jadwal_job, simpan
+from sedia_worker import jadwal_job, ocr, simpan
 from sedia_worker.config import ZONA_JAKARTA, muat
 from sedia_worker.db import mesin
 
@@ -68,3 +69,18 @@ def jalankan_job(job: str):
 @app.get("/jobs", dependencies=[Depends(wajib_token)])
 def daftar_job():
     return simpan.job_terakhir_per_klinik(engine())
+
+
+MAKS_BYTE_FOTO = 12_000_000  # sedikit di atas batas unggahan web
+
+
+@app.post("/ocr", dependencies=[Depends(wajib_token)])
+async def baca_ocr(request: Request):
+    """Isi permintaan = byte foto (JPEG/PNG/WebP). Hanya baris teks yang kembali; foto tidak disimpan."""
+    isi = await request.body()
+    if len(isi) > MAKS_BYTE_FOTO:
+        raise HTTPException(413, detail={"kode": "FOTO_TERLALU_BESAR"})
+    try:
+        return {"baris": await run_in_threadpool(ocr.baca_foto, isi)}
+    except ocr.FotoRusakError:
+        raise HTTPException(422, detail={"kode": "FOTO_RUSAK"}) from None

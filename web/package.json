@@ -13,7 +13,6 @@
     "seed:ramai": "tsx src/db/seed/cli-ramai.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.10.0",
     "@fontsource/manrope": "^5.3.0",
     "@node-rs/argon2": "^2.2.2",
     "@zxing/browser": "^0.2.1",

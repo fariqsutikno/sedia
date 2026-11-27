@@ -4,8 +4,7 @@ import { join } from "node:path";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { and, eq, sql } from "drizzle-orm";
 import postgres from "postgres";
-import type Anthropic from "@anthropic-ai/sdk";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { db as dbAsli, Tx } from "../../db";
 import { DATABASE_URL_TEST } from "../../db/env";
 import { seed } from "../../db/seed";
@@ -15,7 +14,8 @@ import { paket, pengguna } from "../../db/schema/orang";
 import { MAKS_BYTE_FOTO } from "../../lib/aturanFotoNota";
 import { GalatSedia } from "../galat";
 import { bersihkanIzin, izinEfektif } from "../auth/izin";
-import { bacaNota, bacaNotaTersedia, MODEL_BACA_NOTA, type NotaDibaca } from "../layananLuar/bacaNota";
+import { bacaNota, bacaNotaTersedia, type NotaDibaca } from "../layananLuar/bacaNota";
+import type { PermintaanModel } from "../layananLuar/modelTeks";
 import { bacaBerkas } from "../penyimpanan/berkas";
 import { kerjakanAksi, type SesiAksi } from "./aksi";
 import { bacaFotoUntukNota } from "./bacaFotoNota";
@@ -179,35 +179,33 @@ describe("✦ baca foto nota (layanan dipalsukan di batas modul)", () => {
 });
 
 describe("batas layanan luar bacaNota", () => {
-  const jawaban = (isi: Partial<Anthropic.Message>) => ({ stop_reason: "end_turn", content: [], ...isi }) as Anthropic.Message;
   const foto = { isi: JPEG, jenis: "image/jpeg" as const };
+  const ocr = async () => ["APOTEK A", "Ambroxol 30mg | 10 | 250"];
+  const model = (v: unknown) => async () => (typeof v === "string" ? v : JSON.stringify(v));
 
-  it("mengirim foto dan nama obat katalog saja, lalu membaca keluaran JSON", async () => {
-    let dikirim: Anthropic.MessageCreateParamsNonStreaming | undefined;
-    const hasil = await bacaNota(foto, ["Ambroksol 30 mg"], async (p) => {
-      dikirim = p;
-      return jawaban({ content: [{ type: "text", text: JSON.stringify({ tempat: " Apotek A ", baris: [{ nama: "Ambroxol", jumlah: 10, harga: 250 }, { nama: "", jumlah: 1, harga: 1 }, { nama: "Setirizin", jumlah: -3, harga: 1.6 }] }), citations: null }] });
+  it("model teks hanya menerima teks OCR dan nama obat katalog, lalu keluaran JSON dirapikan", async () => {
+    let dikirim: PermintaanModel | undefined;
+    const hasil = await bacaNota(foto, ["Ambroksol 30 mg"], {
+      ocr,
+      model: async (p) => { dikirim = p; return 'Ini hasilnya:\n```json\n' + JSON.stringify({ tempat: " Apotek A ", baris: [{ nama: "Ambroxol", jumlah: 10, harga: 250 }, { nama: "", jumlah: 1, harga: 1 }, { nama: "Setirizin", jumlah: -3, harga: 1.6 }] }) + "\n```"; },
     });
     expect(hasil).toEqual({ tempat: "Apotek A", baris: [{ nama: "Ambroxol", jumlah: 10, harga: 250 }, { nama: "Setirizin", jumlah: 0, harga: 2 }] });
-    expect(dikirim?.model).toBe(MODEL_BACA_NOTA);
-    const kirim = JSON.stringify(dikirim);
-    expect(kirim).toContain("Ambroksol 30 mg");
-    expect(kirim).toContain("json_schema");
-    expect(kirim).not.toMatch(/pasien|NIM|laila|wisnu/i);
+    expect(dikirim?.user).toContain("Ambroksol 30 mg");
+    expect(dikirim?.user).toContain("Ambroxol 30mg | 10 | 250");
+    expect(JSON.stringify(dikirim)).not.toMatch(/NIM|laila|wisnu/i);
   });
-  it("menolak keluaran yang tidak bisa dipahami dan penolakan model dengan pesan awam", async () => {
-    await expect(bacaNota(foto, [], async () => jawaban({ content: [{ type: "text", text: "bukan json", citations: null }] }))).rejects.toEqual(galat("BACA_FOTO_GAGAL"));
-    await expect(bacaNota(foto, [], async () => jawaban({ stop_reason: "refusal" }))).rejects.toThrow(/Isi nota manual/);
-    await expect(bacaNota(foto, [], async () => { throw new Error("jaringan putus"); })).rejects.toThrow(/Periksa internet/);
+  it("OCR kosong, JSON tidak bisa dipahami, dan layanan putus jadi galat berpesan awam", async () => {
+    await expect(bacaNota(foto, [], { ocr: async () => [], model: model({}) })).rejects.toThrow(/Tidak ada tulisan/);
+    await expect(bacaNota(foto, [], { ocr, model: model("bukan json") })).rejects.toEqual(galat("BACA_FOTO_GAGAL"));
+    await expect(bacaNota(foto, [], { ocr, model: model({ lain: 1 }) })).rejects.toEqual(galat("BACA_FOTO_GAGAL"));
+    await expect(bacaNota(foto, [], { ocr: async () => { throw new Error("worker mati"); }, model: model({}) })).rejects.toThrow(/isi nota manual/i);
   });
-  it("tanpa kunci: nonaktif dengan alasan terbaca dan tidak menghubungi layanan", async () => {
-    const awal = process.env.ANTHROPIC_API_KEY;
-    delete process.env.ANTHROPIC_API_KEY;
-    try {
-      expect(bacaNotaTersedia()).toEqual({ siap: false, alasan: "Butuh internet dan kunci layanan baca foto belum diisi. Isi nota manual." });
-      await expect(bacaNota(foto, [])).rejects.toThrow(/kunci layanan baca foto belum diisi/);
-      process.env.ANTHROPIC_API_KEY = "kunci-tes";
-      expect(bacaNotaTersedia()).toEqual({ siap: true });
-    } finally { if (awal === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = awal; }
+  it("tanpa OCR dan model teks: nonaktif dengan alasan terbaca dan tidak menghubungi layanan", async () => {
+    vi.stubEnv("SEDIA_WORKER_URL", ""); vi.stubEnv("SEDIA_LLM_URL", ""); vi.stubEnv("SEDIA_LLM_MODEL", "");
+    expect(bacaNotaTersedia()).toMatchObject({ siap: false, alasan: expect.stringContaining("worker OCR") });
+    await expect(bacaNota(foto, [])).rejects.toThrow(/worker OCR/);
+    vi.stubEnv("SEDIA_WORKER_URL", "http://x"); vi.stubEnv("SEDIA_WORKER_TOKEN", "t"); vi.stubEnv("SEDIA_LLM_URL", "http://y/v1"); vi.stubEnv("SEDIA_LLM_MODEL", "m");
+    expect(bacaNotaTersedia()).toEqual({ siap: true });
+    vi.unstubAllEnvs();
   });
 });
