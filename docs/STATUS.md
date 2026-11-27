@@ -8,6 +8,7 @@ Perbarui di awal dan akhir sesi. Satu baris per item. Tanggal format `2026-11-22
 | Claude | perbaikan-tampilan | penyamaan tampilan dengan prototipe, per modul (skill `sesuaikan-prototipe`) | 2026-11-22 |
 
 ## Selesai terakhir
+- `85f73da` Baca foto nota dan label tanpa Claude: OCR RapidOCR di worker (`POST /ocr`) + model teks (9router) menyusun baris; env `SEDIA_WORKER_URL`. Belum diukur pada foto nyata (hanya gambar sintetis), `docs/06-ai-spec.md` §14.8.1/§14.13 direvisi tapi belum di-commit (berkas itu punya perubahan lain)
 - `c63f987` AI-7 Tanya laporan (model lewat endpoint OpenAI-compatible (env `SEDIA_LLM_URL/MODEL/KEY`, mis. 9router) memetakan ke 4 templat; kamar/nama ditolak sebelum keluar server; cadangan kata kunci) dan AI-8 narasi "Kenapa bulan ini berbeda" di Draf Belanja (cek angka + kata terlarang, cadangan templat). Belum: `laporan_log`, batas token bulanan, eval set §14.8.5, narasi belum disimpan di tabel
 - Halaman login dipoles (kartu dua kolom, ikon, lihat sandi) + mode demo `SEDIA_DEMO_LOGIN`/`SEDIA_DEMO_PASSWORD`: pemilih akun satu klik, sandi hanya di server (README "Mode demo lomba")
 - Perkiraan disamakan dengan prototipe (tab penyakit di kepala dibuang; selisih sisa di `docs/audit-ui/modul/perkiraan.md`)
