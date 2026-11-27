@@ -86,6 +86,16 @@ def mutasi_stok(c: Connection, klinik_id: UUID) -> pd.DataFrame:
         columns=["obat_id", "jenis", "jumlah", "waktu"])
 
 
+def tak_terlayani(c: Connection, klinik_id: UUID) -> pd.DataFrame:
+    """Selisih diminta − diberikan per obat dari kunjungan selesai (kolom jsonb `kunjungan.tak_terlayani`)."""
+    return pd.DataFrame(c.execute(text(
+        "SELECT (t->>'obatId')::uuid AS obat_id, coalesce(k.selesai, k.mulai) AS waktu, "
+        "(t->>'diminta')::float8 - (t->>'diberikan')::float8 AS jumlah "
+        "FROM kunjungan k, jsonb_array_elements(coalesce(k.tak_terlayani, '[]'::jsonb)) t "
+        "WHERE k.klinik_id = :k AND k.status = 'selesai'"), {"k": klinik_id}).all(),
+        columns=["obat_id", "waktu", "jumlah"])
+
+
 def hapus_backtest_hari_ini(c: Connection, klinik_id: UUID, kelompok_id: UUID, run_date: date) -> None:
     c.execute(text("DELETE FROM backtest WHERE klinik_id = :k AND kelompok_id = :g AND run_date = :d"),
               {"k": klinik_id, "g": kelompok_id, "d": run_date})

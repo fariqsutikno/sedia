@@ -7,7 +7,7 @@ from conftest import KELOMPOK
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from sedia_worker import cli, jadwal_job, model
+from sedia_worker import cli, jadwal_job, model, simpan
 from sedia_worker.app import app
 from tools.synth.generate import generate
 
@@ -96,6 +96,12 @@ def test_gagal_menyimpan_perkiraan_lama(engine, contoh, monkeypatch):
     assert _n(engine, "SELECT count(*) FROM faktor_kelompok WHERE klinik_id = :k AND tahap = 'Rata-rata pemakaian' AND faktor = 1", k=contoh) == len(KELOMPOK)
     assert _n(engine, "SELECT count(*) FROM notifikasi WHERE klinik_id = :k AND judul = :j", k=contoh, j=TIDAK_TERSEDIA + ".") == 1
     assert _n(engine, "SELECT count(*) FROM perkiraan WHERE klinik_id = :k", k=contoh) == 24
+
+
+def test_tak_terlayani_dari_kunjungan_dibaca_tanpa_galat_sql(engine, klinik_id):
+    with engine.connect() as c:
+        d = simpan.tak_terlayani(c, klinik_id)
+    assert d.empty and list(d.columns) == ["obat_id", "waktu", "jumlah"]
 
 
 def test_klinik_baru_tanpa_perkiraan(engine, klinik_id):

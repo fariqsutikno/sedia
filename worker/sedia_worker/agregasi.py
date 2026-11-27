@@ -78,12 +78,21 @@ def mingguan(kunjungan: pd.DataFrame, kalender: pd.DataFrame,
     return pd.concat(hasil, ignore_index=True)
 
 
-def pemakaian_harian(mutasi: pd.DataFrame) -> pd.DataFrame:
-    """Q42: kebutuhan_nyata = keluar_pelayanan; kolom pengganti/tak_terlayani belum ada sumbernya, jadi 0."""
+def _per_hari_jakarta(waktu: pd.Series, jumlah: pd.Series, obat_id: pd.Series, nama: str) -> pd.DataFrame:
+    tanggal = pd.to_datetime(waktu, utc=True).dt.tz_convert(ZONA_JAKARTA).dt.tz_localize(None).dt.normalize()
+    return jumlah.groupby([obat_id, tanggal.rename("tanggal")]).sum().rename(nama).reset_index()
+
+
+def pemakaian_harian(mutasi: pd.DataFrame, tak_terlayani: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Q42: kebutuhan_nyata = keluar_pelayanan + tak_terlayani. Kolom pengganti belum ada sumbernya, jadi 0."""
     m = mutasi[mutasi["jenis"].isin(JENIS_KELUAR_PELAYANAN)]
-    tanggal = pd.to_datetime(m["waktu"], utc=True).dt.tz_convert(ZONA_JAKARTA).dt.tz_localize(None).dt.normalize()
-    d = (-m["jumlah"]).groupby([m["obat_id"], tanggal.rename("tanggal")]).sum().rename("keluar_pelayanan").reset_index()
-    for kolom in ("tak_terlayani", "keluar_sebagai_pengganti", "pengganti_untuk_ini"):
+    d = _per_hari_jakarta(m["waktu"], -m["jumlah"], m["obat_id"], "keluar_pelayanan")
+    if tak_terlayani is not None and not tak_terlayani.empty:
+        t = _per_hari_jakarta(tak_terlayani["waktu"], tak_terlayani["jumlah"], tak_terlayani["obat_id"], "tak_terlayani")
+        d = d.merge(t, on=["obat_id", "tanggal"], how="outer").fillna(0)
+    else:
+        d["tak_terlayani"] = 0
+    for kolom in ("keluar_sebagai_pengganti", "pengganti_untuk_ini"):
         d[kolom] = 0
-    d["kebutuhan_nyata"] = d["keluar_pelayanan"]
-    return d[KOLOM_PEMAKAIAN]
+    d["kebutuhan_nyata"] = d["keluar_pelayanan"] + d["tak_terlayani"]
+    return d[KOLOM_PEMAKAIAN].sort_values(["obat_id", "tanggal"], ignore_index=True)

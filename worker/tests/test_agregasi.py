@@ -99,3 +99,11 @@ def test_pemakaian_harian_jakarta():
     assert d.tanggal.tolist() == list(pd.to_datetime(["2026-10-31", "2026-11-01"]))  # 16:00Z masih 31 Okt WIB, 17:00Z sudah 1 Nov
     assert d.keluar_pelayanan.tolist() == [5, 13] and d.kebutuhan_nyata.tolist() == [5, 13]
     assert (d.tak_terlayani == 0).all()
+
+
+def test_pemakaian_harian_tak_terlayani_menambah_kebutuhan_nyata():
+    mut = pd.DataFrame({"obat_id": [1], "waktu": pd.to_datetime(["2026-11-01 02:00Z"]), "jenis": ["keluar_resep"], "jumlah": [-10]})
+    tak = pd.DataFrame({"obat_id": [1, 1, 2], "waktu": pd.to_datetime(["2026-11-01 03:00Z", "2026-11-01 04:00Z", "2026-11-01 04:00Z"]), "jumlah": [5.0, 2.0, 3.0]})
+    d = pemakaian_harian(mut, tak).set_index("obat_id")
+    assert d.loc[1, "tak_terlayani"] == 7 and d.loc[1, "kebutuhan_nyata"] == 17 and d.loc[1, "keluar_pelayanan"] == 10
+    assert d.loc[2, "keluar_pelayanan"] == 0 and d.loc[2, "kebutuhan_nyata"] == 3  # hanya ada permintaan tak terlayani

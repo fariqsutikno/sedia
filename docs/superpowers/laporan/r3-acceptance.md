@@ -21,4 +21,4 @@ Tes terkait lulus: `pemeriksaan.test.ts`, `rumus/pemeriksaan.test.ts`, `auth/*` 
 3. Retur dan pilih batch manual: tetap di luar lingkup?
 
 
-Belum: worker belum membaca `kunjungan.tak_terlayani` ke `agg_pemakaian_harian` (kebutuhan nyata). UI belum diperiksa di browser.
+Worker membaca `kunjungan.tak_terlayani` ke `agg_pemakaian_harian` (`simpan.tak_terlayani`, `agregasi.pemakaian_harian`). Belum: kolom pengganti (masih 0), dan UI belum diperiksa di browser.

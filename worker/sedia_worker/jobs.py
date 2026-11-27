@@ -46,7 +46,7 @@ def job_agregasi(engine: Engine, klinik_id: UUID, run_date: date) -> int:
         n_baris = upsert(c, "agg_kunjungan_mingguan", baris, ["klinik_id", "kelompok_id", "minggu"])
         mutasi = simpan.mutasi_stok(c, klinik_id)
         if not mutasi.empty:
-            pakai = agregasi.pemakaian_harian(mutasi)
+            pakai = agregasi.pemakaian_harian(mutasi, simpan.tak_terlayani(c, klinik_id))
             baris = [dict(klinik_id=klinik_id, **{**r, "tanggal": r["tanggal"].date()}) for r in pakai.to_dict("records")]
             n_baris += upsert(c, "agg_pemakaian_harian", baris, ["klinik_id", "obat_id", "tanggal"])
     return n_baris
