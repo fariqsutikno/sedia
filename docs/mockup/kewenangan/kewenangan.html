@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Open Sans",system-ui,sans-serif}
 h1,h2,h3{font-family:Manrope,system-ui,sans-serif;margin:0 0 .4em;line-height:1.25}
-h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
+h1{font-size:22px}h2{font-size:18px}h3,.h3{font-size:15px}
 button{font:inherit;cursor:pointer}
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
 .logo{font-family:Manrope;font-weight:800;color:var(--biru-ink)}
@@ -84,7 +84,7 @@ dialog::backdrop{background:rgba(20,35,58,.4)}
   <div class="grid2">
     <div>
       <div class="card">
-        <h3>2 · Keluhan dan diagnosis</h3>
+        <h2 class="h3">2 · Keluhan dan diagnosis</h2>
         <label for="keluhan">Keluhan, dengan kata-kata pasien</label>
         <textarea id="keluhan" rows="2">gatal-gatal di sela jari, makin gatal malam hari, teman sekamar juga gatal</textarea>
         <label>Diagnosis (ICD-10)</label>
@@ -98,11 +98,11 @@ dialog::backdrop{background:rgba(20,35,58,.4)}
     </div>
     <div>
       <div class="card">
-        <h3>3 · Obat</h3>
+        <h2 class="h3">3 · Obat</h2>
         <div id="obat"></div>
       </div>
       <div class="card">
-        <h3>Hasil kunjungan</h3>
+        <h2 class="h3">Hasil kunjungan</h2>
         <div class="seg" id="segHasil"></div>
         <p class="small muted" id="ketHasil"></p>
         <button class="btn pri" style="width:100%;margin-top:8px" onclick="mock('Kunjungan selesai')">Selesai</button>
@@ -116,7 +116,7 @@ dialog::backdrop{background:rgba(20,35,58,.4)}
   <h1>Stok</h1>
   <div class="note n-kuning"><b>5 obat keras di stok belum punya pelimpahan dokter.</b> Obat ini tidak bisa diberikan perawat dan tidak bisa dibeli lagi sampai ada pelimpahan dari dokter mitra. Stok tidak dihapus.</div>
   <div class="card tbl">
-    <div class="between"><h3>Perlu pelimpahan dokter</h3><button class="btn sm" onclick="buka('pelimpahan')">Catat pelimpahan</button></div>
+    <div class="between"><h2 class="h3">Perlu pelimpahan dokter</h2><button class="btn sm" onclick="buka('pelimpahan')">Catat pelimpahan</button></div>
     <table><thead><tr><th>Obat</th><th>Golongan</th><th>Sisa</th><th>ED terdekat</th><th></th></tr></thead><tbody id="tblKeras"></tbody></table>
   </div>
 </section>
@@ -127,15 +127,15 @@ dialog::backdrop{background:rgba(20,35,58,.4)}
   <p class="muted small">Pengaturan › Kewenangan & pelimpahan</p>
   <div class="grid2">
     <div class="card">
-      <h3>Tenaga kesehatan</h3>
+      <h2 class="h3">Tenaga kesehatan</h2>
       <div class="baris"><div><b>Ns. Laila Rahmawati, S.Kep.</b><br><span class="small muted">Perawat · STR 3271xxxxxxxx · SIPP 446/123/SIPP/2025 · berlaku s.d. 14 Feb 2030</span></div><span class="tag t-ok">Terverifikasi</span></div>
       <div class="note n-biru small">Tanpa dokter, kewenangan perawat mengikuti STR dan SIPP: diagnosis bab R, Z, dan 26 penyakit ringan; obat bebas dan bebas terbatas. Selebihnya lewat pelimpahan.</div>
-      <h3 style="margin-top:14px">Pelimpahan dokter</h3>
+      <h2 class="h3" style="margin-top:14px">Pelimpahan dokter</h2>
       <div id="daftarPelimpahan"></div>
       <button class="btn" onclick="document.getElementById('dlgPel').showModal()">+ Catat pelimpahan</button>
     </div>
     <div class="card">
-      <h3>Yang dibuka oleh pelimpahan aktif</h3>
+      <h2 class="h3">Yang dibuka oleh pelimpahan aktif</h2>
       <div id="dibuka"></div>
     </div>
   </div>
@@ -170,15 +170,15 @@ dialog::backdrop{background:rgba(20,35,58,.4)}
   <h1>Cara mencoba</h1>
   <p>Ini contoh tampilan untuk membahas batas kewenangan perawat dan verifikasi izin. Tidak ada yang tersimpan. Silakan klik apa saja.</p>
   <div class="card">
-    <h3>Arti warna</h3>
+    <h2 class="h3">Arti warna</h2>
     <p class="small"><span class="tag t-ok">Hijau</span> boleh · <span class="tag t-kuning">Kuning</span> perlu tindakan · <span class="tag t-merah">Merah</span> tidak boleh · ubin bergaris putus dengan 🔒 = di luar kewenangan</p>
   </div>
   <div class="card">
-    <h3>Tugas</h3>
+    <h2 class="h3">Tugas</h2>
     <ol class="tugas" id="tugas"></ol>
   </div>
   <div class="card">
-    <h3>Apakah ini sesuai dengan kenyataan di lapangan?</h3>
+    <h2 class="h3">Apakah ini sesuai dengan kenyataan di lapangan?</h2>
     <div id="asumsi"></div>
     <label for="catUmum">Catatan lain</label><textarea id="catUmum" rows="3"></textarea>
     <button class="btn pri" style="margin-top:10px" onclick="salinCatatan()">Salin catatan untuk dikirim ke tim</button>
@@ -273,7 +273,7 @@ function render(){
   const st=s=>s==="Perlu dilengkapi"?"t-kuning":"t-biru";
   $("antreVer").innerHTML=VER.map((v,i)=>`<tr style="cursor:pointer;${i===verAktif?"background:var(--biru-t)":""}" onclick="verAktif=${i};render()"><td><b>${v.f}</b></td><td class="small">${v.j}</td><td class="small">${v.m}</td><td><span class="tag ${st(v.s)}">${v.s}</span></td></tr>`).join("");
   const v=VER[verAktif];
-  $("detailVer").innerHTML=`<h3>${v.f}</h3><p class="small muted">${v.j}</p>${v.d.map(d=>`<div class="cek"><span class="ik ${d[2]==="ok"?"ok":"merah"}">${d[2]==="ok"?"✓":"!"}</span><div><b>${d[0]}</b><br><span class="small muted">${d[1]}</span></div></div>`).join("")}
+  $("detailVer").innerHTML=`<h2 class="h3">${v.f}</h2><p class="small muted">${v.j}</p>${v.d.map(d=>`<div class="cek"><span class="ik ${d[2]==="ok"?"ok":"merah"}">${d[2]==="ok"?"✓":"!"}</span><div><b>${d[0]}</b><br><span class="small muted">${d[1]}</span></div></div>`).join("")}
    <label for="catVer">Catatan untuk fasilitas</label><textarea id="catVer" rows="2"></textarea>
    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="mock('Terverifikasi. Pemilik bisa menyalakan Data asli')">Setujui</button><button class="btn" onclick="mock('Dikembalikan: perlu dilengkapi')">Minta dilengkapi</button></div>
    <p class="small muted">Disetujui = pemilik bisa menyalakan Data asli. SEDIA memeriksa dokumen, tidak menetapkan kewenangan klinis.</p>`;
