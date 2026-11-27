@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEDIA · Mockup riwayat dan catat susulan</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ai:#0E7369;--ai-t:#E2F3F1;--bg:#EDF4FF;--biru:#1F6FEB;--biru-ink:#1553B8;--biru-t:#E6F0FF;--card:#fff;--ink:#14233A;--kuning:#8A5300;--kuning-t:#FFF2D9;--line:#D6E4F8;--line-2:#BFD3F2;--merah:#B3261E;--merah-t:#FCE8E6;--mut:#516178;--ok:#1A7239;--ok-t:#E3F3E8;--r:16px;--sh:0 1px 2px rgba(20,50,100,.04),0 4px 16px rgba(20,50,100,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Open Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;margin:0 0 .4em;line-height:1.25}
+h1{font-size:22px}h2{font-size:18px}h3,.h3{font-size:15px}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.logo{font-family:Manrope;font-weight:800;color:var(--biru-ink)}
+.pita{background:var(--kuning-t);color:var(--kuning);font-size:13px;padding:6px 16px;text-align:center}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:6px 12px;border-radius:999px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+nav a.on{background:var(--biru-t);color:var(--biru-ink)}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.muted{color:var(--mut)}.small{font-size:13px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.t-ok{background:var(--ok-t);color:var(--ok)}.t-kuning{background:var(--kuning-t);color:var(--kuning)}.t-merah{background:var(--merah-t);color:var(--merah)}.t-biru{background:var(--biru-t);color:var(--biru-ink)}.t-abu{background:#EEF1F5;color:var(--mut)}.t-ai{background:var(--ai-t);color:var(--ai)}
+.btn{border:1px solid var(--line-2);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;min-height:40px}
+.btn.pri{background:var(--biru);border-color:var(--biru);color:#fff}
+.btn.bahaya{color:var(--merah);border-color:#F1B9B4}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+.ubin{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+.ubin button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;min-height:56px}
+.ubin button b{display:block;font-size:14px}
+.ubin button.on{background:var(--biru);color:#fff;border-color:var(--biru)}
+.ubin button.on .muted{color:#DCE8FF}
+.ubin button.kunci{background:#F6F7F9;color:#8A94A3;border-style:dashed}
+.ubin button.kunci b::before{content:"🔒 ";font-size:12px}
+.ubin button.cocok{border-color:var(--ai);box-shadow:inset 0 0 0 1px var(--ai)}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px;font-weight:600;font-size:13px}
+.seg button.on{background:var(--biru);color:#fff}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.baris:first-child{border-top:0}
+.note{border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.n-kuning{background:var(--kuning-t);color:#5C3A00}.n-merah{background:var(--merah-t);color:#7A1A14}.n-biru{background:var(--biru-t);color:#0F3F8C}.n-ok{background:var(--ok-t);color:#0F4A24}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px;border-top:0}
+.tbl{overflow-x:auto}
+.cek{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.cek:first-child{border-top:0}
+.cek .ik{width:22px;flex:none;text-align:center}
+textarea,input,select{font:inherit;border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;width:100%;background:#fff}
+label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px);z-index:20;font-size:14px}
+.toast button{background:none;border:0;color:#9EC5FF;font-weight:700}
+.petunjuk{background:var(--ai-t);border:1px solid #9ED6CE;color:#0B4E47;border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:14px;display:none}
+.hal{display:none}.hal.on{display:block}
+.ok{color:var(--ok)}.merah{color:var(--merah)}
+.hari{font-family:Manrope;font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ragu td{background:#FFF8E6}
+.foto{border:2px dashed var(--line-2);border-radius:12px;padding:16px;text-align:center;background:#F8FBFF}
+.kertas{font-family:"Comic Sans MS","Segoe Print",cursive;background:#FFFDF2;border:1px solid #E9DFB8;border-radius:8px;padding:12px;font-size:14px;line-height:1.9;text-align:left;max-width:360px;margin:8px auto;background-image:repeating-linear-gradient(transparent 0 25px,#E6DDBA 25px 26px)}
+td input,td select{padding:5px 6px;font-size:13px;min-width:70px}
+</style>
+</head>
+<body>
+<div class="pita">Mockup · contoh saja, tidak ada yang tersimpan · data rekaan · hari ini Jumat, 27 Nov 2026</div>
+<header class="top">
+  <span class="logo">SEDIA</span>
+  <span class="small muted">Ns. Laila · Perawat UKK</span>
+  <nav id="nav"></nav>
+</header>
+<main>
+<div class="petunjuk" id="petunjuk"></div>
+
+<!-- PEMERIKSAAN -->
+<section class="hal" id="periksa">
+  <div class="between"><h1>Pemeriksaan</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn" href="#susulan" style="text-decoration:none">+ Catat susulan</a>
+      <a class="btn" href="#salin" style="text-decoration:none">Salin dari buku</a>
+    </div></div>
+  <p class="muted small">3 menunggu · <span id="jmlHariIni"></span> selesai hari ini</p>
+  <div class="grid2" style="grid-template-columns:320px 1fr">
+    <div class="card">
+      <div class="between"><h3>Antrean hari ini</h3><button class="btn sm pri" onclick="mock('Panggil A-14')">Panggil A-14</button></div>
+      <div class="seg" style="margin:8px 0"><button class="on">Menunggu 3</button><button onclick="location.hash='riwayat'">Riwayat</button></div>
+      <div class="baris"><span><b>A-14</b> Siti Rahmawati <span class="tag t-merah">alergi</span><br><span class="small muted">Berobat · 1 mnt</span></span></div>
+      <div class="baris"><span><b>A-08</b> Fatimah Az-Zahra<br><span class="small muted">Berobat · 18 mnt</span></span></div>
+      <div class="baris"><span><b>A-10</b> Ruqayyah Hasna<br><span class="small muted">Surat keterangan · 10 mnt</span></span></div>
+    </div>
+    <div class="card">
+      <div class="small muted">BERIKUTNYA</div>
+      <h2>A-14 · Siti Rahmawati</h2>
+      <div class="small muted">Kamar D-08 · Hukum Ekonomi Syariah</div>
+      <div style="margin:6px 0"><span class="tag t-merah">Alergi: Ibuprofen</span></div>
+      <h3 style="margin-top:12px">Kunjungan terakhir</h3>
+      <div id="tigaTerakhir"></div>
+      <button class="btn sm" onclick="mock('Membuka laci profil Siti: semua riwayat')">Lihat semua riwayat</button>
+    </div>
+  </div>
+</section>
+
+<!-- RIWAYAT -->
+<section class="hal" id="riwayat">
+  <div class="between"><h1>Riwayat pemeriksaan</h1><a class="btn" href="#periksa" style="text-decoration:none">‹ Kembali ke antrean</a></div>
+  <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn sm" onclick="geser(-1)" aria-label="Hari sebelumnya">‹</button>
+      <select id="rentang" style="width:auto" onchange="renderRiwayat()"><option value="7">7 hari terakhir</option><option value="1">Satu hari</option><option value="30">30 hari terakhir</option></select>
+      <input type="date" id="tgl" value="2026-11-27" style="width:auto" onchange="renderRiwayat()">
+      <button class="btn sm" onclick="geser(1)" aria-label="Hari berikutnya">›</button>
+      <input type="search" id="cariR" placeholder="Cari nama, kamar, atau penyakit" style="flex:1;min-width:180px" oninput="renderRiwayat()">
+      <select id="tempatR" style="width:auto" onchange="renderRiwayat()"><option value="">Semua tempat</option><option>Di UKK</option><option>Di kamar</option></select>
+    </div>
+    <p class="small muted" id="ringkasR" style="margin:10px 0 0"></p>
+    <div id="daftarR"></div>
+  </div>
+</section>
+
+<!-- SUSULAN -->
+<section class="hal" id="susulan">
+  <div class="between"><h1>Catat susulan</h1><a class="btn" href="#periksa" style="text-decoration:none">Batal</a></div>
+  <div class="note n-biru">Untuk pemeriksaan yang sudah terjadi, misalnya saat keliling kamar semalam. Tidak masuk antrean dan layar TV. Obat tetap mengurangi stok.</div>
+  <div class="card">
+    <h3>Kapan dan di mana</h3>
+    <div class="kv">
+      <div><label for="sTgl">Tanggal periksa</label><input type="date" id="sTgl" value="2026-11-26" max="2026-11-27" oninput="cekTgl()"></div>
+      <div><label for="sJam">Jam</label><input type="time" id="sJam" value="21:30"></div>
+      <div><label>Tempat</label><div class="seg" id="sTempat"><button type="button" onclick="pilihT(this)">Di UKK</button><button type="button" class="on" onclick="pilihT(this)">Di kamar</button></div></div>
+    </div>
+    <div id="alasanBox" style="display:none"><label for="sAlasan">Alasan dicatat terlambat (lebih dari 7 hari)</label><input id="sAlasan" placeholder="mis. buku catatan baru ditemukan"></div>
+    <p class="small muted" id="sKet"></p>
+  </div>
+  <div class="card">
+    <h3>Siapa</h3>
+    <input type="search" placeholder="Cari nama, NIM, atau kamar… (tidak perlu KTM)" value="Nur Aisyah">
+    <div class="baris"><span><b>Nur Aisyah</b> · Kamar B-12</span><span class="tag t-biru">dipilih</span></div>
+  </div>
+  <div class="card">
+    <h3>Pemeriksaan</h3>
+    <p class="small muted">Isian sama dengan pemeriksaan biasa: tanda vital, keluhan, diagnosis, obat, hasil kunjungan.</p>
+    <div class="kv">
+      <div><label>Suhu</label><input value="38,6"></div>
+      <div><label>Keluhan</label><input value="demam, menggigil"></div>
+      <div><label>Diagnosis (ICD-10)</label><input value="R50.9 Demam"></div>
+      <div><label>Obat</label><input value="Parasetamol 500 mg · 6 tablet"></div>
+      <div><label>Hasil kunjungan</label><select><option>Istirahat (surat)</option><option>Kembali beraktivitas</option><option>Dirujuk</option></select></div>
+    </div>
+    <div class="note n-kuning small">Stok Parasetamol berkurang 6 tablet pada tanggal <b id="sTglStok">26 Nov</b>. Surat istirahat bertanggal sama.</div>
+  </div>
+  <div class="between"><span class="small muted">Dicatat pada: Jumat 27 Nov, sekarang · oleh Ns. Laila</span>
+    <button class="btn pri" onclick="simpanSusulan()">Simpan susulan</button></div>
+</section>
+
+<!-- SALIN DARI BUKU -->
+<section class="hal" id="salin">
+  <div class="between"><h1>Salin dari buku</h1><a class="btn" href="#periksa" style="text-decoration:none">Batal</a></div>
+  <div class="seg" style="margin-bottom:12px" id="caraSalin">
+    <button class="on" onclick="cara(0)">Ketik banyak baris</button><button onclick="cara(1)">Foto halaman buku</button><button onclick="cara(2)">Berkas Excel/CSV</button>
+  </div>
+  <div class="card" id="cara1" style="display:none">
+    <div class="foto">
+      <div class="kertas">26/11 21.30 Nur Aisyah B12 demam 38,6 PCT 6<br>26/11 22.10 Hafshah D3 nyeri haid as.mef 3<br>27/11 05.40 Zainab C-07 pusing, mual antasida 4<br>27/11 06.00 Maryam ? batuk pilek CTM 4</div>
+      <button class="btn" onclick="bacaFoto()">Ambil foto / pilih gambar</button>
+      <p class="small muted">SEDIA membaca tulisan dan mengisi tabel di bawah. Periksa setiap baris sebelum menyimpan.</p>
+    </div>
+  </div>
+  <div class="card" id="cara2" style="display:none">
+    <div class="foto"><button class="btn" onclick="mock('Berkas riwayat-2025.xlsx dibaca: 212 baris. Kolom ditebak dari judul; ubah bila salah.');tabelDariFoto()">Pilih berkas</button>
+    <p class="small muted">Untuk catatan lama. Kolom ditebak dari judul (Tanggal, Nama, Kamar, Keluhan, Obat).</p></div>
+  </div>
+  <div class="card">
+    <div class="between"><h3>Pratinjau</h3><span class="small" id="ringkasSalin"></span></div>
+    <div class="tbl"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Tempat</th><th>Mahasiswi</th><th>Keluhan</th><th>Diagnosis</th><th>Obat · jumlah</th><th></th></tr></thead><tbody id="tbSalin"></tbody></table></div>
+    <button class="btn sm" onclick="tambahBaris()">+ Tambah baris</button>
+  </div>
+  <div class="between"><span class="small muted">Belum ada yang tersimpan sampai Anda menekan Simpan semua.</span>
+    <button class="btn pri" id="btnSimpanSemua" onclick="simpanSemua()">Simpan semua</button></div>
+</section>
+
+<!-- CARA MENCOBA -->
+<section class="hal" id="coba">
+  <h1>Cara mencoba</h1>
+  <div class="card"><p>Ini contoh tampilan. Tidak ada yang tersimpan, nama dan angka rekaan. Silakan klik apa saja.</p>
+  <p class="small"><span class="tag t-kuning">kuning</span> perlu dicek · <span class="tag t-abu">susulan</span> dicatat belakangan · <span class="tag t-biru">Di kamar</span> diperiksa saat keliling</p>
+  <p class="small"><b>Tanggal periksa</b> = kapan diperiksa. <b>Dicatat pada</b> = kapan diketik ke SEDIA.</p></div>
+  <div class="card"><h3>Tugas</h3><ol class="tugas" id="daftarTugas"></ol></div>
+  <div class="card"><h3>Cocok dengan keadaan di UKK?</h3><div id="daftarAsumsi"></div></div>
+  <button class="btn pri" onclick="salinCatatan()">Salin catatan untuk tim</button>
+</section>
+</main>
+<div class="toast" id="toast" role="status"><span id="toastIsi"></span><button onclick="sembunyi()">Urungkan</button></div>
+
+<script>
+const HAL=[["periksa","Pemeriksaan"],["riwayat","Riwayat"],["susulan","Catat susulan"],["salin","Salin dari buku"],["coba","Cara mencoba"]];
+const HARI_INI="2026-11-27", BATAS_MUNDUR_HARI=7;
+// satu sumber data: [tanggal, jam, nama, kamar, diagnosis, obat, hasil, tempat, dicatat (null = saat itu juga)]
+const KUNJ=[
+ ["2026-11-27","08:10","Khadijah Nur","A-03","J06.9 Batuk pilek","CTM 4 mg · 6","Kembali beraktivitas","Di UKK",null],
+ ["2026-11-27","08:40","Ummu Salamah","C-11","N94.6 Nyeri haid","Asam mefenamat · 3","Kembali beraktivitas","Di UKK",null],
+ ["2026-11-27","09:05","Zahra Aulia","B-04","K30 Maag","Antasida · 6","Kembali beraktivitas","Di UKK",null],
+ ["2026-11-26","21:30","Nur Aisyah","B-12","R50.9 Demam","Parasetamol · 6","Istirahat (surat)","Di kamar","27 Nov 07:15"],
+ ["2026-11-26","10:20","Siti Rahmawati","D-08","J00 Pilek","CTM 4 mg · 4","Kembali beraktivitas","Di UKK",null],
+ ["2026-11-26","11:00","Aminah Zahra","D-08","J00 Pilek","CTM 4 mg · 4","Kembali beraktivitas","Di UKK",null],
+ ["2026-11-25","19:45","Hafshah","D-03","R55 Pingsan","—","Dirujuk","Di kamar","26 Nov 08:00"],
+ ["2026-11-25","09:30","Fatimah Az-Zahra","A-08","R51 Sakit kepala","Parasetamol · 4","Kembali beraktivitas","Di UKK",null],
+ ["2026-11-23","13:10","Siti Rahmawati","D-08","R51 Sakit kepala","Parasetamol · 4","Kembali beraktivitas","Di UKK",null],
+ ["2026-11-18","08:50","Siti Rahmawati","D-08","K30 Maag","Antasida · 6","Kembali beraktivitas","Di UKK",null]];
+const FOTO=[
+ ["2026-11-26","21:30","Di kamar","Nur Aisyah · B-12","demam 38,6","R50.9 Demam","Parasetamol · 6",""],
+ ["2026-11-26","22:10","Di kamar","Hafshah · D-03","nyeri haid","N94.6 Nyeri haid","Asam mefenamat · 3",""],
+ ["2026-11-27","05:40","Di kamar","Zainab · C-07","pusing, mual","K30 Maag","Antasida · 4","Diagnosis ditebak dari keluhan"],
+ ["2026-11-27","06:00","Di kamar","","batuk pilek","J06.9 Batuk pilek","CTM 4 mg · 4","Nama 'Maryam' ada 3 orang. Pilih yang benar"]];
+const TUGAS=[
+ ["riwayat","Jawab musyrifah: siapa saja yang ke UKK kemarin?","Buka Riwayat, pilih Satu hari, tekan ‹ sekali.","Berapa detik sampai ketemu? Apakah kunjungan di kamar ikut terlihat?"],
+ ["periksa","Lihat kunjungan terakhir pasien berikutnya","Di Pemeriksaan, baca kotak Kunjungan terakhir milik Siti.","Apakah 3 kunjungan cukup? Ada yang kurang (obat, suhu)?"],
+ ["susulan","Catat pemeriksaan di kamar semalam","Tekan + Catat susulan. Ubah tanggal ke 15 Nov lalu kembali ke 26 Nov.","Apakah urutan isian sama dengan yang Anda tulis di buku? Wajarkah batas 7 hari?"],
+ ["salin","Pindahkan satu halaman buku saku","Buka Salin dari buku, pilih Foto halaman buku, tekan Ambil foto. Perbaiki baris kuning.","Apakah mengecek baris kuning lebih cepat daripada mengetik ulang?"],
+ ["salin","Masukkan catatan tahun lalu","Pilih Berkas Excel/CSV, pilih berkas.","Catatan lama Anda bentuknya apa: buku, Excel, atau lainnya?"]];
+const ASUMSI=["Perawat sering memeriksa di kamar tanpa KTM atau HP pasien","Catatan keliling ditulis di buku saku lalu disalin malam/besok pagi","Obat keliling diambil dari stok UKK yang sama","Batas catat susulan 7 hari cukup","Surat istirahat dari susulan boleh bertanggal hari diperiksa"];
+
+const $=id=>document.getElementById(id);
+const BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"],HR=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const tgl=s=>{const d=new Date(s+"T00:00");return d};
+const fmt=s=>{const d=tgl(s);return `${d.getDate()} ${BLN[d.getMonth()]}`};
+const selisihHari=(a,b)=>Math.round((tgl(b)-tgl(a))/864e5);
+function judulHari(s){const n=selisihHari(s,HARI_INI);const d=tgl(s);return (n===0?"Hari ini · ":n===1?"Kemarin · ":"")+`${HR[d.getDay()]}, ${fmt(s)}`}
+function barisKunj(k){return `<div class="baris"><span><b>${k[1]}</b> · ${k[2]} <span class="muted small">· ${k[3]}</span><br><span class="small">${k[4]} · ${k[5]} · ${k[6]}</span></span><span>${k[7]==="Di kamar"?'<span class="tag t-biru">Di kamar</span> ':""}${k[8]?`<span class="tag t-abu" title="Dicatat pada ${k[8]}">susulan · dicatat ${k[8]}</span>`:""}</span></div>`}
+
+function renderRiwayat(){
+  const akhir=$("tgl").value, n=+$("rentang").value, q=$("cariR").value.toLowerCase(), t=$("tempatR").value;
+  const cocok=KUNJ.filter(k=>{const s=selisihHari(k[0],akhir);return s>=0&&s<n&&(!t||k[7]===t)&&(!q||(k[2]+k[3]+k[4]).toLowerCase().includes(q))});
+  const hari=[...new Set(cocok.map(k=>k[0]))];
+  const kamar=cocok.filter(k=>k[7]==="Di kamar").length;
+  $("ringkasR").textContent=cocok.length?`${cocok.length} pemeriksaan · ${kamar} di kamar · ${cocok.filter(k=>k[8]).length} dicatat susulan`:"";
+  $("daftarR").innerHTML=cocok.length?hari.map(h=>`<div class="hari">${judulHari(h)} · ${cocok.filter(k=>k[0]===h).length}</div>`+cocok.filter(k=>k[0]===h).map(barisKunj).join("")).join(""):'<p class="muted">Tidak ada pemeriksaan pada rentang ini.</p>';
+}
+function geser(d){const x=tgl($("tgl").value);x.setDate(x.getDate()+d);const s=x.toLocaleDateString("sv");if(s>HARI_INI)return;$("tgl").value=s;renderRiwayat()}
+
+function cekTgl(){const s=$("sTgl").value;if(!s)return;const n=selisihHari(s,HARI_INI);
+  $("alasanBox").style.display=n>BATAS_MUNDUR_HARI?"block":"none";
+  $("sKet").textContent=n<0?"Tanggal periksa tidak boleh setelah hari ini.":n===0?"Hari ini. Biasanya cukup lewat antrean.":`${n} hari lalu.`;
+  $("sTglStok").textContent=fmt(s)}
+function pilihT(b){[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b))}
+function simpanSusulan(){const n=selisihHari($("sTgl").value,HARI_INI);
+  if(n>BATAS_MUNDUR_HARI&&!$("sAlasan").value.trim()){mock("Isi alasan dulu: tanggal periksa lebih dari 7 hari lalu.",false);$("sAlasan").focus();return}
+  mock(`Pemeriksaan Nur Aisyah ${fmt($("sTgl").value)} tersimpan sebagai susulan. Tercatat di Catatan aktivitas.`)}
+
+let baris=[];
+function cara(i){[...$("caraSalin").children].forEach((b,j)=>b.classList.toggle("on",i===j));$("cara1").style.display=i===1?"":"none";$("cara2").style.display=i===2?"":"none"}
+function bacaFoto(){mock("Foto dibaca: 4 baris. 2 perlu dicek (kuning).",false);tabelDariFoto()}
+function tabelDariFoto(){baris=FOTO.map(r=>r.slice());renderSalin()}
+function tambahBaris(){baris.push([HARI_INI,"","Di kamar","","","","",""]);renderSalin()}
+function renderSalin(){
+  $("tbSalin").innerHTML=baris.map((r,i)=>`<tr class="${r[7]?"ragu":""}"><td><input type="date" value="${r[0]}" max="${HARI_INI}" aria-label="Tanggal"></td><td><input type="time" value="${r[1]}" aria-label="Jam"></td><td><select aria-label="Tempat"><option ${r[2]==="Di kamar"?"selected":""}>Di kamar</option><option ${r[2]==="Di UKK"?"selected":""}>Di UKK</option></select></td><td>${r[3]?`<input value="${r[3]}" aria-label="Mahasiswi">`:`<select aria-label="Mahasiswi" onchange="baris[${i}][3]=this.value;baris[${i}][7]='';renderSalin()"><option value="">Pilih Maryam…</option><option>Maryam Ulfa · A-02</option><option>Maryam Husna · C-05</option><option>Maryam Salsabila · D-10</option></select>`}${r[7]?`<div class="small" style="color:var(--kuning)">${r[7]}</div>`:""}</td><td><input value="${r[4]}" aria-label="Keluhan"></td><td><input value="${r[5]}" aria-label="Diagnosis"></td><td><input value="${r[6]}" aria-label="Obat dan jumlah"></td><td><button class="btn sm bahaya" onclick="baris.splice(${i},1);renderSalin()" aria-label="Hapus baris">×</button></td></tr>`).join("");
+  const ragu=baris.filter(r=>r[7]&&!r[3]).length;
+  $("ringkasSalin").innerHTML=baris.length?`${baris.length} baris${ragu?` · <span style="color:var(--kuning)">${ragu} wajib dipilih</span>`:""}`:'<span class="muted">Belum ada baris</span>';
+}
+function simpanSemua(){if(!baris.length){mock("Belum ada baris.",false);return}
+  if(baris.some(r=>!r[3])){mock("Ada mahasiswi yang belum dipilih (baris kuning).",false);return}
+  mock(`${baris.length} pemeriksaan tersimpan sebagai susulan. Stok berkurang sesuai tanggal periksa.`)}
+
+function render(){
+  const h=(location.hash||"#periksa").slice(1);
+  $("nav").innerHTML=HAL.map(([k,l])=>`<a href="#${k}" class="${k===h?"on":""}">${l}</a>`).join("");
+  document.querySelectorAll(".hal").forEach(s=>s.classList.toggle("on",s.id===h));
+  const t=TUGAS.findIndex(x=>x[0]===h);
+  $("petunjuk").style.display=t>=0?"block":"none";
+  if(t>=0)$("petunjuk").innerHTML=`<b>Tugas ${t+1}:</b> ${TUGAS[t][1]}. ${TUGAS[t][2]}`;
+  window.scrollTo(0,0);
+}
+let tm;function mock(t,undo=true){$("toastIsi").textContent=(undo?"Mockup: ":"")+t;$("toast").querySelector("button").style.display=undo?"":"none";$("toast").style.display="flex";clearTimeout(tm);tm=setTimeout(sembunyi,5000)}
+function sembunyi(){$("toast").style.display="none"}
+function salinCatatan(){const t=[...document.querySelectorAll("[data-t]")].map(e=>`Tugas ${+e.dataset.t+1}: ${e.value||"-"}`);const a=[...document.querySelectorAll("[data-a]")].map(e=>`${ASUMSI[e.dataset.a]}: ${e.value}`);
+  navigator.clipboard?.writeText([...t,"",...a].join("\n")).then(()=>mock("Catatan disalin",false),()=>mock("Gagal menyalin, salin manual",false))}
+
+$("jmlHariIni").textContent=KUNJ.filter(k=>k[0]===HARI_INI).length;
+$("tigaTerakhir").innerHTML=KUNJ.filter(k=>k[2]==="Siti Rahmawati").slice(0,3).map(k=>`<div class="baris"><span><b>${fmt(k[0])}</b> · ${k[4]}<br><span class="small muted">${k[5]} · ${k[6]}</span></span></div>`).join("")+'<div class="note n-kuning small">Teman sekamar (D-08) juga pilek kemarin.</div>';
+$("daftarTugas").innerHTML=TUGAS.map((x,i)=>`<li><b>${x[1]}</b><br>${x[2]} <a href="#${x[0]}">Buka</a><br><span class="small muted">Cek: ${x[3]}</span><textarea data-t="${i}" rows="2" placeholder="Catatan Anda"></textarea></li>`).join("");
+$("daftarAsumsi").innerHTML=ASUMSI.map((a,i)=>`<label>${a}</label><select data-a="${i}"><option>Belum dijawab</option><option>Cocok</option><option>Tidak cocok</option><option>Tidak yakin</option></select>`).join("");
+window.addEventListener("hashchange",render);
+renderRiwayat();cekTgl();render();
+</script>
+</body>
+</html>

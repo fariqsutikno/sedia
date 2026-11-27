@@ -15,7 +15,10 @@ Perbarui di awal dan akhir sesi. Satu baris per item. Tanggal format `2026-11-22
 - `46d4395` Laporan disamakan dengan prototipe (tab, kotak SEDIA, pil ICD, legenda grafik)
 - `c2acca8` Barcode obat, pindai kemasan di Katalog/Opname/Terima, baca foto label
 
+- 2026-11-27 Belanja obat: Kartu saran memakai pilihan "Mau diajukan kapan?" (Hari ini / Belanja gabungan, tidak lagi bertumpuk) dan perawat bisa membatalkan pengajuan Draf/Diajukan (tahap baru `dibatalkan`, migrasi 0032, aksi `batalkan`). Tes server lulus; e2e belanja dijalankan. Belum di-commit.
+
 ## Berikutnya / terblokir
+- 2026-11-27: riset Riwayat pemeriksaan, Catat susulan (tanggal periksa ≠ dicatat pada, batas 7 hari), dan Salin dari buku (ketik banyak baris, foto, Excel) — `docs/riset-pemeriksaan-susulan.md` + mockup `docs/mockup/pemeriksaan-susulan/`. Ketiganya WAJIB. Belum dibangun; belum diuji dengan perawat (Q72).
 - Progres 2026-11-26 (perkiraan kasar, ±80% untuk lingkup UKK, `docs/prd-ukk/`): selesai R1, R2, R2b, R4, R6, R7, R8; sebagian R3, R5, R9. Rincian di `docs/superpowers/plans/2026-11-02-sedia-peta-rencana.md`.
 - Tampilan vs prototipe ±94%: sisa dialog Pindai/Darurat/Diambilkan teman, keadaan Selesai/Dilewati, dan `INVENTARIS.md` bagian 0 dan 15 yang usang.
 - Di luar lingkup UKK (`docs/prd-ukk/00-README.md` §5): Kasir, Penjamin/invoice, dokter, resep terpisah, SATUSEHAT.

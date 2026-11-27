@@ -76,3 +76,5 @@
 | Q69 | Tariff numbers in §16.5.2 (minimum Rp 150.000 with 150 visits, Rp 1.000 per visit, cap Rp 750.000, 100 koin per month, onboarding Rp 1.000.000, 2 months free yearly) are placeholders | [ASUMSI] | Compute the fixed cost per tenant (hosting share + worker + support hours), then test the price with the first 2–3 sales prospects |
 | Q70 | Koin per LLM use (§16.6) and koin pack prices | [ASUMSI] | Measure average token cost of AI-7 and AI-0 on real questions; price at ≥ 3× cost |
 | Q71 | Retention period for an archived tenant's medical records before erasure (§16.13); same regulation as Q9 | Verify (team) | Check the current medical-record regulation before the first paid tenant |
+| Q72 | Contents of the nurse's pocket notebook for room visits (columns for Salin dari buku and photo reading) | [ASUMSI] | Assume tanggal, jam, nama, kamar, keluhan, obat+jumlah; ask Ns. Laila for one real page photo (`riset-pemeriksaan-susulan.md` Q-S3) |
+| Q73 | FEFO batch for a backdated (susulan) visit | [ASUMSI] | Use current batches; mutation dated at `kunjungan.tanggal` |
