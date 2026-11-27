@@ -248,7 +248,7 @@ Kosong: "Tidak ada pemeriksaan yang cocok." + tautan Hapus saringan.
 
 ### 8.5 Catat susulan dan Salin dari buku (perbaikan gaya)
 
-- "Catat susulan" (`.btn.sm.pri`, ikon pensil) dan "Salin dari buku" (`.btn.sm`, ikon buku) ada di bilah `.card` tipis di atas kartu Berikutnya: "Sudah memeriksa tapi belum dicatat?" + "Misalnya saat keliling kamar. Tanggal dan jam bisa diisi sesuai waktu periksa." Bilah hilang saat kolom kanan sedang Riwayat/susulan/salin. Tidak di kepala biru (kepala hanya untuk pasien di depan: cari, Pindai KTM, Darurat). Dialog pilihan dihapus; dua tombol langsung.
+- "Catat susulan" (`.btn.sm.pri`, ikon pensil) dan "Salin dari buku" (`.btn.sm`, ikon buku) ada di bilah `.card` tipis selebar halaman, di antara kepala biru dan kolom Antrean/Berikutnya (laptop dan HP): "Sudah memeriksa tapi belum dicatat?" + "Misalnya saat keliling kamar. Tanggal dan jam bisa diisi sesuai waktu periksa." Bilah hilang saat kolom kanan sedang Riwayat/susulan/salin. Tidak di kepala biru (kepala hanya untuk pasien di depan: cari, Pindai KTM, Darurat). Dialog pilihan dihapus; dua tombol langsung.
 - Dialog pilihan: dua baris `.pilihan` dengan ikon garis (pensil; buku), tanpa emoji.
 - Pita atas kartu: "Catat susulan · Kemarin, Kamis 26 Nov, 21.30 · di kamar" memakai `.tag.t-kuning` besar / pita kuning yang sama dengan pola `.wakil-band`, tanpa huruf kapital semua.
 - Salin dari buku: tab `.seg` Ketik banyak baris · Foto halaman buku · Berkas Excel/CSV. Tombol "Ambil foto" memakai ikon kamera garis.
