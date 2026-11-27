@@ -1,6 +1,5 @@
 import { petakanPertanyaan, TEMPLAT, type HasilPetakan } from "../../lib/rumus/laporan";
-import { jawabJson, modelTeksTersedia } from "../layananLuar/modelTeks";
-import type { PanggilModel } from "../layananLuar/bacaNota";
+import { jawabJson, modelTeksTersedia, type PanggilTeks } from "../layananLuar/modelTeks";
 
 /**
  * Tanya laporan (AI-7): model memetakan pertanyaan ke satu dari templat laporan; angka tetap dari query server.
@@ -11,13 +10,6 @@ const MAKS_TOKEN_JAWABAN = 100;
 const MAKS_CATATAN_PETAKAN = 200;
 const KUNCI_TAK_ADA = "tidak_ada";
 const KUNCI_TEMPLAT: readonly string[] = TEMPLAT.map((t) => t.kunci);
-
-const SKEMA = {
-  type: "object",
-  properties: { kunci: { type: "string", enum: [...KUNCI_TEMPLAT, KUNCI_TAK_ADA] } },
-  required: ["kunci"],
-  additionalProperties: false,
-} as const;
 
 const PETUNJUK = [
   "Kamu memetakan pertanyaan pengelola unit kesehatan kampus di Indonesia ke SATU templat laporan.",
@@ -30,7 +22,7 @@ const PETUNJUK = [
 // ponytail: cache dalam proses; hilang saat server mulai ulang. Cukup untuk satu klinik, ganti tabel bila jadi multi-klinik.
 const sudahDipetakan = new Map<string, HasilPetakan>();
 
-export async function petakanTanya(pertanyaan: string, panggil?: PanggilModel): Promise<HasilPetakan> {
+export async function petakanTanya(pertanyaan: string, panggil?: PanggilTeks): Promise<HasilPetakan> {
   const kataKunci = petakanPertanyaan(pertanyaan);
   if ("tolak" in kataKunci && kataKunci.tolak === "orang") return kataKunci;
   if (!panggil && !modelTeksTersedia()) return kataKunci;
@@ -39,7 +31,7 @@ export async function petakanTanya(pertanyaan: string, panggil?: PanggilModel): 
   const ada = sudahDipetakan.get(kunciCache);
   if (ada) return ada;
   try {
-    const jawaban = await jawabJson({ petunjuk: PETUNJUK, teks: kunciCache, skema: SKEMA, maksToken: MAKS_TOKEN_JAWABAN }, panggil) as { kunci?: unknown };
+    const jawaban = await jawabJson({ petunjuk: PETUNJUK, teks: kunciCache, maksToken: MAKS_TOKEN_JAWABAN }, panggil) as { kunci?: unknown };
     const hasil: HasilPetakan | null = jawaban.kunci === KUNCI_TAK_ADA ? { tolak: "tak_dikenal" }
       : KUNCI_TEMPLAT.includes(jawaban.kunci as string) ? { kunci: jawaban.kunci as (typeof TEMPLAT)[number]["kunci"] } : null;
     if (!hasil) return kataKunci;

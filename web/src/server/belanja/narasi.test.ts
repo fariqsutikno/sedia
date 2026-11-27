@@ -1,9 +1,9 @@
-import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
+import type { PermintaanModel } from "../layananLuar/modelTeks";
 import type { AlasanUtama } from "../../lib/rumus/narasiUsulan";
 import { tulisNarasi } from "./narasi";
 
-const jawab = (v: unknown) => async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(v), citations: null }] }) as unknown as Anthropic.Message;
+const jawab = (v: unknown) => async () => JSON.stringify(v);
 const alasan = (persen: number): AlasanUtama[] => [{ jenis: "kelompok_naik", kelompok: "Batuk pilek", persen, penyebab: null }];
 
 describe("tulisNarasi", () => {
@@ -20,8 +20,8 @@ describe("tulisNarasi", () => {
     expect(await tulisNarasi(alasan(22), async () => { throw new Error("waktu habis"); })).toBe(templat);
   });
   it("model hanya menerima fakta, tanpa data pasien", async () => {
-    let dikirim: Anthropic.MessageCreateParamsNonStreaming | undefined;
+    let dikirim: PermintaanModel | undefined;
     await tulisNarasi(alasan(23), async (p) => { dikirim = p; return jawab({ paragraf: "ok 23%" })(); });
-    expect(JSON.stringify(dikirim?.messages)).toBe(JSON.stringify([{ role: "user", content: JSON.stringify(alasan(23)) }]));
+    expect(dikirim?.user).toBe(JSON.stringify(alasan(23)));
   });
 });

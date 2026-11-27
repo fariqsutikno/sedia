@@ -1,9 +1,8 @@
-import type Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { MODEL_TEKS } from "../layananLuar/modelTeks";
+import type { PermintaanModel } from "../layananLuar/modelTeks";
 import { petakanTanya } from "./tanya";
 
-const jawab = (v: unknown) => async () => ({ stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(v), citations: null }] }) as unknown as Anthropic.Message;
+const jawab = (v: unknown) => async () => JSON.stringify(v);
 
 describe("Tanya laporan AI-7", () => {
   it("model memilih templat meski kata kuncinya tak dikenal", async () => {
@@ -24,9 +23,8 @@ describe("Tanya laporan AI-7", () => {
     expect(await petakanTanya("surat istirahat uji-5", jawab({ kunci: "gaji" }))).toEqual({ kunci: "surat" });
   });
   it("hanya pertanyaan dan katalog templat yang dikirim", async () => {
-    let dikirim: Anthropic.MessageCreateParamsNonStreaming | undefined;
+    let dikirim: PermintaanModel | undefined;
     await petakanTanya("obat terlaris uji-6", async (p) => { dikirim = p; return jawab({ kunci: "obat" })(); });
-    expect(dikirim?.model).toBe(MODEL_TEKS);
-    expect(dikirim?.messages).toEqual([{ role: "user", content: "obat terlaris uji-6" }]);
+    expect(dikirim?.user).toBe("obat terlaris uji-6");
   });
 });

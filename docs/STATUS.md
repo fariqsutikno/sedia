@@ -8,7 +8,7 @@ Perbarui di awal dan akhir sesi. Satu baris per item. Tanggal format `2026-11-22
 | Claude | perbaikan-tampilan | penyamaan tampilan dengan prototipe, per modul (skill `sesuaikan-prototipe`) | 2026-11-22 |
 
 ## Selesai terakhir
-- `c63f987` AI-7 Tanya laporan (model Haiku memetakan ke 4 templat; kamar/nama ditolak sebelum keluar server; cadangan kata kunci) dan AI-8 narasi "Kenapa bulan ini berbeda" di Draf Belanja (cek angka + kata terlarang, cadangan templat). Belum: `laporan_log`, batas token bulanan, eval set §14.8.5, `SEDIA_LLM_MODEL` (model = konstanta `MODEL_TEKS`), narasi belum disimpan di tabel
+- `c63f987` AI-7 Tanya laporan (model lewat endpoint OpenAI-compatible (env `SEDIA_LLM_URL/MODEL/KEY`, mis. 9router) memetakan ke 4 templat; kamar/nama ditolak sebelum keluar server; cadangan kata kunci) dan AI-8 narasi "Kenapa bulan ini berbeda" di Draf Belanja (cek angka + kata terlarang, cadangan templat). Belum: `laporan_log`, batas token bulanan, eval set §14.8.5, narasi belum disimpan di tabel
 - Halaman login dipoles (kartu dua kolom, ikon, lihat sandi) + mode demo `SEDIA_DEMO_LOGIN`/`SEDIA_DEMO_PASSWORD`: pemilih akun satu klik, sandi hanya di server (README "Mode demo lomba")
 - Perkiraan disamakan dengan prototipe (tab penyakit di kepala dibuang; selisih sisa di `docs/audit-ui/modul/perkiraan.md`)
 - `46d4395` Laporan disamakan dengan prototipe (tab, kotak SEDIA, pil ICD, legenda grafik)
