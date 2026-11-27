@@ -29,11 +29,11 @@ export function Lanjutan({ namaKode, terakhir, draf, ubah, katalog, alergi, atur
   function jawab(kondisi: Pilihan["kondisi"]) {
     setPilih({ mode: "lanjut", kondisi });
     ubah({ kode: draf.kode.includes(utama) ? draf.kode : [utama, ...draf.kode], keluhan: `Lanjutan ${namaPenyakit.toLowerCase()} (${tgl})${kondisi ? `: ${kondisi.toLowerCase()}` : ""}` });
-    if (kondisi) toast("Penyakit disalin. Obat pilih lagi.");
+    if (kondisi) toast("Diagnosis disalin. Obat pilih lagi.");
   }
   function pakaiLagi() {
     ubah({ obat: [...draf.obat, ...bisaDipakai.map((o) => ({ obatId: o.obatId, jumlah: o.jumlah, aturan: aturanAwal(katalog.find((x) => x.id === o.obatId)!.satuan, aturan) }))] });
-    toast("Penyakit & obat disalin dari kunjungan lalu. Cek lagi sebelum selesai.");
+    toast("Diagnosis & obat disalin dari kunjungan lalu. Cek lagi sebelum selesai.");
   }
   function bukanLanjutan() {
     setPilih({ mode: "baru", kondisi: null });

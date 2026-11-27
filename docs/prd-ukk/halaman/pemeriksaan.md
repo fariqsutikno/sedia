@@ -22,7 +22,7 @@ Satu layar untuk melayani mahasiswi dari antrean sampai kunjungan selesai. Peraw
 | K5 | Biaya kunjungan tercatat otomatis | `SEDIA.tambahPelayanan` menulis satu baris pelayanan (`:514`) |
 | Diwakilkan | Obat diambilkan teman (`konsep-solusi.md` §4, keputusan pemilik di `pengaturan.html:147`) | Dialog "Obat diambilkan teman" |
 
-Sumber konsep: `konsep-solusi.md` §3 (Antrean), §4 (Pemeriksaan), §5 (jenis pasien), §8 (privasi), §11 (kosakata), §12 (kasus tepi). Kosakata wajib di layar perawat: "Kode penyakit", bukan "Diagnosa"; "Hasil kunjungan"; "Dilewati" (prototipe memakai "Dilewati", konsep §11 menyebut "Tidak hadir". **Tulis versi prototipe**).
+Sumber konsep: `konsep-solusi.md` §3 (Antrean), §4 (Pemeriksaan), §5 (jenis pasien), §8 (privasi), §11 (kosakata), §12 (kasus tepi). Kosakata wajib di layar perawat: "Diagnosis (ICD-10)" (keputusan Fariq 27 Nov 2026, menggantikan "Kode penyakit" di prototipe; lihat `docs/riset-kewenangan-klinis.md` §2.3); "Hasil kunjungan"; "Dilewati" (prototipe memakai "Dilewati", konsep §11 menyebut "Tidak hadir". **Tulis versi prototipe**).
 
 ## 2. Tata letak
 

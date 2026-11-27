@@ -243,11 +243,40 @@ Satu fungsi di server, mis. `nilaiKewenangan(orang, klinik, butir)`, mengembalik
 
 | Jenis | Diagnosis | Obat | Stok obat |
 |---|---|---|---|
-| **Praktik mandiri perawat** | Perawat mencatat diagnosis ICD-10 dari katalog umum **[ASUMSI, CEK R19]**. Kode gigi dan kebidanan tidak tersedia | Bebas + bebas terbatas. Keras hanya lewat pelimpahan dokter yang tercatat (nama, SIP, masa berlaku) atau Tindakan darurat dengan alasan | Bebas + bebas terbatas + obat darurat **[CEK]** |
-| **UKK / pos kesehatan perawat** (pilot sekarang) | Sama dengan praktik mandiri perawat | Sama. Dokter visit atau dokter mitra lembaga bisa memberi pelimpahan | Penuh, seperti sekarang |
+| **Praktik mandiri perawat** | Golongan A–C di §6.4b. Selebihnya kode gejala + rujuk | Bebas + bebas terbatas. Keras lewat pelimpahan atau Tindakan darurat | Bebas + bebas terbatas + BMHP. Keras hanya bila ada pelimpahan |
+| **UKK / pos kesehatan perawat** (pilot sekarang) | Sama dengan praktik mandiri perawat | Sama. Dokter visit atau dokter mitra lembaga bisa memberi pelimpahan | Sama, dengan masa peralihan untuk stok keras yang sudah ada (§6.4b) |
 | Klinik pratama tanpa instalasi farmasi | Dokter: umum. Dokter gigi: gigi | Hanya obat darurat dan BMHP. Selebihnya resep keluar | Dibatasi ke obat darurat |
 | Klinik pratama dengan instalasi farmasi | Dokter: umum. Dokter gigi: gigi. Perawat: tidak menetapkan diagnosis, hanya keluhan | Sesuai kewenangan. Keras dan psikotropika lewat resep dan telaah apoteker | Penuh |
 | Klinik kesehatan kerja | Dokter: umum | Sesuai kewenangan | Sesuai ada tidaknya farmasi |
+
+### 6.4b Batas perawat tanpa dokter (keputusan Fariq 27 Nov: "batasi")
+
+Berlaku untuk praktik mandiri perawat, UKK/pos kesehatan perawat, dan perawat di klinik saat tidak ada dokter jaga. Prinsipnya: **perawat menetapkan masalah yang bisa ia tangani sendiri. Yang butuh penegakan diagnosis medis atau obat keras diberi kode gejala lalu diteruskan ke dokter.** Batas ini bawaan yang aman. Pelimpahan dokter yang tercatat bisa membuka kode atau obat tertentu.
+
+**Diagnosis ICD-10 yang boleh dicatat perawat**
+
+| Golongan | Isi | Contoh |
+|---|---|---|
+| A. Gejala dan tanda | Seluruh bab R (R00–R99) | R50.9 Demam, R51 Sakit kepala, R05 Batuk, R10.1 Nyeri ulu hati, R11 Mual muntah, R19.7 Diare, R21 Ruam, R69 Belum pasti |
+| B. Alasan kunjungan | Bab Z untuk layanan (Z00–Z13, Z71) | Z00.0 Cek kesehatan, Z71.9 Konseling |
+| C. Penyakit ringan yang lazim ditangani perawat dengan obat bebas/bebas terbatas atau rawat luka | Daftar tetap, kolom baru `boleh_perawat = ya` di `katalog-penyakit.csv` | J00 Pilek, J06.9 Batuk pilek, J11.1 Flu, K30 Maag, K59.0 Sembelit, A09 Diare, N94.6 Nyeri haid, M79.1 Pegal otot, G44.2 Sakit kepala tegang, T75.3 Mabuk perjalanan, T63.4 Sengatan serangga, T14.0 Lecet dan memar, T14.1 Luka, S61.9 Luka tangan, S81.8 Luka kaki, S91.3 Luka telapak kaki, L74.3 Biang keringat, L85.3 Kulit kering, L55.9 Kulit terbakar matahari, B35.3 Kutu air, B35.6 Kurap selangkangan, B36.0 Panu, B85.0 Kutu rambut, H53.1 Mata lelah, H04.1 Mata kering, H61.2 Kotoran telinga |
+
+**Di luar A–C** (mis. A01.0 Tifus, A91 DBD, A16.9 TBC, I10 Hipertensi, J45.9 Asma, B86 Skabies, J02.9 Faringitis, K29.7 Gastritis): ubin tampil terkunci dengan alasan "perlu diperiksa dokter". Perawat memilih kode gejala (golongan A), menulis dugaan di catatan ("curiga tifus"), lalu memilih hasil **Rujuk** atau **Perlu diperiksa dokter**. Kode di luar A–C hanya terbuka bila tercantum di pelimpahan dokter yang berlaku.
+
+Laporan dan Perkiraan tetap berjalan karena kode gejala sudah masuk kelompok penyakit (`kelompok-penyakit.csv`: R05 → ISPA, R10/R11 → Lambung, R19.7 → Diare, R50–R53 → Nyeri & demam). Yang berubah: porsi kode R di "10 besar penyakit" akan naik.
+
+**Obat yang boleh disimpan dan diberikan**
+
+| Golongan | Simpan di stok | Berikan |
+|---|---|---|
+| Obat bebas, obat bebas terbatas | Boleh | Boleh, dengan cek dosis maksimal dan alergi yang sudah ada |
+| BMHP dan alat rawat luka (kassa, plester, antiseptik, oralit) | Boleh | Boleh |
+| Obat keras | Hanya bila tercantum di **pelimpahan dokter yang berlaku**. Tanpa pelimpahan: tidak bisa diusulkan di Belanja maupun diterima di Terima | Hanya lewat pelimpahan, atau **Tindakan darurat** dengan alasan (Temuan T-KERAS-TANPA-DOKTER) |
+| Narkotika, psikotropika, prekursor | Tidak boleh | Tidak boleh |
+
+**Peralihan untuk UKK pilot:** stok obat keras yang sudah ada tidak dihapus. Stok itu muncul di Stok dengan tanda "perlu pelimpahan dokter". Pilihannya: catat pelimpahan dari dokter mitra, atau habiskan lewat Tindakan darurat, karantina, atau retur. Selama belum ada pelimpahan, obat itu tidak bisa dibeli lagi.
+
+Yang diubah di data: `katalog-penyakit.csv` + kolom `boleh_perawat`. Golongan A dan B dihitung dari awalan kode, jadi tidak perlu ditulis per baris. Kolom `boleh_diberi_perawat` di `katalog-obat.csv` sudah ada. Daftar golongan C adalah usulan dan perlu ditinjau perawat/dokter penasihat sebelum dikunci.
 
 ### 6.4a Yang diverifikasi SEDIA per jenis fasilitas
 
@@ -272,10 +301,10 @@ Ini **proyek**, bukan perubahan kecil: 4 entitas baru, satu fungsi penilai kewen
 | Q-K1 | Klinik yang dibidik dulu: hanya **klinik pratama dengan apoteker**, atau juga klinik tanpa farmasi (stok terbatas obat darurat)? | Dengan apoteker saja |
 | Q-K2 | Klinik yang belum terverifikasi: boleh masa coba dengan data contoh saja, atau sama sekali tidak bisa masuk? | Data contoh saja |
 | Q-K3 | UKK kampus atau pesantren: diperlakukan sebagai pos kesehatan perawat (tanpa izin klinik), atau wajib berizin klinik bila ingin pakai SEDIA? | Pos kesehatan perawat, verifikasi berupa surat tugas lembaga + STR/SIP perawat |
-| Q-K4 | Perawat di klinik (bukan UKK) boleh memilih kode ICD-10, atau hanya mencatat keluhan lalu dokter yang menetapkan? | Hanya keluhan bila ada dokter jaga |
+| Q-K4 | Perawat di klinik saat ada dokter jaga: tetap boleh golongan A–C (§6.4b), atau hanya keluhan dan dokter yang menetapkan? | Hanya keluhan bila ada dokter jaga |
 | Q-K5 **[CEK]** | Pasal pengganti Permenkes 26/2019 tentang obat yang boleh diberikan perawat | Tetap bebas + bebas terbatas |
-| Q-K7 | Label "Kode penyakit" di Pemeriksaan UKK diganti "Diagnosis (ICD-10)" mengikuti keputusan istilah medis? | Tetap "Kode penyakit" sampai diputuskan |
-| Q-K8 **[CEK]** | Praktik mandiri perawat boleh menyimpan stok obat bebas terbatas, dan boleh mencatat diagnosis medis ICD-10 atau hanya diagnosis keperawatan? | Boleh, ditandai sebagai catatan perawat |
+| ~~Q-K7~~ | Label "Kode penyakit" diganti? | **Diputuskan 27 Nov:** diganti "Diagnosis (ICD-10)" di Pemeriksaan, Koreksi, Ekspor, Laporan |
+| ~~Q-K8~~ | Batas stok dan diagnosis perawat | **Diputuskan 27 Nov:** batas di §6.4b. Daftar golongan C tetap perlu ditinjau tenaga kesehatan penasihat |
 | Q-K6 **[CEK]** | Masa berlaku izin operasional klinik (R9) dan cara cek SIP/STR daring (R23) | Simpan tanggal berlaku bila ada, pengingat 60/30 hari |
 
 ---

@@ -194,8 +194,8 @@ test("Laila: surat dari riwayat dibatalkan dengan alasan dan cek publik menunjuk
   const koreksi = page.getByRole("dialog", { name: /^Koreksi kunjungan/ });
   const simpan = koreksi.getByRole("button", { name: "Simpan koreksi" });
   await expect(simpan).toBeDisabled();
-  const lain = await koreksi.getByLabel("Penyakit").evaluate((el: HTMLSelectElement) => [...el.options].find((o) => o.value !== el.value)!.value);
-  await koreksi.getByLabel("Penyakit").selectOption(lain);
+  const lain = await koreksi.getByLabel("Diagnosis").evaluate((el: HTMLSelectElement) => [...el.options].find((o) => o.value !== el.value)!.value);
+  await koreksi.getByLabel("Diagnosis").selectOption(lain);
   await expect(simpan).toBeDisabled(); // alasan belum diisi
   await koreksi.getByLabel("Alasan koreksi (wajib)").fill("salah pilih kode penyakit");
   await expect(simpan).toBeEnabled();

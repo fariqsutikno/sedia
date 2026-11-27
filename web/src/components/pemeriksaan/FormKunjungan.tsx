@@ -121,15 +121,15 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
       {peringatan.length > 0 && <p className="note n-bad" role="alert">{peringatan.join(" · ")}</p>}</>}
 
       </div>
-      <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">2</span><h3>Keluhan dan penyakit</h3><span className="small muted">boleh lebih dari satu</span></div>
+      <div className="pm-bagian"><div className="pm-judul"><span className="pm-no">2</span><h3>Keluhan dan diagnosis</h3><span className="small muted">boleh lebih dari satu</span></div>
       {!wakil && bisaLanjut(aktif.terakhir) && <Lanjutan namaKode={NAMA_KODE} terakhir={aktif.terakhir!} draf={draf} ubah={ubah} katalog={katalog} alergi={orang.alergi} aturan={pengaturan.aturan} />}
       <div className="field"><label htmlFor="pm-keluhan">{wakil ? "Keluhan menurut cerita teman" : "Keluhan, dengan kata-kata pasien"}</label>
         <textarea id="pm-keluhan" rows={2} placeholder="mis. demam sejak semalam, batuk, tenggorokan sakit" value={draf.keluhan} onChange={(e) => ubah({ keluhan: e.target.value })} /></div>
       {wakil && keluhanBerat(draf.keluhan) && <p className="note n-bad" role="alert">Keluhan terdengar berat. Minta yang sakit datang sendiri, atau minta musyrifah menengok ke kamar.</p>}
       <div className="chips">{CHIP_KELUHAN.map((k) => <button key={k} type="button" className="pm-chipq" onClick={() => ubah({ keluhan: tambahKata(draf.keluhan, k) })}>+ {k}</button>)}</div>
       <div ref={kotakKode}>
-        <div className="field"><label>Penyakit (kode untuk laporan)</label></div>
-        {draf.kode.length === 0 ? <p className="pm-ket">Belum dipilih. Ketuk salah satu di bawah; ketuk lagi untuk membatalkan. Yang pertama dipilih menjadi penyakit utama.</p> : (
+        <div className="field"><label>Diagnosis (ICD-10)</label></div>
+        {draf.kode.length === 0 ? <p className="pm-ket">Belum dipilih. Ketuk salah satu di bawah; ketuk lagi untuk membatalkan. Yang pertama dipilih menjadi diagnosis utama.</p> : (
           <div className="chips">{draf.kode.map((k, i) => (
             <span key={k} className={`pm-kapsul${i === 0 ? " pm-utama" : ""}`}>{i === 0 ? "Utama: " : ""}{NAMA_KODE[k]} {k}
               {i > 0 && <button type="button" title="Jadikan utama" aria-label={`Jadikan ${NAMA_KODE[k]} utama`} onClick={() => ubah({ kode: [k, ...draf.kode.filter((x) => x !== k)] })}>↑</button>}
@@ -138,7 +138,7 @@ export function FormKunjungan({ aktif, katalog, berikut, namaPerawat, pengaturan
         )}
         <div className="between">
           <span className="small">{ubin.some((u) => u.skor > 0) ? <><span className="tag t-ai">✦ Saran SEDIA</span> yang cocok dengan keluhan ditaruh paling depan</> : <span className="muted">Urut dari yang paling sering di UKK ini</span>}</span>
-          <input className="pm-saring" value={saring} onChange={(e) => setSaring(e.target.value)} placeholder="Saring: nama atau kode…" aria-label="Saring kode penyakit" />
+          <input className="pm-saring" value={saring} onChange={(e) => setSaring(e.target.value)} placeholder="Saring: nama atau kode…" aria-label="Saring diagnosis" />
         </div>
         <div className="pm-ubin">
           {ubin.length ? ubin.map(({ kode, skor }) => {

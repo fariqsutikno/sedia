@@ -21,7 +21,7 @@ export type Berkas = { kepala: string[]; baris: (string | number)[][] };
 /** Daftar ekspor (pengaturan.md §3.16). `kesehatan` = hak "Ekspor data kesehatan"; `uang` = hanya pembaca yang boleh melihat rupiah. */
 export const DATASET: readonly Dataset[] = [
   { id: "mhs", nama: "Pasien (mahasiswi & pegawai)", ket: "Identitas, unit, asrama, kamar, status", kesehatan: true, uang: false, berkas: "mahasiswi-pegawai" },
-  { id: "kunjungan", nama: "Kunjungan", ket: "Riwayat pemeriksaan, kode penyakit, hasil, obat", kesehatan: true, uang: false, berkas: "kunjungan" },
+  { id: "kunjungan", nama: "Kunjungan", ket: "Riwayat pemeriksaan, diagnosis, hasil, obat", kesehatan: true, uang: false, berkas: "kunjungan" },
   { id: "stok", nama: "Stok per batch", ket: "Tiap batch dengan ED dan sisa", kesehatan: false, uang: false, berkas: "stok-per-batch" },
   { id: "katalog", nama: "Katalog obat", ket: "Obat, golongan, satuan", kesehatan: false, uang: false, berkas: "katalog-obat" },
   { id: "pemasok", nama: "Pemasok", ket: "Tempat beli, kontak, lama kirim", kesehatan: false, uang: false, berkas: "pemasok" },
@@ -49,7 +49,7 @@ export async function bangunEkspor(conn: Conn, klinikId: string, id: string, lih
       ]);
       const obatPer = new Map<string, string[]>();
       for (const o of obatRows) obatPer.set(o.kunjunganId, [...(obatPer.get(o.kunjunganId) ?? []), `${o.nama} ${Number(o.jumlah)}`]);
-      return { kepala: ["Tanggal", "Nomor antrean", "Nomor identitas", "Nama", "Kode penyakit", "Hasil", "Status", "Obat"],
+      return { kepala: ["Tanggal", "Nomor antrean", "Nomor identitas", "Nama", "Diagnosis (ICD-10)", "Hasil", "Status", "Obat"],
         baris: rows.map(({ k, nim, nama, tanggal }) => [tanggal, k.nomorAntrean ?? "", nim, nama, (k.kodePenyakit ?? []).join(", "), k.hasil ?? "", k.status, (obatPer.get(k.id) ?? []).join("; ")]) };
     }
     case "stok": {

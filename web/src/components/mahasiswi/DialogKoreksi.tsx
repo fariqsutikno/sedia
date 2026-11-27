@@ -35,13 +35,13 @@ export function DialogKoreksi({ nomor, r, daftarPenyakit, tutup, diubah }: { nom
     <Modal judul={`Koreksi kunjungan ${tgl.format(new Date(r.mulai))}`} tutup={tutup} lebar={480} tanpaTutup>
       <form className="fm-edit" onSubmit={simpan} noValidate>
         <div className="ket">Isi lama tidak dihapus: tetap tampil dicoret di riwayat, dengan alasan dan nama yang mengoreksi. Yang berubah hanya catatan di riwayat ini; stok obat, biaya, dan surat tidak ikut berubah.</div>
-        <Isian label="Penyakit" untuk="kk-penyakit" galat={galat.kodePenyakit}>
+        <Isian label="Diagnosis" untuk="kk-penyakit" galat={galat.kodePenyakit}>
           <select id="kk-penyakit" value={kode} onChange={ubah(setKode)}>{pilihan.map((p) => <option key={p.kode} value={p.kode}>{p.nama} ({p.kode})</option>)}</select>
         </Isian>
         <Isian label="Obat yang diberikan" untuk="kk-obat" galat={galat.obat}><input id="kk-obat" value={obat} maxLength={MAKS_TEKS_OBAT} onChange={ubah(setObat)} /></Isian>
         <Isian label="Hasil" untuk="kk-hasil" galat={galat.hasil}><input id="kk-hasil" value={hasil} maxLength={MAKS_TEKS_HASIL} onChange={ubah(setHasil)} /></Isian>
         <Isian label="Alasan koreksi (wajib)" untuk="kk-alasan" galat={galat.alasan}>
-          <textarea id="kk-alasan" value={alasan} placeholder="mis. salah pilih kode penyakit" onChange={ubah(setAlasan)}
+          <textarea id="kk-alasan" value={alasan} placeholder="mis. salah pilih diagnosis" onChange={ubah(setAlasan)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
         </Isian>
         {galat.form && <span className="small" role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{galat.form}</span>}
