@@ -93,17 +93,28 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--biru);outline-of
 .ai{background:linear-gradient(180deg,#D3F0EC,var(--ai-t) 70px);border:1px solid var(--ai-l);border-radius:14px;padding:10px 12px}
 .ai .lbl{color:var(--ai);font-weight:800;font-size:12px;line-height:18px}
 /* tambahan halaman ini, dibangun dari pola yang sama */
-.susulan-band{background:linear-gradient(90deg,#FFE6B8,var(--kuning-t));color:var(--kuning);border-radius:14px;padding:8px 12px;font-weight:800}
+.susulan-band{background:linear-gradient(90deg,#FFE6B8,var(--kuning-t));color:var(--kuning);border-radius:14px;padding:8px 12px;font-weight:600}
+.susulan-band b{font-weight:800}
 .tglnav{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
 .tglnav button{border:0;background:none;width:36px;height:36px;border-radius:9px;font-weight:800;cursor:pointer;color:var(--biru-ink)}
 .tglnav button:hover:not(:disabled){background:var(--biru-t)}.tglnav button:disabled{opacity:.3;cursor:default}
-.tglnav span{flex:1;text-align:center;font-weight:800;font-size:13px}
+.tglnav{position:relative}
+.tglnav .tglbtn{flex:1;width:auto;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:13px;color:var(--ink)}
+.tglnav .tglin{position:absolute;left:50%;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;min-height:0;padding:0;border:0}
+svg{flex:none}
+.pilJ{display:flex;gap:6px;flex-wrap:wrap}
+.pilJ button{border:1px solid var(--line-2);background:#fff;border-radius:999px;min-height:36px;padding:0 12px;font-weight:700;font-size:13px;cursor:pointer}
+.pilJ button.on{background:var(--biru);border-color:var(--biru);color:#fff}
+.lnk{border:0;background:none;color:var(--biru-ink);font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
+.bar-rw{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ik-i{display:inline-flex;vertical-align:-3px}
 .hari-h{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;color:var(--biru-ink);padding:10px 4px 4px;border-bottom:1px solid var(--line)}
 .rw{display:flex;gap:12px;align-items:flex-start;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:10px;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
 .rw:hover{background:#F4F8FF}
 .rw .jam{width:46px;flex:none;font-weight:800;color:var(--biru-ink);font-size:13px}
 .rw .isi{flex:1;min-width:0}
 .saring{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.saring .luas{grid-column:1/-1}
 .terakhir .rw{cursor:default}
 .salin-baris{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;display:grid;gap:8px}
 .salin-baris.ragu{border:2px solid #F0C36D;background:#FFFBF2}
@@ -151,7 +162,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--biru);outline-of
  </nav>
  <header class="atas"><span class="judul">Pemeriksaan</span>
   <span class="sinyal"><i></i><b>Online</b></span>
-  <button class="panduan-btn" onclick="S.modal='coba';render()">📖 <span>Cara mencoba</span></button>
+  <button class="panduan-btn" onclick="S.modal='coba';render()"><span id="icBuku" class="ik-i"></span><span>Cara mencoba</span></button>
   <div class="akun"><span class="ava">LR</span><span class="nm">Ns. Laila<small>Perawat UKK</small></span></div>
  </header>
  <main class="wrap" id="app"></main>
@@ -162,19 +173,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--biru);outline-of
 /* ============ DATA CONTOH (satu sumber) ============ */
 const HARI_INI='2026-11-27', BATAS_SUSULAN_HARI=7;
 const MHS={
- siti:{nama:'Siti Rahmawati',kamar:'D-08',prodi:'Hukum Ekonomi Syariah',alergi:'Ibuprofen'},
- fatimah:{nama:'Fatimah Az-Zahra',kamar:'A-08',prodi:'Pendidikan Bahasa Arab'},
- ruqayyah:{nama:'Ruqayyah Hasna',kamar:'C-02',prodi:'Ilmu Hadits'},
- zahra:{nama:'Zahra Aulia',kamar:'B-04',prodi:'Hukum Ekonomi Syariah'},
- khadijah:{nama:'Khadijah Nur',kamar:'A-03',prodi:'Ilmu Hadits'},
- ummu:{nama:'Ummu Salamah',kamar:'C-11',prodi:'Pendidikan Bahasa Arab'},
- aisyah:{nama:'Nur Aisyah',kamar:'B-12',prodi:'Ilmu Hadits'},
- aminah:{nama:'Aminah Zahra',kamar:'D-08',prodi:'Hukum Ekonomi Syariah'},
- hafshah:{nama:'Hafshah Lathifah',kamar:'D-03',prodi:'Ilmu Hadits'},
- zainab:{nama:'Zainab Kamila',kamar:'C-07',prodi:'Pendidikan Bahasa Arab'},
- maryamU:{nama:'Maryam Ulfa',kamar:'A-02',prodi:'Ilmu Hadits'},
- maryamH:{nama:'Maryam Husna',kamar:'C-05',prodi:'Hukum Ekonomi Syariah'},
- maryamS:{nama:'Maryam Salsabila',kamar:'D-10',prodi:'Pendidikan Bahasa Arab'}};
+ siti:{nim:'2023010114',nama:'Siti Rahmawati',kamar:'D-08',prodi:'Hukum Ekonomi Syariah',alergi:'Ibuprofen'},
+ fatimah:{nim:'2022020208',nama:'Fatimah Az-Zahra',kamar:'A-08',prodi:'Pendidikan Bahasa Arab'},
+ ruqayyah:{nim:'2024030302',nama:'Ruqayyah Hasna',kamar:'C-02',prodi:'Ilmu Hadits'},
+ zahra:{nim:'2023010404',nama:'Zahra Aulia',kamar:'B-04',prodi:'Hukum Ekonomi Syariah'},
+ khadijah:{nim:'2022030103',nama:'Khadijah Nur',kamar:'A-03',prodi:'Ilmu Hadits'},
+ ummu:{nim:'2024020411',nama:'Ummu Salamah',kamar:'C-11',prodi:'Pendidikan Bahasa Arab'},
+ aisyah:{nim:'2023030512',nama:'Nur Aisyah',kamar:'B-12',prodi:'Ilmu Hadits'},
+ aminah:{nim:'2021010208',nama:'Aminah Zahra',kamar:'D-08',prodi:'Hukum Ekonomi Syariah'},
+ hafshah:{nim:'2022030203',nama:'Hafshah Lathifah',kamar:'D-03',prodi:'Ilmu Hadits'},
+ zainab:{nim:'2024020307',nama:'Zainab Kamila',kamar:'C-07',prodi:'Pendidikan Bahasa Arab'},
+ maryamU:{nim:'2021030102',nama:'Maryam Ulfa',kamar:'A-02',prodi:'Ilmu Hadits'},
+ maryamH:{nim:'2023010605',nama:'Maryam Husna',kamar:'C-05',prodi:'Hukum Ekonomi Syariah'},
+ maryamS:{nim:'2024020710',nama:'Maryam Salsabila',kamar:'D-10',prodi:'Pendidikan Bahasa Arab'}};
 const ANTRI=[['A-14','siti','Berobat',1],['A-08','fatimah','Berobat',18],['A-10','ruqayyah','Surat keterangan',10],['A-11','zahra','Berobat',8],['A-12','khadijah','Kontrol',5],['A-13','ummu','Berobat',2]];
 // kunjungan: tanggal, jam, orang, diagnosis, obat, hasil, tempat, dicatat (null = saat itu)
 const KUNJ=[
@@ -187,7 +198,22 @@ const KUNJ=[
  ['2026-11-25','19:45','hafshah','R55 Pingsan','—','Dirujuk','kamar','26 Nov 08.00'],
  ['2026-11-25','09:30','fatimah','R51 Sakit kepala','Parasetamol 500 mg · 4 tablet','Kembali beraktivitas','ukk',null],
  ['2026-11-23','13:10','siti','R51 Sakit kepala','Parasetamol 500 mg · 4 tablet','Kembali beraktivitas','ukk',null],
- ['2026-11-18','08:50','siti','K30 Maag','Antasida · 6 tablet','Kembali beraktivitas','ukk',null]];
+ ['2026-11-18','08:50','siti','K30 Maag','Antasida · 6 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-11-20','15:20','zahra','K30 Maag','Antasida · 6 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-11-18','21:15','ruqayyah','R50.9 Demam','Parasetamol 500 mg · 6 tablet','Istirahat (surat)','kamar','19 Nov 07.30'],
+ ['2026-11-15','10:00','ummu','J06.9 Batuk pilek','CTM 4 mg · 6 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-11-12','20:40','zainab','N94.6 Nyeri haid','Asam mefenamat · 3 tablet','Kembali beraktivitas','kamar',null],
+ ['2026-11-08','09:10','khadijah','R51 Sakit kepala','Parasetamol 500 mg · 4 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-11-03','22:00','maryamU','R50.9 Demam','Parasetamol 500 mg · 6 tablet','Istirahat (surat)','kamar','4 Nov 08.10'],
+ ['2026-10-29','14:30','aminah','J00 Pilek','CTM 4 mg · 4 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-10-28','08:20','siti','K30 Maag','Antasida · 6 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-10-19','19:30','maryamH','R51 Sakit kepala','Parasetamol 500 mg · 4 tablet','Kembali beraktivitas','kamar',null],
+ ['2026-10-11','11:45','fatimah','J06.9 Batuk pilek','CTM 4 mg · 6 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-10-02','21:50','hafshah','R50.9 Demam','Parasetamol 500 mg · 6 tablet','Dirujuk','kamar','3 Okt 07.45'],
+ ['2026-09-20','10:30','maryamS','K30 Maag','Antasida · 6 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-09-08','16:00','aisyah','R51 Sakit kepala','Parasetamol 500 mg · 4 tablet','Kembali beraktivitas','ukk',null],
+ ['2026-09-02','20:10','ummu','R50.9 Demam','Parasetamol 500 mg · 6 tablet','Kembali beraktivitas','kamar',null]];
+const KELUHAN={'J06.9':'batuk, pilek','J00':'pilek','N94.6':'nyeri perut saat haid','K30':'nyeri ulu hati','R50.9':'demam','R51':'sakit kepala','R55':'pingsan'};
 // hasil baca foto buku saku: [tanggal, jam, orang|null, tulisan di buku, keluhan, diagnosis, obat, ragu]
 const FOTO=[
  ['2026-11-26','21:30','aisyah','Nur Aisyah B12','demam 38,6','R50.9 Demam','Parasetamol 500 mg · 6',''],
@@ -199,17 +225,37 @@ const TUGAS=[
  ['Lihat kunjungan terakhir pasien berikutnya','Baca kotak "Kunjungan terakhir" milik Siti di kanan.','Apakah 3 kunjungan cukup untuk memeriksa?',()=>{S.tgl=HARI_INI;S.kanan='berikut'}],
  ['Catat pemeriksaan di kamar semalam','Tekan Catat susulan › Satu pemeriksaan. Coba ubah tanggal ke 15 Nov.','Urutan isian sama dengan yang Anda tulis di buku? Batas 7 hari wajar?',()=>{S.kanan='berikut'}],
  ['Pindahkan satu halaman buku saku','Tekan Catat susulan › Salin dari buku › Foto halaman buku. Perbaiki baris kuning.','Mengecek baris kuning lebih cepat daripada mengetik ulang?',()=>{S.kanan='berikut'}],
- ['Lihat riwayat seminggu','Di panel kiri tekan "Riwayat lengkap". Saring "Di kamar".','Saringan apa yang kurang?',()=>{S.kanan='berikut'}]];
+ ['Lihat riwayat seminggu','Di panel kiri tekan "Riwayat lengkap". Saring "Di kamar".','Saringan apa yang kurang?',()=>{S.kanan='berikut'}],
+ ['Ekspor riwayat 30 hari di kamar','Di Riwayat lengkap tekan 30 hari, saring Di kamar, lalu tekan Unduh (Excel/CSV).','Kolom di berkas cukup? Terbuka benar di Excel?',()=>{S.kanan='riwayat'}]];
 const ASUMSI=['Perawat sering memeriksa di kamar tanpa KTM atau HP pasien','Catatan keliling ditulis di buku saku lalu disalin malam atau besok pagi','Obat keliling diambil dari stok UKK yang sama','Batas catat susulan 7 hari cukup','Surat istirahat dari susulan bertanggal hari diperiksa'];
 
 /* ============ KEADAAN ============ */
 const S={tab:'menunggu',tgl:HARI_INI,kanan:'berikut',modal:null,tugas:null,
- rw:{rentang:7,q:'',tempat:''},
+ rw:{dari:'2026-11-21',sampai:HARI_INI,q:'',tempat:'',banyak:50},
  su:{tgl:'2026-11-26',jam:'21:30',tempat:'kamar',orang:'aisyah',hasil:'surat',alasan:''},
  sl:{cara:'foto',baris:[]},catat:{},asumsi:{}};
 
 /* ============ ALAT ============ */
 const $=id=>document.getElementById(id);
+const ICON={pensil:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>',
+ sampah:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>',
+ centang:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>',
+ cari:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+ scan:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>',
+ teman:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>',
+ sos:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>'};
+
+const IK=(d,w=18,sw=1.8)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+Object.assign(ICON,{
+ kalender:IK('M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5'),
+ unduh:IK('M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3'),
+ buku:IK('M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25'),
+ kamera:IK('M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316ZM16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z'),
+ jam:IK('M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'),
+ peringatan:IK('M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z'),
+ tutup:IK('M6 18 18 6M6 6l12 12'),
+ info:IK('m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z')});
+$('icBuku').innerHTML=ICON.buku;
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const d=s=>new Date(s+'T00:00');
 const tglPendek=s=>`${d(s).getDate()} ${BLN[d(s).getMonth()]}`;
@@ -223,27 +269,27 @@ let tm;function toast(t,urung){$('lapis').querySelector('.toast')?.remove();cons
 /* ============ TAMPILAN ============ */
 function render(){
  const t=S.tugas!=null?TUGAS[S.tugas]:null;
- $('app').innerHTML=(t?`<div class="tugas-band"><span>✦</span><span style="flex:1"><b>Tugas ${S.tugas+1}:</b> ${t[0]}. ${t[1]}</span><button class="btn sm" onclick="S.tugas=null;render()">Tutup</button></div>`:'')
+ $('app').innerHTML=(t?`<div class="tugas-band"><span class="ik-i">${ICON.info}</span><span style="flex:1"><b>Tugas ${S.tugas+1}:</b> ${t[0]}. ${t[1]}</span><button class="btn sm" onclick="S.tugas=null;render()">Tutup</button></div>`:'')
   +kepala()+`<div class="grid ${S.kanan!=='berikut'?'fokus':''}"><div>${panelKiri()}</div><div>${panelKanan()}</div></div>`;
  $('lapis').querySelectorAll('.modal').forEach(e=>e.remove());
  if(S.modal)$('lapis').insertAdjacentHTML('afterbegin',modalHtml());
 }
 function kepala(){const nSus=KUNJ.filter(k=>k[7]&&k[7].startsWith('27 Nov')).length;
  return `<div class="hero"><h1>Pemeriksaan</h1><div class="sub">${ANTRI.length} menunggu · ${KUNJ.filter(k=>k[0]===HARI_INI).length} selesai hari ini${nSus?` · ${nSus} dicatat susulan`:''} · cara antre: ambil nomor di meja depan</div>
- <div class="hero-row"><div class="cari"><span class="ic">🔍</span><input type="search" placeholder="Cari nama, NIM, atau kamar mahasiswi… (tekan /)" aria-label="Cari mahasiswi"></div>
-  <button class="hbtn" onclick="toast('Mockup: kamera untuk memindai KTM')">⌗ Pindai KTM</button>
-  <button class="hbtn" title="Pemeriksaan yang sudah terjadi, mis. saat keliling kamar" onclick="S.modal='susulan';render()">✎ Catat susulan</button>
-  <button class="hbtn darurat" onclick="toast('Mockup: layani tanpa antre')">＋ Darurat</button></div></div>`}
+ <div class="hero-row"><div class="cari"><span class="ic">${ICON.cari}</span><input type="search" placeholder="Cari nama, NIM, atau kamar mahasiswi… (tekan /)" aria-label="Cari mahasiswi"></div>
+  <button class="hbtn" onclick="toast('Mockup: kamera untuk memindai KTM')">${ICON.scan}Pindai KTM</button>
+  <button class="hbtn" title="Pemeriksaan yang sudah terjadi, mis. saat keliling kamar" onclick="S.modal='susulan';render()">${ICON.pensil}Catat susulan</button>
+  <button class="hbtn darurat" onclick="toast('Mockup: layani tanpa antre')">${ICON.sos}Darurat</button></div></div>`}
 
 /* ----- kiri: antrean hari ini, atau buku hari lain ----- */
 function panelKiri(){
  const hariIni=S.tgl===HARI_INI;
- const nav=`<div class="tglnav"><button aria-label="Hari sebelumnya" onclick="S.tgl=geserTgl(S.tgl,-1);render()">‹</button><span>${namaHari(S.tgl)}</span><button aria-label="Hari berikutnya" ${hariIni?'disabled':''} onclick="S.tgl=geserTgl(S.tgl,1);render()">›</button></div>`;
+ const nav=`<div class="tglnav"><button aria-label="Hari sebelumnya" onclick="S.tgl=geserTgl(S.tgl,-1);render()">‹</button><button class="tglbtn" aria-label="Pilih tanggal" onclick="bukaTanggal()">${ICON.kalender}<span>${namaHari(S.tgl)}</span></button><input id="tglIn" class="tglin" type="date" value="${S.tgl}" max="${HARI_INI}" tabindex="-1" aria-hidden="true" onchange="pilihTanggal(this.value)"><button aria-label="Hari berikutnya" ${hariIni?'disabled':''} onclick="S.tgl=geserTgl(S.tgl,1);render()">›</button></div>`;
  const kaki=`<button class="btn ghost sm" style="justify-self:start" onclick="S.kanan='riwayat';render()">Riwayat lengkap ›</button>`;
  if(!hariIni){const isi=KUNJ.filter(k=>k[0]===S.tgl);
   return `<div class="card st"><div class="sp"><h2>Pemeriksaan</h2><button class="btn sm" onclick="S.tgl=HARI_INI;render()">Ke hari ini</button></div>${nav}
   <div class="kecil mut">${isi.length} diperiksa${isi.some(k=>k[6]==='kamar')?` · ${isi.filter(k=>k[6]==='kamar').length} di kamar`:''}</div>
-  <div class="st8">${isi.map(k=>barisSelesai(k,true)).join('')||'<div class="ket">Tidak ada pemeriksaan hari ini.</div>'}</div>${kaki}</div>`}
+  <div class="st8">${isi.map(k=>barisSelesai(k,true)).join('')||'<div class="ket">Tidak ada pemeriksaan pada hari ini.</div>'}</div>${kaki}</div>`}
  const selesai=KUNJ.filter(k=>k[0]===HARI_INI);
  const T={menunggu:['Menunggu',ANTRI.length],selesai:['Selesai',selesai.length],lewat:['Dilewati',1]};
  let isi='';
@@ -253,31 +299,49 @@ function panelKiri(){
  return `<div class="card st"><div class="sp"><h2>Antrean hari ini</h2><button class="btn pri sm">Panggil ${ANTRI[0][0]}</button></div>${nav}
  <div class="seg">${Object.entries(T).map(([k,[l,n]])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';render()">${l}<span class="n">${n}</span></button>`).join('')}</div>
  <div class="st8">${isi}</div>${kaki}</div>`}
-function barisSelesai(k,denganJam){const m=MHS[k[2]];return `<button class="qrow" onclick="toast('Mockup: membuka laci profil ${m.nama}')"><span class="qno" style="background:var(--ok-t);color:var(--ok)">${denganJam?k[1]:'✓'}</span><span style="min-width:0;flex:1"><span class="nm">${m.nama}</span> <span class="kecil mut">${m.kamar}</span><br><span class="kecil mut">${denganJam?'':k[1]+' · '}${k[3].replace(/^\S+ /,'')}${k[5]!=='Kembali beraktivitas'?' · '+k[5].toLowerCase():''}</span><br>${tempatTag(k)}</span></button>`}
+function bukaTanggal(){const i=$('tglIn');try{i.showPicker()}catch(e){i.style.cssText='opacity:1;pointer-events:auto;width:100%;height:36px;position:static';i.focus()}}
+function pilihTanggal(v){if(v&&v<=HARI_INI){S.tgl=v;render()}}
+function barisSelesai(k,denganJam){const m=MHS[k[2]];return `<button class="qrow" onclick="toast('Mockup: membuka laci profil ${m.nama}')"><span class="qno" style="background:var(--ok-t);color:var(--ok)">${denganJam?k[1]:ICON.centang}</span><span style="min-width:0;flex:1"><span class="nm">${m.nama}</span> <span class="kecil mut">${m.kamar}</span><br><span class="kecil mut">${denganJam?'':k[1]+' · '}${k[3].replace(/^\S+ /,'')}${k[5]!=='Kembali beraktivitas'?' · '+k[5].toLowerCase():''}</span><br>${tempatTag(k)}</span></button>`}
 
 /* ----- kanan ----- */
 function panelKanan(){return {berikut:kananBerikut,riwayat:kananRiwayat,susulan:kananSusulan,salin:kananSalin}[S.kanan]()}
 function kananBerikut(){const a=ANTRI[0],m=MHS[a[1]];const riw=KUNJ.filter(k=>k[2]===a[1]).slice(0,3);
  const sekamar=KUNJ.filter(k=>k[2]!==a[1]&&MHS[k[2]].kamar===m.kamar&&selisih(k[0],HARI_INI)<=3);
- return `<div class="card st"><div class="kecil tebal mut">BERIKUTNYA</div><div class="sp"><div class="pasien"><div class="ava">${inisial(m.nama)}</div><div><h2 style="font-size:20px;line-height:28px">${a[0]} · ${m.nama}</h2><div class="kecil mut">${a[2]} · menunggu ${a[3]} menit · Kamar ${m.kamar} · ${m.prodi}</div></div></div><button class="btn pri">Panggil ${a[0]}</button></div>
+ return `<div class="card st"><div class="kecil tebal mut">Berikutnya</div><div class="sp"><div class="pasien"><div class="ava">${inisial(m.nama)}</div><div><h2 style="font-size:20px;line-height:28px">${a[0]} · ${m.nama}</h2><div class="kecil mut">${a[2]} · menunggu ${a[3]} menit · Kamar ${m.kamar} · ${m.prodi}</div></div></div><button class="btn pri">Panggil ${a[0]}</button></div>
  <div class="row">${m.alergi?`<span class="tag t-merah">Alergi: ${m.alergi}</span>`:'<span class="tag t-ok">Alergi: tidak ada</span>'}</div>
  <div class="bagian terakhir"><div class="sp" style="margin-bottom:4px"><h3>Kunjungan terakhir</h3><button class="btn ghost sm" onclick="toast('Mockup: membuka laci profil, blok Riwayat berobat')">Semua riwayat ›</button></div>
  ${riw.length?riw.map(k=>`<div class="rw"><span class="jam">${tglPendek(k[0])}</span><span class="isi"><b>${k[3]}</b><br><span class="kecil mut">${k[4]} · ${k[5]}</span></span></div>`).join(''):'<div class="ket">Belum pernah berobat ke UKK.</div>'}
- ${sekamar.length?`<div class="ai" style="margin-top:8px"><div class="lbl">✦ SEDIA</div><div class="kecil">${sekamar.map(k=>MHS[k[2]].nama).join(', ')} (sekamar, ${m.kamar}) berobat ${sekamar[0][3].replace(/^\S+ /,'').toLowerCase()} ${namaHari(sekamar[0][0]).split(',')[0].toLowerCase()}.</div></div>`:''}</div></div>`}
+ ${sekamar.length?`<div class="ai" style="margin-top:8px"><div class="lbl">SEDIA</div><div class="kecil">${sekamar.map(k=>MHS[k[2]].nama).join(', ')} (sekamar, ${m.kamar}) berobat ${sekamar[0][3].replace(/^\S+ /,'').toLowerCase()} ${namaHari(sekamar[0][0]).split(',')[0].toLowerCase()}.</div></div>`:''}</div></div>`}
 
-function kananRiwayat(){const r=S.rw,q=r.q.toLowerCase();
- const cocok=KUNJ.filter(k=>{const s=selisih(k[0],HARI_INI),m=MHS[k[2]];return s<r.rentang&&(!r.tempat||k[6]===r.tempat)&&(!q||(m.nama+m.kamar+k[3]).toLowerCase().includes(q))});
- const hari=[...new Set(cocok.map(k=>k[0]))];
- return `<div class="card st"><div class="sp"><div><h2>Riwayat pemeriksaan</h2><div class="kecil mut">${cocok.length} pemeriksaan · ${cocok.filter(k=>k[6]==='kamar').length} di kamar · ${cocok.filter(k=>k[7]).length} dicatat susulan</div></div><button class="btn sm" onclick="S.kanan='berikut';render()">Tutup</button></div>
+const CEPAT=[['Hari ini',0],['7 hari',6],['30 hari',29],['90 hari',89]],RW_BAWAAN=['2026-11-21',HARI_INI],RW_HALAMAN=50;
+const urutBaru=(a,b)=>(b[0]+b[1]).localeCompare(a[0]+a[1]);
+function riwayatCocok(){const r=S.rw,q=r.q.toLowerCase();
+ return KUNJ.filter(k=>{const m=MHS[k[2]];return k[0]>=r.dari&&k[0]<=r.sampai&&(!r.tempat||k[6]===r.tempat)&&(!q||(m.nama+' '+m.kamar+' '+k[3]).toLowerCase().includes(q))}).sort(urutBaru)}
+function setRentang(dari,sampai){if(!dari||!sampai)return;if(dari>sampai)[dari,sampai]=[sampai,dari];Object.assign(S.rw,{dari,sampai,banyak:RW_HALAMAN});render()}
+function hapusSaringan(){S.rw={dari:RW_BAWAAN[0],sampai:RW_BAWAAN[1],q:'',tempat:'',banyak:RW_HALAMAN};render()}
+function eksporCSV(){const L=riwayatCocok();if(!L.length)return;
+ const kol=['Tanggal periksa','Jam','Nama','NIM','Kamar','Tempat','Keluhan','Diagnosis (ICD-10)','Obat dan jumlah','Hasil kunjungan','Dicatat pada','Dicatat oleh','Susulan'];
+ const baris=L.map(k=>{const m=MHS[k[2]];return [k[0],k[1],m.nama,m.nim,m.kamar,k[6]==='kamar'?'Di kamar':'Di UKK',KELUHAN[k[3].split(' ')[0]]||'',k[3],k[4],k[5],k[7]||k[0]+' '+k[1],'Ns. Laila',k[7]?'Ya':'Tidak']});
+ const csv='﻿'+[kol,...baris].map(x=>x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`riwayat-pemeriksaan-${S.rw.dari}_${S.rw.sampai}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ toast(`${L.length} pemeriksaan diunduh (CSV, bisa dibuka di Excel).`)}
+function kananRiwayat(){const r=S.rw,semua=riwayatCocok(),tampak=semua.slice(0,r.banyak),hari=[...new Set(tampak.map(k=>k[0]))];
+ const adaSaring=r.q||r.tempat||r.dari!==RW_BAWAAN[0]||r.sampai!==RW_BAWAAN[1],panjang=selisih(r.dari,r.sampai)>366;
+ return `<div class="card st"><div class="sp"><h2>Riwayat pemeriksaan</h2><button class="btn sm" onclick="S.kanan='berikut';render()">Tutup</button></div>
+ <div class="f"><label for="rwQ">Cari</label><input id="rwQ" type="search" value="${r.q}" placeholder="Cari nama, kamar, atau penyakit" onchange="S.rw.q=this.value;S.rw.banyak=RW_HALAMAN;render()"></div>
  <div class="saring">
-  <div class="f"><label for="rwR">Waktu</label><select id="rwR" onchange="S.rw.rentang=+this.value;render()">${[[1,'Hari ini'],[2,'Sejak kemarin'],[7,'7 hari terakhir'],[30,'30 hari terakhir']].map(([v,l])=>`<option value="${v}" ${r.rentang===v?'selected':''}>${l}</option>`).join('')}</select></div>
-  <div class="f"><label for="rwT">Tempat</label><select id="rwT" onchange="S.rw.tempat=this.value;render()"><option value="">Semua</option><option value="ukk" ${r.tempat==='ukk'?'selected':''}>Di UKK</option><option value="kamar" ${r.tempat==='kamar'?'selected':''}>Di kamar</option></select></div>
-  <div class="f" style="grid-column:span 2;min-width:0"><label for="rwQ">Cari</label><input id="rwQ" type="search" value="${r.q}" placeholder="Nama, kamar, atau penyakit" onchange="S.rw.q=this.value;render()"></div>
- </div>
- <div>${hari.map(h=>`<div class="hari-h"><span>${namaHari(h)}</span><span class="kecil mut">${cocok.filter(k=>k[0]===h).length} orang</span></div>`+cocok.filter(k=>k[0]===h).map(k=>{const m=MHS[k[2]];return `<button class="rw" onclick="toast('Mockup: membuka laci profil ${m.nama}')"><span class="jam">${k[1]}</span><span class="isi"><b>${m.nama}</b> <span class="kecil mut">· ${m.kamar}</span><br><span class="kecil">${k[3]} · ${k[4]} · ${k[5]}</span>${k[7]?`<br><span class="kecil mut">Dicatat ${k[7]}</span>`:''}</span><span>${tempatTag(k)}</span></button>`}).join('')).join('')||'<div class="ket">Tidak ada pemeriksaan yang cocok.</div>'}</div></div>`}
+  <div class="f"><label for="rwD">Dari tanggal</label><input id="rwD" type="date" value="${r.dari}" max="${HARI_INI}" onchange="setRentang(this.value,S.rw.sampai)"></div>
+  <div class="f"><label for="rwS">Sampai tanggal</label><input id="rwS" type="date" value="${r.sampai}" max="${HARI_INI}" onchange="setRentang(S.rw.dari,this.value)"></div></div>
+ <div class="bar-rw"><div class="pilJ">${CEPAT.map(([l,n])=>`<button class="${r.dari===geserTgl(HARI_INI,-n)&&r.sampai===HARI_INI?'on':''}" onclick="setRentang(geserTgl(HARI_INI,-${n}),HARI_INI)">${l}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Tempat">${[['','Semua'],['ukk','Di UKK'],['kamar','Di kamar']].map(([v,l])=>`<button class="${r.tempat===v?'on':''}" onclick="S.rw.tempat='${v}';S.rw.banyak=RW_HALAMAN;render()">${l}</button>`).join('')}</div></div>
+ ${panjang?'<div class="ket">Rentang lebih dari setahun. Hasil mungkin lambat.</div>':''}
+ <div class="bar-rw"><div class="kecil mut">${semua.length} pemeriksaan · ${semua.filter(k=>k[6]==='kamar').length} di kamar · ${semua.filter(k=>k[7]).length} dicatat susulan · ${tglPendek(r.dari)} – ${tglPendek(r.sampai)}</div>
+  <div class="row">${adaSaring?'<button class="lnk kecil" onclick="hapusSaringan()">Hapus saringan</button>':''}<button class="btn sm" onclick="eksporCSV()" ${semua.length?'':'disabled'}>${ICON.unduh}Unduh (Excel/CSV)</button></div></div>
+ <div>${hari.map(h=>`<div class="hari-h"><span>${namaHari(h)}</span><span class="kecil mut">${semua.filter(k=>k[0]===h).length} orang</span></div>`+tampak.filter(k=>k[0]===h).map(k=>{const m=MHS[k[2]];return `<button class="rw" onclick="toast('Mockup: membuka laci profil ${m.nama}')"><span class="jam">${k[1]}</span><span class="isi"><b>${m.nama}</b> <span class="kecil mut">· ${m.kamar}</span><br><span class="kecil">${k[3]} · ${k[4]} · ${k[5]}</span>${k[7]?`<br><span class="kecil mut">Dicatat ${k[7]}</span>`:''}</span><span>${tempatTag(k)}</span></button>`}).join('')).join('')||`<div class="ket">Tidak ada pemeriksaan yang cocok.${adaSaring?' <button class="lnk kecil" onclick="hapusSaringan()">Hapus saringan</button>':''}</div>`}</div>
+ ${semua.length>tampak.length?`<button class="btn" onclick="S.rw.banyak+=RW_HALAMAN;render()">Tampilkan ${RW_HALAMAN} lagi</button>`:''}</div>`}
 
 function kananSusulan(){const u=S.su,m=MHS[u.orang],n=selisih(u.tgl,HARI_INI),lewat=n>BATAS_SUSULAN_HARI,masaDepan=n<0;
- return `<div class="card st"><div class="susulan-band">CATAT SUSULAN · ${namaHari(u.tgl)}, ${u.jam} · ${u.tempat==='kamar'?'di kamar':'di UKK'}</div>
+ return `<div class="card st"><div class="susulan-band">Catat susulan · ${namaHari(u.tgl)}, ${u.jam.replace(':','.')} · ${u.tempat==='kamar'?'di kamar':'di UKK'}</div>
  <div class="kecil mut">Untuk pemeriksaan yang sudah terjadi. Tidak masuk antrean dan layar TV. Obat tetap mengurangi stok pada tanggal periksa.</div>
  <div class="bagian"><div class="judul"><span class="no">1</span><h3>Kapan dan di mana</h3></div>
   <div class="vit"><div class="f"><label for="suT">Tanggal periksa</label><input id="suT" type="date" value="${u.tgl}" max="${HARI_INI}" onchange="S.su.tgl=this.value;render()"></div>
@@ -289,7 +353,7 @@ function kananSusulan(){const u=S.su,m=MHS[u.orang],n=selisih(u.tgl,HARI_INI),le
  <div class="bagian"><div class="judul"><span class="no">3</span><h3>Tanda vital</h3><span class="kecil mut">bila diukur</span></div>
   <div class="vit"><div class="f"><label>Suhu (°C)</label><input type="text" value="38,6"></div><div class="f"><label>Tensi</label><input type="text" placeholder="110/70"></div><div class="f"><label>Nadi</label><input type="text" value="96"></div><div class="f"><label>Napas</label><input type="text"></div></div></div>
  <div class="bagian"><div class="judul"><span class="no">4</span><h3>Keluhan dan Diagnosis (ICD-10)</h3></div>
-  <div class="st8"><input type="text" value="demam, menggigil sejak sore" aria-label="Keluhan"><div class="row"><span class="kp utama">R50.9 Demam</span><button class="btn ghost sm">+ Tambah</button></div></div></div>
+  <div class="st8"><input type="text" value="demam, menggigil sejak sore" aria-label="Keluhan"><div class="row"><span class="kp utama">R50.9 Demam</span><button class="btn ghost sm">Tambah diagnosis</button></div></div></div>
  <div class="bagian"><div class="judul"><span class="no">5</span><h3>Obat yang diberikan</h3></div>
   <div class="sp" style="border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:#fff"><span><b>Parasetamol 500 mg</b><br><span class="kecil mut">3×1 sesudah makan · stok berkurang pada ${tglPendek(u.tgl)}</span></span><span class="tebal">6 tablet</span></div></div>
  <div class="bagian"><div class="judul"><span class="no">6</span><h3>Hasil kunjungan</h3></div>
@@ -301,22 +365,22 @@ function simpanSusulan(){const n=selisih(S.su.tgl,HARI_INI);
 
 function kananSalin(){const l=S.sl;const ragu=l.baris.filter(b=>!b[2]).length;
  const cara={ketik:'Ketik banyak baris',foto:'Foto halaman buku',berkas:'Berkas Excel/CSV'};
- const sumber=l.cara==='foto'?`<div class="foto"><div class="buku">26/11 21.30 Nur Aisyah B12 demam 38,6 PCT 6<br>26/11 22.10 Hafshah D3 nyeri haid as.mef 3<br>27/11 05.40 Zainab C-07 pusing mual antasida 4<br>27/11 06.00 Maryam ? batuk pilek CTM 4</div><div class="st8" style="justify-items:start"><button class="btn pri" onclick="bacaFoto()">📷 Ambil foto</button><span class="kecil mut">Hasil baca masuk ke daftar di bawah. Tidak ada yang tersimpan sebelum Anda cek.</span></div></div>`
+ const sumber=l.cara==='foto'?`<div class="foto"><div class="buku">26/11 21.30 Nur Aisyah B12 demam 38,6 PCT 6<br>26/11 22.10 Hafshah D3 nyeri haid as.mef 3<br>27/11 05.40 Zainab C-07 pusing mual antasida 4<br>27/11 06.00 Maryam ? batuk pilek CTM 4</div><div class="st8" style="justify-items:start"><button class="btn pri" onclick="bacaFoto()">${ICON.kamera}Ambil foto</button><span class="kecil mut">Hasil baca masuk ke daftar di bawah. Tidak ada yang tersimpan sebelum Anda cek.</span></div></div>`
   :l.cara==='berkas'?`<div class="foto"><div><b>Pilih berkas .xlsx atau .csv</b><div class="kecil mut">Kolom ditebak dari judul: Tanggal, Jam, Nama, Kamar, Keluhan, Obat. Ubah bila salah.</div></div><button class="btn pri" onclick="bacaFoto('berkas')">Pilih berkas</button></div>`
   :`<div class="ket">Tambahkan baris di bawah, satu baris untuk satu pemeriksaan. Tekan Tab untuk pindah isian.</div>`;
- return `<div class="card st"><div class="susulan-band">SALIN DARI BUKU · banyak pemeriksaan sekaligus</div>
+ return `<div class="card st"><div class="susulan-band">Salin dari buku · banyak pemeriksaan sekaligus</div>
  <div class="seg" role="tablist" aria-label="Cara menyalin">${Object.entries(cara).map(([k,j])=>`<button role="tab" aria-selected="${l.cara===k}" class="${l.cara===k?'on':''}" onclick="S.sl.cara='${k}';render()">${j}</button>`).join('')}</div>
  ${sumber}
  <div class="sp"><h3>Periksa sebelum disimpan</h3><span class="kecil">${l.baris.length?`${l.baris.length} pemeriksaan${ragu?` · <b style="color:var(--kuning)">${ragu} perlu dipilih</b>`:''}`:'<span class="mut">Belum ada baris</span>'}</span></div>
  <div class="st8">${l.baris.map(barisSalin).join('')}</div>
- <button class="btn sm" style="justify-self:start" onclick="S.sl.baris.push([HARI_INI,'','','','','','','']);render()">+ Tambah baris</button>
+ <button class="btn sm" style="justify-self:start" onclick="S.sl.baris.push([HARI_INI,'','','','','','','']);render()">Tambah baris</button>
  <div class="aksi"><button class="btn merah" onclick="S.kanan='berikut';S.sl.baris=[];render()">Batal</button><span class="kecil mut ringkas">Stok berkurang pada tanggal tiap baris</span><button class="btn pri" ${!l.baris.length?'disabled':''} onclick="simpanSemua()">Simpan semua${l.baris.length?` (${l.baris.length})`:''}</button></div></div>`}
 function barisSalin(b,i){const ragu=b[7];return `<div class="salin-baris ${ragu?'ragu':''}">
  ${b[3]?`<div class="kecil mut">Di buku: “${b[3]}”</div>`:''}
  <div class="salin-g"><div class="f"><label>Tanggal</label><input type="date" value="${b[0]}" max="${HARI_INI}"></div><div class="f"><label>Jam</label><input type="time" value="${b[1]}"></div><div class="f"><label>Tempat</label><select><option>Di kamar</option><option>Di UKK</option></select></div>
  <div class="f"><label>Mahasiswi</label>${b[2]?`<input type="text" value="${MHS[b[2]].nama} · ${MHS[b[2]].kamar}">`:`<select onchange="pilihMaryam(${i},this.value)" style="border-color:#F0C36D"><option value="">Pilih…</option>${['maryamU','maryamH','maryamS'].map(k=>`<option value="${k}">${MHS[k].nama} · ${MHS[k].kamar}</option>`).join('')}</select>`}</div></div>
- <div class="salin-g2"><div class="f"><label>Keluhan</label><input type="text" value="${b[4]}"></div><div class="f"><label>Diagnosis (ICD-10)</label><input type="text" value="${b[5]}"></div><div class="f"><label>Obat · jumlah</label><input type="text" value="${b[6]}"></div><button class="btn ghost sm" aria-label="Hapus baris" onclick="S.sl.baris.splice(${i},1);render()">Hapus</button></div>
- ${ragu?`<div class="kecil" style="color:var(--kuning);font-weight:700">⚠ ${ragu}</div>`:''}</div>`}
+ <div class="salin-g2"><div class="f"><label>Keluhan</label><input type="text" value="${b[4]}"></div><div class="f"><label>Diagnosis (ICD-10)</label><input type="text" value="${b[5]}"></div><div class="f"><label>Obat · jumlah</label><input type="text" value="${b[6]}"></div><button class="btn ghost sm" aria-label="Hapus baris" onclick="S.sl.baris.splice(${i},1);render()">${ICON.sampah}Hapus</button></div>
+ ${ragu?`<div class="kecil" style="color:var(--kuning);font-weight:700"><span class="ik-i">${ICON.peringatan}</span> ${ragu}</div>`:''}</div>`}
 function pilihMaryam(i,k){if(!k)return;S.sl.baris[i][2]=k;S.sl.baris[i][7]='';render()}
 function bacaFoto(asal){S.sl.baris=FOTO.map(r=>r.slice());render();toast(asal==='berkas'?'Mockup: berkas dibaca, 4 baris (contoh).':'Tulisan dibaca: 4 pemeriksaan. 2 perlu dicek (kuning).')}
 function simpanSemua(){if(S.sl.baris.some(b=>!b[2])){toast('Pilih mahasiswi di baris kuning dulu.');return}
@@ -324,11 +388,11 @@ function simpanSemua(){if(S.sl.baris.some(b=>!b[2])){toast('Pilih mahasiswi di b
 
 /* ----- dialog ----- */
 function modalHtml(){
- if(S.modal==='susulan')return `<div class="modal" onclick="if(event.target===this){S.modal=null;render()}"><div class="st" role="dialog" aria-label="Catat susulan"><div class="sp"><h2 style="margin:0;font-size:18px">Catat susulan</h2><button class="btn ghost sm" onclick="S.modal=null;render()">✕</button></div>
+ if(S.modal==='susulan')return `<div class="modal" onclick="if(event.target===this){S.modal=null;render()}"><div class="st" role="dialog" aria-label="Catat susulan"><div class="sp"><h2 style="margin:0;font-size:18px">Catat susulan</h2><button class="btn ghost sm" onclick="S.modal=null;render()" aria-label="Tutup">${ICON.tutup}</button></div>
   <p class="mut" style="margin:0">Untuk pemeriksaan yang sudah terjadi, misalnya saat keliling kamar semalam.</p>
-  <div class="pilihan"><button onclick="S.modal=null;S.kanan='susulan';render()"><span class="ik">✎</span><span><b>Satu pemeriksaan</b><br><span class="kecil mut">Isian sama dengan pemeriksaan biasa, ditambah tanggal, jam, dan tempat.</span></span></button>
-  <button onclick="S.modal=null;S.kanan='salin';render()"><span class="ik">📒</span><span><b>Salin dari buku</b><br><span class="kecil mut">Banyak pemeriksaan sekaligus: ketik, foto halaman buku, atau berkas Excel.</span></span></button></div></div></div>`;
- if(S.modal==='coba')return `<div class="modal lebar" onclick="if(event.target===this){S.modal=null;render()}"><div role="dialog" aria-label="Cara mencoba"><div class="sp"><h2 style="margin:0;font-size:18px">Cara mencoba</h2><button class="btn ghost sm" onclick="S.modal=null;render()">✕</button></div>
+  <div class="pilihan"><button onclick="S.modal=null;S.kanan='susulan';render()"><span class="ik">${ICON.pensil}</span><span><b>Satu pemeriksaan</b><br><span class="kecil mut">Isian sama dengan pemeriksaan biasa, ditambah tanggal, jam, dan tempat.</span></span></button>
+  <button onclick="S.modal=null;S.kanan='salin';render()"><span class="ik">${ICON.buku}</span><span><b>Salin dari buku</b><br><span class="kecil mut">Banyak pemeriksaan sekaligus: ketik, foto halaman buku, atau berkas Excel.</span></span></button></div></div></div>`;
+ if(S.modal==='coba')return `<div class="modal lebar" onclick="if(event.target===this){S.modal=null;render()}"><div role="dialog" aria-label="Cara mencoba"><div class="sp"><h2 style="margin:0;font-size:18px">Cara mencoba</h2><button class="btn ghost sm" onclick="S.modal=null;render()" aria-label="Tutup">${ICON.tutup}</button></div>
   <p class="mut">Ini contoh tampilan. Nama dan angka rekaan, tidak ada yang tersimpan. <span class="tag t-biru">Di kamar</span> = diperiksa saat keliling. <span class="tag t-kuning">susulan</span> = dicatat belakangan. <b>Tanggal periksa</b> = kapan diperiksa; <b>dicatat</b> = kapan diketik.</p>
   <div class="tugas">${TUGAS.map((t,i)=>`<div><div class="sp"><b>${i+1}. ${t[0]}</b><button class="btn sm pri" onclick="mulaiTugas(${i})">Mulai</button></div><div class="kecil">${t[1]}</div><div class="kecil mut">Cek: ${t[2]}</div><textarea aria-label="Catatan tugas ${i+1}" placeholder="Catatan Anda" oninput="S.catat[${i}]=this.value">${S.catat[i]||''}</textarea></div>`).join('')}</div>
   <h3>Cocok dengan keadaan di UKK?</h3><div class="st8" style="margin:8px 0 14px">${ASUMSI.map((a,i)=>`<div class="f"><label for="as${i}">${a}</label><select id="as${i}" onchange="S.asumsi[${i}]=this.value">${['Belum dijawab','Cocok','Tidak cocok','Tidak yakin'].map(o=>`<option ${S.asumsi[i]===o?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')}</div>
