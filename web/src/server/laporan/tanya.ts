@@ -6,7 +6,7 @@ import { jawabJson, modelTeksTersedia, type PanggilTeks } from "../layananLuar/m
  * Urutan penjaga: aturan privasi (kamar/nama/siapa) tanpa keluar server → model → kata kunci bila model tak tersedia atau gagal.
  */
 const MAKS_HURUF_PERTANYAAN = 300;
-const MAKS_TOKEN_JAWABAN = 100;
+const MAKS_TOKEN_JAWABAN = 2000; // model gratis "berpikir": token berpikir ikut dihitung
 const MAKS_CATATAN_PETAKAN = 200;
 const KUNCI_TAK_ADA = "tidak_ada";
 const KUNCI_TEMPLAT: readonly string[] = TEMPLAT.map((t) => t.kunci);

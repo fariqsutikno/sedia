@@ -14,7 +14,7 @@ export type { FotoUntukBaca };
 
 export type LabelDibaca = { nama: string; noBatch: string; /** yyyy-mm-dd; null bila tak terbaca */ ed: string | null; barcode: string };
 
-const MAKS_TOKEN_KELUARAN = 1024;
+const MAKS_TOKEN_KELUARAN = 2500; // termasuk token berpikir model
 const PESAN_ISI_MANUAL = "Label belum bisa dibaca. Isi manual.";
 const PESAN_TIDAK_PAHAM = "Hasil baca label tidak bisa dipahami. Coba foto ulang. Isi manual.";
 

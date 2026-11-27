@@ -6,7 +6,7 @@ import { jawabJson, modelTeksTersedia, type PanggilTeks } from "./modelTeks";
  * Batas layanan luar: membaca foto nota = OCR di worker (ocr.ts) lalu model teks menyusun barisnya (modelTeks.ts).
  * Yang dikirim ke model teks hanya teks hasil OCR dan nama obat katalog pengajuan; tidak ada data pasien atau pengguna.
  */
-const MAKS_TOKEN_KELUARAN = 2048;
+const MAKS_TOKEN_KELUARAN = 4000; // termasuk token berpikir model
 
 export const ALASAN_BACA_NONAKTIF = "Butuh layanan baca foto (worker OCR) dan model teks yang belum diisi. Isi nota manual.";
 const PESAN_ISI_MANUAL = "Nota belum bisa dibaca. Periksa layanan baca foto lalu coba lagi, atau isi nota manual.";

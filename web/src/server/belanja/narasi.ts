@@ -12,7 +12,7 @@ const AMBANG_FAKTOR = 0.1;
 const MAKS_KELOMPOK = 2;
 const MAKS_OBAT = 3;
 const PERSEN = 100;
-const MAKS_TOKEN_JAWABAN = 300;
+const MAKS_TOKEN_JAWABAN = 2500; // termasuk token berpikir model
 const MAKS_CATATAN_NARASI = 100;
 const PENYEBAB_DI_ALASAN = /\(([^)]+)\)\s*$/; // worker menulis "Kasus {kelompok} diperkirakan naik 25% ({penyebab})"
 
