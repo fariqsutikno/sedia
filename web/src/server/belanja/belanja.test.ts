@@ -192,6 +192,25 @@ describe("alur belanja rutin: usulan → setuju (PIN) → nota → terima → st
     expect((await c.tx.select().from(berkasBelanja).where(eq(berkasBelanja.id, id)))[0].alasanTolak).toBeNull();
   }));
 
+  it("batalkan: draf dan diajukan bisa dibatalkan perawat, tahap lain ditolak; tidak ada hapus dan komitmen tidak berubah", () => dalamKlinik(async (c) => {
+    const { id } = await ajukanDuaObat(c);
+    await expect(c.jalankan(c.wisnu, "batalkan", id)).rejects.toEqual(galat("TIDAK_ADA_IZIN"));
+    await c.jalankan(c.laila, "batalkan", id, { alasan: "salah susun" });
+    expect((await c.tx.select().from(berkasBelanja).where(eq(berkasBelanja.id, id)))[0].tahap).toBe("dibatalkan");
+    expect(await barisDi(c.tx, id)).toHaveLength(2);
+    await expect(c.jalankan(c.laila, "batalkan", id)).rejects.toEqual(galat("TAHAP_TIDAK_SESUAI"));
+    await expect(c.jalankan(c.wisnu, "setujui", id, { pin: PIN, putusan: [] })).rejects.toEqual(galat("TAHAP_TIDAK_SESUAI"));
+    expect((await ringkasanAnggaran(c.tx, c.k, SEKARANG)).komitmen).toBe(0);
+    const aktivitas = await c.tx.select().from(catatanAktivitas).where(eq(catatanAktivitas.objekId, id));
+    expect(aktivitas.some((a) => a.apa.includes("Membatalkan pengajuan: salah susun"))).toBe(true);
+    // draf yang belum diajukan juga bisa dibatalkan
+    const draf = await c.jalankan(c.laila, "rutin", "baru");
+    await c.jalankan(c.laila, "batalkan", draf.id);
+    const disetujui = await ajukanDuaObat(c);
+    await c.jalankan(c.wisnu, "setujui", disetujui.id, { pin: PIN, putusan: [] });
+    await expect(c.jalankan(c.laila, "batalkan", disetujui.id)).rejects.toEqual(galat("TAHAP_TIDAK_SESUAI"));
+  }));
+
   it("setuju semua tunda ditolak; menyetujui melebihi sisa anggaran tidak diblokir", () => dalamKlinik(async (c) => {
     const { id } = await ajukanDuaObat(c);
     const baris = await barisDi(c.tx, id);

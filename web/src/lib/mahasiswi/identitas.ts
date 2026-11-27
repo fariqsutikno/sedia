@@ -44,8 +44,21 @@ export function formatNim(v: string): string {
 }
 
 const AWALAN_KODE_KARTU = /^SEDIA:/i;
-/** Isi barcode KTM (NIM) atau QR kartu berobat ("SEDIA:NIM") jadi NIM terformat; dipakai kamera dan pemindai kios. */
-export const nimDariKode = (kode: string): string => formatNim(kode.trim().replace(AWALAN_KODE_KARTU, ""));
+const NIM_DI_ISI = /(?<![0-9A-Z])(\d{4})[ .-]?([0-9A-Z]{2})[ .-]?(\d{4})(?![0-9A-Z])/gi;
+/** NIM pertama (berkode prodi dikenal) di teks mana pun: isi barcode/QR, atau hasil OCR angka yang tercetak di KTM. */
+export function cariNimDiTeks(teks: string): string | null {
+  for (const [, tahun, prodi, urut] of teks.matchAll(NIM_DI_ISI)) {
+    const nim = formatNim(`${tahun}${prodi}${urut}`);
+    if (pecahNim(nim)) return nim;
+  }
+  return null;
+}
+/**
+ * Isi barcode/QR KTM atau kartu berobat ("SEDIA:NIM") jadi NIM terformat; dipakai kamera dan pemindai kios.
+ * Isi kode KTM belum dipastikan (docs/prd-ukk/03-belum-jelas.md A12): NIM dicari di mana pun di isinya (teks polos, "SEDIA:...", URL, JSON).
+ * Tak ada yang cocok: isi dipakai apa adanya, seperti ketikan.
+ */
+export const nimDariKode = (kode: string): string => cariNimDiTeks(kode) ?? formatNim(kode.trim().replace(AWALAN_KODE_KARTU, ""));
 
 export type NimTerpecah = { angkatan: number; prodi: Prodi; urut: string };
 export function pecahNim(nim: string): NimTerpecah | null {

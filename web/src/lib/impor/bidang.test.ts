@@ -18,6 +18,17 @@ describe("impor stok, katalog, pemasok: lib", () => {
     expect(edDariTeks("feb-28")).toBe("2028-02-29");
     expect(edDariTeks("abc 27")).toBeNull();
   });
+  it("ed_dari_cetakan_label_nyata", () => {
+    expect(edDariTeks("062027")).toBe("2027-06-30");
+    expect(edDariTeks("06 2027")).toBe("2027-06-30");
+    expect(edDariTeks("2027/06")).toBe("2027-06-30");
+    expect(edDariTeks("EXP: 06/2027")).toBe("2027-06-30");
+    expect(edDariTeks("Exp. Date: 05.2028")).toBe("2028-05-31");
+    expect(edDariTeks("ED 10-2026")).toBe("2026-10-31");
+    expect(edDariTeks("Juni 2027")).toBe("2027-06-30");
+    expect(edDariTeks("AGUSTUS 27")).toBe("2027-08-31");
+    expect(edDariTeks("120628")).toBeNull(); // hhbbtt, bukan bb/tttt
+  });
   it("sel_barcode_dipecah_per_kode", () => {
     expect(pecahBarcode(" 8991234567891 ; 036000291452|;")).toEqual(["8991234567891", "036000291452"]);
     expect(pecahBarcode("")).toEqual([]);

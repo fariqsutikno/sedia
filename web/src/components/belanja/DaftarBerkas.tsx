@@ -31,6 +31,7 @@ function nomorHalaman(kini: number, akhir: number): (number | "…")[] {
 
 function TagTahap({ b, peran }: { b: RingkasBerkas; peran: string }) {
   if (b.tahap === "selesai") return <span className="tag t-ok">Selesai</span>;
+  if (b.tahap === "dibatalkan") return <span className="tag t-abu">Dibatalkan</span>;
   return b.giliran ? <span className="tag t-biru">Giliran Anda</span> : <span className="tag t-abu">Menunggu {peran}</span>;
 }
 

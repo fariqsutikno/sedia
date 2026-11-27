@@ -225,6 +225,13 @@
       "when": 1795771899329,
       "tag": "0031_tak_terlayani",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1795778659106,
+      "tag": "0032_batalkan_berkas",
+      "breakpoints": true
     }
   ]
 }

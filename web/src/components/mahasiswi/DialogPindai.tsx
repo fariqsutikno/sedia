@@ -2,8 +2,7 @@
 import { useState } from "react";
 import { KameraPindai } from "../shell/KameraPindai";
 import { useBukaLaci } from "../shell/LaciProfil";
-import { formatNim } from "../../lib/mahasiswi/identitas";
-import { AWALAN_KARTU } from "./kartuBerobat";
+import { nimDariKode } from "../../lib/mahasiswi/identitas";
 import { kirim } from "./kirim";
 import { Isian, Modal } from "./Modal";
 
@@ -18,7 +17,7 @@ export function DialogPindai({ tutup }: { tutup: () => void }) {
   const [kode, setKode] = useState("");
   const [galat, setGalat] = useState("");
   async function cariKode(masuk: string) {
-    const nim = formatNim(masuk.trim().replace(new RegExp(`^${AWALAN_KARTU}`, "i"), ""));
+    const nim = nimDariKode(masuk);
     const r = await kirim<{ nomor: string; nama: string }>("GET", `/api/v1/mahasiswi/${encodeURIComponent(nim)}`);
     if (!r.ok) { setGalat(PESAN_TIDAK_KETEMU); return; }
     tutup();
@@ -28,7 +27,7 @@ export function DialogPindai({ tutup }: { tutup: () => void }) {
   return (
     <Modal judul="Pindai KTM" tutup={tutup} tanpaTutup>
       <form onSubmit={cari} className="st">
-        <KameraPindai saatTerbaca={(k) => void cariKode(k)} />
+        <KameraPindai bacaAngkaKtm saatTerbaca={(k) => void cariKode(k)} />
         <Isian label="Arahkan pemindai ke KTM atau kartu berobat, atau ketik NIM" untuk="pindai-kode" galat={galat}>
           <input id="pindai-kode" type="text" autoComplete="off" value={kode} onChange={(e) => { setKode(e.target.value); setGalat(""); }} />
         </Isian>

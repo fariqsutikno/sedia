@@ -48,3 +48,14 @@ def test_endpoint_membaca_dan_menolak_foto_rusak(klien):
     assert ok.status_code == 200 and any("APOTEK" in b.upper() for b in ok.json()["baris"])
     rusak = klien.post("/ocr", content=b"bukan gambar", headers={"X-Sedia-Token": "benar"})
     assert rusak.status_code == 422 and rusak.json()["kode"] == "FOTO_RUSAK"
+
+
+def test_baca_foto_memutar_sesuai_exif():
+    tegak = Image.open(io.BytesIO(foto_nota())).convert("RGB")
+    tersimpan = tegak.rotate(90, expand=True)  # sensor menyimpan menyamping, EXIF 6 minta diputar 90 derajat searah jarum jam
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    buf = io.BytesIO()
+    tersimpan.save(buf, "JPEG", quality=92, exif=exif)
+    teks = " ".join(ocr.baca_foto(buf.getvalue())).replace(" ", "").lower()
+    assert "paracetamol" in teks and "40.000" in teks

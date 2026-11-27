@@ -57,6 +57,7 @@ const DEFINISI: Record<NamaAksi, Definisi> = {
     jalankan: async (tx, p, id, i) => { await berkas.hapusBaris(tx, p, id, i.barisId); return berkasIni(id); } }),
   reset: aksi({ hak: PERAWAT, baca: () => null, jalankan: async (tx, p, id) => { await berkas.resetKeSaran(tx, p, id); return berkasIni(id); } }),
   ajukan: aksi({ hak: PERAWAT, baca: () => null, jalankan: async (tx, p, id, _i, sekarang) => ({ id: (await berkas.ajukan(tx, p, id, sekarang)).id }) }),
+  batalkan: aksi({ hak: PERAWAT, baca: (m) => ({ alasan: m.teksOpsional("alasan") }), jalankan: async (tx, p, id, i) => ({ id: (await berkas.batalkan(tx, p, id, i.alasan)).id }) }),
   minta_mendesak: aksi({ hak: PERAWAT, baca: (m) => ({ alasan: m.teks("alasan", { kosong: true }), baris: m.daftar("baris", (b) => ({ obatId: b.uuid("obat_id"), qty: b.bulat("qty") })) }),
     jalankan: async (tx, p, _id, i, sekarang) => ({ id: (await berkas.mintaMendesak(tx, p, i, sekarang)).id }) }),
   talangan: aksi({ hak: PERAWAT,

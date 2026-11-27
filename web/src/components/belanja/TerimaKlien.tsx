@@ -65,8 +65,10 @@ function KartuNota({ n, berkasId, barcode, bacaLabel, bolehSimpan }: {
   function isiDariKemasan(b: BarisTerima, bacaan: BacaanKemasan) {
     atur(b.id, { ...(bacaan.noBatch ? { noBatch: bacaan.noBatch.slice(0, MAKS_NO_BATCH) } : {}), ...(bacaan.ed ? { ed: edKolomDariIso(bacaan.ed) } : {}) });
     setSorot(b.id);
-    setPesanPindai("");
-    document.getElementById(`diterima-${b.id}`)?.focus();
+    // Barcode kemasan biasa (EAN-13) tak memuat ED: arahkan ke kolom ED, dan tawarkan Foto label sebagai pelengkap.
+    const edKosong = !bacaan.ed && !isi[b.id].ed;
+    setPesanPindai(edKosong ? `${b.nama} cocok. ED belum ada di barcode: ketik ED dari kemasan${bacaLabel.siap ? " atau tekan Foto label" : ""}.` : "");
+    document.getElementById(edKosong ? `ed-${b.id}` : `diterima-${b.id}`)?.focus();
   }
   function cocokkan(teks: string) {
     const bacaan = bacaKodeKemasan(teks);
@@ -104,7 +106,7 @@ function KartuNota({ n, berkasId, barcode, bacaLabel, bolehSimpan }: {
         <button type="button" className="btn sm" aria-expanded={kameraBuka} onClick={() => setKameraBuka((v) => !v)}>Kamera</button>
         {pesanPindai && <span className="small" role="alert">{pesanPindai}</span>}
       </form>
-      {kameraBuka && <KameraPindai saatTerbaca={cocokkan} petunjuk="Arahkan barcode kemasan obat ke kamera" pesanCadangan="ketik kode" />}
+      {kameraBuka && <KameraPindai langsung saatTerbaca={cocokkan} petunjuk="Arahkan barcode kemasan obat ke kamera" pesanCadangan="ketik kode" />}
       {!bacaLabel.siap && <p className="small muted" role="status">Foto label belum bisa dipakai: {bacaLabel.alasan}</p>}
       {takDikenal && (
         <DialogKenalBarcode kode={takDikenal.kode} pilihan={pilihanObat} bolehSimpan={bolehSimpan} onTutup={() => setTakDikenal(null)}
@@ -122,7 +124,7 @@ function KartuNota({ n, berkasId, barcode, bacaLabel, bolehSimpan }: {
             <td><NamaProfil jenis="obat" id={b.obatId}>{b.nama}</NamaProfil></td><td className="r">{b.qtyBeli} {b.satuan}</td>
             <td><input id={`diterima-${b.id}`} type="number" min={0} max={b.qtyBeli} aria-label={`Diterima ${b.nama}`} value={isi[b.id].jumlah} onChange={(e) => atur(b.id, { jumlah: e.target.value })} /></td>
             <td><input type="text" maxLength={MAKS_NO_BATCH} placeholder="opsional" aria-label={`No. batch ${b.nama}`} value={isi[b.id].noBatch} onChange={(e) => atur(b.id, { noBatch: e.target.value })} /></td>
-            <td><input type="text" inputMode="numeric" placeholder="bb/tt" maxLength={PANJANG_ED} aria-label={`ED ${b.nama}`} value={isi[b.id].ed} onChange={(e) => atur(b.id, { ed: topengEd(e.target.value) })} /></td>
+            <td><input id={`ed-${b.id}`} type="text" inputMode="numeric" placeholder="bb/tt" maxLength={PANJANG_ED} aria-label={`ED ${b.nama}`} value={isi[b.id].ed} onChange={(e) => atur(b.id, { ed: topengEd(e.target.value) })} /></td>
             <td>
               <TombolFotoLabel nama={b.nama} siap={bacaLabel.siap} sibuk={catatan[b.id]?.sibuk ?? false} saatFoto={(f) => void bacaLabelBaris(b, f)} />
               {catatan[b.id]?.pesan.map((p) => <div key={p} className="small muted" role="status">{p}</div>)}

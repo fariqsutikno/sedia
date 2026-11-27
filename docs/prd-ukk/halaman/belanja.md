@@ -516,7 +516,7 @@ Draf ──Ajukan──▶ Ajukan ──Setujui/Setujui sebagian──▶ Disetu
 Berkas Mendesak lewat "Minta keuangan membeli" **mulai di tahap Ajukan**. Lewat spanduk/kartu saran **mulai di Draf** dengan tenggat hari ini.
 Talangan: `Talangan ──Ganti──▶ Selesai`. Dibuat langsung berstatus Talangan (barang sudah masuk stok).
 Status baris: `belum → inden → dibeli`; `belum/inden → kosong`. Tidak ada jalan balik.
-Tidak ada: membatalkan berkas, menghapus berkas, atau membuka kembali Selesai (13.15).
+Perawat boleh **membatalkan** berkas di tahap Draf atau Diajukan (belum diputus keuangan) → tahap **Dibatalkan** (akhir; baris tetap ada, alasan opsional, tercatat di Riwayat dan Catatan aktivitas). Tidak ada hapus (tabel append-only). Tidak ada: membuka kembali Selesai/Dibatalkan, membatalkan berkas yang sudah Disetujui ke atas (13.15).
 
 ### 7.4 Keterkaitan dengan halaman Anggaran & kas (dibangun bersama)
 
@@ -804,7 +804,7 @@ Hal yang tidak bisa dipastikan dari sumber. Tidak ditebak; tiap butir menyebut k
 12. **Penomoran.** `PB-2611-0${n}` patah pada n ≥ 10 (`PB-2611-010`); satu penghitung berkas dan nota untuk seluruh sesi. Aturan nomor asli (reset per bulan? per tahun?) belum ditentukan. Katalog Pemasok memakai skema `BL-…` untuk riwayat belanja (`sedia.js:71`) yang berbeda dari `PB-`/`NT-`.
 13. **Anggaran bulanan.** Halaman hanya tahunan. Konsep §6.2 dan rumus lengkap memakai "sisa bulan ini" dan "sisa tahun ini". `BULAN_BERJALAN = 10` dipakai sebagai pembagi walau terpakai sudah memuat nota November. Perlu keputusan apakah halaman menampilkan sisa bulan.
 14. **Jejak talangan Selesai.** Untuk berkas Talangan Selesai, langkah kedua "Diganti keuangan" masih ditandai "sekarang", bukan ✓ (indeks tahap Selesai sama dengan jumlah langkah) (`:364-365`). Kemungkinan salah di mockup; versi asli: kedua langkah ✓.
-15. **Tidak ada pembatalan.** Tidak ada tombol membatalkan/menghapus berkas, mengurungkan "Tidak tersedia", membuka kembali berkas Selesai, atau mengedit/menghapus nota. Berkas rutin yang semua barisnya "Tidak tersedia" dan belum ada nota macet di tahap Disetujui (tombol Catat nota mati).
+15. **Pembatalan terbatas (keputusan Fariq 2026-11-27, di luar mockup).** Perawat bisa membatalkan berkas Draf/Diajukan (tombol "Batalkan pengajuan", status "Dibatalkan", tersaring dari "Berjalan"). Masih tidak ada: membatalkan berkas yang sudah disetujui, mengurungkan "Tidak tersedia", membuka kembali berkas Selesai, atau mengedit/menghapus nota. Berkas rutin yang semua barisnya "Tidak tersedia" dan belum ada nota macet di tahap Disetujui (tombol Catat nota mati).
 16. **Terpakai dan nota bulan lampau.** Terpakai bulan berjalan hanya menjumlah nota berkas bulan 2026-11; koreksi pada nota bulan lampau tidak mengubah kepala (`:320`). Definisi "terpakai" mockup (saat nota dicatat) berbeda dari rumus lengkap (`analisis-ux.md` bagian 7: Σ nilai faktur barang **diterima**; komitmen = disetujui/dipesan belum diterima). Mockup dipakai (label "Sudah dibelanjakan"); perlu konfirmasi.
 17. **Offline.** Tidak disebut di halaman. Apakah pencatatan nota dan penerimaan berjalan offline dan disinkronkan belum dinyatakan.
 18. **Hari buka, minimal beli, tempo, surat pesanan PBF.** Data pemasok memuat jam/hari buka, "Minimal Rp 500.000", "Tempo 30 hari, ditagih ke keuangan", "Perlu SIPA perawat dan surat pesanan" (`sedia.js:69`), tetapi halaman ini tidak memakainya: nota langsung "lunas", tidak ada surat pesanan, minimal beli tidak diperiksa, hari tutup tidak dihitung.

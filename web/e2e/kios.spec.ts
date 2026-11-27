@@ -1,4 +1,7 @@
 import { execSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { chromium, expect, test, type Page } from "@playwright/test";
 import { masukSebagai } from "./bantu";
 import { buatVideoQr } from "./qrY4m";
@@ -73,6 +76,20 @@ test("Kios: Pindai KTM membaca kode lewat kamera sungguhan lalu meminta konfirma
     await page.getByRole("button", { name: "Pindai KTM" }).click();
     await expect(page.getByRole("heading", { name: "Memindai…" })).toBeVisible();
     await expect(page.getByText("Benar ini Anda?")).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator(".ks-nama")).toHaveText("Maryam Kamila");
+  } finally { await peramban.close(); }
+});
+
+// KTM tanpa barcode/QR yang bisa dibaca: kamera tetap membaca angka NIM yang tercetak (OCR di worker). Butuh worker OCR menyala.
+test("Kios: KTM hanya berisi angka tercetak dibaca lewat OCR lalu meminta konfirmasi nama", async ({ baseURL }) => {
+  const mjpeg = join(mkdtempSync(join(tmpdir(), "ktm-")), "ktm.mjpeg");
+  writeFileSync(mjpeg, Buffer.concat(Array.from({ length: 8 }, () => readFileSync(join(__dirname, "fixtures", "ktm-angka.jpg")))));
+  const peramban = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", `--use-file-for-fake-video-capture=${mjpeg}`] });
+  try {
+    const page = await (await peramban.newContext({ baseURL, permissions: ["camera"] })).newPage();
+    await masukSebagai(page, "laila", "/kios");
+    await page.getByRole("button", { name: "Pindai KTM" }).click();
+    await expect(page.getByText("Benar ini Anda?")).toBeVisible({ timeout: 30_000 });
     await expect(page.locator(".ks-nama")).toHaveText("Maryam Kamila");
   } finally { await peramban.close(); }
 });

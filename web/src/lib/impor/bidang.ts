@@ -84,20 +84,21 @@ const PANJANG_HARI = 2;
 const NOMOR_BULAN: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, mei: 5, jun: 6, jul: 7, aug: 8, agu: 8, sep: 9, oct: 10, okt: 10, nov: 11, dec: 12, des: 12 };
 const dua = (n: number) => String(n).padStart(2, "0");
 export const akhirBulan = (tahun: number, bulan: number) => `${tahun}-${dua(bulan)}-${dua(new Date(Date.UTC(tahun, bulan, 0)).getUTCDate())}`;
-/** 2027-09, 2027-09-30, 30/09/2027, 09/2027, 09/27, DEC 27, DES 2027 -> tanggal ISO (hanya bulan dan tahun = hari terakhir bulan, seperti ED bb/tt). Tak sah: null. */
+const AWALAN_ED = /^(?:best\s*before|use\s*before|expiry|expired?|exp|ed|kadaluarsa|kedaluwarsa)\b[\s.:]*(?:date\b[\s.:]*)?/i;
+/** 2027-09, 2027-09-30, 2027/09, 30/09/2027, 09/2027, 09 2027, 062027, 09/27, DEC 27, DES 2027, Juni 2027, EXP: 06/2027 -> tanggal ISO (hanya bulan dan tahun = hari terakhir bulan, seperti ED bb/tt). Tak sah: null. */
 export function edDariTeks(teks: string): string | null {
-  const t = teks.trim();
-  let m = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(t);
+  const t = teks.trim().replace(AWALAN_ED, "");
+  let m = /^(\d{4})[-/.](\d{1,2})(?:[-/.](\d{1,2}))?$/.exec(t);
   if (m) return tanggalSah(Number(m[1]), Number(m[2]), m[3] ? Number(m[3]) : undefined);
-  m = /^(?:(\d{1,2})[/.-])?(\d{1,2})[/.-](\d{4}|\d{2})$/.exec(t);
+  m = /^(?:(\d{1,2})[/.\s-])?(\d{1,2})[/.\s-](\d{4}|\d{2})$/.exec(t) ?? /^()(\d{2})(\d{4})$/.exec(t); // 062027 rapat = bbtttt
   if (m) return tanggalSah(m[3].length === 2 ? PUCUK_TAHUN_PENDEK + Number(m[3]) : Number(m[3]), Number(m[2]), m[1] ? Number(m[1]) : undefined);
-  m = /^([a-z]{3})[\s/.-]*(\d{4}|\d{2})$/i.exec(t);
+  m = /^([a-z]{3})[a-z]*[\s/.-]*(\d{4}|\d{2})$/i.exec(t);
   const bulan = m && NOMOR_BULAN[m[1].toLowerCase()];
   if (m && bulan) return tanggalSah(m[2].length === 2 ? PUCUK_TAHUN_PENDEK + Number(m[2]) : Number(m[2]), bulan);
   return null;
 }
 function tanggalSah(tahun: number, bulan: number, hari?: number): string | null {
-  if (bulan < 1 || bulan > BULAN_MAKS) return null;
+  if (bulan < 1 || bulan > BULAN_MAKS || tahun < PUCUK_TAHUN_PENDEK) return null; // tahun < 2000: angka rapat seperti hhbbtt salah terbaca
   const akhir = akhirBulan(tahun, bulan);
   if (hari === undefined) return akhir;
   return hari >= 1 && hari <= Number(akhir.slice(-PANJANG_HARI)) ? `${tahun}-${dua(bulan)}-${dua(hari)}` : null;

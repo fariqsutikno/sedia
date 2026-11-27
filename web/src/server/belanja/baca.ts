@@ -1,4 +1,4 @@
-import { and, count, desc, eq, exists, gte, inArray, lt, lte, ne, sql } from "drizzle-orm";
+import { and, count, desc, eq, exists, gte, inArray, lt, lte, notInArray, sql } from "drizzle-orm";
 import { db, type Tx } from "../../db";
 import { barisBelanja, berkasBelanja, nota } from "../../db/schema/belanja";
 import { catatanAktivitas } from "../../db/schema/audit";
@@ -67,7 +67,7 @@ export async function daftarBerkas(conn: Conn, klinikId: string, izin: IzinPenuh
   const ta = q.periode ? await bacaTahunAnggaran(conn, klinikId, q.periode) : null;
   const syarat = [
     eq(berkasBelanja.klinikId, klinikId),
-    q.status === "jalan" ? ne(berkasBelanja.tahap, "selesai") : undefined,
+    q.status === "jalan" ? notInArray(berkasBelanja.tahap, ["selesai", "dibatalkan"]) : undefined,
     q.status === "anda" ? inArray(berkasBelanja.tahap, tahapGiliran(izin).length ? tahapGiliran(izin) : ["selesai"]) : undefined,
     q.status === "selesai" ? eq(berkasBelanja.tahap, "selesai") : undefined,
     q.jenis ? eq(berkasBelanja.jenis, q.jenis) : undefined,

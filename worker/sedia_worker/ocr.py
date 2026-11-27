@@ -6,7 +6,7 @@ import io
 from functools import lru_cache
 
 import numpy as np
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 MIN_SKOR = 0.5  # di bawah ini hasil dibuang: hampir pasti derau
 TOLERANSI_BARIS = 0.5  # kotak satu baris bila pusat vertikalnya terpaut kurang dari separuh tinggi kotak
@@ -44,7 +44,8 @@ def susun_baris(kotak: list) -> list[str]:
 
 def baca_foto(isi: bytes) -> list[str]:
     try:
-        gambar = np.array(Image.open(io.BytesIO(isi)).convert("RGB"))
+        # Foto potret dari ponsel disimpan menyamping + tanda EXIF; tanpa diputar, baris nota terbaca menyamping dan kolomnya tercampur.
+        gambar = np.array(ImageOps.exif_transpose(Image.open(io.BytesIO(isi))).convert("RGB"))
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as e:
         raise FotoRusakError from e
     hasil, _ = _mesin()(gambar)

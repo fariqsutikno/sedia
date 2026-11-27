@@ -5,12 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import type { HasilCari } from "../../server/pemeriksaan/halaman";
 import { toast } from "../belanja/kirim";
 import { KameraPindai } from "../shell/KameraPindai";
+import { nimDariKode } from "../../lib/mahasiswi/identitas";
 import { Ikon } from "../shell/Ikon";
 import { DialogWakil } from "./DialogWakil";
 import { kirimPeriksa } from "./kirim";
 import { CARI_MINIMAL, useHasilCari } from "./useHasilCari";
 
-const AWALAN_KARTU = /^SEDIA:/i;
 type Dialog = "pindai" | "darurat" | null;
 
 /** Dialog dirender di body: di dalam hero ia mewarisi teks putih dan terkurung tumpukan z hero. */
@@ -49,7 +49,7 @@ export function CariPeriksa({ menunggu, sedang, dicari }: { menunggu: number; se
   const pilihBaris = (h: HasilCari) => (darurat || h.antreanId || (!menunggu && !sedang) ? mulai(h, "sekarang") : setCalon(h));
 
   async function cariKode(kode: string) {
-    const nim = kode.trim().replace(AWALAN_KARTU, "");
+    const nim = nimDariKode(kode);
     const r = await fetch(`/api/v1/pemeriksaan/cari?q=${encodeURIComponent(nim)}`).then((x) => x.json()).catch(() => null);
     const temu: HasilCari[] = r?.hasil ?? [];
     if (temu.length !== 1) { toast("Tidak ditemukan. Coba NIM atau pindai KTM."); return; }
@@ -119,7 +119,7 @@ export function CariPeriksa({ menunggu, sedang, dicari }: { menunggu: number; se
       {dialog === "pindai" && (
         <Lapis><div className="modal-bg"><form className="modal" role="dialog" aria-modal="true" aria-label="Pindai KTM" onSubmit={pindai}>
           <h2>Pindai KTM</h2>
-          <KameraPindai saatTerbaca={(k) => void cariKode(k)} />
+          <KameraPindai bacaAngkaKtm saatTerbaca={(k) => void cariKode(k)} />
           <p className="small muted pm-ket-nol">Bisa juga dengan pemindai barcode USB: cukup arahkan, kodenya langsung terisi. Atau ketik NIM.</p>
           <input autoFocus value={kodePindai} onChange={(e) => setKodePindai(e.target.value)} aria-label="Kode KTM atau NIM" autoComplete="off" />
           <div className="row pm-aksi-dialog"><button type="button" className="btn" onClick={() => setDialog(null)}>Tutup</button>

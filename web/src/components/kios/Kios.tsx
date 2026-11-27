@@ -142,7 +142,7 @@ export function Kios({ unit, menunggu: menungguAwal }: { unit: string; menunggu:
           <button type="button" className="ks-teks" onClick={() => { setNim(""); setTeman(false); setLayar("cari"); }}>KTM tertinggal? Ketik NIM</button>
           <p className="ks-ket">{menunggu} orang menunggu · ±{menunggu * MENIT_PER_ORANG} menit</p></>}
         {layar === "pindai" && <><h1>Memindai…</h1>
-          <div className="ks-pindai ks-sapu"><KameraPindai langsung saatTerbaca={(kode) => void temukan(nimDariKode(kode))} /></div>
+          <div className="ks-pindai ks-sapu"><KameraPindai langsung bacaAngkaKtm saatTerbaca={(kode) => void temukan(nimDariKode(kode))} /></div>
           <p className="ks-ket">Tidak terbaca? <button type="button" className="ks-teks" onClick={() => { setNim(""); setLayar("cari"); }}>Ketik NIM</button></p>
           <button type="button" className="ks-teks" onClick={awal}>Batal</button></>}
         {layar === "cari" && <>

@@ -10,6 +10,7 @@ import { bolehMemutuskanSebagaiPimpinan } from "../../lib/aturanBelanja";
 import { punyaGiliran } from "../../server/belanja/giliran";
 import { NamaProfil } from "../shell/LaciProfil";
 import { GantiTalangan, KoreksiNota } from "./AksiUang";
+import { BatalkanBerkas } from "./BatalkanBerkas";
 import { Belanja, type BarisBelanja } from "./Belanja";
 import { Draf, type BarisDraf, type ObatPilihan } from "./Draf";
 import { KartuSaran, type SaranTampil } from "./KartuSaran";
@@ -133,10 +134,11 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
   const bolehPutuskanPimpinan = giliran && tahap === "menunggu_pimpinan" && bolehMemutuskanSebagaiPimpinan(berkas, k.penggunaId, pencatatNota);
   const bolehTarik = tahap === "menunggu_pimpinan" && !berkas.tahapSebelum && levelCukup(k.izin.persetujuan_pesanan, "setujui");
   const bolehKoreksi = levelCukup(k.izin.persetujuan_pesanan, "setujui") && berkas.jenis !== "talangan" && (tahap === "dibelanjakan" || tahap === "selesai");
+  const bolehBatalkan = (tahap === "draf" || tahap === "diajukan") && levelCukup(k.izin.pesanan, "kerjakan");
   const bolehGanti = levelCukup(k.izin.persetujuan_pesanan, "setujui");
-  const dituju = tahap === "selesai" ? undefined : k.penerima[tahap];
+  const dituju = tahap === "selesai" || tahap === "dibatalkan" ? undefined : k.penerima[tahap];
   const ingatkan = dituju?.telepon ? `${linkWhatsApp(dituju.telepon)}?text=${encodeURIComponent(`Halo ${dituju.nama}, ${berkas.no} (${berkas.judul}) di SEDIA menunggu Anda.`)}` : null;
-  const strip = tahap === "selesai" ? null : giliran && tahap === "menunggu_pimpinan" && !bolehPutuskanPimpinan
+  const strip = tahap === "selesai" || tahap === "dibatalkan" ? null : giliran && tahap === "menunggu_pimpinan" && !bolehPutuskanPimpinan
     ? <div className="bl-giliran tolak">Anda ikut menyusun, mengajukan, atau menyetujui pengajuan ini di tahap Keuangan, jadi tidak bisa memutuskan sebagai pimpinan. Minta pimpinan lain.</div>
     : giliran
     ? <div className="bl-giliran anda">Giliran Anda: {tahap === "draf" && !d.baris.length ? GILIRAN_DRAF_KOSONG : GILIRAN_ANDA[tahap]}</div>
@@ -169,7 +171,7 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
         </div>
         <b className="bl-nilai">{rp(nilaiTampil)}</b>
       </div>
-      <Jejak d={d} />
+      {tahap === "dibatalkan" ? <div className="bl-giliran lain">Pengajuan ini dibatalkan. Obatnya tidak diproses; SEDIA bisa menyusun usulan baru.</div> : <Jejak d={d} />}
       {strip}
       {tahap !== "menunggu_pimpinan" && berkas.alasanPimpinan && <div className="bl-giliran tolak">Dikembalikan pimpinan: “{berkas.alasanPimpinan}”. {tahap === "diajukan" ? "Putuskan ulang, kurangi, atau kembalikan ke perawat." : "Kelebihan nilai belum disetujui: langkah berikutnya tertahan sampai pimpinan menyetujui; koreksi nota bila nilainya keliru."}</div>}
       {tahap === "draf" && berkas.alasanTolak && <div className="bl-giliran tolak">Dikembalikan {d.penyetuju ?? "keuangan"}: “{berkas.alasanTolak}”. Perbaiki lalu ajukan lagi.</div>}
@@ -217,6 +219,7 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
           )}
         </div>
       )}
+      {tahap === "dibatalkan" && (d.baris.length ? <DaftarBaca d={d} kelompok={k.kelompok} /> : null)}
       {tahap === "talangan" && <><DaftarBaca d={d} kelompok={k.kelompok} /><NotaBaca d={d} bolehKoreksi={false} bolehGanti={giliran} /><p className="small muted">{d.baris[0]?.alasan ?? "Mendesak"} · barang sudah masuk stok</p></>}
 
       {d.peringatanAkun && <div className="note n-warn" role="note">{d.peringatanAkun}</div>}
@@ -227,6 +230,7 @@ export function IsiBerkas({ d, k }: { d: DetailBerkas; k: KonteksBerkas }) {
             <time className="mut" dateTime={r.waktu.toISOString()}>{tglPendek(tanggalDari(r.waktu))} {r.waktu.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: ZONA_KLINIK })}</time></li>
         ))}</ol>
       </details>
+      {bolehBatalkan && <div className="bl-batal"><BatalkanBerkas berkasId={berkas.id} judul={berkas.judul} tahap={tahap as "draf" | "diajukan"} /></div>}
     </section>
   );
 }

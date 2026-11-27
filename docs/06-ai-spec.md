@@ -184,10 +184,23 @@ Input: the prescribed `obat_id` and the quantity short. Candidates are active me
 - T-PJ-TTD runs on visit close (near real time); all others run nightly.
 - Every rule ships with a unit test: one seeded positive case and one near-miss negative case (AC-CA-2).
 
+#### 14.7.1 Roadmap: hybrid risk indicators (proposal, not built)
+AI-6 today is rules + statistical baselines only (decision K10). Proposed extension, to start only after the conditions below:
+
+`audit data → rule engine (known violations) → anomaly detection (departs from history) → risk prioritization → owner investigation`
+
+- **Rules stay the base.** A clear violation is a rule hit, never a model output.
+- **Anomaly stage finds what no rule covers yet.** It only raises the *priority* of a Temuan; it never creates a displayed finding by score alone.
+- **Every anomaly carries per-feature reasons** (e.g. "stock corrections by this user 4× their usual, 80% outside working hours"), computed against that user's own baseline. A bare score (isolation forest output) is not shown.
+- **Wording:** "risk indicator" (indikator risiko), never "fraud" or a verdict on a person. Owner investigates; the system does not accuse.
+- **Labels:** the owner's "Wajar" / "Sudah dicek" / "Perlu ditindak" marks on a Temuan are the label source. Store them with the features at the time of the finding.
+- **Stage 1 (next):** rules + per-user median/MAD baselines + the label capture above. **Stage 2:** an ML anomaly model (isolation forest or similar), only when there are enough labelled findings, or pooled multi-clinic data, to show it beats the baselines in a backtest.
+- **Before any per-user scoring ships:** one line in the privacy/consent text that staff activity is monitored for audit.
+
 ### 14.8 LLM components (AI-7, AI-8)
 
 #### 14.8.1 Provider and settings
-- Claude API (Messages API). Model ID in config (`SEDIA_LLM_MODEL`); use a small fast model for AI-7 intent mapping and the same or a mid-size model for AI-8. Pin an exact model version; never "latest".
+- Any OpenAI-compatible endpoint (`SEDIA_LLM_URL`, e.g. 9router routing to free models; revised 27 Nov 2026, was Claude API). Model name in config (`SEDIA_LLM_MODEL`); use a small fast model for AI-7 intent mapping and the same or a mid-size model for AI-8. Pin an exact model version; never "latest".
 - Timeout 8 s, 1 retry on 5xx/timeout, then fallback. Temperature 0.
 - Calls go out from the server only (cloud or clinic server with internet). When offline, AI-7 shows "Tanya laporan butuh internet. Pilih salah satu contoh laporan di bawah." (the suggestion chips work offline because they map directly to templates), and AI-8 uses the template paragraph.
 - Log `laporan_log`: question, chosen template, parameters, latency, tokens, user, success. **No result rows in the log.**
@@ -308,8 +321,8 @@ Used only in Mode data contoh. It is calibrated from the aggregates of one real 
 - AC-AI-8: Nightly jobs for 3 years × 6 groups × 300 medicines finish in < 30 minutes on the clinic server (4 cores, 8 GB).
 
 ### 14.13 Baca foto nota (✦ Foto nota → isi otomatis) — dibangun
-- Satu-satunya batas ke layanan luar: `web/src/server/layananLuar/bacaNota.ts` (SDK Anthropic, model pada konstanta `MODEL_BACA_NOTA`, keluaran JSON terstruktur lewat `output_config.format`). Kunci dari env `ANTHROPIC_API_KEY` (dibaca di `web/src/server/konfigurasi.ts`). Tanpa kunci atau offline: tombol nonaktif dengan alasan "Butuh internet dan kunci layanan baca foto belum diisi. Isi nota manual." dan alur manual tetap penuh.
-- Yang dikirim hanya foto nota dan nama obat pengajuan; tidak ada data pasien atau pengguna (dijaga oleh tes yang menangkap isi permintaan).
+- OCR gratis di worker (RapidOCR, `worker/sedia_worker/ocr.py`, `POST /ocr`) lalu model teks (§14.8.1) menyusun baris nota. Batas ke layanan luar: `web/src/server/layananLuar/ocr.ts`, `modelTeks.ts`, `bacaNota.ts` (direvisi 27 Nov 2026; sebelumnya model visi Claude). Env `SEDIA_WORKER_URL`/`SEDIA_WORKER_TOKEN` dan `SEDIA_LLM_*` dibaca di `web/src/server/konfigurasi.ts`. Tanpa salah satunya: tombol nonaktif dengan alasan "Butuh layanan baca foto (worker OCR) dan model teks yang belum diisi. Isi nota manual." dan alur manual tetap penuh.
+- Foto hanya ke worker sendiri; ke model teks hanya teks OCR dan nama obat pengajuan; tidak ada data pasien atau pengguna (dijaga oleh tes yang menangkap isi permintaan).
 - Nama obat di nota dicocokkan ke katalog dengan kemiripan tiga huruf + dosis (`web/src/lib/cocokNama.ts`); yang tidak cocok dilaporkan, tidak ditebak. Hasil hanya usulan: kotak hijau, manusia memeriksa sebelum menyimpan. Keluaran mentah disimpan di `nota.hasil_baca`, fotonya di `nota.foto_kunci`.
 - Format yang dibaca model: JPEG, PNG, WebP (HEIC tidak, karena API model tidak menerimanya; kamera HP lewat `capture` menghasilkan JPEG).
 - Belum ada eval set nota nyata (audit-prototipe-vs-kode.md §10 butir 1).

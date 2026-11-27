@@ -131,3 +131,8 @@
 .bl-dialog.bl-lebar{width:min(600px,100%)}
 .bl-dialog-aksi{flex-wrap:wrap}
 .bl-buka>*{min-width:0}
+
+/* Batalkan pengajuan: tautan teks sepi di dasar berkas, jauh dari tombol utama. */
+.bl-batal{text-align:right}
+.bl-teks{border:0;background:none;box-shadow:none;padding:0;font-size:13px;font-weight:500;color:var(--danger);text-decoration:underline;text-underline-offset:3px}
+.bl-teks:hover{background:none;opacity:.8}

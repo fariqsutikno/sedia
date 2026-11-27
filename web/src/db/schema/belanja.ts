@@ -8,8 +8,8 @@ import { pemasok } from "./pengadaan";
 
 export const jenisBerkas = pgEnum("jenis_berkas_belanja", ["rutin", "mendesak", "talangan"]);
 // Rutin/mendesak: draf → diajukan → [menunggu_pimpinan, hanya bila nilai di atas batas pimpinan] → disetujui → dibelanjakan → selesai. Talangan: talangan → selesai.
-// Tidak ada jalan mundur selain Kembalikan (ke draf, oleh Keuangan; ke diajukan, oleh pimpinan atau Keuangan menarik kembali).
-export const tahapBerkas = pgEnum("tahap_berkas_belanja", ["draf", "diajukan", "menunggu_pimpinan", "disetujui", "dibelanjakan", "selesai", "talangan"]);
+// Perawat boleh membatalkan selama draf atau diajukan (→ dibatalkan, akhir). Tidak ada jalan mundur selain Kembalikan (ke draf, oleh Keuangan; ke diajukan, oleh pimpinan atau Keuangan menarik kembali).
+export const tahapBerkas = pgEnum("tahap_berkas_belanja", ["draf", "diajukan", "menunggu_pimpinan", "disetujui", "dibelanjakan", "selesai", "talangan", "dibatalkan"]);
 export const asalBaris = pgEnum("asal_baris_belanja", ["sedia", "perawat"]);
 export const putusanBaris = pgEnum("putusan_baris_belanja", ["setuju", "kurang", "tunda"]);
 export const statusBeli = pgEnum("status_beli_belanja", ["belum", "dibeli", "dipesan", "tidak_tersedia"]);

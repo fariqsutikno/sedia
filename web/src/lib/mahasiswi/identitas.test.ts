@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  adaGelar, cocokNim, formatHp, formatNim, hpSah, kamarSah, linkWhatsApp, namaWali, pecahNim, rapikanNama, tanpaSapaan,
+  adaGelar, cocokNim, formatHp, formatNim, hpSah, cariNimDiTeks, kamarSah, nimDariKode, linkWhatsApp, namaWali, pecahNim, rapikanNama, tanpaSapaan,
 } from "./identitas";
 
 describe("NIM", () => {
@@ -70,4 +70,31 @@ it("kamar_harus_sesuai_huruf_asrama", () => {
   expect(kamarSah("B-12", "A")).toBe(false);
   expect(kamarSah("B12", "B")).toBe(false);
   expect(kamarSah("B-1234", "B")).toBe(false);
+});
+
+describe("nimDariKode: isi kode KTM belum pasti, NIM dicari di isinya", () => {
+  it.each([
+    ["2023.03.2532", "2023.03.2532"],
+    ["2023032532", "2023.03.2532"],
+    ["SEDIA:2024.MB.1111", "2024.MB.1111"],
+    ["https://siakad.stdi.ac.id/ktm/verifikasi?nim=2023.03.2532&token=9f3a1c77b2e8&ts=1732700000", "2023.03.2532"],
+    ['{"nim":"2022-33-0007","nama":"Maryam"}', "2022.33.0007"],
+    ["STDI|2023.03.2532|Maryam Kamila", "2023.03.2532"],
+  ])("%s", (isi, nim) => expect(nimDariKode(isi)).toBe(nim));
+  it("kode_prodi_tak_dikenal_dan_isi_tanpa_nim_dipakai_seperti_ketikan", () => {
+    expect(nimDariKode("2023.99.2532")).toBe("2023.99.2532"); // tak lolos pecahNim, jatuh ke format biasa
+    expect(nimDariKode("2023")).toBe("2023");
+  });
+});
+
+describe("cariNimDiTeks: keluaran OCR kartu", () => {
+  it("angka_tercetak_dengan_spasi_atau_titik_dan_derau_di_sekitarnya", () => {
+    expect(cariNimDiTeks("SEKOLAH TINGGI\nMARYAM KAMILA\n2023 03 2532\nBerlaku s.d. 2027")).toBe("2023.03.2532");
+    expect(cariNimDiTeks("NIM : 2023.03.2532")).toBe("2023.03.2532");
+    expect(cariNimDiTeks("NIM 2022 33 0007 Prodi HES")).toBe("2022.33.0007");
+  });
+  it("nomor_lain_yang_mirip_tidak_dianggap_nim", () => {
+    expect(cariNimDiTeks("HP 0812 3456 7890\nNIK 3273010101010001")).toBeNull();
+    expect(cariNimDiTeks("2023 99 2532")).toBeNull(); // prodi tak dikenal
+  });
 });

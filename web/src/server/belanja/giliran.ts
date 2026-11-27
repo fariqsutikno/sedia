@@ -10,13 +10,14 @@ export const HAK_TAHAP: Record<Tahap, [KunciIzin, Level]> = {
   disetujui: ["persetujuan_pesanan", "kerjakan"],
   dibelanjakan: ["terima", "kerjakan"],
   talangan: ["persetujuan_pesanan", "setujui"],
-  selesai: ["pesanan", "setujui"], // tidak ada yang punya giliran; tidak dipakai
+  selesai: ["pesanan", "setujui"], // tahap akhir: tidak ada yang punya giliran; tidak dipakai
+  dibatalkan: ["pesanan", "setujui"],
 };
 
 const TAHAP_BERJALAN: Tahap[] = ["draf", "diajukan", "menunggu_pimpinan", "disetujui", "dibelanjakan", "talangan"];
 
 export const punyaGiliran = (izin: IzinPenuh, tahap: Tahap): boolean =>
-  tahap !== "selesai" && levelCukup(izin[HAK_TAHAP[tahap][0]], HAK_TAHAP[tahap][1]);
+  tahap !== "selesai" && tahap !== "dibatalkan" && levelCukup(izin[HAK_TAHAP[tahap][0]], HAK_TAHAP[tahap][1]);
 
 export const tahapGiliran = (izin: IzinPenuh): Tahap[] => TAHAP_BERJALAN.filter((t) => punyaGiliran(izin, t));
 

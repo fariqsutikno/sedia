@@ -11,7 +11,7 @@ export const AMBANG_PIN_RUPIAH = 1_000_000; // "ambang besar" bawaan; belum bisa
 
 const TINGKAT_AKSI = {
   tambah: 0, ubah: 0, hapus: 0, reset: 0, saran: 0, pesan: 0, rutin: 0, mendesak: 0,
-  ajukan: 1, kembalikan: 1, tidak_tersedia: 1, terima: 1, minta_mendesak: 1,
+  ajukan: 1, batalkan: 1, kembalikan: 1, tidak_tersedia: 1, terima: 1, minta_mendesak: 1,
   setujui: 2, ganti: 2, koreksi: 2, batas: 2, setujui_pimpinan: 2,
   kembalikan_pimpinan: 1, tarik: 1, batas_pimpinan: 2,
   nota: 1, talangan: 1, // naik ke 2 bila nilainya >= AMBANG_PIN_RUPIAH

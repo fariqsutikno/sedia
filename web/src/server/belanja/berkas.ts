@@ -130,6 +130,15 @@ export async function ajukan(tx: Tx, p: Pelaku, berkasId: string, sekarang: Date
   return baru;
 }
 
+/** Perawat membatalkan pengajuan yang belum diputus keuangan. Tidak ada hapus (tabel append-only): berkas dan barisnya tetap, tahap jadi Dibatalkan. */
+export async function batalkan(tx: Tx, p: Pelaku, berkasId: string, alasan?: string): Promise<Berkas> {
+  const berkas = await kunciBerkas(tx, p.klinikId, berkasId, ["draf", "diajukan"]);
+  const [baru] = await tx.update(berkasBelanja).set({ tahap: "dibatalkan", tenggat: null, ...jejakUbah(berkasBelanja, p.penggunaId) })
+    .where(eq(berkasBelanja.id, berkas.id)).returning();
+  await catatBerkas(tx, baru, p.penggunaId, `Membatalkan pengajuan${alasan ? `: ${alasan}` : ""}`, { alasan, sebelum: { tahap: berkas.tahap }, sesudah: { tahap: baru.tahap } });
+  return baru;
+}
+
 export type MasukanPutusan = { barisId: string; putusan: Putusan; qty?: number; alasan?: string };
 
 /** Kolom yang dikosongkan tiap berkas keluar dari putusan Keuangan (kembali ke draf atau ke diajukan): keputusan lama tidak berlaku lagi. */

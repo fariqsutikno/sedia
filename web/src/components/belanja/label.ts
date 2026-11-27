@@ -1,5 +1,7 @@
 // Teks tetap halaman Belanja obat (belanja.md §3); satu tempat supaya sama di daftar, jejak, dan strip giliran.
-export type Tahap = "draf" | "diajukan" | "menunggu_pimpinan" | "disetujui" | "dibelanjakan" | "selesai" | "talangan";
+export type Tahap = "draf" | "diajukan" | "menunggu_pimpinan" | "disetujui" | "dibelanjakan" | "selesai" | "talangan" | "dibatalkan";
+/** Tahap akhir: tidak ada yang punya giliran. */
+export type Akhir = "selesai" | "dibatalkan";
 export type Jenis = "rutin" | "mendesak" | "talangan";
 
 export const JENIS_LABEL: Record<Jenis, string> = { rutin: "Belanja rutin", mendesak: "Belanja mendesak", talangan: "Talangan" };
@@ -16,9 +18,9 @@ export const LANGKAH_JEJAK: Record<Jenis, string[]> = {
   talangan: ["Dibayar perawat", "Diganti keuangan"],
 };
 /** Langkah sekarang (indeks) per tahap; selesai = semua langkah lewat. */
-export const LANGKAH_AKTIF: Record<Tahap, number> = { draf: 0, diajukan: 1, menunggu_pimpinan: 2, disetujui: 2, dibelanjakan: 3, talangan: 0, selesai: Infinity };
+export const LANGKAH_AKTIF: Record<Tahap, number> = { draf: 0, diajukan: 1, menunggu_pimpinan: 2, disetujui: 2, dibelanjakan: 3, talangan: 0, selesai: Infinity, dibatalkan: Infinity };
 
-export const GILIRAN_ANDA: Record<Exclude<Tahap, "selesai">, string> = {
+export const GILIRAN_ANDA: Record<Exclude<Tahap, Akhir>, string> = {
   draf: "periksa usulan, ubah atau hapus bila perlu, lalu ajukan ke keuangan.",
   diajukan: "putuskan tiap obat: setujui, kurangi, atau tunda.",
   menunggu_pimpinan: "periksa nilai dan alasan Keuangan, lalu setujui atau kembalikan ke keuangan.",
@@ -27,7 +29,7 @@ export const GILIRAN_ANDA: Record<Exclude<Tahap, "selesai">, string> = {
   talangan: "periksa nota, lalu ganti uang perawat.",
 };
 export const GILIRAN_DRAF_KOSONG = "minta usulan dari SEDIA atau tambah obat sendiri.";
-export const MENUNGGU = (tahap: Exclude<Tahap, "selesai">, peran: string, pengaju: string): string => ({
+export const MENUNGGU = (tahap: Exclude<Tahap, Akhir>, peran: string, pengaju: string): string => ({
   draf: `${peran} masih menyusun usulan.`,
   diajukan: `Menunggu ${peran} menyetujui.`,
   menunggu_pimpinan: `Menunggu ${peran} menyetujui karena nilainya di atas batas pimpinan.`,

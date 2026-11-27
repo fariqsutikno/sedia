@@ -22,12 +22,24 @@ test("belanja gabungan: tanggal ajuan bisa dipilih dan tombol Jadwalkan mengikut
   await masukSebagai(page, "laila", "/belanja");
   await page.getByRole("button", { name: "+ Pengajuan rutin" }).first().click();
   await expect(page).toHaveURL(/buka=/);
+  const gabungan = page.getByRole("button", { name: /^Belanja gabungan/ });
+  if (await gabungan.count()) await gabungan.click(); // bila ada obat mendesak, pilihan awalnya "Hari ini"
   const pilihan = page.getByRole("button", { name: /7 hari lagi/ });
   await expect(pilihan).toBeVisible();
   await pilihan.click();
   await expect(pilihan).toHaveAttribute("aria-pressed", "true");
   const tombol = page.getByRole("button", { name: /Jadwalkan belanja gabungan/ });
   await expect(tombol).toContainText((await pilihan.locator("b").innerText()).trim());
+});
+
+test("batalkan pengajuan: draf dibatalkan perawat, tampil Dibatalkan dan tidak ada tombol batal lagi", async ({ page }) => {
+  await masukSebagai(page, "laila", "/belanja");
+  await page.getByRole("button", { name: "+ Pengajuan rutin" }).first().click();
+  await expect(page).toHaveURL(/buka=/);
+  await page.getByRole("button", { name: "Batalkan pengajuan" }).click();
+  await selesaikanDialog(page, "Batalkan pengajuan?", "Ya, batalkan");
+  await expect(page.getByText("Pengajuan ini dibatalkan.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Batalkan pengajuan" })).toHaveCount(0);
 });
 
 test("belanja mendesak: Laila ajukan, Wisnu setujui dan catat nota, Laila terima ke stok", async ({ page, browser }) => {

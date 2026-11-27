@@ -26,6 +26,9 @@ export function KartuSaran({ berkasId, jenis, saran, belanjaMendesak, hari }: { 
   const saranHari = rutin.length ? Math.min(...rutin.map((s) => s.batasHari ?? TENGGAT_BAWAAN_HARI)) : TENGGAT_BAWAAN_HARI;
   const [pilih, setPilih] = useState<number | null>(null);
   const T = pilih ?? saranHari;
+  const bisaGabungan = rutin.length > 0 && jenis === "rutin";
+  const [kapan, setKapan] = useState<"hari_ini" | "gabungan">(mendesak.length ? "hari_ini" : "gabungan");
+  const mode = mendesak.length && bisaGabungan ? kapan : mendesak.length ? "hari_ini" : "gabungan";
   const opsi = [...new Set([0, saranHari, ...HARI_PILIHAN_TAMBAHAN])].sort((a, b) => a - b);
   const terlambat = rutin.filter((s) => (s.batasHari ?? TENGGAT_BAWAAN_HARI) < T);
   const tenggat = tambahHari(hari, T);
@@ -40,7 +43,20 @@ export function KartuSaran({ berkasId, jenis, saran, belanjaMendesak, hari }: { 
         <div className="lbl">✦ SARAN SEDIA · KAPAN MEMESAN</div>
         {kalimat.length ? kalimat.map((k, i) => <span key={i}>{i > 0 && " "}{k}</span>) : "Semua obat sudah ada di pengajuan."}
       </div>
-      {mendesak.length > 0 && (
+      {mendesak.length > 0 && bisaGabungan && (
+        <div>
+          <div className="kecil mut">Mau diajukan kapan?</div>
+          <div className="bl-opsi-tgl" role="group" aria-label="Kapan diajukan">
+            <button type="button" className={`btn${mode === "hari_ini" ? " on" : ""}`} aria-pressed={mode === "hari_ini"} onClick={() => setKapan("hari_ini")}>
+              <b>Hari ini</b><span className="kecil mut">{mendesak.length} obat mendesak</span>
+            </button>
+            <button type="button" className={`btn${mode === "gabungan" ? " on" : ""}`} aria-pressed={mode === "gabungan"} onClick={() => setKapan("gabungan")}>
+              <b>Belanja gabungan</b><span className="kecil mut">{rutin.length} obat · {tglPendek(tenggat)}</span>
+            </button>
+          </div>
+        </div>
+      )}
+      {mendesak.length > 0 && mode === "hari_ini" && (
         <div className="bl-blok bl-blok-bad">
           <div className="sp"><h3>Ajukan hari ini · {mendesak.length} obat</h3><span className="kecil">Barang butuh waktu, stok tidak menunggu</span></div>
           <div className="st8">{mendesak.map((s) => <Baris key={s.obatId} s={s} tag={hariKosong(s, 0) ? { kelas: "t-merah", teks: `bisa kosong ±${hariKosong(s, 0)} hari` } : { kelas: "t-kuning", teks: "tanpa penyangga" }} />)}</div>
@@ -54,7 +70,7 @@ export function KartuSaran({ berkasId, jenis, saran, belanjaMendesak, hari }: { 
           </div>
         </div>
       )}
-      {rutin.length > 0 && jenis === "rutin" && (
+      {bisaGabungan && mode === "gabungan" && (
         <div className="bl-blok">
           <div className="sp"><h3>Belanja gabungan · {rutin.length} obat</h3><span className="kecil">Satu nota, satu persetujuan keuangan</span></div>
           <div>
