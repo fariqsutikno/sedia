@@ -185,3 +185,78 @@ Aturan:
 - Mode offline/PWA tetap di luar lingkup; susulan adalah jalan keluarnya untuk sekarang.
 
 Mockup: `docs/mockup/pemeriksaan-susulan/pemeriksaan-susulan.html` (diverifikasi di browser: daftar riwayat 9 pemeriksaan/4 hari, tolak > 7 hari tanpa alasan, tolak nama ganda, HP 375px tanpa gulir samping; belum diuji dengan perawat).
+
+## 8. Spesifikasi tampilan (revisi 27 Nov 2026, masukan Fariq)
+
+Berlaku untuk mockup dan kode. Menggantikan bagian tampilan di §5 dan §7.4 bila bertentangan.
+
+### 8.1 Aturan gaya (wajib)
+
+- **Tidak ada emoji** di mana pun (tombol, pita, toast, dialog). Ikon hanya dari set garis prototipe: `ICON` di `sedia-prototipe/mockup/halaman/pemeriksaan.html:279` (SVG 24×24, `stroke="currentColor"`, tebal 1.8–2, `aria-hidden`). Ikon baru yang dibutuhkan (kalender, unduh, buku, kamera, jam) dibuat dengan gaya yang sama (Heroicons outline), bukan karakter.
+- Komponen dipakai ulang, tidak dibuat baru: `.hero`, `.hbtn`, `.card`, `.seg`, `.qrow`, `.btn`/`.btn.sm`/`.btn.ghost`, `.tag`, `.ket`, `.aksi`, `.pilJ` (tombol cepat, dari `aktivitas.html:80-82`), modal `.modal`.
+- Penanda: susulan = `.tag.t-kuning` "susulan"; diperiksa di kamar = `.tag.t-biru` "Di kamar". Tidak ada warna atau bentuk lain.
+- Teks UI memakai kosakata §1; tanggal ditulis "Kamis, 26 Nov" (hari, tanggal, bulan pendek); "Hari ini" dan "Kemarin" menggantikan nama hari bila berlaku.
+
+### 8.2 Pemilih tanggal di panel kiri
+
+Letak: di bawah judul kartu "Antrean hari ini", di atas `.seg` Menunggu/Selesai/Dilewati.
+
+| Bagian | Perilaku |
+|---|---|
+| Tombol ‹ | Mundur satu hari |
+| Label tanggal (dengan ikon kalender) | **Bisa diklik.** Membuka pemilih tanggal bawaan (`<input type="date">`, `max` = hari ini; di HP memakai pemilih bawaan sistem). Memilih tanggal langsung pindah ke hari itu |
+| Tombol › | Maju satu hari; mati di hari ini |
+| "Ke hari ini" (`.btn.sm`) | Muncul hanya bila bukan hari ini |
+
+Bila tanggal bukan hari ini:
+- Judul kartu berganti "Pemeriksaan".
+- `.seg` dan tombol Panggil disembunyikan (hari lalu tidak punya antrean).
+- Isi: baris `.qrow` per pemeriksaan, urut jam; kotak nomor berisi jam; baris kedua diagnosis + hasil bila bukan "Kembali beraktivitas"; tag Di kamar / susulan.
+- Ringkasan kecil: "N diperiksa · N di kamar".
+- Kosong: `.ket` "Tidak ada pemeriksaan pada hari ini."
+- Kolom kanan tetap kartu Berikutnya (antrean hari ini tidak hilang).
+
+### 8.3 Riwayat lengkap (kolom kanan)
+
+Dibuka dari tautan "Riwayat lengkap" di bawah panel kiri. Kartu `.card` dengan judul "Riwayat pemeriksaan" dan tombol "Tutup".
+
+Bilah alat (pola `aktivitas.html:196-205`):
+1. Kotak cari: "Cari nama, kamar, atau penyakit".
+2. **Dari tanggal** dan **Sampai tanggal** (`input type=date`, `max` = hari ini). Bawaan: 7 hari terakhir.
+3. Jalan cepat `.pilJ`: **Hari ini · 7 hari · 30 hari · 90 hari**. Menekan satu tombol mengisi Dari/Sampai; tombol menyala bila Dari/Sampai sama persis dengan rentangnya. Mengubah tanggal manual mematikan semua tombol cepat.
+4. Tempat: `.seg` **Semua · Di UKK · Di kamar**.
+5. "Hapus saringan" (tautan) bila ada saringan selain bawaan.
+6. **Ekspor** (`.btn`, ikon unduh): "Unduh (Excel/CSV)". Mati bila hasil kosong.
+
+Validasi: Dari > Sampai → tukar otomatis, tanpa pesan galat. Rentang > 366 hari → `.ket` "Rentang lebih dari setahun. Hasil mungkin lambat." (tetap jalan).
+
+Ringkasan di bawah bilah: "N pemeriksaan · N di kamar · N dicatat susulan · 21 Okt – 27 Nov".
+
+Daftar: dikelompokkan per hari, terbaru dulu; kepala kelompok "Kemarin, Kamis 26 Nov" + jumlah. Baris: jam · nama · kamar / diagnosis · obat · hasil / "Dicatat 27 Nov 07.15" bila susulan / tag. Klik baris → laci profil. Lebih dari 50 baris: tombol "Tampilkan 50 lagi" (bukan gulir tanpa batas).
+
+Kosong: "Tidak ada pemeriksaan yang cocok." + tautan Hapus saringan.
+
+### 8.4 Ekspor
+
+- Isi = **persis baris yang tersaring** (tanggal, tempat, cari), bukan semua data.
+- Format CSV UTF-8 dengan BOM, pemisah `;` (pola `laporan.html:269`, bisa dibuka Excel Indonesia).
+- Kolom: Tanggal periksa · Jam · Nama · NIM · Kamar · Tempat · Keluhan · Diagnosis (ICD-10) · Obat dan jumlah · Hasil kunjungan · Dicatat pada · Dicatat oleh · Susulan (Ya/Tidak).
+- Nama berkas: `riwayat-pemeriksaan-2026-10-29_2026-11-27.csv`.
+- Hanya peran Perawat (berisi diagnosis). Setiap ekspor menulis Catatan aktivitas: "Ekspor riwayat pemeriksaan: N baris, 29 Okt – 27 Nov".
+- Toast: "N pemeriksaan diunduh (CSV, bisa dibuka di Excel)."
+- [ASUMSI] Anamnesa (terenkripsi) tidak ikut diekspor.
+
+### 8.5 Catat susulan dan Salin dari buku (perbaikan gaya)
+
+- Tombol kepala "Catat susulan" memakai ikon pensil dari `ICON.pensil`, sejajar Pindai KTM dan Darurat.
+- Dialog pilihan: dua baris `.pilihan` dengan ikon garis (pensil; buku), tanpa emoji.
+- Pita atas kartu: "Catat susulan · Kemarin, Kamis 26 Nov, 21.30 · di kamar" memakai `.tag.t-kuning` besar / pita kuning yang sama dengan pola `.wakil-band`, tanpa huruf kapital semua.
+- Salin dari buku: tab `.seg` Ketik banyak baris · Foto halaman buku · Berkas Excel/CSV. Tombol "Ambil foto" memakai ikon kamera garis.
+- Tanggal periksa di susulan juga `input type=date` dengan `max` = hari ini.
+
+### 8.6 Kriteria terima tambahan
+
+- Klik label tanggal → pemilih tanggal terbuka; pilih 20 Nov → panel kiri menampilkan pemeriksaan 20 Nov.
+- Tekan "30 hari" → Dari = 29 Okt, Sampai = 27 Nov, tombol "30 hari" menyala; ubah Dari manual → tidak ada tombol cepat menyala.
+- Ekspor dengan saringan "Di kamar" + 7 hari → CSV hanya berisi baris di kamar dalam 7 hari, kolom sesuai §8.4, terbuka benar di Excel.
+- `grep` emoji di berkas tampilan Pemeriksaan = 0.
