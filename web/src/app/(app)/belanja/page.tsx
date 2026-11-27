@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { db } from "../../../db";
 import { BatasTalangan } from "../../../components/belanja/AksiUang";
 import { DaftarBerkas } from "../../../components/belanja/DaftarBerkas";
@@ -18,6 +19,7 @@ import { daftarBerkas, daftarTempatBeli, detailBerkas, jumlahMenunggu, penerimaP
 import { bolehLihatBelanja } from "../../../server/belanja/giliran";
 import { bacaBatasUang } from "../../../server/belanja/batas";
 import { saranBelanja } from "../../../server/belanja/saran";
+import { NarasiUsulan } from "../../../components/belanja/NarasiUsulan";
 import { KATALOG_GALAT } from "../../../server/galat";
 import { ringkasanAnggaran } from "../../../server/uang/ringkasan";
 import "../../../styles/belanja.css";
@@ -84,6 +86,9 @@ export default async function Belanja({ searchParams }: { searchParams: Promise<
         <DaftarBerkas baris={daftar.baris} total={daftar.total} param={{ status, jenis, periode, q, talangan, halaman }} tahunTersedia={tahunTersedia}
           bukaId={buka} bolehTalangan={keuangan} peranTahap={peran as Record<string, string>} />
         <div className={buka ? "" : "bl-otomatis"}>
+          {detail?.berkas.tahap === "draf" && perawat && (
+            <Suspense fallback={null}><NarasiUsulan klinikId={klinikId} obatHampirHabis={saranSemua.filter((s) => s.kelompok === "mendesak" && !s.sudahAda).map((s) => s.nama)} /></Suspense>
+          )}
           {detail ? <IsiBerkas d={detail} k={konteks} /> : (
             <div className="card kosong"><h2>{q || jenis || periode || talangan ? "Tidak ada pengajuan yang cocok dengan saringan." : KOSONG[status]}</h2>{perawat && status === "jalan" && !q && !jenis && !periode && <TombolRutin />}</div>
           )}

@@ -82,9 +82,12 @@ export function saringKelompokKecil(penyakit: RekapKunjungan["penyakit"], minima
   return sisa > 0 ? [...besar, { kode: "—", kasus: sisa }] : besar;
 }
 
+/** `arti` = penjelasan bagi pemetaan pertanyaan oleh model (AI-7); periode dipilih di layar, bukan dari pertanyaan. */
 export const TEMPLAT = [
-  { kunci: "penyakit", judul: "10 besar penyakit" }, { kunci: "obat", judul: "Obat paling banyak keluar" },
-  { kunci: "surat", judul: "Surat istirahat dan rujukan" }, { kunci: "tren", judul: "Kunjungan per bulan dibanding tahun lalu" },
+  { kunci: "penyakit", judul: "10 besar penyakit", arti: "penyakit atau diagnosis yang paling banyak ditemui, 10 besar ICD" },
+  { kunci: "obat", judul: "Obat paling banyak keluar", arti: "obat yang paling banyak dipakai atau keluar, jumlah dan nilainya" },
+  { kunci: "surat", judul: "Surat istirahat dan rujukan", arti: "jumlah surat istirahat, rujukan, dan kunjungan yang diwakilkan" },
+  { kunci: "tren", judul: "Kunjungan per bulan dibanding tahun lalu", arti: "jumlah kunjungan tiap bulan dan perbandingannya dengan tahun lalu" },
 ] as const;
 export type KunciTemplat = (typeof TEMPLAT)[number]["kunci"];
 export type HasilPetakan = { kunci: KunciTemplat } | { tolak: "orang" | "tak_dikenal" };

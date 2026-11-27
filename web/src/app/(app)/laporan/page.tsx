@@ -10,7 +10,7 @@ import { Hero } from "../../../components/shell/Hero";
 import { rp } from "../../../lib/format";
 import { MIN_SEL_KEUANGAN } from "../../../lib/rumus/biaya";
 import {
-  bedaTeks, daftarPeriode, JENIS_PERIODE, nomorLaporan, pembandingOtomatis, persenDari, petakanPertanyaan, saringKelompokKecil, selisih, TEMPLAT, type JenisPeriode, type KunciTemplat,
+  bedaTeks, daftarPeriode, JENIS_PERIODE, nomorLaporan, pembandingOtomatis, persenDari, saringKelompokKecil, selisih, TEMPLAT, type JenisPeriode, type KunciTemplat,
 } from "../../../lib/rumus/laporan";
 import { bulanDalam, bulanSelesai, nomorBulan, urutBulan } from "../../../lib/rumus/periode";
 import { hariIni } from "../../../lib/rumus/stok";
@@ -21,6 +21,7 @@ import { levelCukup } from "../../../server/auth/izin";
 import { wajibHalaman } from "../../../server/auth/halaman";
 import { bacaBiaya } from "../../../server/biaya/baca";
 import { namaPenyakit as namaPenyakitKlinik } from "../../../server/katalog/penyakit";
+import { petakanTanya } from "../../../server/laporan/tanya";
 import { keadaanStok, kunjunganPerBulan, obatKeluar, rekapRentang } from "../../../server/laporan/baca";
 import { bacaTahunAnggaran } from "../../../server/pengaturan/periode";
 import { bacaHalamanAnggaran } from "../../../server/uang/halaman";
@@ -95,8 +96,8 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
   const kotak = [["Kunjungan", rIni.n, rBanding.n], ["Surat istirahat", rIni.istirahat, rBanding.istirahat], ["Dirujuk", rIni.rujuk, rBanding.rujuk], ["Diwakilkan", rIni.diwakilkan, rBanding.diwakilkan]] as const;
   const namaTeratas = teratas ? namaPenyakit(teratas.kode) : null;
 
-  // Tanya laporan: templat dari kata kunci (aturan); angka dari server.
-  const petakan = pertanyaan ? petakanPertanyaan(pertanyaan) : null;
+  // Tanya laporan: templat dipetakan model (cadangan kata kunci); angka dari server.
+  const petakan = pertanyaan ? await petakanTanya(pertanyaan) : null;
   const sortirJumlah = [...obatIni].sort((a, b) => b.jumlah - a.jumlah).slice(0, OBAT_GRAFIK);
   const templat: Record<KunciTemplat, { kalimat: string; kepala: string[]; baris: (string | number)[][]; grafik: React.ReactNode }> = {
     penyakit: {
@@ -146,7 +147,7 @@ export default async function LaporanHalaman({ searchParams }: { searchParams: P
       <form className="card ai lp-tanya" method="get" aria-label="Tanya laporan"><b className="small">✦ Tanya laporan</b>
         <input type="hidden" name="jenis" value={jenis} /><input type="hidden" name="p" value={periode.indeks} /><input type="hidden" name="tab" value={tab} />
         <input type="search" name="q" defaultValue={pertanyaan} aria-label="Pertanyaan laporan" placeholder="mis. obat paling banyak keluar bulan ini" /><button className="btn pri">Buat laporan</button>
-        <div className="row">{TEMPLAT.map((t) => <Link key={t.kunci} className="btn sm" href={href({ q: t.judul })}>{t.judul}</Link>)}<span className="small muted">Dihitung di server UKK; data tidak dikirim keluar.</span></div>
+        <div className="row">{TEMPLAT.map((t) => <Link key={t.kunci} className="btn sm" href={href({ q: t.judul })}>{t.judul}</Link>)}<span className="small muted">Hanya pertanyaan Anda yang dikirim; angka dihitung di server UKK.</span></div>
       </form>
       {petakan && "tolak" in petakan && (
         <section className="card" aria-label="Hasil tanya laporan"><div className="between"><span>{petakan.tolak === "orang" ? <><b>Tidak bisa dijawab.</b> <span className="muted">Laporan tidak menyebut nama atau kamar supaya tidak menunjuk orang.</span></>
