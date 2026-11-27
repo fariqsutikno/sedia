@@ -1,6 +1,6 @@
 # Riset: kewenangan klinis dan verifikasi izin klinik
 
-Status: **draf riset, tahap 0–5 (belum ada mockup)** · 27 November 2026 · branch `riset-kewenangan-klinis`
+Status: **draf riset, tahap 0–6** · mockup: `docs/mockup/kewenangan/kewenangan.html` · 27 November 2026 · branch `riset-kewenangan-klinis`
 
 Masalah yang diangkat Fariq (27 Nov): saat ini SEDIA memperbolehkan siapa saja memilih kode ICD-10 dan obat apa pun. Padahal di dunia nyata tidak semua dokter, perawat, atau klinik berwenang menegakkan diagnosis tertentu atau memberi obat tertentu, dan ada batasan seperti FORNAS. Target ke depan adalah klinik. Admin SaaS (tim SEDIA) harus memverifikasi izin operasional klinik, izin praktik tenaganya, dan izin lainnya.
 

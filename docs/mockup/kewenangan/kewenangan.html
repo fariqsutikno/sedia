@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEDIA · Mockup kewenangan klinis</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ai:#0E7369;--ai-t:#E2F3F1;--bg:#EDF4FF;--biru:#1F6FEB;--biru-ink:#1553B8;--biru-t:#E6F0FF;--card:#fff;--ink:#14233A;--kuning:#8A5300;--kuning-t:#FFF2D9;--line:#D6E4F8;--line-2:#BFD3F2;--merah:#B3261E;--merah-t:#FCE8E6;--mut:#516178;--ok:#1A7239;--ok-t:#E3F3E8;--r:16px;--sh:0 1px 2px rgba(20,50,100,.04),0 4px 16px rgba(20,50,100,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Open Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Manrope,system-ui,sans-serif;margin:0 0 .4em;line-height:1.25}
+h1{font-size:22px}h2{font-size:18px}h3{font-size:15px}
+button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.logo{font-family:Manrope;font-weight:800;color:var(--biru-ink)}
+.pita{background:var(--kuning-t);color:var(--kuning);font-size:13px;padding:6px 16px;text-align:center}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:6px 12px;border-radius:999px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14px}
+nav a.on{background:var(--biru-t);color:var(--biru-ink)}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.muted{color:var(--mut)}.small{font-size:13px}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.t-ok{background:var(--ok-t);color:var(--ok)}.t-kuning{background:var(--kuning-t);color:var(--kuning)}.t-merah{background:var(--merah-t);color:var(--merah)}.t-biru{background:var(--biru-t);color:var(--biru-ink)}.t-abu{background:#EEF1F5;color:var(--mut)}.t-ai{background:var(--ai-t);color:var(--ai)}
+.btn{border:1px solid var(--line-2);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;min-height:40px}
+.btn.pri{background:var(--biru);border-color:var(--biru);color:#fff}
+.btn.bahaya{color:var(--merah);border-color:#F1B9B4}
+.btn.sm{padding:4px 10px;min-height:32px;font-size:13px}
+.ubin{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+.ubin button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;min-height:56px}
+.ubin button b{display:block;font-size:14px}
+.ubin button.on{background:var(--biru);color:#fff;border-color:var(--biru)}
+.ubin button.on .muted{color:#DCE8FF}
+.ubin button.kunci{background:#F6F7F9;color:#8A94A3;border-style:dashed}
+.ubin button.kunci b::before{content:"🔒 ";font-size:12px}
+.ubin button.cocok{border-color:var(--ai);box-shadow:inset 0 0 0 1px var(--ai)}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px;font-weight:600;font-size:13px}
+.seg button.on{background:var(--biru);color:#fff}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.baris:first-child{border-top:0}
+.note{border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.n-kuning{background:var(--kuning-t);color:#5C3A00}.n-merah{background:var(--merah-t);color:#7A1A14}.n-biru{background:var(--biru-t);color:#0F3F8C}.n-ok{background:var(--ok-t);color:#0F4A24}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px;border-top:0}
+.tbl{overflow-x:auto}
+.cek{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.cek:first-child{border-top:0}
+.cek .ik{width:22px;flex:none;text-align:center}
+textarea,input,select{font:inherit;border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;width:100%;background:#fff}
+label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px);z-index:20;font-size:14px}
+.toast button{background:none;border:0;color:#9EC5FF;font-weight:700}
+.petunjuk{background:var(--ai-t);border:1px solid #9ED6CE;color:#0B4E47;border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:14px;display:none}
+.hal{display:none}.hal.on{display:block}
+.ok{color:var(--ok)}.merah{color:var(--merah)}
+ol.tugas li{margin-bottom:14px}
+dialog{border:0;border-radius:var(--r);padding:20px;max-width:440px;width:calc(100% - 32px);box-shadow:var(--sh)}
+dialog::backdrop{background:rgba(20,35,58,.4)}
+</style>
+</head>
+<body>
+<div class="pita">Mockup · contoh saja, tidak ada yang tersimpan · data rekaan</div>
+<header class="top">
+  <span class="logo">SEDIA</span>
+  <span class="small muted" id="siapa"></span>
+  <nav id="nav"></nav>
+</header>
+<main>
+<div class="petunjuk" id="petunjuk"></div>
+
+<!-- 1. PEMERIKSAAN -->
+<section class="hal" id="periksa">
+  <div class="between">
+    <div><h1>Pemeriksaan</h1><p class="muted small">A-07 · Aisyah Nur Fadhilah · 2023-0412 · Asrama Khadijah 3</p></div>
+    <div><span class="small muted">Lihat sebagai</span><br><span class="seg" id="segPeran"></span></div>
+  </div>
+  <div id="pitaPeran"></div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h3>2 · Keluhan dan diagnosis</h3>
+        <label for="keluhan">Keluhan, dengan kata-kata pasien</label>
+        <textarea id="keluhan" rows="2">gatal-gatal di sela jari, makin gatal malam hari, teman sekamar juga gatal</textarea>
+        <label>Diagnosis (ICD-10)</label>
+        <div id="dipilih" class="small"></div>
+        <div class="between small" style="margin-top:6px"><span><span class="tag t-ai">✦ Saran SEDIA</span> yang cocok dengan keluhan di depan</span>
+          <span class="muted" id="ketKunci"></span></div>
+        <div class="ubin" id="ubin"></div>
+        <label for="catatan">Catatan / dugaan</label>
+        <input id="catatan" placeholder="mis. curiga skabies, perlu dokter">
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>3 · Obat</h3>
+        <div id="obat"></div>
+      </div>
+      <div class="card">
+        <h3>Hasil kunjungan</h3>
+        <div class="seg" id="segHasil"></div>
+        <p class="small muted" id="ketHasil"></p>
+        <button class="btn pri" style="width:100%;margin-top:8px" onclick="mock('Kunjungan selesai')">Selesai</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. STOK -->
+<section class="hal" id="stok">
+  <h1>Stok</h1>
+  <div class="note n-kuning"><b>5 obat keras di stok belum punya pelimpahan dokter.</b> Obat ini tidak bisa diberikan perawat dan tidak bisa dibeli lagi sampai ada pelimpahan dari dokter mitra. Stok tidak dihapus.</div>
+  <div class="card tbl">
+    <div class="between"><h3>Perlu pelimpahan dokter</h3><button class="btn sm" onclick="buka('pelimpahan')">Catat pelimpahan</button></div>
+    <table><thead><tr><th>Obat</th><th>Golongan</th><th>Sisa</th><th>ED terdekat</th><th></th></tr></thead><tbody id="tblKeras"></tbody></table>
+  </div>
+</section>
+
+<!-- 3. PELIMPAHAN -->
+<section class="hal" id="pelimpahan">
+  <h1>Kewenangan & pelimpahan</h1>
+  <p class="muted small">Pengaturan › Kewenangan & pelimpahan</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Tenaga kesehatan</h3>
+      <div class="baris"><div><b>Ns. Laila Rahmawati, S.Kep.</b><br><span class="small muted">Perawat · STR 3271xxxxxxxx · SIPP 446/123/SIPP/2025 · berlaku s.d. 14 Feb 2030</span></div><span class="tag t-ok">Terverifikasi</span></div>
+      <div class="note n-biru small">Tanpa dokter, kewenangan perawat mengikuti STR dan SIPP: diagnosis bab R, Z, dan 26 penyakit ringan; obat bebas dan bebas terbatas. Selebihnya lewat pelimpahan.</div>
+      <h3 style="margin-top:14px">Pelimpahan dokter</h3>
+      <div id="daftarPelimpahan"></div>
+      <button class="btn" onclick="document.getElementById('dlgPel').showModal()">+ Catat pelimpahan</button>
+    </div>
+    <div class="card">
+      <h3>Yang dibuka oleh pelimpahan aktif</h3>
+      <div id="dibuka"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. IZIN FASILITAS -->
+<section class="hal" id="izin">
+  <h1>Izin fasilitas</h1>
+  <p class="muted small">Pengaturan › Izin fasilitas · dilihat Admin lembaga</p>
+  <div class="card">
+    <div class="between"><div><b>UKK Asrama Putri STDI Imam Syafi'i</b><br><span class="small muted">Jenis: UKK / pos kesehatan perawat</span></div><span class="tag t-kuning">Perlu dilengkapi</span></div>
+    <div class="note n-kuning small"><b>Catatan tim SEDIA (26 Nov):</b> foto SIPP buram di bagian alamat praktik. Mohon unggah ulang. Selama belum terverifikasi, SEDIA hanya bisa dipakai dengan data contoh.</div>
+    <div id="dokKlinik"></div>
+    <button class="btn pri" style="margin-top:10px" onclick="mock('Dikirim ulang ke tim SEDIA')">Kirim untuk diverifikasi</button>
+  </div>
+</section>
+
+<!-- 5. KONSOL VERIFIKASI -->
+<section class="hal" id="konsol">
+  <h1>Verifikasi fasilitas</h1>
+  <p class="muted small">Konsol SEDIA · peran Verifikator · hanya dokumen izin, tanpa data pasien</p>
+  <div class="grid2">
+    <div class="card tbl">
+      <table><thead><tr><th>Fasilitas</th><th>Jenis</th><th>Masuk</th><th>Status</th></tr></thead><tbody id="antreVer"></tbody></table>
+    </div>
+    <div class="card" id="detailVer"></div>
+  </div>
+</section>
+
+<!-- 6. CARA MENCOBA -->
+<section class="hal" id="coba">
+  <h1>Cara mencoba</h1>
+  <p>Ini contoh tampilan untuk membahas batas kewenangan perawat dan verifikasi izin. Tidak ada yang tersimpan. Silakan klik apa saja.</p>
+  <div class="card">
+    <h3>Arti warna</h3>
+    <p class="small"><span class="tag t-ok">Hijau</span> boleh · <span class="tag t-kuning">Kuning</span> perlu tindakan · <span class="tag t-merah">Merah</span> tidak boleh · ubin bergaris putus dengan 🔒 = di luar kewenangan</p>
+  </div>
+  <div class="card">
+    <h3>Tugas</h3>
+    <ol class="tugas" id="tugas"></ol>
+  </div>
+  <div class="card">
+    <h3>Apakah ini sesuai dengan kenyataan di lapangan?</h3>
+    <div id="asumsi"></div>
+    <label for="catUmum">Catatan lain</label><textarea id="catUmum" rows="3"></textarea>
+    <button class="btn pri" style="margin-top:10px" onclick="salinCatatan()">Salin catatan untuk dikirim ke tim</button>
+  </div>
+</section>
+</main>
+
+<dialog id="dlgPel">
+  <h2>Catat pelimpahan dokter</h2>
+  <label>Dokter pemberi</label><input value="dr. Hana Safira">
+  <label>Nomor SIP</label><input value="503/0912/SIP-DU/2024">
+  <label>Bentuk</label><select><option>Mandat (tanggung jawab tetap pada dokter)</option><option>Delegatif (tanggung jawab berpindah ke perawat)</option></select>
+  <label>Obat dan diagnosis yang dilimpahkan</label><input value="Permetrin 5% krim · B86 Skabies">
+  <label>Berlaku sampai</label><input type="date" value="2027-05-31">
+  <label>Berkas SK pelimpahan</label><input type="file">
+  <div class="between" style="margin-top:14px"><button class="btn" onclick="this.closest('dialog').close()">Batal</button><button class="btn pri" onclick="this.closest('dialog').close();mock('Pelimpahan dicatat')">Simpan</button></div>
+</dialog>
+<dialog id="dlgDarurat">
+  <h2>Tindakan darurat</h2>
+  <p class="small">Obat keras diberikan tanpa pelimpahan. Ini tercatat sebagai temuan dan dilihat Admin lembaga.</p>
+  <label for="alasanD">Alasan (wajib)</label><textarea id="alasanD" rows="3" placeholder="mis. reaksi alergi berat, dokter mitra tidak bisa dihubungi"></textarea>
+  <div class="between" style="margin-top:14px"><button class="btn" onclick="this.closest('dialog').close()">Batal</button><button class="btn bahaya" onclick="this.closest('dialog').close();mock('Diberikan sebagai tindakan darurat')">Berikan</button></div>
+</dialog>
+<div class="toast" id="toast"><span id="toastIsi"></span><button onclick="sembunyi()">Urungkan</button></div>
+
+<script>
+const HAL=[["periksa","Pemeriksaan"],["stok","Stok"],["pelimpahan","Kewenangan"],["izin","Izin fasilitas"],["konsol","Konsol SEDIA"],["coba","Cara mencoba"]];
+// Golongan: A = bab R, B = bab Z, C = penyakit ringan (boleh_perawat), D = perlu dokter
+const DIAG=[
+ ["B86","Gudik","Skabies","D",3],["R21","Ruam / gatal","Ruam kulit","A",2],["L30.9","Eksim","Dermatitis","D",1],
+ ["B36.0","Panu","Pitiriasis versikolor","C",0],["B35.3","Kutu air","Tinea pedis","C",0],["J00","Pilek","Nasofaringitis akut","C",0],["J06.9","Batuk pilek","ISPA akut","C",0],
+ ["K30","Maag","Dispepsia","C",0],["N94.6","Nyeri haid","Dismenore","C",0],["R50.9","Demam","Demam","A",0],["R51","Sakit kepala","Sakit kepala","A",0],
+ ["A01.0","Tifus","Demam tifoid","D",0],["A91","DBD","Demam berdarah dengue","D",0],["J45.9","Asma","Asma","D",0],["R69","Belum pasti","Sebab tidak diketahui","A",0]];
+const OBAT=[
+ {n:"Setirizin 10 mg",g:"bebas_terbatas",j:"5 tablet",a:"1×1 malam"},
+ {n:"Bedak salisil 2%",g:"bebas",j:"1 botol",a:"oles 2×/hari"},
+ {n:"Permetrin 5% krim",g:"keras",j:"1 tube",a:"oles seluruh badan malam, bilas pagi",pel:true}];
+const KERAS=[["Permetrin 5% krim","keras","4 tube","Mar 2027"],["Amoksisilin 500 mg","keras","60 tablet","Jan 2027"],["Omeprazol 20 mg","keras","40 kapsul","Agu 2027"],["Deksametason 0,5 mg","keras","30 tablet","Jun 2027"],["Asam mefenamat 500 mg","keras","50 tablet","Okt 2027"]];
+const PERAN={perawat:{l:"Perawat (tanpa dokter)",siapa:"Ns. Laila · Perawat"},pel:{l:"Perawat + pelimpahan",siapa:"Ns. Laila · Perawat, ada pelimpahan dr. Hana"},dokter:{l:"Dokter",siapa:"dr. Hana · Dokter mitra"}};
+const DOK=[["Surat tugas dari lembaga","ok","SK Ketua STDI No. 112/2025"],["STR perawat","ok","Seumur hidup"],["SIPP dengan alamat UKK ini","kuning","Foto buram di alamat praktik"],["KTP penanggung jawab lembaga","ok",""]];
+const VER=[
+ {f:"Klinik Pratama Al-Hikmah",j:"Klinik pratama rawat jalan",m:"25 Nov",s:"Menunggu verifikasi",d:[["NIB","8120xxxxxxxx","ok"],["Sertifikat standar klinik","No. dan tanggal cocok dengan foto papan nama","ok"],["SK kepala klinik (dokter, WNI)","dr. Fauzan","ok"],["SIP setiap tenaga di klinik ini","3 dokter, 2 perawat; 1 SIP perawat habis 2 Des 2026","kuning"],["SIPA apoteker penanggung jawab","Klinik punya instalasi farmasi","ok"]]},
+ {f:"UKK Asrama Putri STDI",j:"UKK / pos kesehatan perawat",m:"24 Nov",s:"Perlu dilengkapi",d:DOK.map(x=>[x[0],x[2],x[1]])},
+ {f:"Praktik Mandiri Ns. Rudi",j:"Praktik mandiri perawat",m:"23 Nov",s:"Menunggu verifikasi",d:[["STR","Seumur hidup","ok"],["SIPP, alamat = alamat yang didaftarkan","Jl. Kalimantan 12, Jember","ok"],["KTP pemilik","","ok"]]}];
+const TUGAS=[
+ ["periksa","Layani pasien gatal sebagai perawat tanpa dokter","Buka Pemeriksaan dengan peran Perawat. Coba pilih ubin Gudik (B86). Lalu pilih kode gejala dan lihat obatnya.","Apakah alasan terkunci jelas? Apakah jalan keluarnya (rujuk, perlu diperiksa dokter, darurat) masuk akal?"],
+ ["periksa","Bandingkan dengan pelimpahan","Ganti Lihat sebagai ke Perawat + pelimpahan, lalu Dokter.","Apa yang terbuka? Apakah dokter perlu melihat tanda yang sama?"],
+ ["stok","Periksa obat keras di stok","Buka Stok dan baca daftar obat keras.","Apakah aturan 'tidak bisa dibeli lagi sampai ada pelimpahan' bisa dijalankan di UKK?"],
+ ["pelimpahan","Catat pelimpahan dari dokter mitra","Buka Kewenangan, tekan + Catat pelimpahan.","Apakah isian ini sama dengan SK pelimpahan yang biasa dipakai?"],
+ ["izin","Lengkapi izin fasilitas","Buka Izin fasilitas dan baca catatan tim SEDIA.","Apakah dokumen yang diminta wajar untuk UKK?"],
+ ["konsol","Verifikasi klinik sebagai tim SEDIA","Buka Konsol SEDIA, pilih Klinik Pratama Al-Hikmah.","Apakah daftar periksanya cukup untuk yakin klinik berizin?"]];
+const ASUMSI=["Perawat UKK hanya boleh menetapkan diagnosis gejala (bab R), Z, dan penyakit ringan","Obat keras di UKK selalu lewat dokter mitra (pelimpahan)","Dokter mitra mau menandatangani SK pelimpahan berisi daftar obat","UKK punya SIPP dengan alamat UKK, bukan alamat lain"];
+
+let peran="perawat", pilih=["R21"], hasil="dokter", verAktif=0;
+const $=id=>document.getElementById(id);
+function bolehDiag(d){ if(peran==="dokter")return true; if(d[3]!=="D")return true; return peran==="pel"&&d[0]==="B86"; }
+function bolehObat(o){ if(peran==="dokter"||o.g!=="keras")return "boleh"; return peran==="pel"&&o.pel?"boleh":"pel"; }
+
+function render(){
+  const h=(location.hash||"#periksa").slice(1);
+  $("nav").innerHTML=HAL.map(([k,l])=>`<a href="#${k}" class="${k===h?"on":""}">${l}</a>`).join("");
+  document.querySelectorAll(".hal").forEach(s=>s.classList.toggle("on",s.id===h));
+  $("siapa").textContent=h==="konsol"?"Tim SEDIA · Verifikator":h==="izin"?"Wisnu · Admin lembaga":PERAN[peran].siapa;
+  const t=TUGAS.findIndex(x=>x[0]===h);
+  $("petunjuk").style.display=h!=="coba"&&t>=0?"block":"none";
+  if(t>=0)$("petunjuk").innerHTML=`<b>Tugas ${t+1}:</b> ${TUGAS[t][1]}. ${TUGAS[t][2]}`;
+  // periksa
+  $("segPeran").innerHTML=Object.entries(PERAN).map(([k,v])=>`<button class="${k===peran?"on":""}" onclick="peran='${k}';render()">${v.l}</button>`).join("");
+  $("pitaPeran").innerHTML=peran==="perawat"?`<div class="note n-biru small">Tidak ada dokter jaga. Diagnosis dan obat mengikuti kewenangan perawat. <a href="#pelimpahan">Lihat batasnya</a></div>`:peran==="pel"?`<div class="note n-ok small">Pelimpahan aktif dari dr. Hana Safira (mandat, s.d. 31 Mei 2027): Permetrin 5% krim · B86 Skabies.</div>`:"";
+  const ub=[...DIAG].sort((a,b)=>b[4]-a[4]);
+  const terkunci=ub.filter(d=>!bolehDiag(d)).length;
+  $("ketKunci").textContent=terkunci?`${terkunci} terkunci: perlu diperiksa dokter`:"";
+  $("ubin").innerHTML=ub.map(d=>{const ok=bolehDiag(d),on=pilih.includes(d[0]);
+    return `<button class="${on?"on":!ok?"kunci":d[4]?"cocok":""}" onclick="klikDiag('${d[0]}')" aria-disabled="${!ok}"><b>${d[1]}</b><span class="small muted">${d[0]} · ${d[2]}</span></button>`}).join("");
+  $("dipilih").innerHTML=pilih.length?pilih.map((k,i)=>{const d=DIAG.find(x=>x[0]===k);return `<span class="tag ${i?"t-abu":"t-biru"}">${i?"":"Utama: "}${d[1]} ${k}</span>`}).join(" "):`<span class="muted">Belum dipilih</span>`;
+  $("obat").innerHTML=OBAT.map(o=>{const b=bolehObat(o);const gol=o.g==="keras"?`<span class="tag t-merah">Obat keras</span>`:o.g==="bebas"?`<span class="tag t-ok">Obat bebas</span>`:`<span class="tag t-biru">Bebas terbatas</span>`;
+    if(b==="boleh")return `<div class="baris"><div><b>${o.n}</b> ${gol}<br><span class="small muted">${o.j} · ${o.a}</span></div><button class="btn sm" onclick="mock('${o.n} dihapus')">×</button></div>`;
+    return `<div class="baris" style="display:block"><div><b style="color:#8A94A3">🔒 ${o.n}</b> ${gol}<br><span class="small">Saran paket untuk Gudik. <b>Perlu pelimpahan dokter</b>, belum ada untuk obat ini.</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn sm" onclick="hasil='dokter';render();mock('Hasil diubah: Perlu diperiksa dokter')">Perlu diperiksa dokter</button><button class="btn sm bahaya" onclick="$('dlgDarurat').showModal()">Tindakan darurat</button></div></div>`}).join("");
+  const H={selesai:"Kembali beraktivitas",dokter:"Perlu diperiksa dokter",rujuk:"Rujuk"};
+  $("segHasil").innerHTML=Object.entries(H).map(([k,v])=>`<button class="${k===hasil?"on":""}" onclick="hasil='${k}';render()">${v}</button>`).join("");
+  $("ketHasil").textContent=hasil==="dokter"?"Masuk daftar tunggu dokter mitra dengan catatan dan dugaan. Pasien diberi tahu jadwal dokter visit berikutnya.":hasil==="rujuk"?"Surat rujukan memuat kode gejala dan dugaan dari catatan.":"";
+  // stok
+  $("tblKeras").innerHTML=KERAS.map(k=>`<tr><td><b>${k[0]}</b></td><td><span class="tag t-merah">Obat keras</span></td><td>${k[2]}</td><td>${k[3]}</td><td><button class="btn sm" onclick="mock('${k[0]} dikarantina')">Karantina</button></td></tr>`).join("");
+  // pelimpahan
+  $("daftarPelimpahan").innerHTML=`<div class="baris"><div><b>dr. Hana Safira</b> · SIP 503/0912/SIP-DU/2024<br><span class="small muted">Mandat · 1 Des 2026 s.d. 31 Mei 2027 · SK-PL/UKK/2026/04</span></div><span class="tag t-ok">Berlaku</span></div>
+   <div class="baris"><div><b>dr. Fajar Ramadhan</b> · SIP 503/0331/SIP-DU/2023<br><span class="small muted">Mandat · s.d. 30 Sep 2026</span></div><span class="tag t-abu">Berakhir</span></div>`;
+  $("dibuka").innerHTML=`<div class="cek"><span class="ik ok">✓</span><div><b>Permetrin 5% krim</b><br><span class="small muted">obat keras · boleh diberikan dan dibeli</span></div></div><div class="cek"><span class="ik ok">✓</span><div><b>B86 Skabies</b><br><span class="small muted">diagnosis · boleh dipilih perawat</span></div></div><div class="cek"><span class="ik merah">✕</span><div><b>4 obat keras lain di stok</b><br><span class="small muted">belum tercakup · <a href="#stok">lihat di Stok</a></span></div></div>`;
+  // izin
+  $("dokKlinik").innerHTML=DOK.map(d=>`<div class="cek"><span class="ik ${d[1]==="ok"?"ok":"merah"}">${d[1]==="ok"?"✓":"!"}</span><div style="flex:1"><b>${d[0]}</b><br><span class="small muted">${d[2]}</span></div>${d[1]==="ok"?"":`<button class="btn sm" onclick="mock('Berkas dipilih')">Unggah ulang</button>`}</div>`).join("");
+  // konsol
+  const st=s=>s==="Perlu dilengkapi"?"t-kuning":"t-biru";
+  $("antreVer").innerHTML=VER.map((v,i)=>`<tr style="cursor:pointer;${i===verAktif?"background:var(--biru-t)":""}" onclick="verAktif=${i};render()"><td><b>${v.f}</b></td><td class="small">${v.j}</td><td class="small">${v.m}</td><td><span class="tag ${st(v.s)}">${v.s}</span></td></tr>`).join("");
+  const v=VER[verAktif];
+  $("detailVer").innerHTML=`<h3>${v.f}</h3><p class="small muted">${v.j}</p>${v.d.map(d=>`<div class="cek"><span class="ik ${d[2]==="ok"?"ok":"merah"}">${d[2]==="ok"?"✓":"!"}</span><div><b>${d[0]}</b><br><span class="small muted">${d[1]}</span></div></div>`).join("")}
+   <label for="catVer">Catatan untuk fasilitas</label><textarea id="catVer" rows="2"></textarea>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" onclick="mock('Terverifikasi. Pemilik bisa menyalakan Data asli')">Setujui</button><button class="btn" onclick="mock('Dikembalikan: perlu dilengkapi')">Minta dilengkapi</button></div>
+   <p class="small muted">Disetujui = pemilik bisa menyalakan Data asli. SEDIA memeriksa dokumen, tidak menetapkan kewenangan klinis.</p>`;
+  // coba
+  $("tugas").innerHTML=TUGAS.map((t,i)=>`<li><b>${t[1]}</b> <a href="#${t[0]}">buka</a><br><span class="small">${t[2]}</span><br><span class="small muted">Yang dicek: ${t[3]}</span><textarea rows="2" data-t="${i}" placeholder="Catatan"></textarea></li>`).join("");
+  $("asumsi").innerHTML=ASUMSI.map((a,i)=>`<div class="cek"><div style="flex:1">${a}<br><select data-a="${i}" style="margin-top:4px;max-width:220px"><option>Belum dijawab</option><option>Sesuai</option><option>Tidak sesuai</option><option>Tidak yakin</option></select></div></div>`).join("");
+}
+function klikDiag(k){const d=DIAG.find(x=>x[0]===k);
+  if(!bolehDiag(d)){mock(`${d[1]} (${k}) perlu diperiksa dokter. Pilih kode gejala, tulis dugaan di catatan, lalu Rujuk atau Perlu diperiksa dokter.`,false);if(!$("catatan").value)$("catatan").value=`curiga ${d[2].toLowerCase()}`;return}
+  pilih=pilih.includes(k)?pilih.filter(x=>x!==k):[...pilih,k];render();}
+let tm;function mock(t,undo=true){$("toastIsi").textContent=(undo?"Mockup: ":"")+t;$("toast").querySelector("button").style.display=undo?"":"none";$("toast").style.display="flex";clearTimeout(tm);tm=setTimeout(sembunyi,5000)}
+function sembunyi(){$("toast").style.display="none"}
+function buka(h){location.hash=h}
+function salinCatatan(){const t=[...document.querySelectorAll("[data-t]")].map(e=>`Tugas ${+e.dataset.t+1}: ${e.value||"-"}`);const a=[...document.querySelectorAll("[data-a]")].map(e=>`${ASUMSI[e.dataset.a]}: ${e.value}`);
+  const isi=["Catatan mockup kewenangan",...t,...a,"Lain: "+($("catUmum").value||"-")].join("\n");
+  navigator.clipboard?.writeText(isi).then(()=>mock("Catatan disalin",false),()=>mock("Gagal menyalin, salin manual",false));}
+addEventListener("hashchange",render);render();
+</script>
+</body>
+</html>
