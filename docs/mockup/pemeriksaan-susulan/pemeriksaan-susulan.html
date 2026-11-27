@@ -223,8 +223,8 @@ const FOTO=[
 const TUGAS=[
  ['Jawab musyrifah: siapa saja yang ke UKK kemarin?','Di panel kiri tekan ‹ di samping tanggal.','Berapa detik sampai ketemu? Kunjungan di kamar ikut terlihat?',()=>{S.tgl=HARI_INI;S.kanan='berikut'}],
  ['Lihat kunjungan terakhir pasien berikutnya','Baca kotak "Kunjungan terakhir" milik Siti di kanan.','Apakah 3 kunjungan cukup untuk memeriksa?',()=>{S.tgl=HARI_INI;S.kanan='berikut'}],
- ['Catat pemeriksaan di kamar semalam','Tekan Catat susulan › Satu pemeriksaan. Coba ubah tanggal ke 15 Nov.','Urutan isian sama dengan yang Anda tulis di buku? Batas 7 hari wajar?',()=>{S.kanan='berikut'}],
- ['Pindahkan satu halaman buku saku','Tekan Catat susulan › Salin dari buku › Foto halaman buku. Perbaiki baris kuning.','Mengecek baris kuning lebih cepat daripada mengetik ulang?',()=>{S.kanan='berikut'}],
+ ['Catat pemeriksaan di kamar semalam','Tekan Catat susulan di atas kartu Berikutnya. Coba ubah tanggal ke 15 Nov.','Urutan isian sama dengan yang Anda tulis di buku? Batas 7 hari wajar?',()=>{S.kanan='berikut'}],
+ ['Pindahkan satu halaman buku saku','Tekan Salin dari buku di atas kartu Berikutnya, pilih Foto halaman buku. Perbaiki baris kuning.','Mengecek baris kuning lebih cepat daripada mengetik ulang?',()=>{S.kanan='berikut'}],
  ['Lihat riwayat seminggu','Di panel kiri tekan "Riwayat lengkap". Saring "Di kamar".','Saringan apa yang kurang?',()=>{S.kanan='berikut'}],
  ['Ekspor riwayat 30 hari di kamar','Di Riwayat lengkap tekan 30 hari, saring Di kamar, lalu tekan Unduh (Excel/CSV).','Kolom di berkas cukup? Terbuka benar di Excel?',()=>{S.kanan='riwayat'}]];
 const ASUMSI=['Perawat sering memeriksa di kamar tanpa KTM atau HP pasien','Catatan keliling ditulis di buku saku lalu disalin malam atau besok pagi','Obat keliling diambil dari stok UKK yang sama','Batas catat susulan 7 hari cukup','Surat istirahat dari susulan bertanggal hari diperiksa'];
@@ -278,7 +278,6 @@ function kepala(){const nSus=KUNJ.filter(k=>k[7]&&k[7].startsWith('27 Nov')).len
  return `<div class="hero"><h1>Pemeriksaan</h1><div class="sub">${ANTRI.length} menunggu · ${KUNJ.filter(k=>k[0]===HARI_INI).length} selesai hari ini${nSus?` · ${nSus} dicatat susulan`:''} · cara antre: ambil nomor di meja depan</div>
  <div class="hero-row"><div class="cari"><span class="ic">${ICON.cari}</span><input type="search" placeholder="Cari nama, NIM, atau kamar mahasiswi… (tekan /)" aria-label="Cari mahasiswi"></div>
   <button class="hbtn" onclick="toast('Mockup: kamera untuk memindai KTM')">${ICON.scan}Pindai KTM</button>
-  <button class="hbtn" title="Pemeriksaan yang sudah terjadi, mis. saat keliling kamar" onclick="S.modal='susulan';render()">${ICON.pensil}Catat susulan</button>
   <button class="hbtn darurat" onclick="toast('Mockup: layani tanpa antre')">${ICON.sos}Darurat</button></div></div>`}
 
 /* ----- kiri: antrean hari ini, atau buku hari lain ----- */
@@ -304,7 +303,8 @@ function pilihTanggal(v){if(v&&v<=HARI_INI){S.tgl=v;render()}}
 function barisSelesai(k,denganJam){const m=MHS[k[2]];return `<button class="qrow" onclick="toast('Mockup: membuka laci profil ${m.nama}')"><span class="qno" style="background:var(--ok-t);color:var(--ok)">${denganJam?k[1]:ICON.centang}</span><span style="min-width:0;flex:1"><span class="nm">${m.nama}</span> <span class="kecil mut">${m.kamar}</span><br><span class="kecil mut">${denganJam?'':k[1]+' · '}${k[3].replace(/^\S+ /,'')}${k[5]!=='Kembali beraktivitas'?' · '+k[5].toLowerCase():''}</span><br>${tempatTag(k)}</span></button>`}
 
 /* ----- kanan ----- */
-function panelKanan(){return {berikut:kananBerikut,riwayat:kananRiwayat,susulan:kananSusulan,salin:kananSalin}[S.kanan]()}
+function bilahSusulan(){return S.kanan!=='berikut'?'':`<div class="card sp" style="padding:10px 12px 10px 16px;margin-bottom:12px"><div><div class="tebal">Sudah memeriksa tapi belum dicatat?</div><div class="kecil mut">Misalnya saat keliling kamar. Tanggal dan jam bisa diisi sesuai waktu periksa.</div></div><div class="row"><button class="btn sm" onclick="S.kanan='salin';render()">${ICON.buku}Salin dari buku</button><button class="btn sm pri" onclick="S.kanan='susulan';render()">${ICON.pensil}Catat susulan</button></div></div>`}
+function panelKanan(){return bilahSusulan()+{berikut:kananBerikut,riwayat:kananRiwayat,susulan:kananSusulan,salin:kananSalin}[S.kanan]()}
 function kananBerikut(){const a=ANTRI[0],m=MHS[a[1]];const riw=KUNJ.filter(k=>k[2]===a[1]).slice(0,3);
  const sekamar=KUNJ.filter(k=>k[2]!==a[1]&&MHS[k[2]].kamar===m.kamar&&selisih(k[0],HARI_INI)<=3);
  return `<div class="card st"><div class="kecil tebal mut">Berikutnya</div><div class="sp"><div class="pasien"><div class="ava">${inisial(m.nama)}</div><div><h2 style="font-size:20px;line-height:28px">${a[0]} · ${m.nama}</h2><div class="kecil mut">${a[2]} · menunggu ${a[3]} menit · Kamar ${m.kamar} · ${m.prodi}</div></div></div><button class="btn pri">Panggil ${a[0]}</button></div>
