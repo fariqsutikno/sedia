@@ -281,6 +281,44 @@ section.blok{padding:96px 0 0}
 .siapa ul{margin:14px 0 0;padding:0;list-style:none}
 .siapa li{display:flex;gap:8px;margin:8px 0;font-size:14px}
 .siapa li svg{width:18px;height:18px;color:var(--primary);flex:none;margin-top:2px}
+
+/* Gaya bersih: putih lapang, garis tipis, satu aksen biru pucat */
+.bento .glass,.bt-k,.siapa .glass,.harga .glass{background:#fff;border:1px solid #E3EAF4;box-shadow:0 1px 2px rgba(20,50,100,.04),0 12px 32px rgba(20,50,100,.06);backdrop-filter:none;color:var(--ink)}
+.bt-k{opacity:0}.bt-k.tampil{opacity:1}
+.bt-k.tampil:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(20,50,100,.04),0 18px 40px rgba(20,50,100,.1)}
+.bt-antre,.bento .tinggi{background:linear-gradient(180deg,#EAF3FF,#fff 62%)}
+.bt-thumb::after{background:linear-gradient(transparent,#fff)}
+.bt-uang{background:#0F1B2E;border-color:#0F1B2E;color:#fff}
+.bt-uang h3 span{color:#A9BDD9}
+.bt-uang .bt-thumb::after{display:none}
+.bento .tag,.siapa .ikon{background:var(--primary-tint);color:var(--primary-ink);box-shadow:none}
+.siapa .orang{color:var(--ink-muted);font-weight:600}
+.bento .nol{margin-top:14px;font-family:var(--mono);font-size:44px;line-height:48px;font-weight:500;color:var(--primary-ink)}
+.bento .nol small{display:block;font-family:var(--sans);font-size:12.5px;line-height:18px;font-weight:700;color:var(--ink-muted)}
+.bento .b-hijau{padding-bottom:0}
+.bento .b-hijau .hp{margin-bottom:-90px;min-height:210px}
+
+/* Ritme: tidak semua dikotakkan. Alur = tab + satu layar besar, Untuk siapa = kolom terbuka */
+.bt-grid{display:block}
+.alur-tab{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 32px}
+.alur-tab button{border:1px solid #DCE5F2;background:#fff;color:var(--ink-muted);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.alur-tab button:hover{color:var(--ink);border-color:var(--line-strong)}
+.alur-tab button[aria-selected="true"]{background:#0F1B2E;border-color:#0F1B2E;color:#fff}
+.bt-k,.bt-uang{display:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;opacity:1;transform:none;color:var(--ink);grid-column:auto;grid-row:auto}
+.bt-k.on{display:flex;align-items:center}
+.bt-k.tampil:hover{transform:none;box-shadow:none}
+.bt-k h3{text-align:center;max-width:640px;font-size:20px;line-height:28px}
+.bt-uang h3 span{color:#6B7A90}
+.bt-thumb{order:2;container-type:inline-size;aspect-ratio:5/3;height:auto;width:100%;max-width:980px;margin:28px auto 0;padding:0;border-radius:22px;border:1px solid #DCE5F2;background:#fff;box-shadow:0 30px 70px rgba(31,111,235,.16);-webkit-mask-image:none;mask-image:none}
+.bt-thumb::after{display:none}
+.bt-thumb .rp{transform:scale(calc(100cqw / 1000px));border-radius:0}
+.bt-k.on::before{content:"";position:absolute;left:50%;top:60px;width:min(900px,100%);height:420px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(47,168,245,.22),transparent);z-index:-1}
+.bt-k.on{position:relative;isolation:isolate}
+.siapa{gap:40px}
+.siapa .glass{background:none;border:0;border-top:1px solid #CBD7E8;box-shadow:none;border-radius:0;padding:26px 8px 0 0}
+.bento .lebar,.bento .b-hangat{background:none;border:0;border-top:1px solid #CBD7E8;box-shadow:none;border-radius:0;padding-left:0;padding-right:0}
+.bento .b-hijau{background:linear-gradient(180deg,#EAF3FF,#fff 70%)}
+.bento .b-hangat .tag,.bento .lebar .tag{background:none;padding:0;margin-bottom:10px}
 @media(max-width:900px){.siapa{grid-template-columns:1fr}}
 
 /* Satu hari di klinik */
@@ -373,6 +411,105 @@ section.blok{padding:96px 0 0}
 .faq details[open] summary::after{content:"\2212"}
 .faq details p{margin:0;padding:0 18px 16px;color:var(--ink-muted)}
 @media(max-width:860px){.faq-wrap{grid-template-columns:1fr;gap:0}}
+
+/* Cara bayar dan FAQ: terbuka, satu kotak gelap sebagai ajakan */
+.harga{gap:56px;align-items:center}
+.harga .glass{background:none;border:0;box-shadow:none;padding:0}
+.harga h3{font-size:30px;line-height:38px;letter-spacing:-.6px}
+.harga .cek{margin-top:22px}
+.harga .cek li{margin:0;padding:15px 0;border-top:1px solid #DCE5F2;align-items:flex-start}
+.harga .cek li:last-child{border-bottom:1px solid #DCE5F2}
+.harga .cek svg{margin-top:2px}
+.ajak{background:#0F1B2E;border:0;color:#fff;box-shadow:0 30px 60px rgba(15,27,46,.25)}
+.ajak::before,.ajak::after{display:none}
+.ajak::after{display:none}
+.ajak p{color:#B7C6DC}
+.ajak .pop{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.ajak .btn-primary{background:#fff;color:#0F1B2E;box-shadow:none}
+.ajak .btn-primary:hover{background:var(--primary-tint)}
+.faq details{background:none;border:0;border-top:1px solid #DCE5F2;border-radius:0;margin:0}
+.faq details:last-child{border-bottom:1px solid #DCE5F2}
+.faq details[open]{background:none;box-shadow:none}
+.faq summary{padding:20px 0;font-size:16px}
+.faq details p{padding:0 32px 20px 0}
+.faq summary::after{width:28px;height:28px;flex:none;border-radius:50%;background:var(--primary-tint);display:grid;place-items:center;font-size:16px;color:var(--primary-ink)}
+@media(max-width:860px){.harga{gap:28px}}
+
+/* Rombak daftar tunggu: seksi AI konkret, pita angka gelap, keamanan terbuka */
+#v-landing .kepala .label-sedia{display:none}
+.hr-langit[data-waktu]{background:linear-gradient(170deg,#BFE0FF,#DCEEFF 50%,#F3F9FF)}
+.hr-langit::before,.hr-waktu{display:none}
+.hr-langit{padding:48px 28px}
+.hr-list .jam{font-size:13px;font-weight:700;color:var(--ink-muted)}
+.pita-angka{position:relative;padding:96px 0;margin:48px 0;color:#fff;isolation:isolate}
+.pita-angka::before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:radial-gradient(700px 320px at 12% 0%,rgba(47,168,245,.28),transparent 70%),#0F1B2E;z-index:-1}
+.pita-angka h2{font-size:40px;line-height:48px;font-weight:800;letter-spacing:-1px;max-width:760px}
+.pita-angka p{color:#B7C6DC;max-width:620px;margin:16px 0 0;font-size:16px;line-height:26px}
+.pita-angka dl{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin:56px 0 0}
+.pita-angka dl div{border-top:1px solid rgba(255,255,255,.2);padding-top:20px}
+.pita-angka dt{font-family:var(--mono);font-size:88px;line-height:1;font-weight:500;color:#9CD2FF;letter-spacing:-.04em}
+.pita-angka dd{margin:14px 0 0;color:#D6E2F3;font-size:15px}
+@media(max-width:700px){.pita-angka{padding:56px 0}.pita-angka h2{font-size:28px;line-height:36px}.pita-angka dl{grid-template-columns:1fr;gap:20px;margin-top:36px}.pita-angka dt{font-size:56px}}
+.aman-wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.aman-wrap h2{font-size:40px;line-height:48px;font-weight:800;letter-spacing:-1px}
+.aman-wrap .aman{margin:0}
+.aman-wrap .aman li{margin:0;padding:16px 0;border-top:1px solid #DCE5F2}
+.aman-wrap .aman li:last-child{border-bottom:1px solid #DCE5F2}
+@media(max-width:860px){.aman-wrap{grid-template-columns:1fr;gap:20px}.aman-wrap h2{font-size:30px;line-height:38px}}
+.siapa .gabung{margin-top:20px}
+
+/* Harga: gratis 1 bulan jadi nilai jual, dua skema setelahnya, langkah */
+.harga-atas{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:start}
+.harga-atas h2{font-size:44px;line-height:52px;font-weight:800;letter-spacing:-1.2px}
+.harga-atas h2 .besar{display:block;font-size:72px;line-height:1;letter-spacing:-.04em;color:var(--primary-ink);margin-bottom:10px}
+.harga-lead{font-size:17px;line-height:28px;color:var(--ink-muted);margin:18px 0 26px;max-width:52ch}
+.harga-atas .cek{list-style:none;padding:0;margin:12px 0 0}
+.harga-atas .cek li{display:flex;gap:10px;padding:13px 0;border-top:1px solid #DCE5F2;margin:0;font-size:15px}
+.harga-atas .cek li:last-child{border-bottom:1px solid #DCE5F2}
+.harga-atas .cek svg{width:20px;height:20px;flex:none;color:var(--primary);margin-top:1px}
+.harga-atas .pk-isi{margin:0;padding:0;border:0}
+.skema-judul{font-size:20px;line-height:28px;font-weight:800;margin:72px 0 18px}
+.skema{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.sk{background:#fff;border:1px solid #DCE5F2;border-radius:22px;padding:26px 28px}
+.sk-untuk{font-size:14px;font-weight:700;color:var(--ink-muted)}
+.sk b{display:block;font-size:32px;line-height:38px;font-weight:800;letter-spacing:-.8px;margin-top:8px}
+.sk p{margin:8px 0 0;color:var(--ink-muted);font-size:15px;line-height:24px}
+.skema-catatan{display:flex;gap:8px;align-items:center;margin:16px 0 0;font-size:14px;font-weight:600;color:var(--primary-ink)}
+.skema-catatan svg{width:18px;height:18px;flex:none}
+.langkah{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:lk}
+.langkah li{counter-increment:lk;border-top:2px solid #BFD8FA;padding-top:16px;font-size:15px;line-height:23px;color:var(--ink-muted)}
+.langkah li::before{content:counter(lk);display:block;font-family:var(--mono);font-size:13px;font-weight:500;color:var(--primary-ink);margin-bottom:6px}
+.langkah b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+@media(max-width:860px){.harga-atas{grid-template-columns:1fr;gap:32px}.harga-atas h2{font-size:30px;line-height:38px}.harga-atas h2 .besar{font-size:52px}.skema{grid-template-columns:1fr}.langkah{grid-template-columns:1fr 1fr}.skema-judul{margin-top:48px}}
+@media(max-width:480px){.langkah{grid-template-columns:1fr}}
+
+/* Langkah dan skema: lebih terbaca */
+.sk p{color:var(--ink);font-size:16px;line-height:25px}
+.skema-catatan{display:inline-flex;margin-top:18px;padding:10px 16px;border-radius:999px;background:var(--primary-tint);font-size:15px}
+.langkah{position:relative;gap:20px;background:#fff;border:1px solid #DCE5F2;border-radius:24px;padding:32px 28px}
+.langkah li{border-top:0;padding-top:0;position:relative;font-size:15px;line-height:24px;color:var(--ink)}
+.langkah li::before{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#fff;font-family:var(--sans);font-size:18px;font-weight:800;margin-bottom:16px;position:relative;z-index:1}
+.langkah li:not(:last-child)::after{content:"";position:absolute;top:22px;left:52px;right:-12px;border-top:2px dashed #BFD8FA}
+.langkah b{font-size:18px;line-height:26px;margin-bottom:6px}
+@media(max-width:860px){.langkah{grid-template-columns:1fr;gap:24px;padding:24px 20px}.langkah li{padding-left:60px;min-height:44px}.langkah li::before{position:absolute;left:0;top:0;margin:0}.langkah li:not(:last-child)::after{top:52px;bottom:-20px;left:21px;right:auto;border-top:0;border-left:2px dashed #BFD8FA}}
+
+
+/* Ritme halaman: tanpa pil label, judul kiri di beberapa seksi, pita langit di Alur */
+#v-landing .kepala .eyebrow{display:none}
+#v-landing .kepala h2{margin-top:0}
+#siapa .kepala,#harga .kepala,#h-unggul{text-align:left}
+#siapa .kepala,#harga .kepala,.blok:has(#h-unggul) .kepala{margin-left:0;max-width:none}
+#harga .kepala p{max-width:620px}
+#fitur{position:relative}
+#fitur::before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:linear-gradient(180deg,rgba(234,243,255,0),#EAF3FF 22%,#EAF3FF 78%,rgba(234,243,255,0));z-index:-1}
+.harga{gap:0 72px;align-items:start}
+.harga h3{font-size:24px;line-height:32px;min-height:64px}
+@media(max-width:860px){.harga h3{min-height:0;margin-top:12px}}
+.harga .cek li.aksi{border-bottom:0;padding-top:22px}
+.btn-gelap{background:#0F1B2E;color:#fff;border-color:#0F1B2E}
+.btn-gelap:hover{background:#1B2D4A}
+.harga .cek li:last-child{border-bottom:1px solid #DCE5F2}
+.harga .cek li.aksi:last-child{border-bottom:0}
 
 /* Formulir */
 .form-wrap{display:grid;grid-template-columns:.85fr 1.15fr;overflow:hidden;padding:0}
@@ -581,8 +718,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
   <div class="pita-pameran" id="pitaPameran" hidden>
     <div class="in">
       <span data-icon="hadiah"></span>
-      <p><b>Khusus pengunjung pameran:</b> masa coba 60 hari dan bantuan pemasangan gratis bila mengajukan demo sampai 30 November 2026.</p>
-      <button class="btn btn-sm btn-glass" data-go="ajukan">Ajukan sekarang</button>
+      <p><b>Terima kasih sudah mampir ke stan SEDIA.</b> SEDIA belum diluncurkan penuh. Gabung daftar tunggu untuk kabar paling awal.</p>
+      <button class="btn btn-sm btn-glass" data-go="ajukan">Gabung daftar tunggu</button>
     </div>
   </div>
 
@@ -597,6 +734,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
         <button class="btn btn-glass btn-lg" data-coba>Coba sekarang</button>
         <button class="btn btn-primary btn-lg" data-go="ajukan">Gabung daftar tunggu</button>
       </div>
+      <p class="note">SEDIA belum diluncurkan penuh. Pendaftar daftar tunggu mendapat kabar paling awal.</p>
 
       <div class="shot-wrap">
         <div class="float f1"><span class="ic ic-teal" data-icon="kilau"></span><div><span class="lbl">Dibantu AI</span><b>Usulan pesanan siap</b><small>6 obat, alasan di tiap baris</small></div></div>
@@ -651,21 +789,21 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
     <section class="blok" id="ai" aria-labelledby="h-hitung" data-hari>
       <div class="kepala">
         <span class="label-sedia"><span data-icon="kilau"></span>Dibantu AI</span>
-        <h2 id="h-hitung">Satu hari di klinik, dibantu AI.</h2>
-        <p>Yang biasanya dihitung manual, sudah disiapkan saat Anda butuh. Keputusan tetap di Anda.</p>
+        <h2 id="h-hitung">Yang dihitung SEDIA <span class="lembut">dari catatan klinik Anda</span></h2>
+        <p>Yang biasanya dihitung manual, sudah disiapkan. Keputusan tetap di Anda.</p>
       </div>
       <div class="hr-grid">
-        <div class="hr-list" role="tablist" aria-label="Satu hari di klinik">
-          <button type="button" role="tab"><span class="jam">07.30</span><b>Buka klinik</b><small>Usulan pesanan obat sudah siap</small></button>
-          <button type="button" role="tab"><span class="jam">09.00</span><b>Antrean</b><small>Jam padat diperkirakan sebelumnya</small></button>
-          <button type="button" role="tab"><span class="jam">13.00</span><b>Tutup kasir siang</b><small>Yang janggal ditandai untuk dicek</small></button>
-          <button type="button" role="tab"><span class="jam">16.00</span><b>Akhir bulan</b><small>Laporan tersusun, tinggal kirim</small></button>
+        <div class="hr-list" role="tablist" aria-label="Yang dihitung SEDIA">
+          <button type="button" role="tab"><span class="jam">Stok obat</span><b>Usulan pesanan</b><small>Jumlah dihitung dari pemakaian dan sisa stok</small></button>
+          <button type="button" role="tab"><span class="jam">Antrean</span><b>Perkiraan jam padat</b><small>Dari pola kunjungan 8 minggu terakhir</small></button>
+          <button type="button" role="tab"><span class="jam">Kas</span><b>Transaksi janggal</b><small>Selisih kas ditandai untuk dicek</small></button>
+          <button type="button" role="tab"><span class="jam">Laporan</span><b>Laporan bulanan</b><small>Tersusun dari catatan harian</small></button>
         </div>
         <div class="hr-langit" data-waktu="0">
           <span class="hr-waktu">Pagi · 07.30</span>
           <div class="hr-panggung" aria-live="polite">
             <div class="hr-hasil"><span class="hr-cat">Stok obat</span><b class="j">6 obat perlu dipesan</b><p>Usulan pesanan siap. Parasetamol 300 tablet: kasus demam diperkirakan naik di awal musim hujan.</p><div class="aksi"><span>Tinjau usulan</span><span>Ubah jumlah</span></div></div>
-            <div class="hr-hasil"><span class="hr-cat">Antrean</span><b class="j">Padat sampai 10.00</b><p>Sudah diperkirakan kemarin dari pola 8 minggu, jadi petugas pendaftaran ditambah.</p><div class="aksi"><span>Lihat perkiraan</span></div></div>
+            <div class="hr-hasil"><span class="hr-cat">Antrean</span><b class="j">Padat sampai 10.00</b><p>Diperkirakan dari pola kunjungan 8 minggu terakhir.</p><div class="aksi"><span>Lihat perkiraan</span></div></div>
             <div class="hr-hasil"><span class="hr-cat">Kas</span><b class="j">1 transaksi perlu dicek</b><p>Laci kurang Rp 25.000 dari catatan, setelah pembatalan pukul 11.40.</p><div class="aksi"><span>Lihat transaksi</span><span>Tandai sudah dicek</span></div></div>
             <div class="hr-hasil"><span class="hr-cat">Laporan</span><b class="j">Laporan Oktober siap</b><p>412 kunjungan, penyakit terbanyak, pemakaian obat, dan kas. Tinggal periksa dan kirim ke yayasan.</p><div class="aksi"><span>Buka laporan</span><span>Kirim ke yayasan</span></div></div>
           </div>
@@ -674,6 +812,17 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
       </div>
       <p class="hr-jujur">Perkiraan AI hanya dipakai bila terbukti lebih tepat dari rata-rata biasa di klinik Anda.</p>
     </section>
+
+    <section class="pita-angka" aria-labelledby="h-uji">
+      <h2 id="h-uji">Diuji dengan data nyata UKK sebuah kampus di Jember</h2>
+      <p>Alur kerja dan perkiraan AI dicoba pada data kunjungan hampir satu tahun, tanpa identitas pasien.</p>
+      <dl>
+        <div><dt>47</dt><dd>minggu data kunjungan nyata</dd></div>
+        <div><dt>8</dt><dd>kelompok penyakit diperkirakan</dd></div>
+        <div><dt>3</dt><dd>jenis fasilitas didukung</dd></div>
+      </dl>
+    </section>
+
 
     <!-- Alur -->
     <section class="blok" id="fitur" aria-labelledby="h-alur">
@@ -693,43 +842,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
     </section>
 
     <!-- Kenapa SEDIA -->
-    <section class="blok" aria-labelledby="h-unggul">
-      <div class="kepala">
-        <span class="eyebrow"><span data-icon="jejak"></span>Kenapa SEDIA</span>
-        <h2 id="h-unggul">Bukan sekadar mencatat. <span class="lembut">Pemilik tahu obat dan uangnya ke mana.</span></h2>
-      </div>
-      <div class="bento">
-        <div class="glass tinggi">
-          <span class="tag" data-icon="jejak"></span>
-          <h3>Setiap obat dan rupiah ada jejaknya</h3>
-          <p>Tidak ada tombol hapus. Stok hanya berkurang lewat resep, retur, atau opname yang disetujui. Yang mengajukan tidak bisa menyetujui sendiri.</p>
-          <div class="jejak" aria-label="Contoh catatan aktivitas">
-            <div><b>Rina menyerahkan Amoksisilin 15 kapsul</b><small>08.41 · resep A-014 · batch ED terdekat</small></div>
-            <div><b>Dewi membatalkan antrean A-016</b><small>09.02 · alasan: pasien pulang</small></div>
-            <div><b>Bu Sari menyetujui selisih opname</b><small>10.15 · "kemasan rusak, sudah difoto"</small></div>
-          </div>
-        </div>
-        <div class="glass lebar">
-          <span class="tag" data-icon="rumah"></span>
-          <h3>Pas untuk fasilitas kecil</h3>
-          <p>Pilih jenis fasilitas saat pemasangan, menu dan aturan menyesuaikan. Satu perawat bisa melayani, memberi obat, dan mencatat stok dari HP.</p>
-          <div class="chips"><span class="chip">Klinik pratama</span><span class="chip">UKK sekolah, pesantren, kampus</span><span class="chip">Pos kesehatan perawat</span></div>
-        </div>
-        <div class="glass">
-          <span class="tag" data-icon="uang"></span>
-          <h3>Uang lembaga ikut beres</h3>
-          <p>Gratis untuk pasien karena dibiayai pondok atau kampus? Tetap tercatat rapi, dan rupiah bisa disembunyikan dari staf.</p>
-        </div>
-        <div class="glass">
-          <span class="tag" data-icon="hp"></span>
-          <h3>Pemilik cukup dari HP</h3>
-          <div class="hp" aria-label="Contoh persetujuan di HP">
-            <div class="pv-card"><span class="ic ic-teal" data-icon="kilau"></span><div><b>Usulan pesanan</b><small>24 obat · Rp 4,8 jt</small></div></div>
-            <div class="ok">Setujui</div>
-          </div>
-        </div>
-      </div>
-    </section>
+    
 
     <!-- Untuk siapa -->
     <section class="blok" id="siapa" aria-labelledby="h-siapa">
@@ -739,117 +852,101 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
       </div>
       <div class="siapa">
         <div class="glass"><span class="ikon" data-icon="stetoskop"></span><h3>Klinik pratama</h3><div class="orang">Dokter, apoteker, perawat, kasir, pemilik</div>
-          <ul><li><span data-icon="cek"></span>Kasir dengan banyak cara bayar dan penjamin</li><li><span data-icon="cek"></span>Resep dengan obat OOT yang diawasi</li><li><span data-icon="cek"></span>Persetujuan pesanan oleh pemilik</li></ul></div>
+          <ul><li><span data-icon="cek"></span>Kasir dengan banyak cara bayar dan penjamin</li><li><span data-icon="cek"></span>Resep dengan obat OOT yang diawasi</li><li><span data-icon="cek"></span>Persetujuan pesanan oleh pemilik</li></ul><button class="btn btn-ghost gabung" data-jenis="Klinik pratama">Gabung sebagai klinik</button></div>
         <div class="glass"><span class="ikon" data-icon="sekolah"></span><h3>UKK sekolah, pesantren, kampus</h3><div class="orang">Perawat, dokter jaga, admin lembaga</div>
-          <ul><li><span data-icon="cek"></span>Data santri atau mahasiswa diimpor dari Excel</li><li><span data-icon="cek"></span>Gratis untuk pasien, tagihan ke lembaga</li><li><span data-icon="cek"></span>LPJ bulanan untuk yayasan</li></ul></div>
+          <ul><li><span data-icon="cek"></span>Data santri atau mahasiswa diimpor dari Excel</li><li><span data-icon="cek"></span>Gratis untuk pasien, tagihan ke lembaga</li><li><span data-icon="cek"></span>LPJ bulanan untuk yayasan</li></ul><button class="btn btn-ghost gabung" data-jenis="UKK sekolah, pesantren, atau kampus">Gabung sebagai lembaga</button></div>
         <div class="glass"><span class="ikon" data-icon="perawat"></span><h3>Pos kesehatan perawat</h3><div class="orang">Satu perawat dan admin lembaga</div>
-          <ul><li><span data-icon="cek"></span>Satu layar untuk keluhan, tanda vital, dan obat</li><li><span data-icon="cek"></span>Hanya obat yang boleh tanpa dokter</li><li><span data-icon="cek"></span>Pesanan disetujui admin lembaga</li></ul></div>
+          <ul><li><span data-icon="cek"></span>Satu layar untuk keluhan, tanda vital, dan obat</li><li><span data-icon="cek"></span>Hanya obat yang boleh tanpa dokter</li><li><span data-icon="cek"></span>Pesanan disetujui admin lembaga</li></ul><button class="btn btn-ghost gabung" data-jenis="Pos kesehatan perawat">Gabung sebagai pos kesehatan</button></div>
       </div>
     </section>
 
     <!-- Diuji + aman -->
     <section class="blok" id="aman" aria-labelledby="h-aman">
-      <div class="dua">
-        <div class="glass">
-          <span class="eyebrow"><span data-icon="laporan"></span>Sudah diuji</span>
-          <h3>Dibangun bersama UKK sebuah kampus di Jember</h3>
-          <p class="muted" style="margin:8px 0 0">Alur kerja dan perkiraan AI diuji dengan data kunjungan nyata hampir satu tahun, tanpa identitas pasien.</p>
-          <div class="stat-pil">
-            <div><b>47</b><span>minggu data kunjungan nyata</span></div>
-            <div><b>8</b><span>kelompok penyakit diperkirakan</span></div>
-            <div><b>3</b><span>jenis fasilitas didukung</span></div>
-          </div>
-        </div>
-        <div class="glass">
-          <span class="eyebrow"><span data-icon="gembok"></span>Keamanan data</span>
-          <h3 id="h-aman">Data pasien tetap milik klinik</h3>
-          <ul class="aman">
-            <li><span data-icon="gembok"></span><span>Tim SEDIA tidak bisa membuka rekam medis. Hanya bila pemilik memberi izin berbatas waktu, dan izin bisa dicabut kapan saja.</span></li>
-            <li><span data-icon="mata"></span><span>Setiap pembukaan rekam medis tercatat: siapa dan kapan.</span></li>
-            <li><span data-icon="jejak"></span><span>Data tiap klinik terpisah. Klinik lain tidak bisa melihat data Anda.</span></li>
-            <li><span data-icon="kilau"></span><span>AI tidak pernah menerima identitas pasien.</span></li>
-          </ul>
-        </div>
+      <div class="aman-wrap">
+        <h2 id="h-aman">Data pasien tetap milik klinik</h2>
+        <ul class="aman">
+          <li><span data-icon="gembok"></span><span>Tim SEDIA tidak bisa membuka rekam medis. Hanya bila pemilik memberi izin berbatas waktu, dan izin bisa dicabut kapan saja.</span></li>
+          <li><span data-icon="mata"></span><span>Setiap pembukaan rekam medis tercatat: siapa dan kapan.</span></li>
+          <li><span data-icon="jejak"></span><span>Tidak ada tombol hapus. Setiap obat dan rupiah ada jejaknya, dan yang mengajukan tidak bisa menyetujui sendiri.</span></li>
+          <li><span data-icon="rumah"></span><span>Data tiap klinik terpisah. Klinik lain tidak bisa melihat data Anda.</span></li>
+          <li><span data-icon="kilau"></span><span>AI tidak pernah menerima identitas pasien.</span></li>
+        </ul>
       </div>
     </section>
 
     <!-- Harga -->
     <section class="blok" id="harga" aria-labelledby="h-harga">
-      <div class="kepala">
-        <span class="eyebrow"><span data-icon="uang"></span>Cara bayar</span>
-        <h2 id="h-harga">Bayar sesuai <span class="lembut">jumlah kunjungan</span></h2>
-        <p>Klinik membayar sesuai jumlah kunjungan pasien yang dilayani. Pasien tidak dikenai biaya apa pun.</p>
-      </div>
-      <div class="harga">
-        <div class="glass">
-          <h3>Semua yang dibutuhkan klinik, satu cara bayar</h3>
+      <div class="harga-atas">
+        <div>
+          <h2 id="h-harga"><span class="besar">Gratis 1 bulan</span> untuk semua fasilitas.</h2>
+          <p class="harga-lead">Klinik, pesantren, sekolah, dan kampus memakai SEDIA di tempatnya sendiri selama sebulan, disesuaikan dengan kebiasaan di lapangan. Setelah itu, Anda bebas memilih lanjut atau tidak.</p>
+          <button class="btn btn-primary btn-lg" data-go="ajukan">Gabung daftar tunggu</button>
+        </div>
+        <div>
+          <div class="pk-isi">Sudah termasuk</div>
           <ul class="cek">
-            <li><span data-icon="cek"></span><span>Ada batas maksimal per bulan, jadi tagihan tidak membengkak saat ramai.</span></li>
-            <li><span data-icon="cek"></span><span>Tanpa biaya per pengguna: semua staf boleh memakai.</span></li>
-            <li><span data-icon="cek"></span><span>AI inti sudah termasuk: usulan pesanan, peringatan ED, dan Temuan.</span></li>
-            <li><span data-icon="cek"></span><span>Tanya laporan memakai koin AI, dengan jatah gratis setiap bulan.</span></li>
-            <li><span data-icon="cek"></span><span>Ada masa coba sebelum berlangganan.</span></li>
+            <li><span data-icon="cek"></span><span>Semua fitur: rekomendasi AI, laporan, stok, kasir, dan lainnya</span></li>
+            <li><span data-icon="cek"></span><span>Tanpa biaya set up</span></li>
+            <li><span data-icon="cek"></span><span>Tanpa biaya per pengguna, semua staf boleh memakai</span></li>
+            <li><span data-icon="cek"></span><span>Jadwal tagihan bisa diatur sesuai kebutuhan Anda</span></li>
           </ul>
         </div>
-        <div class="ajak">
-          <span class="pop">Disesuaikan untuk klinik Anda</span>
-          <b class="j">Berapa untuk klinik Anda?</b>
-          <p>Harga menyesuaikan jumlah kunjungan per bulan. Tim SEDIA menghitungkannya bersama Anda.</p>
-          <button class="btn btn-primary btn-lg" style="width:100%" data-go="ajukan">Konsultasikan harga</button>
+      </div>
+
+      <h3 class="skema-judul">Setelah uji coba, pilih yang sesuai fasilitas Anda</h3>
+      <div class="skema">
+        <div class="sk">
+          <div class="sk-untuk">Klinik pratama dan pos kesehatan</div>
+          <b>Pay as you go</b>
+          <p>Bayar per transaksi pasien. Tidak ada transaksi, tidak ada tagihan.</p>
+        </div>
+        <div class="sk">
+          <div class="sk-untuk">Pesantren, sekolah, dan kampus</div>
+          <b>Langganan</b>
+          <p>Biaya berkala, dibahas bersama tim SEDIA sesuai kebutuhan lembaga.</p>
         </div>
       </div>
+      <p class="skema-catatan"><span data-icon="info"></span>Harga diumumkan saat peluncuran. Pendaftar daftar tunggu tahu lebih dulu.</p>
+
+      <h3 class="skema-judul">Langkahnya</h3>
+      <ol class="langkah">
+        <li><b>Gabung daftar tunggu</b><span>Isi formulir singkat di bawah.</span></li>
+        <li><b>Dikabari saat peluncuran</b><span>Lewat WhatsApp, termasuk harganya.</span></li>
+        <li><b>Uji coba gratis 1 bulan</b><span>Dipakai di fasilitas Anda, disesuaikan di lapangan.</span></li>
+        <li><b>Pilih lanjut atau tidak</b><span>Bebas. Data tetap milik Anda.</span></li>
+      </ol>
     </section>
 
     <!-- Tanya jawab -->
-    <section class="blok faq" id="tanya" aria-labelledby="h-tanya">
-      <div class="faq-wrap">
-        <div class="kepala kiri">
-          <span class="eyebrow"><span data-icon="pesan"></span>Tanya jawab</span>
-          <h2 id="h-tanya">Yang sering ditanyakan</h2>
-          <p>Ada pertanyaan lain? Ajukan demo, tim SEDIA menjawab lewat WhatsApp.</p>
-        </div>
-        <div>
-          <details><summary>Apakah pasien yang membayar biaya SEDIA?</summary><p>Tidak. Yang membayar klinik atau lembaga, sesuai jumlah kunjungan yang dilayani di SEDIA. Pasien tidak melihat dan tidak dikenai biaya SEDIA.</p></details>
-          <details><summary>Apakah AI-nya bisa salah?</summary><p>Bisa, dan SEDIA mengatakannya. Setiap saran menampilkan alasan dan dasar hitungnya. Tidak ada yang dipesan atau diganti otomatis; keputusan tetap di tangan Anda.</p></details>
-          <details><summary>Bisakah data lama dari Excel dipindahkan?</summary><p>Bisa. Saat pemasangan, tim SEDIA membantu memindahkan daftar pasien, santri atau mahasiswa, daftar obat, dan riwayat kunjungan dari Excel. Riwayat ini juga membuat perkiraan AI lebih cepat tepat.</p></details>
-          <details><summary>Perlu komputer atau server khusus?</summary><p>Tidak. Cukup peramban di laptop, tablet, atau HP yang tersambung internet.</p></details>
-          <details><summary>Kalau internet mati, pelayanan berhenti?</summary><p>Tidak. Pelayanan tetap jalan dengan mode catat darurat, lalu tersimpan ke SEDIA begitu internet kembali.</p></details>
-          <details><summary>Bagaimana kalau berhenti berlangganan?</summary><p>Data tetap milik klinik. Seluruh data bisa diunduh kapan saja, termasuk saat berhenti.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <!-- Formulir -->
     <section class="blok" id="ajukan" aria-labelledby="h-ajukan">
       <div class="glass form-wrap">
         <div class="form-side">
-          <span class="eyebrow"><span data-icon="hadiah"></span>Demo untuk klinik Anda</span>
-          <h2 id="h-ajukan">Ajukan demo untuk klinik Anda</h2>
+          <h2 id="h-ajukan">Gabung daftar tunggu</h2>
           <ul>
-            <li><span data-icon="cek"></span><span>Demo memakai data klinik Anda sendiri</span></li>
-            <li><span data-icon="cek"></span><span>Dibantu memindahkan data dari Excel</span></li>
-            <li><span data-icon="cek"></span><span>Harga dihitung sesuai jumlah kunjungan Anda</span></li>
+            <li><span data-icon="cek"></span><span>Kabar paling awal saat SEDIA diluncurkan penuh, termasuk harganya</span></li>
+            <li><span data-icon="cek"></span><span>Sambil menunggu, klinik contoh bisa dicoba kapan saja</span></li>
+            <li><span data-icon="cek"></span><span>Uji coba gratis 1 bulan, setelah itu bebas lanjut atau tidak</span></li>
           </ul>
-          <div class="next"><b>Setelah Anda mengajukan</b><br>Tim SEDIA menghubungi lewat WhatsApp dalam 1 hari kerja untuk menjadwalkan demo.</div>
+          <div class="next"><b>Setelah mendaftar</b><br>Kabar peluncuran dikirim lewat WhatsApp ke nomor Anda.</div>
         </div>
         <div class="form-main">
           <form id="formAjukan" novalidate>
             <div class="stan-note" id="stanNote">Mode tablet stan: diisi oleh penjaga stan bersama pengunjung. Setelah terkirim, formulir kosong lagi untuk pengunjung berikutnya.</div>
             <div class="grid2">
               <div class="field" data-f="nama"><label for="fNama">Nama Anda</label><input id="fNama" name="nama" autocomplete="name"><div class="err">Isi nama Anda.</div></div>
+              <div class="field" data-f="fasilitas"><label for="fFas">Nama klinik</label><input id="fFas" name="fasilitas" autocomplete="organization" placeholder="Misalnya UKK Pondok Al-Hikmah"><div class="err">Isi nama klinik atau lembaga.</div></div>
+            </div>
+            <div class="grid2">
+              <div class="field" data-f="jenis"><label for="fJenis">Jenis klinik</label>
+                <select id="fJenis" name="jenis"><option value="">Pilih</option><option>Klinik pratama</option><option>UKK sekolah, pesantren, atau kampus</option><option>Pos kesehatan perawat</option><option>Lainnya</option></select>
+                <div class="err">Pilih jenis klinik.</div></div>
               <div class="field" data-f="wa"><label for="fWa">Nomor WhatsApp</label><input id="fWa" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890"><div class="err">Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.</div></div>
             </div>
-            <div class="field" data-f="fasilitas"><label for="fFas">Nama klinik atau lembaga</label><input id="fFas" name="fasilitas" placeholder="Misalnya UKK Pondok Al-Hikmah"><div class="err">Isi nama klinik atau lembaga.</div></div>
             <div class="grid2">
-              <div class="field" data-f="jenis"><label for="fJenis">Jenis fasilitas</label>
-                <select id="fJenis" name="jenis"><option value="">Pilih</option><option>Klinik pratama</option><option>UKK sekolah, pesantren, atau kampus</option><option>Pos kesehatan perawat</option><option>Lainnya</option></select>
-                <div class="err">Pilih jenis fasilitas.</div></div>
-              <div class="field" data-f="kunjungan"><label for="fKunj">Kunjungan pasien per bulan</label>
-                <select id="fKunj" name="kunjungan"><option value="">Pilih</option><option>Kurang dari 100</option><option>100–300</option><option>300–1.000</option><option>Lebih dari 1.000</option><option>Belum tahu</option></select>
-                <div class="err">Pilih perkiraan. Boleh "Belum tahu".</div></div>
+              <div class="field" data-f="kota"><label for="fKota">Kota</label><input id="fKota" name="kota" autocomplete="address-level2" placeholder="Misalnya Jember"><div class="err">Isi kota klinik Anda.</div></div>
             </div>
-            <label class="izin" id="izinBox"><input type="checkbox" id="fIzin"><span>Saya bersedia dihubungi tim SEDIA lewat WhatsApp tentang demo dan penawaran. Data saya tidak dibagikan ke pihak lain.</span></label>
-            <button class="btn btn-primary btn-lg" type="submit" style="width:100%">Ajukan demo</button>
+            <label class="izin" id="izinBox"><input type="checkbox" id="fIzin"><span>Saya bersedia dihubungi tim SEDIA lewat WhatsApp tentang peluncuran dan penawaran. Data saya tidak dibagikan ke pihak lain.</span></label>
+            <button class="btn btn-primary btn-lg" type="submit" style="width:100%">Gabung daftar tunggu</button>
             <p class="kecil" style="margin:10px 0 0">Belum siap? <button type="button" data-coba style="background:none;border:0;padding:0;color:var(--primary-ink);font-weight:700;text-decoration:underline;cursor:pointer">Coba klinik contoh dulu</button>, tanpa daftar.</p>
           </form>
           <div class="sukses" id="sukses" hidden>
@@ -858,21 +955,35 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
             <p class="muted" id="suksesIsi"></p>
             <div class="acts">
               <button class="btn btn-primary" data-coba>Coba klinik contoh sambil menunggu</button>
-              <button class="btn btn-glass" id="ajukanLagi">Ajukan untuk fasilitas lain</button>
+              <button class="btn btn-glass" id="ajukanLagi">Daftarkan fasilitas lain</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="akhir" aria-labelledby="h-akhir">
-      <h2 id="h-akhir">Biarkan SEDIA ikut menghitung. <span style="color:var(--primary-ink)">Anda fokus melayani.</span></h2>
-      <p>Coba klinik contoh sekarang, atau ajukan demo dengan data klinik Anda sendiri.</p>
-      <div class="cta">
-        <button class="btn btn-primary btn-lg" data-coba><span data-icon="main"></span>Coba sekarang</button>
-        <button class="btn btn-glass btn-lg" data-go="ajukan">Ajukan demo</button>
+    <section class="blok faq" id="tanya" aria-labelledby="h-tanya">
+      <div class="faq-wrap">
+        <div class="kepala kiri">
+          <span class="eyebrow"><span data-icon="pesan"></span>Tanya jawab</span>
+          <h2 id="h-tanya">Yang sering ditanyakan</h2>
+          <p>Ada pertanyaan lain? Ajukan demo, tim SEDIA menjawab lewat WhatsApp.</p>
+        </div>
+        <div>
+          <details><summary>Setelah uji coba 1 bulan, apakah otomatis berlangganan?</summary><p>Tidak. Setelah sebulan, Anda bebas memilih lanjut atau tidak. Kalau lanjut, jadwal tagihan bisa diatur sesuai kebutuhan Anda.</p></details>
+          <details><summary>Apakah AI-nya bisa salah?</summary><p>Bisa, dan SEDIA mengatakannya. Setiap saran menampilkan alasan dan dasar hitungnya. Tidak ada yang dipesan atau diganti otomatis; keputusan tetap di tangan Anda.</p></details>
+          <details><summary>Bisakah data lama dari Excel dipindahkan?</summary><p>Bisa. Daftar pasien, santri atau mahasiswa, daftar obat, dan riwayat kunjungan bisa diimpor dari Excel. Riwayat ini juga membuat perkiraan AI lebih cepat tepat.</p></details>
+          <details><summary>Perlu komputer atau server khusus?</summary><p>Tidak. Cukup peramban di laptop, tablet, atau HP yang tersambung internet.</p></details>
+          <details><summary>Kalau internet mati, pelayanan berhenti?</summary><p>Tidak. Pelayanan tetap jalan dengan mode catat darurat, lalu tersimpan ke SEDIA begitu internet kembali.</p></details>
+          <details><summary>Bagaimana kalau berhenti berlangganan?</summary><p>Data tetap milik klinik. Seluruh data bisa diunduh kapan saja, termasuk saat berhenti.</p></details>
+        </div>
       </div>
     </section>
+
+    <!-- Formulir -->
+    
+
+    
   </main>
 
   <footer>
@@ -1205,20 +1316,21 @@ const waSah=d=>/^08\d{8,11}$/.test(d);
 const form=document.getElementById('formAjukan');
 form.addEventListener('submit',e=>{
   e.preventDefault();
-  const v={nama:fNama.value.trim(),wa:normWa(fWa.value),fasilitas:fFas.value.trim(),jenis:fJenis.value,kunjungan:fKunj.value,izin:fIzin.checked};
-  const salah={nama:!v.nama,wa:!waSah(v.wa),fasilitas:!v.fasilitas,jenis:!v.jenis,kunjungan:!v.kunjungan};
+  const v={nama:fNama.value.trim(),fasilitas:fFas.value.trim(),jenis:fJenis.value,wa:normWa(fWa.value),kota:fKota.value.trim(),izin:fIzin.checked};
+  const salah={nama:!v.nama,fasilitas:!v.fasilitas,jenis:!v.jenis,wa:!waSah(v.wa),kota:!v.kota};
   let pertama=null;
   Object.entries(salah).forEach(([k,bad])=>{const f=form.querySelector(`[data-f="${k}"]`);f.classList.toggle('invalid',bad);const inp=f.querySelector('input,select');inp.setAttribute('aria-invalid',bad);if(bad&&!pertama)pertama=inp});
   izinBox.classList.toggle('invalid',!v.izin);
   if(pertama){pertama.focus();return}
   if(!v.izin){toast('Centang persetujuan dihubungi agar tim SEDIA boleh menghubungi Anda.');fIzin.focus();return}
   const jalur=KONTEKS.stan?'stan':(SS.get('sedia-landing-jalur','landing'));
-  const id=catat({t:Date.now(),jenis:'ajukan',sumber:KONTEKS.sumber,vid:KONTEKS.stan?pengunjungBaru():vidSaatIni(),jalur,nama:v.nama,wa:v.wa,fasilitas:v.fasilitas,jenisFasilitas:v.jenis,kunjungan:v.kunjungan,statusAwal:'Baru'});
+  const id=catat({t:Date.now(),jenis:'ajukan',sumber:KONTEKS.sumber,vid:KONTEKS.stan?pengunjungBaru():vidSaatIni(),jalur,nama:v.nama,wa:v.wa,fasilitas:v.fasilitas,jenisFasilitas:v.jenis,kota:v.kota,kunjungan:'',jalurDaftar:'daftar_tunggu',statusAwal:'Baru'});
   if(KONTEKS.stan){form.reset();toast('Mockup: pengajuan '+v.nama+' tersimpan dan muncul di Pelacak. Formulir siap untuk pengunjung berikutnya.',()=>batalkanCatatan(id));fNama.focus();return}
   form.hidden=true;const s=document.getElementById('sukses');s.hidden=false;
   suksesJudul.textContent='Terima kasih, '+v.nama+'.';
-  suksesIsi.textContent='Pengajuan untuk '+v.fasilitas+' sudah kami terima. Tim SEDIA akan menghubungi '+v.wa.replace(/(\d{4})(\d{4})(\d+)/,'$1 $2 $3')+' lewat WhatsApp dalam 1 hari kerja.';
-  toast('Mockup: pengajuan tersimpan di peramban ini dan muncul di Pelacak.',()=>{batalkanCatatan(id);s.hidden=true;form.hidden=false});
+  suksesJudul.textContent='Terima kasih, '+v.nama+'. Anda sudah masuk daftar tunggu.';
+  suksesIsi.textContent='Kabar peluncuran SEDIA akan dikirim lebih dulu ke '+v.wa.replace(/(\d{4})(\d{4})(\d+)/,'$1 $2 $3')+' lewat WhatsApp.';
+  toast('Mockup: pendaftaran tersimpan di peramban ini dan muncul di Pelacak.',()=>{batalkanCatatan(id);s.hidden=true;form.hidden=false});
 });
 ['input','change'].forEach(ev=>form.addEventListener(ev,e=>{const f=e.target.closest('.field');if(f&&f.classList.contains('invalid')){f.classList.remove('invalid');e.target.removeAttribute('aria-invalid')}if(e.target===fIzin)izinBox.classList.remove('invalid')}));
 document.getElementById('ajukanLagi').onclick=()=>{form.reset();form.hidden=false;document.getElementById('sukses').hidden=true;fNama.focus()};
@@ -1348,7 +1460,7 @@ tampilkan();
 
 /* ---------- Satu hari di klinik: berganti otomatis tiap 5 detik, berhenti bila dipilih sendiri ---------- */
 (()=>{
-  const JEDA_MS=5000, NAMA_WAKTU=['Pagi · 07.30','Pagi · 09.00','Siang · 13.00','Sore · 16.00'];
+  const JEDA_MS=5000, NAMA_WAKTU=['Stok obat','Antrean','Kas','Laporan'];
   const root=document.querySelector('[data-hari]'); if(!root)return;
   const tab=[...root.querySelectorAll('[role=tab]')], kartu=[...root.querySelectorAll('.hr-hasil')];
   const langit=root.querySelector('.hr-langit'), label=root.querySelector('.hr-waktu'), bar=root.querySelector('.hr-progres i');
@@ -1364,6 +1476,17 @@ tampilkan();
   setInterval(()=>{if(jalan&&terlihat)pilih((ke+1)%tab.length)},JEDA_MS);
   pilih(0);
 })();
+</script>
+<script>
+(function(){const g=document.querySelector('.bt-grid');if(!g)return;
+const nama={'bt-antre':'Antrean','bt-periksa':'Pemeriksaan','bt-resep':'Resep','bt-kasir':'Kasir','bt-stok':'Stok','bt-uang':'Laporan'};
+const kartu=[...g.querySelectorAll('.bt-k')];const bar=document.createElement('div');bar.className='alur-tab';bar.setAttribute('role','tablist');
+function pilih(i){kartu.forEach((k,n)=>{k.classList.toggle('on',n===i);bar.children[n].setAttribute('aria-selected',n===i)})}
+kartu.forEach((k,i)=>{const c=[...k.classList].find(x=>nama[x]);const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=nama[c]||'Fitur';b.onclick=()=>pilih(i);bar.appendChild(b)});
+g.before(bar);pilih(0)})();
+</script>
+<script>
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jenis]');if(!b)return;fJenis.value=b.dataset.jenis;fJenis.closest('.field').classList.remove('invalid');gulirKe('ajukan');setTimeout(()=>fNama.focus({preventScroll:true}),400)});
 </script>
 </body>
 </html>

@@ -35,7 +35,7 @@ See `riset-landing.md` Tahap 1. All profiles are **[ASUMSI]** until tested with 
 | Konsultasikan harga | Contact sales |
 | Gabung daftar tunggu | Join waitlist, pre-order |
 | Apotek mitra, Segera hadir | Marketplace, coming soon |
-| Bayar sesuai jumlah kunjungan | Pay per use, per transaksi |
+| Pay as you go, bayar sesuai kunjungan pasien | per transaksi |
 | Pelacak, Kunjungan landing, Mencoba klinik contoh, Pengajuan demo | Analytics, traffic, leads, funnel, conversion rate |
 | Sumber | UTM, channel, referrer |
 | Baru · Dihubungi · Demo dijadwalkan · Masa coba · Berlangganan · Tidak lanjut | New, contacted, qualified, won, lost |
@@ -48,7 +48,7 @@ See `riset-landing.md` Tahap 1. All profiles are **[ASUMSI]** until tested with 
 | L2 try without a form | "Coba sekarang" → role picker → sample clinic | Hero, nav, form, final CTA | ≤ 2 taps |
 | L3 trust control of medicine and money | Bento "Kenapa SEDIA" with real rules (no delete, maker ≠ checker) | Kenapa SEDIA | Tester names one mechanism |
 | L4 fits a small facility | Facility strip + "Untuk siapa" cards | Untuk siapa | UKK tester finds it ≤ 20 s |
-| L5 price model | Per kunjungan, no minimum, no maximum, no per-user fee + "Konsultasikan harga" | Cara bayar | Tester explains model |
+| L5 price model | "Gratis 1 bulan untuk semua fasilitas" as the lead, then two schemes: klinik = Pay as you go (per transaksi pasien), lembaga = Langganan; "Harga diumumkan saat peluncuran"; 4 steps (daftar tunggu → dikabari → uji coba 1 bulan → pilih lanjut atau tidak) | Cara bayar | Tester explains model and what happens after the trial |
 | L10 pharmacy partner interest | "Apotek mitra — Segera hadir" diagram + "Daftarkan apotek Anda" | Apotek mitra | — |
 | L6 data safety | Four rules from §16.2, §16.8, §9.5, §14.0.6 | Keamanan data | Found ≤ 30 s |
 | L7 request demo | 5 fields + consent, success screen | Ajukan demo | ≤ 1 min |
@@ -61,7 +61,7 @@ See `riset-landing.md` Tahap 1. All profiles are **[ASUMSI]** until tested with 
 
 ### 5.1 Visitor from booth QR
 1. QR encodes `https://<domain>/?sumber=pameran-<acara>`. Landing loads; one **kunjungan** event is recorded for this visitor-day (§7.2).
-2. Because `sumber` starts with `pameran-`, the yellow offer strip shows: "Khusus pengunjung pameran: masa coba 60 hari dan bantuan pemasangan gratis bila mengajukan demo sampai {tanggal}." Offer text and end date come from settings (§8).
+2. Because `sumber` starts with `pameran-`, the yellow offer strip shows: "Khusus pengunjung pameran: bulan pertama bebas dipakai tanpa biaya set up bila mengajukan demo sampai {tanggal}." Offer text and end date come from settings (§8).
 3. Visitor reads the hero, scrolls, or presses **"Coba sekarang"**.
 
 ### 5.2 Coba sekarang
@@ -97,14 +97,14 @@ See `riset-landing.md` Tahap 1. All profiles are **[ASUMSI]** until tested with 
 ## 6. Page specs
 
 ### 6.1 Landing (`/`)
-Order: floating nav (≤4 links + 1 button) · slim exhibition strip (conditional) · hero "SIM klinik lengkap, dibantu AI." with app screen and ONE rotating AI notification (plain language, ~4 s, pausable) · one line "Untuk klinik pratama, UKK, dan pos kesehatan." · **Sehari di klinik bersama SEDIA** (sticky story 07.30 → akhir bulan; swipe cards on phone) · **Yang dibantu AI** (carousel of 3–4 abilities with disclaimer) · **Apotek mitra — Segera hadir** · Aman dan jujur (4 rules) · Cara bayar · Tanya jawab (≤5) · form + closing CTA · footer.
+Order (revised 28 Nov 2026, waitlist focus — one ask: "Gabung daftar tunggu"): floating nav · slim exhibition strip (conditional) · hero "SIM klinik lengkap, dibantu AI." + note "SEDIA belum diluncurkan penuh. Pendaftar daftar tunggu mendapat kabar paling awal." · **Yang dihitung SEDIA** (4 concrete abilities as tabs: Stok obat, Antrean, Kas, Laporan; no day/time storytelling) · dark full-width band "Diuji dengan data nyata" (47 / 8 / 3) · **Dari pasien datang sampai laporan bulanan** (tabs + one large app screen) · Untuk siapa (3 open columns, each with "Gabung sebagai …" that prefills Jenis fasilitas) · Data pasien tetap milik klinik (5 rules) · Cara bayar (lead "Gratis 1 bulan untuk semua fasilitas" + "Sudah termasuk" list; then "Setelah uji coba": Pay as you go for klinik, Langganan for lembaga; note "Harga diumumkan saat peluncuran. Pendaftar daftar tunggu tahu lebih dulu."; then 4 numbered steps) · waitlist form · Tanya jawab · footer. "Kenapa SEDIA" and the closing CTA section were removed (repeated the same message). No section labels above headings.
 
 **CTA mode (setting `mode_cta`, one source for every label):**
 | | `daftar_tunggu` | `coba_demo` |
 |---|---|---|
 | Primary (nav, hero, closing) | Gabung daftar tunggu | Coba sekarang |
 | Secondary link | Coba sekarang | Ajukan demo untuk klinik Anda |
-| Form | Nama Anda, Nomor WhatsApp, Jenis usaha (Klinik pratama / UKK sekolah, pesantren, atau kampus / Pos kesehatan perawat / Apotek / Lainnya), consent. Incentive: "Bebas biaya setup untuk yang bergabung di daftar tunggu." | 5-field demo form (§5.3) |
+| Form | In this order: "Nama Anda", "Nama klinik", "Jenis klinik" (Klinik pratama / UKK sekolah, pesantren, atau kampus / Pos kesehatan perawat / Lainnya), "Nomor WhatsApp", "Kota"; all required; consent. Reason to join: "kabar paling awal saat SEDIA diluncurkan penuh". No setup-fee incentive (setup is free for everyone). | 5-field demo form (§5.3) |
 | Success | "Terima kasih, {nama}. Anda sudah masuk daftar tunggu." + who contacts and when | §5.3 success |
 Waitlist entries are `prospek` rows with `jalur = daftar_tunggu` and count as Pengajuan.
 - Motion: only glanceable content auto-moves (hero notification, AI carousel); pause on hover/focus/touch; `prefers-reduced-motion` → static. Body text 18 px (17 px phone), no landing text < 14 px.
@@ -155,7 +155,7 @@ Prospects that never became tenants and were not contacted in 12 months are anon
 | Setting | Default |
 |---|---|
 | `mode_cta` (daftar_tunggu / coba_demo) | daftar_tunggu |
-| Exhibition offer text and end date | "masa coba 60 hari dan bantuan pemasangan gratis", 30 November 2026 **[ASUMSI]** |
+| Exhibition offer text and end date | "bulan pertama bebas dipakai tanpa biaya set up", 30 November 2026 **[ASUMSI]** |
 | Promised response time in success copy | 1 hari kerja |
 | Duplicate window | 30 days |
 | Sample tenant reset time | 02.00 |
@@ -185,7 +185,7 @@ Prospects that never became tenants and were not contacted in 12 months are anon
 
 - No form in front of "Coba sekarang".
 - No technical terms in UI (analytics, leads, funnel, conversion, AI-powered).
-- No rupiah price on the landing until Q69 is decided. The model has no minimum fee, no monthly cap (plafon) and no per-user fee; say exactly that.
+- No rupiah price on the landing until launch (Q69). Say "Harga diumumkan saat peluncuran". Pricing facts (decided 28 Nov 2026): every facility gets a free 1-month trial, adjusted on site; after it the customer freely chooses to continue or not (no auto-renew); klinik pays per transaksi pasien (pay as you go); pesantren, sekolah, kampus pay by subscription; billing schedule is adjustable; no setup fee; no per-user fee; all features included. No monthly cap (plafon) and no AI coin; do not mention either.
 - No pilot clinic name, partner logos, or testimonials without written permission.
 - No third-party analytics or ad pixels.
 - No phone numbers outside the operator console.
