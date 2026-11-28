@@ -6,6 +6,7 @@ const prod = process.env.NODE_ENV === "production";
 // API responses are JSON only, so they get a locked-down CSP here.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  output: "standalone", // image produksi kecil (web/Dockerfile)
   async headers() {
     const umum = [
       { key: "X-Frame-Options", value: "DENY" },

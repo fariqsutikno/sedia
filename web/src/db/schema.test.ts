@@ -5,6 +5,8 @@ import { DATABASE_URL_TEST } from "./env";
 const sql = postgres(DATABASE_URL_TEST, { onnotice: () => {} });
 afterAll(() => sql.end());
 
+/** Sisi operator (di luar klinik): tidak punya kolom jejak klinik. */
+const TANPA_KLINIK = new Set(["prospek"]);
 const JEJAK = ["id", "klinik_id", "created_at", "created_by", "updated_at", "updated_by", "version"];
 
 describe("skema inti", () => {
@@ -18,9 +20,9 @@ describe("skema inti", () => {
       "riwayat_kunjungan", "kalender_kejadian", "agg_kunjungan_mingguan", "agg_pemakaian_harian",
       "perkiraan", "backtest", "model_registry", "faktor_kelompok", "job_run", "diagnosa_sinonim",
       "anggaran_versi", "dana_masuk", "talangan", "lpj_bulanan", "pasien", "wali", "kunjungan", "antrean", "kunjungan_obat", "surat_kunjungan", "jejak_surat", "koreksi_kunjungan", "pengaturan", "pengaturan_versi", "opname", "opname_baris", "pengajuan_stok", "penandaan_pola", "penyakit", "penyakit_paket", "tindakan",
-      "berkas_belanja", "baris_belanja", "nota", "harga_beli", "pengaturan_uang", "barcode_obat",
+      "berkas_belanja", "baris_belanja", "nota", "harga_beli", "pengaturan_uang", "barcode_obat", "prospek",
     ].sort());
-    for (const [t, cols] of per) for (const c of JEJAK) expect(cols.has(c), `${t}.${c}`).toBe(true);
+    for (const [t, cols] of per) if (!TANPA_KLINIK.has(t)) for (const c of JEJAK) expect(cols.has(c), `${t}.${c}`).toBe(true);
   });
 
   it("diagnosa_sinonim_unik_dan_kolom_kunjungan_teks", async () => {

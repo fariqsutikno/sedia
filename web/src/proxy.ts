@@ -1,14 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { modeSedia } from "@/lib/modeSedia";
 
 // Must mirror NAMA_COOKIE_SESI in server/auth/sesi.ts (this file stays free of server imports); change both together.
 const COOKIE = process.env.NODE_ENV === "production" ? "__Host-sedia_sesi" : "sedia_sesi";
 
 // Pages only (API routes answer 401 JSON themselves). Presence check is optimistic; real validation is ambilSesi().
+// Mode landing (selalusedia.web.id) hanya melayani beranda landing, formulir daftar tunggu, dan logo; selain itu 404.
+const JALUR_LANDING = new Set(["/", "/api/v1/landing/prospek", "/logo-sedia.svg", "/logo-sedia-ikon.svg"]);
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (modeSedia() === "landing" && !JALUR_LANDING.has(pathname)) return new NextResponse(null, { status: 404 });
+  if (pathname.startsWith("/api/")) return NextResponse.next(); // API menjawab 401 sendiri; header-nya diatur next.config.ts
   // /cek/<nomor surat>: pemeriksa keaslian (QR di surat) tidak punya akun; halaman itu hanya menampilkan nama disamarkan dan tanggal terbit.
   // /masuk/* = tangkapan layar di panel halaman masuk (public/masuk); logo dipakai halaman masuk.
-  const publik = pathname === "/masuk" || pathname.startsWith("/masuk/") || pathname === "/logo-sedia.svg" || pathname.startsWith("/cek/");
+  const publik = modeSedia() === "landing" || pathname === "/masuk" || pathname.startsWith("/masuk/") || pathname === "/logo-sedia.svg" || pathname.startsWith("/cek/");
   if (!publik && !req.cookies.has(COOKIE)) return NextResponse.redirect(new URL("/masuk", req.url));
 
   // Per-request CSP nonce (docs/01-app/02-guides/content-security-policy.md). style-src keeps 'unsafe-inline':
@@ -31,4 +37,4 @@ export function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };

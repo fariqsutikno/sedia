@@ -12,3 +12,4 @@ export * from "./opname";
 export * from "./penandaan";
 export * from "./penyakit";
 export * from "./tindakan";
+export * from "./prospek";

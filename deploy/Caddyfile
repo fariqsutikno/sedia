@@ -1,0 +1,7 @@
+# HTTPS otomatis (Let's Encrypt). Port 80/443 satu-satunya yang terbuka ke luar.
+selalusedia.web.id {
+	reverse_proxy web-landing:3000
+}
+demo.selalusedia.web.id {
+	reverse_proxy web-demo:3000
+}

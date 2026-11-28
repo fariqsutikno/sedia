@@ -1,0 +1,80 @@
+# Produksi: landing (selalusedia.web.id) dan demo (demo.selalusedia.web.id) dari satu image, beda SEDIA_MODE dan database.
+x-web: &web
+  image: sedia-web:${TAG}
+  restart: unless-stopped
+  environment: &web-env
+    SEDIA_TRUST_PROXY: "1"
+    TZ: Asia/Jakarta
+
+x-migrasi: &migrasi
+  image: sedia-migrasi:${TAG}
+  restart: "no"
+  depends_on:
+    db: { condition: service_healthy }
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sedia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: sedia
+      TZ: Asia/Jakarta
+      PGTZ: Asia/Jakarta
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sedia"]
+      interval: 5s
+      retries: 10
+
+  migrasi-landing:
+    <<: *migrasi
+    environment:
+      DATABASE_URL: postgres://sedia:${POSTGRES_PASSWORD}@db:5432/sedia_landing
+  migrasi-demo:
+    <<: *migrasi
+    environment:
+      DATABASE_URL: postgres://sedia:${POSTGRES_PASSWORD}@db:5432/sedia_demo
+
+  web-landing:
+    <<: *web
+    environment:
+      <<: *web-env
+      SEDIA_MODE: landing
+      SEDIA_ORIGIN: https://selalusedia.web.id
+      DATABASE_URL: postgres://sedia:${POSTGRES_PASSWORD}@db:5432/sedia_landing
+    depends_on:
+      migrasi-landing: { condition: service_completed_successfully }
+
+  web-demo:
+    <<: *web
+    environment:
+      <<: *web-env
+      SEDIA_MODE: demo
+      SEDIA_ORIGIN: https://demo.selalusedia.web.id
+      DATABASE_URL: postgres://sedia:${POSTGRES_PASSWORD}@db:5432/sedia_demo
+      SEDIA_DEMO_LOGIN: "1"
+      SEDIA_DEMO_PASSWORD: ${SEDIA_DEMO_PASSWORD}
+    volumes:
+      - demo_data:/data
+    depends_on:
+      migrasi-demo: { condition: service_completed_successfully }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web-landing, web-demo]
+
+volumes:
+  pgdata:
+  demo_data:
+  caddy_data:

@@ -1,0 +1,41 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    paths: [web/**, deploy/**, .github/workflows/deploy.yml]
+  workflow_dispatch:
+
+concurrency: deploy
+
+env:
+  TAG: ${{ github.sha }}
+  SERVER: deploy@${{ secrets.DEPLOY_HOST }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bangun image
+        run: |
+          docker build --target web -t sedia-web:$TAG web
+          docker build --target migrasi -t sedia-migrasi:$TAG web
+
+      - name: Siapkan SSH
+        run: |
+          install -d -m 700 ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n' > ~/.ssh/config
+
+      - name: Kirim image dan berkas compose
+        run: |
+          docker save sedia-web:$TAG sedia-migrasi:$TAG | gzip | ssh $SERVER docker load
+          scp deploy/compose.yml deploy/Caddyfile deploy/init-db.sql $SERVER:/srv/sedia/
+
+      - name: Jalankan
+        run: |
+          ssh $SERVER "cd /srv/sedia && { grep -v '^TAG=' .env; echo TAG=$TAG; } > .env.baru && mv .env.baru .env \
+            && docker compose -f compose.yml up -d --remove-orphans && docker image prune -f"
