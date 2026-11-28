@@ -954,7 +954,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
         <div class="kepala kiri">
           <span class="eyebrow"><span data-icon="pesan"></span>Tanya jawab</span>
           <h2 id="h-tanya">Yang sering ditanyakan</h2>
-          <p>Ada pertanyaan lain? Ajukan demo, tim SEDIA menjawab lewat WhatsApp.</p>
+          <p>Ada pertanyaan lain? Gabung daftar tunggu, tim SEDIA menjawab lewat WhatsApp.</p>
         </div>
         <div>
           <details><summary>Setelah uji coba 1 bulan, apakah otomatis berlangganan?</summary><p>Tidak. Setelah sebulan, Anda bebas memilih lanjut atau tidak. Kalau lanjut, jadwal tagihan bisa diatur sesuai kebutuhan Anda.</p></details>
@@ -991,11 +991,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
     <div class="page-hero">
       <div>
         <h1>Pelacak landing page</h1>
-        <p>Hanya untuk tim SEDIA. Siapa yang mampir, mencoba, dan mengajukan demo.</p>
+        <p>Hanya untuk tim SEDIA. Siapa yang mampir, mencoba, dan gabung daftar tunggu.</p>
       </div>
       <button class="btn btn-white" id="segarkan"><span data-icon="segar"></span>Segarkan</button>
     </div>
-    <div class="simulasi"><span data-icon="info"></span><div><b>Simulasi.</b> Angka berasal dari data contoh 30 hari ditambah tindakan Anda di peramban ini (kunjungan, Coba sekarang, pengajuan). Belum tersambung ke server. Di versi asli halaman ini ada di konsol operator › Prospek.</div></div>
+    <div class="simulasi"><span data-icon="info"></span><div><b>Simulasi.</b> Angka berasal dari data contoh 30 hari ditambah tindakan Anda di peramban ini (kunjungan, Coba sekarang, pendaftar). Belum tersambung ke server. Di versi asli halaman ini ada di konsol operator › Prospek.</div></div>
 
     <div class="filter">
       <div class="seg" role="group" aria-label="Periode" id="segPeriode">
@@ -1011,7 +1011,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 
     <div class="grid-pel">
       <div class="card corong">
-        <h2 class="h-kecil">Dari kunjungan sampai pengajuan</h2>
+        <h2 class="h-kecil">Dari kunjungan sampai pendaftar</h2>
         <p class="ket">Pengunjung unik pada periode ini.</p>
         <div id="corong"></div>
       </div>
@@ -1032,7 +1032,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 
     <div class="card prospek-card">
       <div class="prospek-head">
-        <h2 class="h-kecil">Pengajuan terbaru</h2>
+        <h2 class="h-kecil">Pendaftar terbaru</h2>
         <span class="kecil" id="prospekInfo"></span>
       </div>
       <div class="tblwrap"><table class="tbl tbl-prospek" id="tblProspek"></table></div>
@@ -1047,7 +1047,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 
     <div class="card">
       <h2>Sebelum mulai</h2>
-      <p>Ini <b>contoh tampilan</b>, bukan situs asli. Tidak ada yang terkirim ke mana pun: pengajuan dan klik hanya tersimpan di peramban ini dan bisa dikosongkan lewat bilah gelap di atas. Tidak ada jawaban benar atau salah. Yang kami cari adalah bagian yang membingungkan.</p>
+      <p>Ini <b>contoh tampilan</b>, bukan situs asli. Tidak ada yang terkirim ke mana pun: pendaftar dan klik hanya tersimpan di peramban ini dan bisa dikosongkan lewat bilah gelap di atas. Tidak ada jawaban benar atau salah. Yang kami cari adalah bagian yang membingungkan.</p>
       <p>Mintalah penguji berpikir keras: ucapkan apa yang dicari, apa yang diharapkan sebelum mengetuk, dan apa yang dipikirkan sesudahnya.</p>
     </div>
 
@@ -1069,11 +1069,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
       <h3 style="margin-top:16px">Istilah</h3>
       <div class="istilah">
         <p><b>Coba sekarang</b>: masuk ke klinik contoh tanpa mengisi apa pun.</p>
-        <p><b>Ajukan demo</b>: meninggalkan kontak agar tim SEDIA menyiapkan demo dengan data klinik sendiri.</p>
+        <p><b>Gabung daftar tunggu</b>: meninggalkan kontak agar tim SEDIA mengabari lebih awal, termasuk harga.</p>
         <p><b>Klinik contoh</b>: klinik pura-pura dengan data tidak nyata.</p>
         <p><b>Kunjungan landing</b>: satu orang yang membuka halaman pada satu hari.</p>
         <p><b>Sumber</b>: dari mana pengunjung datang, misalnya QR pameran.</p>
-        <p><b>Pengajuan</b>: formulir Ajukan demo yang terkirim.</p>
+        <p><b>Pendaftar</b>: formulir daftar tunggu yang terkirim.</p>
       </div>
     </div>
 
@@ -1167,7 +1167,7 @@ function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.i
 const NAMA_DEPAN=['Siti','Ahmad','Dewi','Rizki','Nur','Hendra','Fitri','Agus','Lina','Bayu','Ratna','Fauzan','Indah','Yusuf','Maya','Dimas','Wulan','Arif','Nadia','Rahmat'];
 const NAMA_BLKG=['Rahayu','Hidayat','Kusuma','Pratama','Aisyah','Saputra','Lestari','Wibowo','Fadilah','Santoso','Maulana','Utami'];
 const FASILITAS=[['Klinik pratama','Klinik Pratama Sehat Bersama'],['Klinik pratama','Klinik Medika Utama'],['UKK sekolah, pesantren, atau kampus','UKK Pondok Darul Ulum'],['UKK sekolah, pesantren, atau kampus','UKK Universitas Nusantara'],['UKK sekolah, pesantren, atau kampus','UKK SMA Taruna Bakti'],['Pos kesehatan perawat','Poskestren Al-Falah'],['Klinik pratama','Klinik Keluarga Harapan'],['Pos kesehatan perawat','Pos Kesehatan Pondok Nurul Huda'],['UKK sekolah, pesantren, atau kampus','UKK Politeknik Jember Raya'],['Klinik pratama','Klinik Pratama Annisa'],['Lainnya','Klinik Perusahaan PT Tani Makmur']];
-const RENTANG=['Kurang dari 100','100–300','300–1.000','Lebih dari 1.000','Belum tahu'];
+const KOTA=['Jember','Malang','Surabaya','Kediri','Banyuwangi','Madiun','Probolinggo','Blitar'];
 const STATUS=['Baru','Dihubungi','Demo dijadwalkan','Masa coba','Berlangganan','Tidak lanjut'];
 const STATUS_WARNA={'Baru':'b-blue','Dihubungi':'b-yellow','Demo dijadwalkan':'b-teal','Masa coba':'b-teal','Berlangganan':'b-green','Tidak lanjut':'b-grey'};
 
@@ -1181,7 +1181,7 @@ function buatContoh(){
     ev.push({id:'c-p'+n,t,jenis:'ajukan',sumber,vid,jalur,contoh:true,
       nama:NAMA_DEPAN[Math.floor(r()*NAMA_DEPAN.length)]+' '+NAMA_BLKG[Math.floor(r()*NAMA_BLKG.length)],
       wa:'08'+(11+Math.floor(r()*88))+String(Math.floor(r()*1e8)).padStart(8,'0'),
-      fasilitas:f[1],jenisFasilitas:f[0],kunjungan:RENTANG[Math.floor(r()*RENTANG.length)],statusAwal:status});
+      fasilitas:f[1],jenisFasilitas:f[0],kota:KOTA[Math.floor(r()*KOTA.length)],statusAwal:status});
   }
   for(let d=29;d>=0;d--){
     const base=awalHari(now)-d*HARI_MS, adaPameran=d<=2;
@@ -1281,7 +1281,7 @@ function masukDemo(kode){
   const d=document.getElementById('demoApp');d.hidden=false;
   document.getElementById('dlgCobaJudul').textContent='Klinik Sehat Contoh';
   d.innerHTML=`<div class="demo-app"><div class="pv-top"><span class="dot"></span>Hari ini<span class="muted" style="margin-left:auto;font-weight:500;font-size:12px">${p.nama} · ${p.peran}</span></div>
-    <div class="pita-contoh"><span>Mode data contoh · data ini tidak nyata</span><button data-pita>Mau lihat dengan data klinik Anda? Ajukan demo</button></div>
+    <div class="pita-contoh"><span>Mode data contoh · data ini tidak nyata</span><button data-pita>Mau lihat dengan data klinik Anda? Gabung daftar tunggu</button></div>
     <div class="pv-body">${p.isi.map(i=>`<div class="pv-card"><span class="ic ic-${i[0]}" data-icon="${i[1]}"></span><div><b>${i[2]}</b><small>${i[3]}</small></div></div>`).join('')}</div></div>
     <p class="kecil" style="margin:12px 0 0">Mockup: di versi asli, tombol ini membuka aplikasi SEDIA sungguhan di klinik contoh, dengan semua menu sesuai peran.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-ghost" id="gantiPeran">Ganti peran</button><button class="btn btn-primary" data-tutup>Kembali ke halaman</button></div>`;
@@ -1310,8 +1310,8 @@ form.addEventListener('submit',e=>{
   if(pertama){pertama.focus();return}
   if(!v.izin){toast('Centang persetujuan dihubungi agar tim SEDIA boleh menghubungi Anda.');fIzin.focus();return}
   const jalur=KONTEKS.stan?'stan':(SS.get('sedia-landing-jalur','landing'));
-  const id=catat({t:Date.now(),jenis:'ajukan',sumber:KONTEKS.sumber,vid:KONTEKS.stan?pengunjungBaru():vidSaatIni(),jalur,nama:v.nama,wa:v.wa,fasilitas:v.fasilitas,jenisFasilitas:v.jenis,kota:v.kota,kunjungan:'',jalurDaftar:'daftar_tunggu',statusAwal:'Baru'});
-  if(KONTEKS.stan){form.reset();toast('Mockup: pengajuan '+v.nama+' tersimpan dan muncul di Pelacak. Formulir siap untuk pengunjung berikutnya.',()=>batalkanCatatan(id));fNama.focus();return}
+  const id=catat({t:Date.now(),jenis:'ajukan',sumber:KONTEKS.sumber,vid:KONTEKS.stan?pengunjungBaru():vidSaatIni(),jalur,nama:v.nama,wa:v.wa,fasilitas:v.fasilitas,jenisFasilitas:v.jenis,kota:v.kota,jalurDaftar:'daftar_tunggu',statusAwal:'Baru'});
+  if(KONTEKS.stan){form.reset();toast('Mockup: pendaftar '+v.nama+' tersimpan dan muncul di Pelacak. Formulir siap untuk pengunjung berikutnya.',()=>batalkanCatatan(id));fNama.focus();return}
   form.hidden=true;const s=document.getElementById('sukses');s.hidden=false;
   suksesJudul.textContent='Terima kasih, '+v.nama+'.';
   suksesJudul.textContent='Terima kasih, '+v.nama+'. Anda sudah masuk daftar tunggu.';
@@ -1328,7 +1328,7 @@ document.getElementById('simSumber').onchange=e=>{
   history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+'#landing');
   KONTEKS=bacaSumber();pengunjungBaru();SS.set('sedia-landing-jalur','landing');
   tampilkan();
-  toast(KONTEKS.stan?'Simulasi: tablet di stan pameran. Kunjungan tidak dihitung, pengajuan ditandai Penjaga stan.':'Simulasi: pengunjung baru dari '+namaSumber(KONTEKS.sumber)+'.');
+  toast(KONTEKS.stan?'Simulasi: tablet di stan pameran. Kunjungan tidak dihitung, pendaftar ditandai Penjaga stan.':'Simulasi: pengunjung baru dari '+namaSumber(KONTEKS.sumber)+'.');
 };
 document.getElementById('kosongkan').onclick=()=>{const lama=S.get(K_EV,[]),st=S.get(K_STATUS,{});S.del(K_EV);S.del(K_STATUS);tampilkan();toast('Simulasi peramban ini dikosongkan.',()=>{S.set(K_EV,lama);S.set(K_STATUS,st);tampilkan()})};
 
@@ -1344,7 +1344,7 @@ function hitung(dari,sumber){
   const ajukan=gabungGanda(semuaKejadian().filter(e=>e.jenis==='ajukan')).filter(e=>e.t>=dari&&(sumber==='semua'||e.sumber===sumber));
   return {kunjungan:kunj.size,coba:coba.size,ajukan,dariPameran:ajukan.filter(e=>dariPameran(e.sumber)).length};
 }
-/* Pengajuan dengan nomor WA sama dalam 30 hari dihitung satu (yang terbaru) */
+/* Pendaftar dengan nomor WA sama dalam 30 hari dihitung satu (yang terbaru) */
 function gabungGanda(list){
   const urut=list.slice().sort((a,b)=>a.t-b.t),terakhir={},hasil=[];
   urut.forEach(e=>{const p=terakhir[e.wa];if(p&&e.t-p.t<=30*HARI_MS){p.ulang=(p.ulang||1)+1;p.tBaru=e.t;}else{const c=Object.assign({},e);terakhir[e.wa]=c;hasil.push(c)}});
@@ -1361,13 +1361,13 @@ function gambarPelacak(){
   document.getElementById('kpi').innerHTML=[
     ['blue','mata','Kunjungan landing',h.kunjungan,'Pengunjung unik per hari, '+labelP],
     ['teal','main','Mencoba klinik contoh',h.coba,persen(h.coba,h.kunjungan)+'% dari kunjungan'],
-    ['green','pesan','Pengajuan demo',h.ajukan.length,persen(h.ajukan.length,h.kunjungan)+'% dari kunjungan'],
-    ['yellow','hadiah','Pengajuan dari pameran',h.dariPameran,h.ajukan.length?persen(h.dariPameran,h.ajukan.length)+'% dari semua pengajuan':'Belum ada pengajuan']
+    ['green','pesan','Gabung daftar tunggu',h.ajukan.length,persen(h.ajukan.length,h.kunjungan)+'% dari kunjungan'],
+    ['yellow','hadiah','Pendaftar dari pameran',h.dariPameran,h.ajukan.length?persen(h.dariPameran,h.ajukan.length)+'% dari semua pendaftar':'Belum ada pendaftar']
   ].map(k=>`<div class="card"><div class="lbl"><span class="ic ic-${k[0]}" data-icon="${k[1]}"></span>${k[2]}</div><div class="val">${angka(k[3])}</div><div class="sub">${k[4]}</div></div>`).join('');
   const maks=Math.max(h.kunjungan,1);
-  document.getElementById('corong').innerHTML=[['Kunjungan landing',h.kunjungan],['Mencoba klinik contoh',h.coba],['Mengajukan demo',h.ajukan.length]]
+  document.getElementById('corong').innerHTML=[['Kunjungan landing',h.kunjungan],['Mencoba klinik contoh',h.coba],['Gabung daftar tunggu',h.ajukan.length]]
     .map(b=>`<div class="bar"><div class="t"><span>${b[0]}</span><b>${angka(b[1])}</b></div><div class="track"><div class="fill" style="width:${Math.max(b[1]?2:0,b[1]*100/maks)}%"></div></div></div>`).join('')+
-    `<div class="kalimat">${h.kunjungan?`Dari 100 kunjungan, ${persen(h.coba,h.kunjungan)} mencoba klinik contoh dan ${persen(h.ajukan.length,h.kunjungan)} mengajukan demo.`:'Belum ada kunjungan pada periode ini.'}</div>`;
+    `<div class="kalimat">${h.kunjungan?`Dari 100 kunjungan, ${persen(h.coba,h.kunjungan)} mencoba klinik contoh dan ${persen(h.ajukan.length,h.kunjungan)} gabung daftar tunggu.`:'Belum ada kunjungan pada periode ini.'}</div>`;
   // harian 14 hari
   const a=awalHari(Date.now()),kol=[],lbl=[];let mx=1;const data=[];
   for(let i=13;i>=0;i--){const d0=a-i*HARI_MS,d1=d0+HARI_MS;const sm=new Set(),sp=new Set();
@@ -1377,22 +1377,22 @@ function gambarPelacak(){
   document.getElementById('harianLbl').innerHTML=data.map(([d],i)=>`<span>${i%2?'':new Date(d).getDate()}</span>`).join('');
   // per sumber
   const baris=daftarSumber().map(s=>{const x=hitung(batasPeriode(),s);return [s,x.kunjungan,x.coba,x.ajukan.length]}).filter(r=>r[1]||r[2]||r[3]).sort((p,q)=>q[1]-p[1]);
-  document.getElementById('tblSumber').innerHTML='<thead><tr><th>Sumber</th><th class="n">Kunjungan</th><th class="n">Mencoba</th><th class="n">Pengajuan</th><th class="n">Per 100 kunjungan</th></tr></thead><tbody>'+
+  document.getElementById('tblSumber').innerHTML='<thead><tr><th>Sumber</th><th class="n">Kunjungan</th><th class="n">Mencoba</th><th class="n">Pendaftar</th><th class="n">Per 100 kunjungan</th></tr></thead><tbody>'+
     (baris.length?baris.map(r=>`<tr><td>${namaSumber(r[0])}${dariPameran(r[0])?' <span class="badge b-yellow">Pameran</span>':''}</td><td class="n">${angka(r[1])}</td><td class="n">${angka(r[2])}</td><td class="n">${angka(r[3])}</td><td class="n">${r[1]?persen(r[3],r[1]):'–'}</td></tr>`).join(''):'<tr><td colspan="5" class="kosong">Belum ada data pada periode ini.</td></tr>')+'</tbody>';
   // prospek
   const pr=h.ajukan.slice().sort((p,q)=>(q.tBaru||q.t)-(p.tBaru||p.t));
   const baru=pr.filter(e=>statusProspek(e)==='Baru').length;
-  document.getElementById('prospekInfo').textContent=pr.length?`${pr.length} pengajuan · ${baru} belum dihubungi`:'';
+  document.getElementById('prospekInfo').textContent=pr.length?`${pr.length} pendaftar · ${baru} belum dihubungi`:'';
   const jalurNama={landing:'Landing page',pita:'Pita klinik contoh',stan:'Penjaga stan'};
-  document.getElementById('tblProspek').innerHTML='<thead><tr><th>Waktu</th><th>Nama</th><th>Fasilitas</th><th>Kunjungan/bulan</th><th>Sumber</th><th>Status</th><th></th></tr></thead><tbody>'+
+  document.getElementById('tblProspek').innerHTML='<thead><tr><th>Waktu</th><th>Nama</th><th>Fasilitas</th><th>Kota</th><th>Sumber</th><th>Status</th><th></th></tr></thead><tbody>'+
     (pr.length?pr.slice(0,25).map(e=>{const st=statusProspek(e);return `<tr>
       <td data-l="Waktu"><div class="v">${fmtWaktu(e.tBaru||e.t)}${e.contoh?'':' <span class="badge b-blue">Dari Anda</span>'}</div></td>
       <td data-l="Nama"><div class="v"><b>${esc(e.nama)}</b><div class="kecil mono">${esc(e.wa)}</div>${e.ulang?`<div class="kecil">Mengajukan ${e.ulang} kali</div>`:''}</div></td>
       <td data-l="Fasilitas"><div class="v">${esc(e.fasilitas)}<div class="kecil">${esc(e.jenisFasilitas)}</div></div></td>
-      <td data-l="Kunjungan/bulan"><div class="v">${esc(e.kunjungan)}</div></td>
+      <td data-l="Kota"><div class="v">${esc(e.kota)}</div></td>
       <td data-l="Sumber"><div class="v">${namaSumber(e.sumber)}<div class="kecil">${jalurNama[e.jalur]||''}</div></div></td>
       <td data-l="Status"><div class="v"><select class="status-sel" data-st="${e.id}" aria-label="Status tindak lanjut ${esc(e.nama)}">${STATUS.map(s=>`<option${s===st?' selected':''}>${s}</option>`).join('')}</select></div></td>
-      <td data-l=""><div class="v"><button class="btn btn-sm btn-ghost" data-hubungi="${e.id}"><span data-icon="wa"></span>Hubungi</button></div></td></tr>`}).join(''):'<tr><td colspan="7" class="kosong">Belum ada pengajuan pada periode ini. Pengajuan dari formulir landing page akan muncul di sini.</td></tr>')+'</tbody>';
+      <td data-l=""><div class="v"><button class="btn btn-sm btn-ghost" data-hubungi="${e.id}"><span data-icon="wa"></span>Hubungi</button></div></td></tr>`}).join(''):'<tr><td colspan="7" class="kosong">Belum ada pendaftar pada periode ini. Pendaftar dari formulir landing page akan muncul di sini.</td></tr>')+'</tbody>';
   pasangIkon(document.getElementById('v-pelacak'));
   document.querySelectorAll('[data-st]').forEach(s=>s.onchange=()=>{const m=S.get(K_STATUS,{}),lama=m[s.dataset.st];m[s.dataset.st]=s.value;S.set(K_STATUS,m);toast('Mockup: status diubah menjadi '+s.value+' dan tercatat atas nama Anda.',()=>{const n=S.get(K_STATUS,{});if(lama)n[s.dataset.st]=lama;else delete n[s.dataset.st];S.set(K_STATUS,n);gambarPelacak()})});
   document.querySelectorAll('[data-hubungi]').forEach(b=>b.onclick=()=>{const e=pr.find(x=>x.id===b.dataset.hubungi);toast('Mockup: membuka WhatsApp ke '+e.wa+' dengan pesan pembuka untuk '+e.fasilitas+'.')});
@@ -1408,8 +1408,8 @@ const TUGAS=[
   {id:2,siapa:'Siapa saja',judul:'Coba klinik contoh tanpa daftar',view:'landing',langkah:['Tekan "Coba sekarang".','Pilih masuk sebagai Bu Sari (Pemilik).','Baca kartu Hari ini, lalu tekan "Kembali ke halaman".'],cek:'Sampai di klinik contoh dalam 2 ketukan tanpa mengisi apa pun. Penguji paham bahwa datanya tidak nyata.'},
   {id:3,siapa:'Pemilik atau pengurus lembaga',judul:'Cari tahu cara bayarnya',view:'landing',langkah:['Dari atas halaman, cari bagaimana klinik membayar SEDIA.','Ceritakan siapa yang membayar dan bagaimana tagihannya dihitung.','Kalau ingin tahu angkanya, apa yang akan Anda tekan?'],cek:'Penguji menjelaskan "bayar per kunjungan, ada batas per bulan, tanpa biaya per staf", tidak mengira pasien yang membayar, dan menemukan "Konsultasikan harga".'},
   {id:4,siapa:'Pemilik atau pengurus lembaga',judul:'Pastikan data pasien aman',view:'landing',langkah:['Cari jawaban: bisakah tim SEDIA membuka rekam medis pasien Anda?','Ceritakan jawabannya.'],cek:'Ditemukan dalam 30 detik. Penguji menyebut izin berbatas waktu dari pemilik.'},
-  {id:5,siapa:'Pemilik, pengurus, atau perawat',judul:'Ajukan demo untuk klinik Anda',view:'landing',langkah:['Tekan "Ajukan demo".','Isi formulir dengan data karangan. Coba dulu kosongkan nomor WhatsApp dan kirim.','Perbaiki, lalu kirim.','Baca layar terima kasih.'],cek:'Pesan salah jelas dan menunjuk isian yang salah. Selesai di bawah 1 menit. Penguji tahu kapan dan lewat apa akan dihubungi. Tanyakan: ada isian yang terasa tidak perlu atau terlalu pribadi?'},
-  {id:6,siapa:'Tim SEDIA (sales)',judul:'Baca Pelacak setelah hari pameran',view:'pelacak',langkah:['Buka Pelacak (tim SEDIA).','Jawab: berapa pengajuan dari pameran hari ini?','Siapa yang akan Anda hubungi lebih dulu, dan kenapa?','Ubah status pengajuan teratas menjadi "Dihubungi".'],cek:'Angka dibaca tanpa bertanya. Penguji paham beda kunjungan, mencoba, dan pengajuan. Status berubah dan bisa diurungkan.'}
+  {id:5,siapa:'Pemilik, pengurus, atau perawat',judul:'Gabung daftar tunggu untuk klinik Anda',view:'landing',langkah:['Tekan "Gabung daftar tunggu".','Isi formulir dengan data karangan. Coba dulu kosongkan nomor WhatsApp dan kirim.','Perbaiki, lalu kirim.','Baca layar terima kasih.'],cek:'Pesan salah jelas dan menunjuk isian yang salah. Selesai di bawah 1 menit. Penguji tahu kapan dan lewat apa akan dihubungi. Tanyakan: ada isian yang terasa tidak perlu atau terlalu pribadi?'},
+  {id:6,siapa:'Tim SEDIA (sales)',judul:'Baca Pelacak setelah hari pameran',view:'pelacak',langkah:['Buka Pelacak (tim SEDIA).','Jawab: berapa pendaftar dari pameran hari ini?','Siapa yang akan Anda hubungi lebih dulu, dan kenapa?','Ubah status pendaftar teratas menjadi "Dihubungi".'],cek:'Angka dibaca tanpa bertanya. Penguji paham beda kunjungan, mencoba, dan pendaftar. Status berubah dan bisa diurungkan.'}
 ];
 const ASUMSI=['Pemilik klinik dan pengurus lembaga menyebut aplikasi seperti ini "SIM klinik".','Pengunjung pameran mau mencoba klinik contoh tanpa daftar, lalu mengajukan bila tertarik.','Lima isian formulir tidak terasa berat atau terlalu pribadi.','"Bayar sesuai jumlah kunjungan" mudah dipahami dan tidak terdengar mahal.','Penawaran pameran (masa coba 60 hari, pemasangan gratis) cukup menarik untuk mengisi formulir di tempat.','Dihubungi lewat WhatsApp lebih disukai daripada telepon atau email.','UKK pesantren, sekolah, dan pos kesehatan merasa bagian "Untuk siapa" menggambarkan mereka.','Juri bisa menyebut minimal satu pembeda SEDIA setelah 2 menit di halaman ini.'];
 function gambarCara(){
