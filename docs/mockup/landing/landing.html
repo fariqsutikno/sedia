@@ -84,11 +84,6 @@ h1,h2,h3{margin:0}
 @media(max-width:960px){.nav{display:none}.topbar .bar{justify-content:space-between}}
 @media(max-width:560px){.topbar .acts .btn-primary{display:none}.topbar{padding:0 12px}}
 
-/* Pita pameran */
-.pita-pameran{max-width:1080px;margin:12px auto 0;padding:0 16px}
-.pita-pameran .in{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,#FFF6E3,#FFF2D9);border:1px solid #F1D9A6;color:#5E3900;border-radius:14px;padding:10px 12px 10px 14px}
-.pita-pameran .in>span svg{width:20px;height:20px;color:var(--warning)}
-.pita-pameran p{margin:0;flex:1;min-width:220px;font-size:13.5px}
 
 /* Hero tengah */
 .lp-hero{position:relative;text-align:center;padding:64px 0 0}
@@ -715,14 +710,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
     </div>
   </header>
 
-  <div class="pita-pameran" id="pitaPameran" hidden>
-    <div class="in">
-      <span data-icon="hadiah"></span>
-      <p><b>Terima kasih sudah mampir ke stan SEDIA.</b> SEDIA belum diluncurkan penuh. Gabung daftar tunggu untuk kabar paling awal.</p>
-      <button class="btn btn-sm btn-glass" data-go="ajukan">Gabung daftar tunggu</button>
-    </div>
-  </div>
-
   <main class="wrap" id="atas">
     <div class="tugas-banner" data-tugas-view="landing"></div>
 
@@ -937,9 +924,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
               <div class="field" data-f="fasilitas"><label for="fFas">Nama klinik</label><input id="fFas" name="fasilitas" autocomplete="organization" placeholder="Misalnya UKK Pondok Al-Hikmah"><div class="err">Isi nama klinik atau lembaga.</div></div>
             </div>
             <div class="grid2">
-              <div class="field" data-f="jenis"><label for="fJenis">Jenis klinik</label>
+              <div class="field" data-f="jenis"><label for="fJenis">Jenis layanan kesehatan</label>
                 <select id="fJenis" name="jenis"><option value="">Pilih</option><option>Klinik pratama</option><option>UKK sekolah, pesantren, atau kampus</option><option>Pos kesehatan perawat</option><option>Lainnya</option></select>
-                <div class="err">Pilih jenis klinik.</div></div>
+                <div class="err">Pilih jenis layanan kesehatan.</div></div>
               <div class="field" data-f="wa"><label for="fWa">Nomor WhatsApp</label><input id="fWa" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890"><div class="err">Nomor WhatsApp belum benar. Contoh: 0812 3456 7890.</div></div>
             </div>
             <div class="grid2">
@@ -1260,7 +1247,6 @@ window.addEventListener('hashchange',tampilkan);
 
 /* ---------- Landing ---------- */
 function siapkanLanding(){
-  document.getElementById('pitaPameran').hidden=!dariPameran(KONTEKS.sumber);
   document.getElementById('stanNote').style.display=KONTEKS.stan?'block':'none';
 }
 function sinkronSimulator(){document.getElementById('simSumber').value=KONTEKS.sumber==='langsung'?'':KONTEKS.sumber+(KONTEKS.stan?'|stan':'')}

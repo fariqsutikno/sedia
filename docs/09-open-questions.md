@@ -78,3 +78,5 @@
 | Q71 | Retention period for an archived tenant's medical records before erasure (§16.13); same regulation as Q9 | Verify (team) | Check the current medical-record regulation before the first paid tenant |
 | Q72 | Contents of the nurse's pocket notebook for room visits (columns for Salin dari buku and photo reading) | [ASUMSI] | Assume tanggal, jam, nama, kamar, keluhan, obat+jumlah; ask Ns. Laila for one real page photo (`riset-pemeriksaan-susulan.md` Q-S3) |
 | Q73 | FEFO batch for a backdated (susulan) visit | [ASUMSI] | Use current batches; mutation dated at `kunjungan.tanggal` |
+| Q74 | Halaman Pelacak landing (tab tim di mockup) masih berlabel "Pengajuan demo" dan belum menampilkan kolom Kota; label dan kolom perlu disesuaikan dengan "daftar tunggu" | [ASUMSI] | Ganti label jadi "Daftar tunggu", tambah kolom Kota; belum dikerjakan |
+| Q75 | Landing asli di-host di VPS (Next.js + Postgres sendiri), bukan Vercel+Neon; endpoint daftar tunggu belum ada (`docs/mockup/landing/prd-landing.md` §7, §9) | Keputusan Fariq 2026-11-28 | Tanya domain, OS, akses SSH, dan cara backup sebelum menyentuh server |

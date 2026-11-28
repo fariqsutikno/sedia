@@ -61,7 +61,7 @@ See `riset-landing.md` Tahap 1. All profiles are **[ASUMSI]** until tested with 
 
 ### 5.1 Visitor from booth QR
 1. QR encodes `https://<domain>/?sumber=pameran-<acara>`. Landing loads; one **kunjungan** event is recorded for this visitor-day (§7.2).
-2. Because `sumber` starts with `pameran-`, the yellow offer strip shows: "Khusus pengunjung pameran: bulan pertama bebas dipakai tanpa biaya set up bila mengajukan demo sampai {tanggal}." Offer text and end date come from settings (§8).
+2. No offer strip is shown for booth visitors (removed 2026-11-28); the source is only recorded.
 3. Visitor reads the hero, scrolls, or presses **"Coba sekarang"**.
 
 ### 5.2 Coba sekarang
@@ -104,7 +104,7 @@ Order (revised 28 Nov 2026, waitlist focus — one ask: "Gabung daftar tunggu"):
 |---|---|---|
 | Primary (nav, hero, closing) | Gabung daftar tunggu | Coba sekarang |
 | Secondary link | Coba sekarang | Ajukan demo untuk klinik Anda |
-| Form | In this order: "Nama Anda", "Nama klinik", "Jenis klinik" (Klinik pratama / UKK sekolah, pesantren, atau kampus / Pos kesehatan perawat / Lainnya), "Nomor WhatsApp", "Kota"; all required; consent. Reason to join: "kabar paling awal saat SEDIA diluncurkan penuh". No setup-fee incentive (setup is free for everyone). | 5-field demo form (§5.3) |
+| Form | In this order: "Nama Anda", "Nama klinik", "Jenis layanan kesehatan" (Klinik pratama / UKK sekolah, pesantren, atau kampus / Pos kesehatan perawat / Lainnya), "Nomor WhatsApp", "Kota"; all required; consent. Reason to join: "kabar paling awal saat SEDIA diluncurkan penuh". No setup-fee incentive (setup is free for everyone). | 5-field demo form (§5.3) |
 | Success | "Terima kasih, {nama}. Anda sudah masuk daftar tunggu." + who contacts and when | §5.3 success |
 Waitlist entries are `prospek` rows with `jalur = daftar_tunggu` and count as Pengajuan.
 - Motion: only glanceable content auto-moves (hero notification, AI carousel); pause on hover/focus/touch; `prefers-reduced-motion` → static. Body text 18 px (17 px phone), no landing text < 14 px.
