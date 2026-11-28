@@ -3,7 +3,7 @@ name: deploy
 on:
   push:
     branches: [main, landing-daftar-tunggu] # [ASUMSI] cabang ini ikut deploy sampai digabung ke main
-    paths: [web/**, deploy/**, .github/workflows/deploy.yml]
+    paths: [web/**, worker/**, deploy/**, .github/workflows/deploy.yml]
   workflow_dispatch:
 
 concurrency: deploy
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Bangun image
+      - name: Bangun image web
         run: |
           docker build --target web -t sedia-web:$TAG web
           docker build --target migrasi -t sedia-migrasi:$TAG web
@@ -30,12 +30,21 @@ jobs:
           echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
           printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n' > ~/.ssh/config
 
-      - name: Kirim image dan berkas compose
+      # Image worker besar: tag-nya hash isi folder worker/, jadi hanya dibangun dan dikirim bila worker/ berubah.
+      - name: Bangun dan kirim image worker bila berubah
+        run: |
+          echo "WORKER_TAG=$(git rev-parse HEAD:worker)" >> $GITHUB_ENV
+          WT=$(git rev-parse HEAD:worker)
+          if ssh $SERVER "docker image inspect sedia-worker:$WT" >/dev/null 2>&1; then echo "worker $WT sudah ada di server"; else
+            docker build -t sedia-worker:$WT worker && docker save sedia-worker:$WT | gzip | ssh $SERVER docker load
+          fi
+
+      - name: Kirim image web dan berkas compose
         run: |
           docker save sedia-web:$TAG sedia-migrasi:$TAG | gzip | ssh $SERVER docker load
           scp deploy/compose.yml deploy/Caddyfile deploy/init-db.sql $SERVER:/srv/sedia/
 
       - name: Jalankan
         run: |
-          ssh $SERVER "cd /srv/sedia && { grep -v '^TAG=' .env; echo TAG=$TAG; } > .env.baru && mv .env.baru .env \
-            && docker compose -f compose.yml up -d --remove-orphans && docker image prune -f"
+          ssh $SERVER "cd /srv/sedia && { grep -v -E '^(TAG|WORKER_TAG)=' .env; echo TAG=$TAG; echo WORKER_TAG=$WORKER_TAG; } > .env.baru && mv .env.baru .env \
+            && docker compose -f compose.yml up -d --remove-orphans && docker image prune -af --filter until=24h"

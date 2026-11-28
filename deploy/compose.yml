@@ -58,8 +58,23 @@ services:
       DATABASE_URL: postgres://sedia:${POSTGRES_PASSWORD}@db:5432/sedia_demo
       SEDIA_DEMO_LOGIN: "1"
       SEDIA_DEMO_PASSWORD: ${SEDIA_DEMO_PASSWORD}
+      SEDIA_WORKER_URL: http://worker:8000
+      SEDIA_WORKER_TOKEN: ${SEDIA_WORKER_TOKEN}
     volumes:
       - demo_data:/data
+    depends_on:
+      migrasi-demo: { condition: service_completed_successfully }
+
+  # Perkiraan, agregasi, dan baca foto (OCR) untuk demo. Tidak terbuka ke luar; web-demo memanggilnya lewat jaringan compose.
+  worker:
+    image: sedia-worker:${WORKER_TAG}
+    restart: unless-stopped
+    mem_limit: 768m # VPS 2 GB: jangan sampai worker mematikan Postgres
+    environment:
+      DATABASE_URL: postgres://sedia:${POSTGRES_PASSWORD}@db:5432/sedia_demo
+      SEDIA_WORKER_TOKEN: ${SEDIA_WORKER_TOKEN}
+      SEDIA_WEB_URL: http://web-demo:3000
+      TZ: Asia/Jakarta
     depends_on:
       migrasi-demo: { condition: service_completed_successfully }
 
