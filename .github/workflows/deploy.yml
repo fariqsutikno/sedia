@@ -2,7 +2,7 @@ name: deploy
 
 on:
   push:
-    branches: [main]
+    branches: [main, landing-daftar-tunggu] # [ASUMSI] cabang ini ikut deploy sampai digabung ke main
     paths: [web/**, deploy/**, .github/workflows/deploy.yml]
   workflow_dispatch:
 
