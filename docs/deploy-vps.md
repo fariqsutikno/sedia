@@ -25,7 +25,7 @@ lewat service `migrasi-*` sebelum web naik.
    `docker compose -f compose.yml run --rm -e DATABASE_URL=postgres://sedia:<sandi>@db:5432/sedia_demo migrasi-demo pnpm seed`
 
 ## Worker (perkiraan dan OCR) untuk demo
-Service `worker` di `deploy/compose.yml` memakai database `sedia_demo`, tidak terbuka ke luar, dan dibatasi 768 MB. Image-nya (±1,5 GB) hanya dibangun dan dikirim bila isi `worker/` berubah (tag = hash folder). Isi data perkiraan demo sekali: `docker compose -f compose.yml run --rm worker sedia-worker isi-contoh --klinik auto`. Server diberi swap 2 GB (RAM 2 GB).
+Service `worker` di `deploy/compose.yml` memakai database `sedia_demo`, tidak terbuka ke luar, dan dibatasi 768 MB. Image-nya (±1,5 GB) hanya dibangun dan dikirim bila isi `worker/` berubah (tag = hash folder). Isi data perkiraan demo sekali: `docker compose -f compose.yml run --rm worker sedia-worker isi-contoh --klinik auto` (sudah dijalankan 2026-11-28; image lama belum membawa `tools/`, jadi saat itu ditempel dengan `-v /srv/sedia/tools:/app/tools`). Server diberi swap 2 GB (RAM 2 GB).
 
 ## Batas yang diketahui
 - Landing asli = `web/src/landing/halaman.html`, turunan `docs/mockup/landing/landing.html` tanpa Pelacak, Cara mencoba, dan simulasi. Perubahan desain di mockup harus disalin ke sana (belum otomatis). "Coba sekarang" membuka `SEDIA_DEMO_URL` (bawaan demo.selalusedia.web.id). Font IBM Plex Mono belum dibundel, angka memakai font mono sistem.
