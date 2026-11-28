@@ -7,10 +7,11 @@ const COOKIE = process.env.NODE_ENV === "production" ? "__Host-sedia_sesi" : "se
 // Pages only (API routes answer 401 JSON themselves). Presence check is optimistic; real validation is ambilSesi().
 // Mode landing (selalusedia.web.id) hanya melayani beranda landing, formulir daftar tunggu, dan logo; selain itu 404.
 const JALUR_LANDING = new Set(["/", "/api/v1/landing/prospek", "/logo-sedia.svg", "/logo-sedia-ikon.svg"]);
+const AWALAN_ASET_LANDING = "/landing/"; // font halaman landing (public/landing)
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (modeSedia() === "landing" && !JALUR_LANDING.has(pathname)) return new NextResponse(null, { status: 404 });
+  if (modeSedia() === "landing" && !JALUR_LANDING.has(pathname) && !pathname.startsWith(AWALAN_ASET_LANDING)) return new NextResponse(null, { status: 404 });
   if (pathname.startsWith("/api/")) return NextResponse.next(); // API menjawab 401 sendiri; header-nya diatur next.config.ts
   // /cek/<nomor surat>: pemeriksa keaslian (QR di surat) tidak punya akun; halaman itu hanya menampilkan nama disamarkan dan tanggal terbit.
   // /masuk/* = tangkapan layar di panel halaman masuk (public/masuk); logo dipakai halaman masuk.
@@ -32,7 +33,10 @@ export function proxy(req: NextRequest) {
   const h = new Headers(req.headers);
   h.set("x-nonce", nonce);
   h.set("Content-Security-Policy", csp);
-  const res = NextResponse.next({ request: { headers: h } });
+  // Landing: "/" dilayani halaman-landing/route.ts (HTML sendiri); alamat tetap "/".
+  const res = modeSedia() === "landing" && pathname === "/"
+    ? NextResponse.rewrite(new URL("/halaman-landing", req.url), { request: { headers: h } })
+    : NextResponse.next({ request: { headers: h } });
   res.headers.set("Content-Security-Policy", csp);
   return res;
 }

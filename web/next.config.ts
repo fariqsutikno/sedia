@@ -7,6 +7,7 @@ const prod = process.env.NODE_ENV === "production";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "standalone", // image produksi kecil (web/Dockerfile)
+  outputFileTracingIncludes: { "/halaman-landing": ["./src/landing/halaman.html"] },
   async headers() {
     const umum = [
       { key: "X-Frame-Options", value: "DENY" },

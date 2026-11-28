@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
-import { modeSedia } from "@/lib/modeSedia";
-import { Landing } from "./landing/Landing";
 
+// Mode landing tidak sampai sini: src/proxy.ts mengalihkan "/" ke halaman-landing/route.ts.
 export default function Home() {
-  if (modeSedia() !== "landing") redirect("/beranda");
-  return <Landing />;
+  redirect("/beranda");
 }

@@ -25,6 +25,6 @@ lewat service `migrasi-*` sebelum web naik.
    `docker compose -f compose.yml run --rm -e DATABASE_URL=postgres://sedia:<sandi>@db:5432/sedia_demo migrasi-demo pnpm seed`
 
 ## Batas yang diketahui
-- Halaman landing sementara (teks + formulir); tampilan penuh dari `docs/mockup/landing/landing.html` belum dipindah.
+- Landing asli = `web/src/landing/halaman.html`, turunan `docs/mockup/landing/landing.html` tanpa Pelacak, Cara mencoba, dan simulasi. Perubahan desain di mockup harus disalin ke sana (belum otomatis). "Coba sekarang" membuka `SEDIA_DEMO_URL` (bawaan demo.selalusedia.web.id). Font IBM Plex Mono belum dibundel, angka memakai font mono sistem.
 - Pembatas pendaftaran ada di memori proses (`server/landing/batasLaju.ts`); cukup untuk satu replika.
 - Belum ada backup Postgres terjadwal.

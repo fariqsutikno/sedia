@@ -22,3 +22,6 @@ export const konfigurasiModelTeks = (): { url: string; kunci: string | null; mod
   const model = process.env.SEDIA_LLM_MODEL?.trim();
   return url && model ? { url: url.replace(/\/+$/, ""), kunci: process.env.SEDIA_LLM_KEY?.trim() || null, model } : null;
 };
+
+/** Alamat demo yang dibuka tombol "Coba sekarang" di landing (env SEDIA_DEMO_URL). */
+export const urlDemo = (): string => process.env.SEDIA_DEMO_URL?.trim() || "https://demo.selalusedia.web.id";
